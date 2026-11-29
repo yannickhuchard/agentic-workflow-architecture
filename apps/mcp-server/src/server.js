@@ -256,7 +256,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
 
     const example_names = Object.keys(EXAMPLE_DOCUMENTS);
     tool('load_claims_example', 'Load the claims example',
-        'Open the example bundled with AWA: six fictional customers who buy a motor policy, make a claim and come up for renewal, across three journeys and five workflows. The records were produced by a scripted simulation; no customer or claim is real. Shows the journey view. Pass document to also get one of the example\'s documents as JSON, to show, validate or simulate it with the other tools.',
+        'Open the example bundled with AWA: six fictional customers who buy a motor policy, make a claim and come up for renewal, across three journeys and five workflows. The records were produced by a scripted simulation; no customer or claim is real. Shows the journey view. Pass document to also get one of the example\'s documents as JSON.',
         { document: z.enum(example_names).optional().describe('One document of the example to return as JSON.'), brand: S.brand.optional() },
         async args => {
             const branded = brand_of(args.brand);
