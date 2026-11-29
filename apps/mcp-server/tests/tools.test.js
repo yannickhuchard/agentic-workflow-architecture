@@ -26,7 +26,7 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
     assert.deepEqual(tools.map(x => x.name), TOOLS);
     for (const tool of tools) {
         assert.match(tool.name, /^[a-z]+(_[a-z]+)+$/);
-        assert.deepEqual(tool.annotations, { readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+        assert.deepEqual(tool.annotations, { title: tool.title, readOnlyHint: true, destructiveHint: false, openWorldHint: false });
         assert.deepEqual(tool._meta.securitySchemes, [{ type: 'noauth' }]);
         assert.equal(tool.inputSchema.type, 'object');
         assert.equal(tool.inputSchema.additionalProperties, false, `${tool.name} accepts unknown properties`);
@@ -346,7 +346,7 @@ test('a brand: a DESIGN.md text or a brand.json goes to the view as given, check
     for (const name of TOOLS.filter(n => n !== 'validate_document' && n !== 'make_dossier')) {
         const tool = tools.find(x => x.name === name);
         assert.ok(tool.inputSchema.properties.brand && /DESIGN\.md/.test(tool.description), `${name} takes a brand and says so`);
-        assert.deepEqual(tool.annotations, { readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+        assert.deepEqual(tool.annotations, { title: tool.title, readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     }
 });
 

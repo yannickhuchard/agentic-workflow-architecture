@@ -125,7 +125,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
         const config = {
             title, description, inputSchema: input,
             // Every tool computes from its arguments and keeps nothing: no data is written, nothing outside the process is reached
-            annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+            annotations: { title, readOnlyHint: true, destructiveHint: false, openWorldHint: false },
             _meta: {
                 securitySchemes,
                 ...(widget ? { ui: { resourceUri }, 'openai/outputTemplate': resourceUri, 'openai/widgetAccessible': true, 'openai/toolInvocation/invoking': invoking, 'openai/toolInvocation/invoked': invoked } : {}),
