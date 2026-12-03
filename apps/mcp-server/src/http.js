@@ -10,6 +10,7 @@ import http from 'node:http';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createMcpServer } from './server.js';
 import { LIMITS } from './limits.js';
+import { RateLimiter, rate_config_from_env, is_heavy } from './rate-limit.js';
 import { RELEASE } from './sdk.js';
 
 const LOOPBACK_BIND = new Set(['127.0.0.1', 'localhost', '::1']);
@@ -27,6 +28,7 @@ const host_name = value => String(value || '').toLowerCase().replace(/:\d+$/, ''
  *   AWA_MCP_ALLOWED_HOSTS    further Host names accepted in public mode (a platform's own domain, for example).
  *   AWA_MCP_OPENAI_CHALLENGE token served at /.well-known/openai-apps-challenge for domain verification.
  *   AWA_MCP_MAX_CONCURRENT   requests handled at once. Default 8.
+ *   AWA_MCP_RATE_*, AWA_MCP_API_KEYS   rate limits per client and the API keys that lift them, in public mode: see rate-limit.js.
  */
 export function config_from_env(env = process.env) {
     const bind = env.AWA_MCP_HOST || '127.0.0.1';
@@ -42,19 +44,28 @@ export function config_from_env(env = process.env) {
     if (!env.AWA_MCP_PUBLIC_URL) {
         if (!LOOPBACK_BIND.has(bind)) throw new Error(`Refusing to listen on ${bind}: without AWA_MCP_PUBLIC_URL the server serves the loopback interface only.`);
         if (env.AWA_MCP_ALLOWED_HOSTS) throw new Error('AWA_MCP_ALLOWED_HOSTS applies only with AWA_MCP_PUBLIC_URL.');
-        return { mode: 'local', bind, port, origins, hosts: LOOPBACK_HOSTS, max_concurrent, challenge };
+        return { mode: 'local', bind, port, origins, hosts: LOOPBACK_HOSTS, max_concurrent, challenge, rate: rate_config_from_env(env, 'local') };
     }
     const url = new URL(env.AWA_MCP_PUBLIC_URL);
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/mcp') throw new Error('AWA_MCP_PUBLIC_URL must be an https URL ending in /mcp, without credentials or a query.');
     const hosts = new Set([url.hostname.toLowerCase(), ...(env.AWA_MCP_ALLOWED_HOSTS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)]);
     for (const name of hosts) if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(name)) throw new Error(`"${name}" is not a host name.`);
-    return { mode: 'public', bind, port, origins, hosts, max_concurrent, challenge, public_url: url.href };
+    return { mode: 'public', bind, port, origins, hosts, max_concurrent, challenge, public_url: url.href, rate: rate_config_from_env(env, 'public') };
 }
 
 const plain = (res, status, text, headers = {}) => { res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', ...headers }).end(text); };
 
+/** 429 with Retry-After, and a JSON-RPC error an MCP client can show as it is */
+function too_many(res, refusal, id = null) {
+    const what = refusal.which === 'heavy' ? 'simulations' : 'requests';
+    const message = `Too many ${what} from this client: retry in ${refusal.retry_after} second${refusal.retry_after === 1 ? '' : 's'}. The public AWA server limits each client; an API key raises the limit (see the server's README).`;
+    res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(refusal.retry_after) })
+        .end(JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32029, message, data: { retry_after_seconds: refusal.retry_after, limit: refusal.which } } }));
+}
+
 export function createHttpServer(config = config_from_env()) {
     let active = 0;
+    const limiter = config.rate?.enabled ? new RateLimiter(config.rate) : undefined;
     const handle = async (req, res) => {
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -64,7 +75,8 @@ export function createHttpServer(config = config_from_env()) {
         if (origin) {
             res.setHeader('Access-Control-Allow-Origin', origin);
             res.setHeader('Vary', 'Origin');
-            res.setHeader('Access-Control-Allow-Headers', 'content-type, mcp-protocol-version, mcp-session-id');
+            res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type, mcp-protocol-version, mcp-session-id');
+            res.setHeader('Access-Control-Expose-Headers', 'retry-after');
             res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         }
         let url;
@@ -79,6 +91,7 @@ export function createHttpServer(config = config_from_env()) {
         // Stateless: each POST is one JSON-RPC exchange answered as JSON. There is no stream to open and no session to delete.
         if (req.method !== 'POST') return plain(res, 405, 'Method not allowed', { Allow: 'POST, OPTIONS' });
         if (Number(req.headers['content-length']) > LIMITS.http_body_bytes) return plain(res, 413, 'Request exceeds 1 MB', { Connection: 'close' });
+        if (limiter) { const charged = limiter.charge(req, 'request'); if (!charged.ok) return too_many(res, charged); }
         if (active >= config.max_concurrent) return plain(res, 503, 'Busy, retry shortly', { 'Retry-After': '2' });
         active++;
         res.on('close', () => { active--; });
@@ -93,6 +106,11 @@ export function createHttpServer(config = config_from_env()) {
         let body;
         try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
         catch { return plain(res, 400, 'Invalid JSON'); }
+        // A call that runs the simulator also draws on the stricter budget, once per call in the message
+        if (limiter) for (const message of (Array.isArray(body) ? body : [body]).filter(is_heavy)) {
+            const charged = limiter.charge(req, 'heavy');
+            if (!charged.ok) return too_many(res, charged, typeof message.id === 'string' || typeof message.id === 'number' ? message.id : null);
+        }
 
         const mcp = await createMcpServer();
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
@@ -106,6 +124,7 @@ export function createHttpServer(config = config_from_env()) {
     server.requestTimeout = 30000;
     server.headersTimeout = 15000;
     server.maxHeadersCount = 60;
+    server.on('close', () => limiter?.close());
     return server;
 }
 

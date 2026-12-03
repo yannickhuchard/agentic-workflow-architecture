@@ -44,6 +44,13 @@ const with_brand = (branded, structured, meta) => (branded
     ? [{ ...structured, brand: { name: branded.name || null, warnings: branded.warnings } }, { ...meta, awa: { ...meta.awa, brand: branded.brand } }]
     : [structured, meta]);
 
+/** A tool's answer, or an error once LIMITS.tool_ms has passed. The timer stops when the answer comes */
+export function within_time(promise, ms = LIMITS.tool_ms) {
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new DocumentError(`The call took longer than ${ms / 1000} seconds and was stopped. Give smaller documents or fewer events.`)), ms); timer.unref?.(); });
+    return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 const text_result = (text, structuredContent, meta) => ({ content: [{ type: 'text', text }], ...(structuredContent ? { structuredContent } : {}), ...(meta ? { _meta: meta } : {}) });
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -136,7 +143,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
         };
         definitions.push({ name, title, description, inputSchema: { ...z.toJSONSchema(input, { io: 'input' }), ...(schema || {}) }, annotations: config.annotations, securitySchemes, _meta: config._meta });
         registerAppTool(server, name, config, async args => {
-            try { return await handler(args); }
+            try { return await within_time(handler(args)); }
             catch (error) {
                 const known = error instanceof DocumentError || error?.name === 'SimulationLimitError';
                 return { isError: true, content: [{ type: 'text', text: known ? error.message : `The request could not be completed: ${String(error?.message || error).slice(0, 600)}` }] };
@@ -347,10 +354,10 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
         {
             portfolio: S.portfolio.optional().describe('A portfolio export (the JSON written by "awa journey export").'),
             use_claims_example: z.boolean().optional().describe('Make the dossier of the bundled fictional claims example.'),
-            options: z.record(z.string(), z.unknown()).optional().describe('The journey view\'s options: subject_name, glossary, recommendations (thresholds, wording, rules), dossier (subject, lead, say, facts, personas). Paths to other files are not read.'),
+            options: S.json_object('The options', LIMITS.dossier_options_bytes).optional().describe('The journey view\'s options: subject_name, glossary, recommendations (thresholds, wording, rules), dossier (subject, lead, say, facts, personas). Paths to other files are not read.'),
             edition: z.enum(['professional', 'client']).optional().describe('professional (default) or client.'),
             customer: z.string().max(200).optional().describe('Required with edition client: the customer the edition is for, by subject key or name. A client edition is made only for a customer that matches.'),
-            evidence: z.record(z.string(), z.unknown()).optional().describe('An evidence report (awa evidence --format json), for the appendix.'),
+            evidence: S.json_object('The evidence report', LIMITS.evidence_bytes).optional().describe('An evidence report (awa evidence --format json), for the appendix.'),
             brand: S.brand.optional(),
         },
         async args => {

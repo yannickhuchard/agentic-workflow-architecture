@@ -33,6 +33,8 @@ const bounded = (schema, max_bytes, what) => schema.superRefine((value, context)
 
 /** One AWA document, inline */
 export const json_document = (what = 'The document', max_bytes = LIMITS.document_bytes) => bounded(z.record(z.string(), z.unknown()), max_bytes, what);
+/** Any JSON object, bounded in size and depth */
+export const json_object = (what, max_bytes) => bounded(z.record(z.string(), z.unknown()), max_bytes, what);
 const small_json = (what, max_bytes = 100_000) => bounded(z.record(z.string(), z.unknown()), max_bytes, what);
 
 const name = z.string().min(1).max(200);
