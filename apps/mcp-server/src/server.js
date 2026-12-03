@@ -4,7 +4,7 @@
 // Stateless: every document arrives inline with the call, and nothing is kept
 // when the call returns. Simulation only: see src/simulation.js.
 import { z } from 'zod';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { RELEASE, brand_module, dossier_modules, film_module } from './sdk.js';
@@ -98,9 +98,9 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
     const definitions = [];
 
     for (const [name, widget] of Object.entries(WIDGETS)) {
-        registerAppResource(server, `awa-${name}`, widget.uri, { description: widget.description }, async () => ({
+        const contents = async uri => ({
             contents: [{
-                uri: widget.uri, mimeType: RESOURCE_MIME_TYPE, text: widget_html(name),
+                uri: String(uri), mimeType: RESOURCE_MIME_TYPE, text: widget_html(name),
                 _meta: {
                     ui: { prefersBorder: true, ...domain, csp: { connectDomains: [], resourceDomains: [] } },
                     'openai/widgetPrefersBorder': true, 'openai/widgetCSP': { connect_domains: [], resource_domains: [] },
@@ -108,7 +108,10 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                     'openai/widgetDescription': widget.description,
                 },
             }],
-        }));
+        });
+        registerAppResource(server, `awa-${name}`, widget.uri, { description: widget.description }, contents);
+        // A conversation started before a deployment still asks for the address of its time: it gets today's view
+        server.registerResource(`awa-${name}-earlier`, new ResourceTemplate(widget.uri.replace(/\d+\.html$/, '{version}.html'), { list: undefined }), { description: widget.description, mimeType: RESOURCE_MIME_TYPE }, contents);
     }
 
     /**
