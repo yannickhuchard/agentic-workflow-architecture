@@ -175,7 +175,7 @@ test('every plugin package points at the hosted address', () => {
 
 test('each stdio configuration starts the server and lists every tool', async () => {
     const tools = await server_tools();
-    assert.equal(tools.length, 9);
+    assert.equal(tools.length, 10);
     // The plugin packages reach the hosted server; these configurations still start it from a clone
     const entries = [
         ['Cursor project (.cursor/mcp.json)', json('.cursor/mcp.json').mcpServers.awa, { workspaceFolder: ROOT }],
