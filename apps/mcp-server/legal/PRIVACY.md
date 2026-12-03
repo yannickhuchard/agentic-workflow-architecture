@@ -1,6 +1,6 @@
 # AWA Workflows & Journeys: privacy
 
-Publisher: **Yannick Huchard**. Plugin: **AWA Workflows & Journeys** (`awa-workflows`), an MCP server for the open standard Agentic Workflow Architecture. Updated 22 November 2026.
+Publisher: **Yannick Huchard**. Plugin: **AWA Workflows & Journeys** (`awa-workflows`), an MCP server for the open standard Agentic Workflow Architecture. Updated 3 December 2026.
 
 This notice describes what the server in this repository does with data. It applies to a deployment run by the publisher. Someone else who runs their own copy is responsible for their deployment.
 
@@ -16,7 +16,8 @@ When a conversation uses one of the tools, the client sends the tool's arguments
 - It keeps the arguments and the result in memory only for the duration of that one call. Nothing is written to a database or to a file. The next call starts from nothing; the server cannot show you, or anyone else, the data of an earlier call.
 - It runs simulations only. It does not execute the tools, commands, HTTP calls or programs that a document names, does not call an AI model, and opens no network connection on behalf of a document.
 - It has no accounts and no sign-in. It sets no cookie and contains no analytics or tracking code.
-- The application writes no log of tool arguments or results.
+- To limit how often one caller can use it, the server counts each caller's requests by the caller's IP address (or, for a caller given an API key, by that key). The address is held in memory only, for at most the time its count takes to reset (under a minute with the standard settings), and is never stored, logged or shared. For API keys the server holds only a hash of each key, never the key.
+- The application writes no log of tool arguments or results, of addresses or of keys.
 
 ## The embedded views
 

@@ -35,7 +35,7 @@ ul { margin: 0; padding-left: 20px; color: var(--soft); display: grid; gap: 6px;
 
   <section aria-labelledby="receives">
     <h2 id="receives">What the server receives</h2>
-    <p>Only the arguments of the tool your AI assistant calls: the AWA documents it passes (workflows, customer journeys, simulated outputs, business events, an optional brand). The server asks for no account, no key and no personal details. Do not put personal or confidential data in the documents you send; the bundled example is fictional.</p>
+    <p>Only the arguments of the tool your AI assistant calls: the AWA documents it passes (workflows, customer journeys, simulated outputs, business events, an optional brand). The server asks for no account and no personal details. An API key, given by the maintainer to a few heavy users, raises their limits; it is optional, and the server keeps only a hash of each key. Do not put personal or confidential data in the documents you send; the bundled example is fictional.</p>
   </section>
 
   <section aria-labelledby="does">
@@ -44,6 +44,7 @@ ul { margin: 0; padding-left: 20px; color: var(--soft); display: grid; gap: 6px;
       <li>It validates, shows or simulates the documents in memory and sends back the result.</li>
       <li>Every tool is read-only. Nothing a document names is executed: no command, HTTP call, model or production system.</li>
       <li>It stores nothing: no database, no files, no session between calls. It does not write the content of requests to its logs.</li>
+      <li>To limit how often one caller can use it, it counts each caller's requests by IP address, in memory only, for at most the time the count takes to reset (under a minute). The address is never stored, logged or shared.</li>
       <li>It does not read your conversation, memory or files beyond the tool arguments, and it shares nothing with anyone.</li>
     </ul>
   </section>
@@ -60,10 +61,10 @@ ul { margin: 0; padding-left: 20px; color: var(--soft); display: grid; gap: 6px;
 
   <section aria-labelledby="contact">
     <h2 id="contact">Questions and requests</h2>
-    <p>Open an issue in the <a href="https://github.com/yannickhuchard/agentic-workflow-architecture/issues">project's repository</a>. Under the GDPR you may ask what data concerns you and ask for it to be erased; as the server stores nothing itself, only the platform's request logs above can hold an IP address.</p>
+    <p>Open an issue in the <a href="https://github.com/yannickhuchard/agentic-workflow-architecture/issues">project's repository</a>. Under the GDPR you may ask what data concerns you and ask for it to be erased; as the server stores nothing itself, only the platform's request logs above can hold an IP address (the rate limit forgets it within a minute).</p>
   </section>
 
-  <p class="small">Last updated: 28 November 2026.</p>
+  <p class="small">Last updated: 3 December 2026.</p>
 </main>
 </body>
 </html>

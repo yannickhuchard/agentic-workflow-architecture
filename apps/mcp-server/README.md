@@ -88,6 +88,13 @@ The embedded views appear in clients that support MCP Apps. In other clients the
 | `AWA_MCP_OPENAI_CHALLENGE` | Token served as plain text at `/.well-known/openai-apps-challenge`, for domain verification | unset |
 | `AWA_MCP_WIDGET_DOMAIN` | An https origin declared as the widgets' own domain (`_meta.ui.domain`), if the directory asks for one | unset |
 | `AWA_MCP_MAX_CONCURRENT` | Requests handled at once; more are answered 503 | `8` |
+| `AWA_MCP_RATE_LIMIT` | `on` or `off`: rate limits per client, in public mode. Never applied on the loopback | `on` in public mode |
+| `AWA_MCP_RATE_PER_MINUTE`, `AWA_MCP_RATE_BURST` | Requests a minute per client, and how many may come at once | `60`, `20` |
+| `AWA_MCP_RATE_HEAVY_PER_MINUTE`, `AWA_MCP_RATE_HEAVY_BURST` | The same for calls that run the simulator | `20`, `10` |
+| `AWA_MCP_RATE_KEY_FACTOR` | How many times the anonymous budget a client with an API key gets | `10` |
+| `AWA_MCP_RATE_PEER_FACTOR` | How many times the anonymous budget one forwarding address gets (`0`: no such budget) | `10` |
+| `AWA_MCP_RATE_TRUSTED_PROXIES` | Proxies in front of the server that append to `X-Forwarded-For`: `0` reads the socket's address, `1` Cloud Run alone, `2` Firebase Hosting then Cloud Run | `1` |
+| `AWA_MCP_API_KEYS` | Comma-separated SHA-256 hashes (hexadecimal) of the API keys. Never the keys themselves: `npm run key:new` prints a key and its hash | none |
 | `AWA_MCP_DEBUG` | Send the SDK's progress lines to standard error | unset |
 
 ## Security
@@ -100,11 +107,40 @@ The HTTP entry point ([`src/http.js`](src/http.js)):
 - reads at most 1 MB of body, declared or streamed, and answers 413 beyond;
 - answers `POST /mcp`, `GET /health` (also `/healthz`, which Cloud Run keeps for itself) and, if configured, the domain-verification token; everything else is 404 or 405;
 - sends `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`;
+- in public mode, limits how often each client may call it (below);
 - creates a new server object for each request and keeps no session.
 
-Public mode has no authentication, because the server holds no data and no account: every tool is declared `noauth`. Put a rate limit in front of a public deployment; the server itself only caps concurrent requests.
+Public mode needs no authentication, because the server holds no data and no account: every tool is declared `noauth`. An optional API key raises a client's limits; it grants nothing else. [docs/oauth.md](docs/oauth.md) describes what OAuth would take, for directories that ask for it.
 
-Inputs ([`src/schemas.js`](src/schemas.js)): every tool takes a strict object (unknown properties are refused). A document is at most 400 kB, a portfolio 900 kB, nesting at most 48 levels; at most 12 workflows, 6 journeys and 100 events per call; property names `__proto__`, `constructor` and `prototype` are refused. A document is never an address: the server does not fetch.
+Inputs ([`src/schemas.js`](src/schemas.js), bounds in [`src/limits.js`](src/limits.js)): every tool takes a strict object (unknown properties are refused). A document is at most 400 kB, a portfolio 900 kB, a brand 300 kB, the dossier's options 100 kB and its evidence report 300 kB, nesting at most 48 levels; at most 12 workflows, 6 journeys and 100 events per call; every text has a maximum length; property names `__proto__`, `constructor` and `prototype` are refused. A document is never an address: the server does not fetch. A simulation stops after 400 steps, 200 tokens or 8 seconds, and any tool call is answered with an error after 20 seconds. `tests/limits.test.js` reads every tool's published schema, checks that each input has a bound, and sends each one a value past it.
+
+### Rate limits and API keys
+
+In public mode ([`src/rate-limit.js`](src/rate-limit.js)) each client has a token bucket: 60 requests a minute with a burst of 20, and, for calls that run the simulator, 20 a minute with a burst of 10. An assistant in a normal session stays far below. Past the budget the server answers `429 Too Many Requests` with `Retry-After` (seconds) and a JSON-RPC error the client can show:
+
+```json
+{"jsonrpc":"2.0","id":7,"error":{"code":-32029,"message":"Too many simulations from this client: retry in 3 seconds. …","data":{"retry_after_seconds":3,"limit":"heavy"}}}
+```
+
+**Per instance.** The buckets live in each instance's memory; the service keeps no state. The ceiling across a deployment is the limit times the number of instances (0 to 10 on Cloud Run), and a client whose requests land on several instances gets a budget on each.
+
+**Which calls are heavy.** Measured on one core of the build machine, at the input limits (100 events, the 737 kB example portfolio), CPU time per call after the first:
+
+| Call | CPU time |
+|---|---|
+| `validate_document`, `show_workflow`, `load_claims_example` | 1 to 15 ms |
+| `make_dossier`, `show_journeys` (from a portfolio) | 10 to 50 ms |
+| `show_dashboard`, `show_film` (from a portfolio or the example) | 6 to 70 ms |
+| `simulate_workflow` (a 400-step loop) | 25 ms; 300 ms on a cold instance |
+| `simulate_journey`, and `show_journeys`, `show_dashboard`, `show_film` given events to simulate | 130 to 270 ms |
+
+So the heavy budget applies to `simulate_workflow`, `simulate_journey`, and to `show_journeys`, `show_dashboard` and `show_film` when they are given journeys, workflows or events to simulate. `make_dossier` is light: it reads a record and runs nothing.
+
+**Who a client is.** A client is known by its address, read from `X-Forwarded-For` only in public mode. Behind Firebase Hosting and Cloud Run the header reads `<entries the client sent>, <client>, <Hosting>`: Hosting writes the address the request came from, then Cloud Run's front end appends the address of Hosting, which reached it. With `AWA_MCP_RATE_TRUSTED_PROXIES=2` the server reads the second entry from the right, the one Hosting wrote; entries further left were written by the client and are never read. A request sent straight to the `run.app` address has one entry fewer, written by Cloud Run's front end, and the server reads that one. A client that calls `run.app` directly and adds a forged entry is read by its forged entry, but the address Cloud Run's front end saw is charged too, with ten times the anonymous budget (`AWA_MCP_RATE_PEER_FACTOR`), so forging buys little. IPv6 addresses count by their /64. The Hosting header shape comes from published reports, not from Google's documentation: [deploy/README.md](../../deploy/README.md#check-the-rate-limits) gives a two-minute check after each change of platform.
+
+**API keys.** `npm run key:new` prints a random key (`awa_` and 32 random bytes) and its SHA-256 hash. Give the key to the client it is for; put only the hash in `AWA_MCP_API_KEYS` (several, comma-separated). A request that carries `Authorization: Bearer <key>` whose hash is listed is charged to the key, with ten times the anonymous budget (`AWA_MCP_RATE_KEY_FACTOR`), wherever it comes from. A missing or unknown key is not an error: the request is anonymous. Every hash is compared, in constant time. Neither keys nor hashes are logged; the server logs nothing per request. To revoke a key, remove its hash and redeploy.
+
+**What is kept.** A client's address, or a key's position in the list, names its bucket in memory. A bucket is forgotten once it has filled up again: with the defaults, within 40 seconds of the client's last request (20 to 30 seconds to refill, swept every 10). At most 50,000 are kept. Nothing is written to disk or to a log.
 
 ### What simulation means here
 
@@ -172,7 +208,7 @@ Change the version in the `uri` when the HTML changes in a way a host must not s
 npm test
 ```
 
-runs the unit tests: the tools, the input limits, statelessness, simulation safety, the HTTP entry point (Host, Origin, body limit, loopback, public mode), stdio, the widget bundler and the plugin package.
+runs the unit tests: the tools, the input limits of every tool, statelessness, simulation safety, the HTTP entry point (Host, Origin, body limit, loopback, public mode), the rate limits and API keys, stdio, the widget bundler and the plugin package.
 
 ```bash
 NODE_PATH=$(npm root -g) npm run verify
@@ -201,11 +237,13 @@ CI does not run these yet. A job would be: build the SDK, `npm ci` here, `npm te
 | `src/server.js` | The tools and resources |
 | `src/simulation.js` | The simulation boundary |
 | `src/awa.js` | Validation in plain words, the data view of a workflow, summaries |
-| `src/schemas.js`, `src/limits.js` | Input schemas and bounds |
+| `src/schemas.js`, `src/limits.js` | Input schemas and bounds, and the default rate limits |
+| `src/rate-limit.js` | Rate limits per client, the client's address, API keys |
 | `src/widgets.js`, `src/widgets/` | The widget bundler, the bridge and what is added to each view |
 | `src/http.js`, `src/start.js` | HTTP and stdio entry points |
+| `docs/oauth.md` | What OAuth would take for this server |
 | `src/example.js` | The bundled claims example |
-| `scripts/` | Widget verification, plugin check and packaging, the MCP Bundle build (`build-mcpb.mjs`), the Add to Cursor links (`cursor-link.mjs`), the switch to the hosted address (`set-hosted-address.mjs`), the client schema check |
+| `scripts/` | Widget verification, plugin check and packaging, the MCP Bundle build (`build-mcpb.mjs`), the Add to Cursor links (`cursor-link.mjs`), the switch to the hosted address (`set-hosted-address.mjs`), the client schema check, a new API key (`new-key.mjs`) |
 | `mcpb/` | The MCP Bundle manifest for Claude Desktop |
 | `legal/` | Privacy notice, terms, support page |
 | `clients/` | Configuration snippets for MCP clients: stdio, local HTTP, Mistral Vibe, remote connector |
