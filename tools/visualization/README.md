@@ -294,3 +294,14 @@ const film = storyboard(build_story(record, options), { record, customer: 'APP-2
 | `simulated` | Says on the cards that the record is simulated |
 
 The MCP server's `show_film` plays the same film in a conversation. The film is drawn by the viewer's browser: there is no video file. To record an MP4 of a live execution, use [tools/video](../video/README.md).
+
+## Map: a journey on one page
+
+`awa-map.js` draws a journey as a whiteboard would: its stages side by side, who does what in each, milestones and ways out. The journey climbs: one step up for each stage that reaches a milestone. Below, each actor is a line that starts where they come in. The **Map** button of the journey view opens it for the record on screen, and `map.html?data=<url>` shows it on its own page, in a company's colours with `&brand=<url>`.
+
+```js
+const { from_journey, html } = require('./awa-map.js');
+const map = from_journey(journey, workflows, instances);   // a draft: title, stages, lanes, sections
+```
+
+The draft can be edited, or the map written by hand: the top of `awa-map.js` says how. Where one workflow serves several stages, the records say in which stage each activity was done; without a record, an activity stands in the first of them. The MCP server's `show_map` shows the same map in a conversation.

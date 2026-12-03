@@ -67,7 +67,7 @@ export const WIDGETS = {
     journeys: {
         uri: 'ui://awa/journeys-v4.html',
         description: 'Customer journeys at four heights: all journeys, one journey on calendar time, one customer\'s journey with mood, touchpoints and what changed hands, and the workflow run behind any moment, also told as a film. Shows simulated or exported records; it executes nothing.',
-        bundle: { html: view('journey.html'), drop: ['journey-story.js', 'journey-story-builder.js', 'dashboard-sample.js', 'awa-kpis.js', 'awa-recommendations.js', 'awa-dossier.js', 'awa-dossier-html.js'], styles: [own('journey.css')], scripts: [own('host-bridge.js'), own('journey-bridge.js')] },
+        bundle: { html: view('journey.html'), drop: ['journey-story.js', 'journey-story-builder.js', 'awa-map.js', 'dashboard-sample.js', 'awa-kpis.js', 'awa-recommendations.js', 'awa-dossier.js', 'awa-dossier-html.js'], styles: [own('journey.css')], scripts: [own('host-bridge.js'), own('journey-bridge.js')] },
     },
     workflow: {
         uri: 'ui://awa/workflow-graph-v2.html',
@@ -83,6 +83,11 @@ export const WIDGETS = {
         uri: 'ui://awa/dashboard-v2.html',
         description: 'The measures of journeys and workflows (AWA specification section 21): who is stuck and who is to act, what became of the journeys that started, how each workflow\'s runs went, where the time goes, and counts over time. Every rate is shown with its count, and any number opens the customers or runs behind it. Shows simulated or exported records; it executes nothing.',
         bundle: { html: view('dashboard.html'), drop: ['dashboard-sample.js'], scripts: [own('host-bridge.js'), own('dashboard-bridge.js')] },
+    },
+    map: {
+        uri: 'ui://awa/map-v1.html',
+        description: 'A customer journey on one page: its stages side by side, who does what in each (customer, AI agents, people, systems, partners), milestones and ways out.',
+        bundle: { html: view('map.html'), scripts: [own('host-bridge.js'), own('map-bridge.js')] },
     },
 };
 
