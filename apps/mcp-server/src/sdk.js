@@ -34,6 +34,13 @@ export function recommendations_module() {
     return recommender;
 }
 
+let film;
+/** tools/visualization/awa-film.js: the storyboard of a film, from a story and its record */
+export function film_module() {
+    if (!film) film = createRequire(import.meta.url)(path.join(VIEWS_DIR, 'awa-film.js'));
+    return film;
+}
+
 let dossier;
 /** tools/visualization/awa-dossier.js and its HTML edition: the dossier of a journey record */
 export function dossier_modules() {

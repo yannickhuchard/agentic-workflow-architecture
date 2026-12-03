@@ -18,7 +18,7 @@ async function refuses(promise, pattern, message) {
     assert.match(text, /Invalid arguments|Input validation/, message);
     assert.match(text, pattern, message);
 }
-const TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'make_dossier'];
+const TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'make_dossier'];
 
 test('discovery: tools, annotations, security schemes, widget metadata and resources', async t => {
     const client = await connect(t);
@@ -26,7 +26,7 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
     assert.deepEqual(tools.map(x => x.name), TOOLS);
     for (const tool of tools) {
         assert.match(tool.name, /^[a-z]+(_[a-z]+)+$/);
-        assert.deepEqual(tool.annotations, { readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+        assert.deepEqual(tool.annotations, { title: tool.title, readOnlyHint: true, destructiveHint: false, openWorldHint: false });
         assert.deepEqual(tool._meta.securitySchemes, [{ type: 'noauth' }]);
         assert.equal(tool.inputSchema.type, 'object');
         assert.equal(tool.inputSchema.additionalProperties, false, `${tool.name} accepts unknown properties`);
@@ -61,6 +61,15 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
     assert.match(client.getInstructions(), /simulat/i);
 });
 
+test('a view stays readable at the addresses it had before', async t => {
+    const client = await connect(t);
+    const at = async uri => (await client.readResource({ uri })).contents[0];
+    const now = await at('ui://awa/journeys-v4.html'), before = await at('ui://awa/journeys-v3.html');
+    assert.equal(before.uri, 'ui://awa/journeys-v3.html');
+    assert.equal(before.text, now.text); assert.equal(before.mimeType, now.mimeType); assert.deepEqual(before._meta, now._meta);
+    await assert.rejects(at('ui://awa/other-v1.html'), /not found/);
+});
+
 test('a widget domain is declared only when configured, and only as an https origin', async t => {
     const { createMcpServer } = await import('../src/server.js');
     const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
@@ -70,12 +79,12 @@ test('a widget domain is declared only when configured, and only as an https ori
     const client = new Client({ name: 't', version: '1' });
     await server.connect(a); await client.connect(b);
     t.after(() => client.close());
-    const meta = (await client.readResource({ uri: 'ui://awa/journeys-v3.html' })).contents[0]._meta;
+    const meta = (await client.readResource({ uri: 'ui://awa/journeys-v4.html' })).contents[0]._meta;
     assert.equal(meta.ui.domain, 'https://widgets.example.org'); assert.equal(meta['openai/widgetDomain'], 'https://widgets.example.org');
     assert.deepEqual(meta.ui.csp, { connectDomains: [], resourceDomains: [] });
     await assert.rejects(createMcpServer({ widget_domain: 'http://widgets.example.org' }), /https origin/);
     await assert.rejects(createMcpServer({ widget_domain: 'https://widgets.example.org/path' }), /https origin/);
-    const plain = (await (await connect(t)).readResource({ uri: 'ui://awa/journeys-v3.html' })).contents[0]._meta;
+    const plain = (await (await connect(t)).readResource({ uri: 'ui://awa/journeys-v4.html' })).contents[0]._meta;
     assert.equal('domain' in plain.ui, false); assert.equal('openai/widgetDomain' in plain, false);
 });
 
@@ -346,7 +355,7 @@ test('a brand: a DESIGN.md text or a brand.json goes to the view as given, check
     for (const name of TOOLS.filter(n => n !== 'validate_document' && n !== 'make_dossier')) {
         const tool = tools.find(x => x.name === name);
         assert.ok(tool.inputSchema.properties.brand && /DESIGN\.md/.test(tool.description), `${name} takes a brand and says so`);
-        assert.deepEqual(tool.annotations, { readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+        assert.deepEqual(tool.annotations, { title: tool.title, readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     }
 });
 

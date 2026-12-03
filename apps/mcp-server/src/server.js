@@ -4,10 +4,10 @@
 // Stateless: every document arrives inline with the call, and nothing is kept
 // when the call returns. Simulation only: see src/simulation.js.
 import { z } from 'zod';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
-import { RELEASE, brand_module, dossier_modules } from './sdk.js';
+import { RELEASE, brand_module, dossier_modules, film_module } from './sdk.js';
 import { LIMITS } from './limits.js';
 import * as S from './schemas.js';
 import { WIDGETS, widget_html } from './widgets.js';
@@ -98,9 +98,9 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
     const definitions = [];
 
     for (const [name, widget] of Object.entries(WIDGETS)) {
-        registerAppResource(server, `awa-${name}`, widget.uri, { description: widget.description }, async () => ({
+        const contents = async uri => ({
             contents: [{
-                uri: widget.uri, mimeType: RESOURCE_MIME_TYPE, text: widget_html(name),
+                uri: String(uri), mimeType: RESOURCE_MIME_TYPE, text: widget_html(name),
                 _meta: {
                     ui: { prefersBorder: true, ...domain, csp: { connectDomains: [], resourceDomains: [] } },
                     'openai/widgetPrefersBorder': true, 'openai/widgetCSP': { connect_domains: [], resource_domains: [] },
@@ -108,7 +108,10 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                     'openai/widgetDescription': widget.description,
                 },
             }],
-        }));
+        });
+        registerAppResource(server, `awa-${name}`, widget.uri, { description: widget.description }, contents);
+        // A conversation started before a deployment still asks for the address of its time: it gets today's view
+        server.registerResource(`awa-${name}-earlier`, new ResourceTemplate(widget.uri.replace(/\d+\.html$/, '{version}.html'), { list: undefined }), { description: widget.description, mimeType: RESOURCE_MIME_TYPE }, contents);
     }
 
     /**
@@ -125,7 +128,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
         const config = {
             title, description, inputSchema: input,
             // Every tool computes from its arguments and keeps nothing: no data is written, nothing outside the process is reached
-            annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+            annotations: { title, readOnlyHint: true, destructiveHint: false, openWorldHint: false },
             _meta: {
                 securitySchemes,
                 ...(widget ? { ui: { resourceUri }, 'openai/outputTemplate': resourceUri, 'openai/widgetAccessible': true, 'openai/toolInvocation/invoking': invoking, 'openai/toolInvocation/invoked': invoked } : {}),
@@ -256,7 +259,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
 
     const example_names = Object.keys(EXAMPLE_DOCUMENTS);
     tool('load_claims_example', 'Load the claims example',
-        'Open the example bundled with AWA: six fictional customers who buy a motor policy, make a claim and come up for renewal, across three journeys and five workflows. The records were produced by a scripted simulation; no customer or claim is real. Shows the journey view. Pass document to also get one of the example\'s documents as JSON, to show, validate or simulate it with the other tools.',
+        'Open the example bundled with AWA: six fictional customers who buy a motor policy, make a claim and come up for renewal, across three journeys and five workflows. The records were produced by a scripted simulation; no customer or claim is real. Shows the journey view. Pass document to also get one of the example\'s documents as JSON.',
         { document: z.enum(example_names).optional().describe('One document of the example to return as JSON.'), brand: S.brand.optional() },
         async args => {
             const branded = brand_of(args.brand);
@@ -300,6 +303,44 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 : 'There is nothing to measure yet: no journey has started in what was given.';
             return text_result(sentence, ...with_brand(branded, { simulated, source, ...summary }, { awa: { view: 'dashboard', record, source, ...(args.from || args.to ? { period: { ...(args.from ? { from: args.from } : {}), ...(args.to ? { to: args.to } : {}) } } : {}) } }));
         }, { widget: 'dashboard', invoking: 'Computing the measures…', invoked: 'Measures shown' });
+
+    tool('show_film', 'Tell a journey as a film',
+        'Tell a customer journey as a short film, played in the journey view: one customer followed moment by moment, the work behind the moments that matter (a guardrail, a refusal, a decision, a person asked), then every customer, the measures and what to change first. Every caption comes from the record. Use it when someone wants a video, a demo, a story or a presentation of a journey. Give a portfolio export, or journey and workflow documents with business events to simulate first, or use_claims_example. The film is an interactive view in the conversation, not a video file; nothing is recorded, executed or stored. Returns the storyboard.',
+        {
+            portfolio: S.portfolio.optional().describe('A portfolio export (the JSON written by "awa journey export"). Use this, or journeys with workflows and events, or use_claims_example.'),
+            journeys: journey_inputs.journeys.optional(), workflows: journey_inputs.workflows.optional(),
+            events: z.array(S.journey_event).max(LIMITS.events).optional().describe('With journeys and workflows: the business events to simulate, in order.'),
+            simulated_outputs: journey_inputs.simulated_outputs, start_time: journey_inputs.start_time,
+            then_wait: S.iso_duration.optional().describe('With events: simulated time to let pass after the last one.'),
+            use_claims_example: z.boolean().optional().describe('Tell the bundled fictional claims example.'),
+            journey: z.string().min(1).max(200).optional().describe('The journey to tell, by name. Default: the one with the most to show.'),
+            customer: z.string().min(1).max(200).optional().describe('The customer to follow, by name or subject key. Default: the one with the most to show.'),
+            title: z.string().min(1).max(90).optional().describe('The title on the opening card.'),
+            opening: z.string().min(1).max(320).optional().describe('One or two sentences on the opening card. Say only what the record shows.'),
+            closing: z.string().min(1).max(90).optional().describe('The line on the closing card.'),
+            seconds: z.number().int().min(60).max(300).optional().describe('The length aimed at, in seconds. Default: 150.'),
+            brand: S.brand.optional(),
+        },
+        async args => {
+            const branded = brand_of(args.brand);
+            const given = [args.portfolio, args.journeys || args.workflows || args.events, args.use_claims_example].filter(Boolean).length;
+            if (given !== 1) throw new DocumentError('Give exactly one of: a portfolio; journeys with workflows and events; use_claims_example.');
+            let portfolio, story, source;
+            if (args.portfolio) { portfolio = require_portfolio(args.portfolio); story = build_story(portfolio); source = 'portfolio'; }
+            else if (args.use_claims_example) { portfolio = example_portfolio(); story = example_story(); source = 'example: six customers, three journeys (fictional)'; }
+            else {
+                if (!args.journeys || !args.workflows) throw new DocumentError('Give both journeys and workflows, with the events to simulate.');
+                const played = await play(args); portfolio = played.result.portfolio; story = played.story; source = 'simulated';
+            }
+            const recommendations = recommend(portfolio), simulated = !args.portfolio;
+            let film;
+            try { film = film_module().storyboard(story, { record: portfolio, recommendations, simulated, journey: args.journey, customer: args.customer, title: args.title, opening: args.opening, closing: args.closing, seconds: args.seconds }); }
+            catch (error) { throw new DocumentError(`The film could not be made: ${error.message}`); }
+            const seconds = Math.round(film.duration_ms / 1000), chapters = film.chapters.map(c => c.name);
+            return text_result(`${film.title}: a film of ${Math.floor(seconds / 60)} min ${seconds % 60} s${simulated ? ' over a simulated record' : ''}, following ${film.customer}. Chapters: ${chapters.join(', ')}. It waits on its title card in the view: select "Play the film".`,
+                ...with_brand(branded, { simulated, title: film.title, journey: film.journey, customer: film.customer, seconds, chapters, captions: film.scenes.filter(s => s.say).map(s => ({ at: Math.round(s.at / 1000), say: s.say })) },
+                    { awa: { view: 'journeys', story, source, ...(recommendations ? { recommendations } : {}), film } }));
+        }, { widget: 'journeys', invoking: 'Writing the film…', invoked: 'Film ready' });
 
     tool('make_dossier', 'Make the dossier of a journey',
         'Make the dossier of a journey record as one self-contained HTML document: the customers\' stories in their own voice (every sentence citing the journal records it rests on), the journey at a glance, the work behind it, the analysis and the recommendations ranked by impact over effort, with the evidence report\'s mapping when one is given. A professional edition has every customer, the internal cost and the agents\' internals; a client edition is for the one customer given by customer, which it requires, and keeps that customer\'s own story without the internals or anyone else. Give a portfolio export, or use_claims_example. The document is returned as an HTML resource; nothing is stored or fetched. PDF and DOCX come from the command line: awa dossier --format pdf,docx.',

@@ -39,7 +39,7 @@ await server.connect(a); await client.connect(b);
 
 const tools = (await client.listTools()).tools;
 const resources = (await client.listResources()).resources;
-const EXPECTED_TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'make_dossier'];
+const EXPECTED_TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'make_dossier'];
 check(JSON.stringify(tools.map(t => t.name)) === JSON.stringify(EXPECTED_TOOLS), `the server lists ${EXPECTED_TOOLS.length} tools: ${tools.map(t => t.name).join(', ')}`);
 check(tools.every(t => t.annotations?.readOnlyHint === true && t.annotations.destructiveHint === false && t.annotations.openWorldHint === false), 'every tool is annotated read-only, not destructive, closed world');
 check(tools.every(t => t.inputSchema?.additionalProperties === false), 'every tool has a strict input schema');
@@ -92,12 +92,15 @@ const CALLS = {
     journeys_from_documents: ['show_journeys', journey_args],
     journeys_from_portfolio: ['show_journeys', { portfolio: exported }],
     dashboard_example: ['show_dashboard', { use_claims_example: true }],
+    film_example: ['show_film', { use_claims_example: true, customer: 'A. Okafor', journey: 'Motor Claim' }],
     dossier_example: ['make_dossier', { use_claims_example: true }],
     dashboard_branded: ['show_dashboard', { use_claims_example: true, brand: valoria_design }],
     journeys_branded: ['load_claims_example', { brand: JSON.parse(JSON.stringify(valoria_json)) }],
     run_branded: ['simulate_workflow', { workflow: settlement, simulated_outputs: settlement_outputs, let_waits_time_out: true, brand: JSON.parse(JSON.stringify(valoria_json)) }],
     dashboard_simulated: ['show_dashboard', { ...journey_args, then_wait: 'P10D' }],
     dashboard_hostile: ['show_dashboard', { journeys: [hostile(purchase_journey)], workflows: [hostile(purchase)], start_time: '2026-03-02T09:00:00Z', then_wait: 'P10D',
+        events: [{ type: 'quote.requested', data: { customer_id: `c-1 ${HOSTILE}`, name: `Eve ${HOSTILE}` } }] }],
+    film_hostile: ['show_film', { journeys: [hostile(purchase_journey)], workflows: [hostile(purchase)], start_time: '2026-03-02T09:00:00Z', title: `T ${HOSTILE}`.slice(0, 90), opening: HOSTILE,
         events: [{ type: 'quote.requested', data: { customer_id: `c-1 ${HOSTILE}`, name: `Eve ${HOSTILE}` } }] }],
     journeys_empty: ['show_journeys', { journeys: [purchase_journey], workflows: [purchase] }],
     journeys_hostile: ['simulate_journey', { journeys: [hostile(purchase_journey)], workflows: [hostile(purchase)], start_time: '2026-03-02T09:00:00Z',
@@ -231,6 +234,34 @@ if (args.includes('--serve-only')) {
                 await page.keyboard.press('Escape'); await settle(page);
                 check(!(await frame.locator('#rpanel.open').count()), 'journeys: Escape closes the panel');
             }
+            await conformance(page); await page.close();
+        }
+        // --- journeys: told as a film
+        {
+            const { page, frame, app } = await open('journeys', { max: 800, width: 760 });
+            await deliver(page, R.film_example); await settle(page);
+            const state = () => app.evaluate(() => { const s = window.AWA_FILM_PLAYER.state(); return s && { at: s.at, playing: s.playing, scene: s.scene, place: location.hash }; });
+            check((await state())?.playing === false && await frame.locator('#film-start').isVisible() && /simulated/i.test(await frame.locator('#film-tag').innerText()), 'film: it waits on its title card, which says the record is simulated');
+            await shot(page, 'film-title');
+            await frame.locator('#film-start').click(); await page.waitForTimeout(1200);
+            const s1 = await state(); check(s1.playing && s1.at > 500, 'film: Play starts it');
+            await app.evaluate(() => window.AWA_FILM_PLAYER.pause());
+            const scenes = R.film_example._meta.awa.film.scenes, wrong = [];
+            for (const [k, s] of scenes.entries()) {
+                await app.evaluate(at => window.AWA_FILM_PLAYER.seek(at + 10), s.at); await page.waitForTimeout(60);
+                const there = await state(), said = await frame.locator('#film-say').textContent();
+                if (there.scene !== k || said !== (s.say || '') || (s.place && !there.place.startsWith(`#${s.place}`))) wrong.push(`${k}: ${there.place} for ${s.place}`);
+            }
+            check(!wrong.length, `film: each of the ${scenes.length} scenes shows its caption and its place in the view ${wrong.join(', ')}`);
+            await app.evaluate(at => window.AWA_FILM_PLAYER.seek(at), scenes.find(s => /^run/.test(s.place || '')).at); await settle(page);
+            await shot(page, 'film-run');
+            await frame.locator('#film-open').click(); await settle(page);
+            check(await state() === null && await frame.locator('#film').count() === 0 && /^#run/.test(await app.evaluate(() => location.hash)), 'film: Open this moment leaves the view where the film was');
+            await deliver(page, R.film_hostile); await settle(page);
+            for (const s of R.film_hostile._meta.awa.film.scenes) { await app.evaluate(at => window.AWA_FILM_PLAYER.seek(at + 10), s.at); await page.waitForTimeout(40); }
+            await no_injection(app, 'film');
+            await deliver(page, R.journeys_example); await settle(page);
+            check(await state() === null, 'film: a new result closes it');
             await conformance(page); await page.close();
         }
         // --- journeys: simulated, from documents, from a portfolio, empty, hostile, light theme, narrow

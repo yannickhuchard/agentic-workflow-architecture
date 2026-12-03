@@ -35,7 +35,7 @@ Then call the command line as `node sdk/typescript/dist/cli/index.js <command>` 
 
 The Python SDK installs from the same clone with `pip install -e sdk/python` (extras: `web` for `awa serve`, `grpc`, `postgres`, `contracts`). The package you import and its command are both named `awa`, like the TypeScript command, so keep the two in separate environments.
 
-The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give assistants eight tools that validate, show and simulate documents: see "Views and the MCP server" below.
+The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give assistants nine tools that validate, show and simulate documents: see "Views and the MCP server" below.
 
 ## Decide what to do
 
@@ -285,7 +285,7 @@ The TypeScript `awa` command; `references/cli.md` lists every option and the dif
 - `tools/visualization/index.html`: a workflow definition in 2D or 3D.
 - Each page opens from the file system with its sample. The journey view and the measures page take a record through "Open a record"; the replay takes a workflow and a journal dropped on it. A page that fetches files by address (`?data=`, `?options=`, `?brand=`) needs them served over HTTP from the same origin; `awa serve` serves the views under `/views`.
 
-The MCP server works entirely in simulation and takes documents inline: `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard`, `make_dossier`. In Claude Code, the plugin installs from a built clone with `/plugin marketplace add ./` and `/plugin install awa@agentic-workflow-architecture`; `docs/guides/connect-ai-assistants.md` gives the steps for Claude Desktop, claude.ai, ChatGPT, Codex, Cursor, Mistral and Gemini CLI. When the server is connected, prefer its tools for validating and showing; when it is not, use the command line.
+The MCP server works entirely in simulation and takes documents inline: `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard`, `show_film` (a journey told as a short film, when someone wants a video, a demo or a story), `make_dossier`. In Claude Code, the plugin installs from a built clone with `/plugin marketplace add ./` and `/plugin install awa@agentic-workflow-architecture`; `docs/guides/connect-ai-assistants.md` gives the steps for Claude Desktop, claude.ai, ChatGPT, Codex, Cursor, Mistral and Gemini CLI. When the server is connected, prefer its tools for validating and showing; when it is not, use the command line.
 
 ## Conformance
 
