@@ -41,7 +41,8 @@ export function set_hosted_address(url, root = REPOSITORY_ROOT) {
         const before = fs.readFileSync(full, 'utf8');
         const value = change(JSON.parse(before));
         const after = `${JSON.stringify(value, null, 2)}\n`;
-        if (after !== before) { fs.writeFileSync(full, after); changed.push(file); }
+        // A Windows checkout may hold CRLF line endings: they are not a change
+        if (after !== before.replaceAll('\r\n', '\n')) { fs.writeFileSync(full, after); changed.push(file); }
     };
 
     edit('plugins/awa-code/.mcp.json', () => ({ mcpServers: { awa: { type: 'http', url } } }));

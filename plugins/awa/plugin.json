@@ -38,8 +38,8 @@
           "Validate this AWA workflow, then show it as a graph with the data that moves.",
           "Simulate a run of this AWA workflow and replay the path it takes."
         ],
-        "brandColor": "#4338CA",
-        "brandColorDark": "#A5B4FC",
+        "brandColor": "#0F7A56",
+        "brandColorDark": "#36D399",
         "composerIcon": "./assets/awa.svg",
         "composerIconDark": "./assets/awa-dark.svg",
         "logo": "./assets/awa.svg",
