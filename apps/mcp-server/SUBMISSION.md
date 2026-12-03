@@ -14,7 +14,7 @@ The model follows the two plugins already published by the same developer (SEDA:
 | Widgets | `src/widgets.js`, built from `tools/visualization/journey.html` and `replay.html` | Done |
 | Plugin manifest | `plugins/awa/plugin.json` | Done: identity, listing, 5 positive and 3 negative review cases, commerce declaration, release notes |
 | MCP configuration | `plugins/awa/mcp.json` | Format done. **The address is a placeholder** |
-| Icons | `plugins/awa/assets/awa.svg`, `awa-dark.svg` | Done: square SVG, 64 by 64 view box. Drawn for this package; replace them if AWA has a mark of its own |
+| Icons | `plugins/awa/assets/awa.svg`, `awa-dark.svg` | Done: square SVG, 64 by 64 view box. The AWA logo: the letters A, W, A as a face |
 | Marketplaces for local installation | `plugins/marketplace.json`, `.agents/plugins/marketplace.json` | Done |
 | Packages for the other assistants | `plugins/awa-code`, `.claude-plugin/`, `.cursor-plugin/`, `.cursor/`, `mcpb/`, `clients/` | Done for local use: see [Client packages](#client-packages) |
 | Privacy notice, terms, support page | `apps/mcp-server/legal/` | Drafted. Passages marked *to confirm* need the publisher |
