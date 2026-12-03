@@ -18,7 +18,7 @@ async function refuses(promise, pattern, message) {
     assert.match(text, /Invalid arguments|Input validation/, message);
     assert.match(text, pattern, message);
 }
-const TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'make_dossier'];
+const TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'make_dossier'];
 
 test('discovery: tools, annotations, security schemes, widget metadata and resources', async t => {
     const client = await connect(t);
@@ -70,12 +70,12 @@ test('a widget domain is declared only when configured, and only as an https ori
     const client = new Client({ name: 't', version: '1' });
     await server.connect(a); await client.connect(b);
     t.after(() => client.close());
-    const meta = (await client.readResource({ uri: 'ui://awa/journeys-v3.html' })).contents[0]._meta;
+    const meta = (await client.readResource({ uri: 'ui://awa/journeys-v4.html' })).contents[0]._meta;
     assert.equal(meta.ui.domain, 'https://widgets.example.org'); assert.equal(meta['openai/widgetDomain'], 'https://widgets.example.org');
     assert.deepEqual(meta.ui.csp, { connectDomains: [], resourceDomains: [] });
     await assert.rejects(createMcpServer({ widget_domain: 'http://widgets.example.org' }), /https origin/);
     await assert.rejects(createMcpServer({ widget_domain: 'https://widgets.example.org/path' }), /https origin/);
-    const plain = (await (await connect(t)).readResource({ uri: 'ui://awa/journeys-v3.html' })).contents[0]._meta;
+    const plain = (await (await connect(t)).readResource({ uri: 'ui://awa/journeys-v4.html' })).contents[0]._meta;
     assert.equal('domain' in plain.ui, false); assert.equal('openai/widgetDomain' in plain, false);
 });
 

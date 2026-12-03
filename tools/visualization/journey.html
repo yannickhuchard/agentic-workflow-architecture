@@ -588,6 +588,7 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
       <button class="tb" id="b-next" aria-label="One step forward"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="tb txt" id="b-pace" aria-label="Change the pace of the telling">1x</button>
       <input id="scrub" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the story">
+      <button class="tb txt" id="b-film" type="button" title="Tell this journey as a film">Film</button>
       <div id="count" class="mono" style="flex:none;width:76px;text-align:right;font-size:13px;color:var(--soft)"></div>
     </div>
   </div>
@@ -611,6 +612,8 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
 <script src="awa-dossier.js"></script>
 <script src="awa-dossier-html.js"></script>
 <script src="journey-story-builder.js"></script>
+<script src="awa-film.js"></script>
+<script src="awa-film-player.js"></script>
 <script src="journey-story.js"></script>
 <script src="dashboard-sample.js"></script>
 <script>
@@ -618,7 +621,9 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
 'use strict';
 let S = window.AWA_STORY;
 const $ = id => document.getElementById(id);
-const fit = () => { const k = Math.min(innerWidth / 1440, innerHeight / 900); $('fit').style.transform = `translate(${(innerWidth - 1440 * k) / 2}px, ${(innerHeight - 900 * k) / 2}px) scale(${k})`; };
+let frame = null;                                              // the rectangle the view is drawn in, when a page around it gives one: () => ({ x, y, w, h })
+const fit = () => { const f = frame ? frame() : { x: 0, y: 0, w: innerWidth, h: innerHeight }, k = Math.min(f.w / 1440, f.h / 900); $('fit').style.transform = `translate(${f.x + (f.w - 1440 * k) / 2}px, ${f.y + (f.h - 900 * k) / 2}px) scale(${k})`; };
+window.AWA_set_frame = given => { frame = given || null; fit(); }; // for the film, which draws around the view
 addEventListener('resize', fit); fit();
 
 const DAY = 86400000, r = Math.round;
@@ -1426,6 +1431,14 @@ function show(data, source, keep, trusted, extra) {
     render();
 }
 window.AWA_show = show; // for embedding: a host hands the view a record or a story
+/** The film of what the view shows: of the customer being read, or of the one with the most to show */
+function openFilm() {
+    if (!S || !window.AWA_FILM || !window.AWA_FILM_PLAYER) return;
+    const here = !st.recs && st.level !== 'atlas', one = here && st.level !== 'journey', said = OPTIONS.dossier && OPTIONS.dossier.subject;
+    const film = window.AWA_FILM.storyboard(S, { journey: here ? J().id : undefined, customer: one ? I().id : undefined, record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: /simulat|sample|example/i.test($('source').textContent) });
+    window.AWA_FILM_PLAYER.open(film, { play: true });
+}
+$('b-film').onclick = openFilm;
 async function fetch_record(url) {
     const response = await fetch(url, { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);
@@ -1444,8 +1457,8 @@ addEventListener('drop', async e => {
 });
 
 // A link carries the place: #level/journey/instance/run/position
-const place = () => {
-    const all = location.hash.slice(1).split('/'), g = all.indexOf('glossary'), parts = g >= 0 ? all.slice(0, g) : all;
+const place = (hash = location.hash) => {
+    const all = hash.replace(/^#/, '').split('/'), g = all.indexOf('glossary'), parts = g >= 0 ? all.slice(0, g) : all;
     if (g >= 0) openGlossary(decodeURIComponent(all[g + 1] || ''), { quiet: true }); else if (gloss.open) closeGlossary(true);
     if (parts[0] === 'recommendations') { st.recs = true; RS.open = parts[1] ? decodeURIComponent(parts[1]) : null; RS.cf = false; RS.after = false; return; }
     if (!S || !LEVELS.includes(parts[0])) return;
@@ -1453,14 +1466,16 @@ const place = () => {
     const [level, j, i, rr, p] = [parts[0], ...parts.slice(1).map(Number)];
     if (S.journeys[j] && S.journeys[j].instances[i || 0]) Object.assign(st, { level, j, i: i || 0, r: rr || 0, [KEY[level]]: p || 0 });
 };
-// A link followed while the page is open moves to the place it names, as a reader's click would
-addEventListener('hashchange', () => {
-    if (!S || !rendered || location.hash === written) return;
+/** Moves to the place a link names, as a reader's click would */
+function follow(hash) {
+    if (!S || !rendered) return;
     const before = st.level;
-    place(); st.playing = false;
+    place(hash); st.playing = false;
     if (st.level === 'run' && !I().runs.length) st.level = 'story';
     render(LEVELS.indexOf(st.level) === LEVELS.indexOf(before) ? 0 : undefined);
-});
+}
+window.AWA_go = follow; // for the film
+addEventListener('hashchange', () => { if (location.hash !== written) follow(location.hash); });
 // ?data=<url> shows that record. ?live=<server> follows a host: its journeys as they progress (every ?poll=<ms>, 3000 by default).
 // ?options=<url> gives the builder's options: hand layouts, bands, how a subject is named.
 const query = new URLSearchParams(location.search);

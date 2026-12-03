@@ -13,6 +13,7 @@
     "simulate_journey",
     "load_claims_example",
     "show_dashboard",
+    "show_film",
     "make_dossier"
   ],
   "clients": {

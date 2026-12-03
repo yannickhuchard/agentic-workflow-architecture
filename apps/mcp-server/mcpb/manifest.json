@@ -35,6 +35,7 @@
     { "name": "simulate_journey", "description": "Play business events through customer journeys in simulation" },
     { "name": "load_claims_example", "description": "Open the bundled fictional claims example and hand out its documents" },
     { "name": "show_dashboard", "description": "The measures of journeys and workflows: who is stuck, who is to act, outcomes, rework, waiting, cost" },
+    { "name": "show_film", "description": "Tell a customer journey as a short film, played in the journey view from its record" },
     { "name": "make_dossier", "description": "The dossier of a journey as one HTML document: customers' stories in their own voice, analysis, recommendations" }
   ],
   "keywords": ["awa", "workflow", "customer-journey", "simulation", "process", "mcp"],
