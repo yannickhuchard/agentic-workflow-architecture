@@ -90,10 +90,10 @@ async function chartImages(browser, html) {
         out[key] = { png: await el.screenshot({ animations: 'disabled' }), width: Math.round(box.width), height: Math.round(box.height), alt: alt.trim() };
     };
     await shoot('cover', 'svg.cover-lines');
-    const figs = await page.locator('figure.chart').evaluateAll(fs => fs.map(f => f.querySelector('h3').textContent));
-    const pick = (key, test) => { const i = figs.findIndex(test); return i < 0 ? null : shoot(key, `figure.chart >> nth=${i}`, '[role="img"]'); };
-    await pick('who', t => t === 'Who does what');
-    await pick('funnel', t => /^A ·/.test(t)); await pick('time', t => /^B ·/.test(t)); await pick('mood', t => /^C ·/.test(t)); await pick('people', t => /^D ·/.test(t)); await pick('tokens', t => /^E ·/.test(t));
+    // each chart by its key (data-chart), whatever the language of its title
+    const figs = await page.locator('figure.chart').evaluateAll(fs => fs.map(f => f.dataset.chart || ''));
+    const pick = key => { const i = figs.indexOf(key); return i < 0 ? null : shoot(key, `figure.chart >> nth=${i}`, '[role="img"]'); };
+    for (const key of ['who', 'funnel', 'time', 'mood', 'people', 'tokens']) await pick(key);
     await shoot('recs', 'svg.mini-map');
     await page.close();
     return out;
