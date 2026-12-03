@@ -3,7 +3,10 @@ name: Deploy the MCP server
 # Builds the AWA MCP server image, runs it on Cloud Run and serves it at
 # https://agentic-workflow-architecture.web.app/mcp through Firebase Hosting.
 # Google Cloud is reached through Workload Identity Federation: no key is stored.
-# deploy/README.md describes the one-time setup and the two repository variables.
+# deploy/README.md describes the one-time setup and the two settings it needs,
+# GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT, stored as repository
+# variables or as repository secrets. Without them the workflow deploys nothing,
+# succeeds, and says in its summary what to set.
 
 on:
   workflow_dispatch:
@@ -36,23 +39,46 @@ env:
   PUBLIC_URL: https://agentic-workflow-architecture.web.app/mcp
   # Cloud Run sends an instance no more requests at once than the server accepts (AWA_MCP_MAX_CONCURRENT)
   MAX_CONCURRENT: 8
+  # Firebase Hosting and Cloud Run's front end each append to X-Forwarded-For: the client is the entry Hosting wrote.
+  # The rate limits are the server's defaults (apps/mcp-server/README.md); set AWA_MCP_RATE_* on the service to change them.
+  TRUSTED_PROXIES: 2
 
 jobs:
+  settings:
+    name: Read the deployment settings
+    # A job-level `if` cannot read secrets, so this job says whether both settings exist, as variables or secrets.
+    # It passes on only "true" or "false": an output that holds a secret's value is not passed between jobs.
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.read.outputs.ready }}
+    steps:
+      - id: read
+        env:
+          PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER || secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT || secrets.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$PROVIDER" ] && [ -n "$SERVICE_ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Not deployed: set GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT as repository variables or secrets (Settings, Secrets and variables, Actions); deploy/README.md gives the values." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   deploy:
     name: Build, run on Cloud Run, serve through Firebase Hosting
-    # Skipped until the one-time setup has given the repository its two variables
-    if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.GCP_SERVICE_ACCOUNT != ''
+    needs: settings
+    if: needs.settings.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Sign in to Google Cloud
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER || secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT || secrets.GCP_SERVICE_ACCOUNT }}
 
-      - uses: google-github-actions/setup-gcloud@v2
+      - uses: google-github-actions/setup-gcloud@v3
 
       - name: Build and push the image
         run: |
@@ -63,13 +89,19 @@ jobs:
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
 
       - name: Run it on Cloud Run
+        env:
+          # Optional: the SHA-256 hashes of the API keys, as a variable or a secret. Unset, the service keeps the ones it has.
+          API_KEYS: ${{ vars.AWA_MCP_API_KEYS || secrets.AWA_MCP_API_KEYS }}
         run: |
           NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
           HOSTS="$SERVICE-$NUMBER.$REGION.run.app"
+          # --update-env-vars keeps what was set on the service by hand (AWA_MCP_RATE_*, AWA_MCP_API_KEYS)
+          SETTINGS="AWA_MCP_PUBLIC_URL=$PUBLIC_URL@AWA_MCP_ALLOWED_HOSTS=$HOSTS@AWA_MCP_MAX_CONCURRENT=$MAX_CONCURRENT@AWA_MCP_RATE_TRUSTED_PROXIES=$TRUSTED_PROXIES"
+          if [ -n "$API_KEYS" ]; then SETTINGS="$SETTINGS@AWA_MCP_API_KEYS=$API_KEYS"; fi
           gcloud run deploy "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --image "$IMAGE" \
             --allow-unauthenticated --port 8080 --cpu 1 --memory 1Gi --timeout 60 \
             --concurrency "$MAX_CONCURRENT" --min-instances 0 --max-instances 10 \
-            --set-env-vars "^@^AWA_MCP_PUBLIC_URL=$PUBLIC_URL@AWA_MCP_ALLOWED_HOSTS=$HOSTS@AWA_MCP_MAX_CONCURRENT=$MAX_CONCURRENT" --quiet
+            --update-env-vars "^@^$SETTINGS" --quiet
           # The service also answers on its older address form: accept every address Cloud Run gives it
           URLS=$(gcloud run services describe "$SERVICE" --project "$PROJECT_ID" --region "$REGION" \
             --format='value(status.url,metadata.annotations["run.googleapis.com/urls"])')
