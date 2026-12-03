@@ -164,7 +164,7 @@ This is how the dashboard (`tools/visualization/dashboard.html`) was added:
 
 4. Add the tool to `TOOLS` in `tests/tools.test.js` and to `EXPECTED_TOOLS` and `CALLS` in `scripts/verify-widgets.mjs`, with a block that delivers the result and checks what is drawn. `tests/widgets.test.js` already checks every entry of `WIDGETS`.
 
-Change the version in the `uri` when the HTML changes in a way a host must not serve from its cache.
+Change the version in the `uri` when the HTML changes in a way a host must not serve from its cache. The earlier addresses keep answering, with today's view.
 
 ## Tests and verification
 

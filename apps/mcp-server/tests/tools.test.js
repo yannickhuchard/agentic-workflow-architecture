@@ -61,6 +61,15 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
     assert.match(client.getInstructions(), /simulat/i);
 });
 
+test('a view stays readable at the addresses it had before', async t => {
+    const client = await connect(t);
+    const at = async uri => (await client.readResource({ uri })).contents[0];
+    const now = await at('ui://awa/journeys-v4.html'), before = await at('ui://awa/journeys-v3.html');
+    assert.equal(before.uri, 'ui://awa/journeys-v3.html');
+    assert.equal(before.text, now.text); assert.equal(before.mimeType, now.mimeType); assert.deepEqual(before._meta, now._meta);
+    await assert.rejects(at('ui://awa/other-v1.html'), /not found/);
+});
+
 test('a widget domain is declared only when configured, and only as an https origin', async t => {
     const { createMcpServer } = await import('../src/server.js');
     const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
