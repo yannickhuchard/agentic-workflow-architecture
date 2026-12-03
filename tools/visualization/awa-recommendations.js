@@ -27,6 +27,9 @@
 'use strict';
 
 const DAY = 86400000, H = 3600000;
+/** The words of the result, in the language compute() was asked for (awa-i18n.js) */
+let T = null;
+const i18n = () => root.AWA_I18N || (typeof require === 'function' ? require('./awa-i18n.js') : null);
 const RULES = [
     { id: 'R1', name: 'A stage outlasts its time', kind: 'speed', reads: 'stage.breach_rate', threshold: '> 10%, at least 5 entries' },
     { id: 'R2', name: 'The outcome contract hands over', kind: 'quality', reads: 'contract.escalated per run, by activity', threshold: '≥ 10% of runs' },
@@ -58,16 +61,14 @@ const iso = s => Date.parse(s);
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const pct1 = (a, b) => b ? r1(a / b * 100) : 0;
-const fmtPct = (a, b) => { const p = pct1(a, b); return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
-const rpct = (a, b) => (b ? Math.round(a / b * 100) : 0) + '%';
-const num = n => Number(n).toLocaleString('en-US');
+const fmtPct = (a, b) => { const p = pct1(a, b); return T.percent(Number.isInteger(p) ? p : Number(p.toFixed(1))); };
+const rpct = (a, b) => T.percent(b ? Math.round(a / b * 100) : 0);
+const num = n => T.number(Number(n));
 const days = ms => r1(ms / DAY);
 const median = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[Math.max(0, Math.ceil(s.length / 2) - 1)] : null; };
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 const first = name => String(name || '').split(' ')[0];
-const listNames = names => { const n = [...names]; return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
-const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const listNames = names => T.list(names);
 /** An ISO 8601 duration (P14D, PT2H, P1DT6H) in milliseconds, or null */
 function duration(p) {
     const m = /^P(?:(\d+(?:\.\d+)?)W)?(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(String(p || ''));
@@ -104,10 +105,12 @@ function thresholdsOf(options) {
     return out;
 }
 const thresholdText = (id, t) => ({
-    R1: `> ${pct(t.R1.share, 1)}%, ≥ ${t.R1.min_entries} entries`, R2: `≥ ${pct(t.R2.share, 1)}% of runs`, R3: `≥ ${t.R3.count}`, R4: `≥ ${t.R4.count}`,
-    R5: `≥ ${pct(t.R5.share, 1)}%`, R6: `≤ ${String(t.R6.change).replace('-', '−')}`, R7: `> ${pct(t.R7.share, 1)}%`, R8: `≥ ${pct(t.R8.share, 1)}%`,
-    R9: `< ${pct(t.R9.yield, 1)}%`, R10: `≥ ${r1(t.R10.days)} days`, R11: `≥ ${t.R11.count}`, R12: `≥ ${pct(t.R12.share, 1)}%`,
+    R1: T('rec.threshold.R1', { pct: T.percent(pct(t.R1.share, 1)), n: t.R1.min_entries }), R2: T('rec.threshold.R2', { pct: T.percent(pct(t.R2.share, 1)) }), R3: `≥ ${t.R3.count}`, R4: `≥ ${t.R4.count}`,
+    R5: `≥ ${T.percent(pct(t.R5.share, 1))}`, R6: `≤ ${T.plain(t.R6.change).replace('-', '−')}`, R7: `> ${T.percent(pct(t.R7.share, 1))}`, R8: `≥ ${T.percent(pct(t.R8.share, 1))}`,
+    R9: `< ${T.percent(pct(t.R9.yield, 1))}`, R10: T('rec.threshold.R10', { n: r1(t.R10.days) }), R11: `≥ ${t.R11.count}`, R12: `≥ ${T.percent(pct(t.R12.share, 1))}`,
 }[id]);
+/** A rule as the result shows it: its name in the language asked for */
+const ruleOf = id => ({ ...RULE[id], name: T(`rec.rule.${id}`) });
 
 // ---------------------------------------------------------------- conditions: data, never code
 const OPS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'exists'];
@@ -200,10 +203,10 @@ function readJourney(record, jk, M, options) {
 
 // ---------------------------------------------------------------- the twelve rules
 /** Each rule returns findings: { rule, subject, stage?, activity?, workflow?, count, of, share?, text, customers: [index], refs: [{ c, run, seq }] } */
-function findings(X, M, T, options) {
+function findings(X, M, TH, options) {
     const { stages, customers, node, runsOf, workflowIds, mj } = X;
     const N = customers.length, out = [];
-    const F = f => { out.push({ name: RULE[f.rule].name, kind: RULE[f.rule].kind, threshold: thresholdText(f.rule, T), ...f }); };
+    const F = f => { out.push({ name: T(`rec.rule.${f.rule}`), kind: RULE[f.rule].kind, threshold: thresholdText(f.rule, TH), ...f }); };
     const stageM = id => ((mj.stages || []).find(s => s.id === id || s.name === (X.stageById[id] || {}).name) || { measures: {} }).measures;
     const wfM = new Map((M.workflows || []).map(w => [w.name, w]));
     const refOf = (c, r, e) => ({ customer: c.index, run: r ? r.index : null, seq: e ? e.seq : null, journey_seq: null });
@@ -211,10 +214,10 @@ function findings(X, M, T, options) {
     // R1 a stage outlasts its time
     for (const s of stages) {
         const m = stageM(s.id)['stage.breach_rate'];
-        if (!m || m.value === null || m.value === undefined || !(m.n >= T.R1.min_entries) || !(m.value > T.R1.share)) continue;
+        if (!m || m.value === null || m.value === undefined || !(m.n >= TH.R1.min_entries) || !(m.value > TH.R1.share)) continue;
         const who = customers.filter(c => c.hist.some(h => h.stage === s.id && s.max_ms && h.ms > s.max_ms) || (c.stalled && c.stage === s.id));
         const count = Math.round(m.value * m.n);
-        F({ rule: 'R1', subject: s.name, stage: s.id, count, of: m.n, share: m.value, text: `${s.name}: ${count} of ${m.n} outlasted the stage's time (${rpct(count, m.n)})`,
+        F({ rule: 'R1', subject: s.name, stage: s.id, count, of: m.n, share: m.value, text: T('rec.f.R1', { stage: s.name, count, of: m.n, pct: rpct(count, m.n) }),
             customers: who.map(c => c.index), refs: who.map(c => ({ customer: c.index, run: null, seq: null })) });
     }
     // R2 the outcome contract hands over to a person
@@ -222,9 +225,9 @@ function findings(X, M, T, options) {
         const runs = runsOf(wid), w = X.wfById.get(wid);
         for (const a of (w && w.activities) || []) {
             const esc = runs.map(({ c, r }) => ({ c, r, e: r.events.find(e => e.type === 'contract.escalated' && e.node_id === a.id) })).filter(x => x.e);
-            if (!esc.length || esc.length / runs.length < T.R2.share) continue;
+            if (!esc.length || esc.length / runs.length < TH.R2.share) continue;
             F({ rule: 'R2', subject: a.name, activity: a.id, workflow: w.name, stage: null, count: esc.length, of: runs.length, share: esc.length / runs.length,
-                text: `${a.name}: ${esc.length} of ${runs.length} runs handed to a person by the outcome contract (${rpct(esc.length, runs.length)})`,
+                text: T('rec.f.R2', { activity: a.name, count: esc.length, of: runs.length, pct: rpct(esc.length, runs.length) }),
                 customers: esc.map(x => x.c.index), refs: esc.map(x => refOf(x.c, x.r, x.e)) });
         }
     }
@@ -234,22 +237,22 @@ function findings(X, M, T, options) {
         for (const e of r.events) if (e.type === 'guardrail.triggered' && (e.data || {}).action === 'block') {
             const k = `${e.data.name}|${e.node_id || ''}|${e.data.tool || ''}`; if (!by.has(k)) by.set(k, []); by.get(k).push(e);
         }
-        for (const list of by.values()) if (list.length >= T.R3.count) {
+        for (const list of by.values()) if (list.length >= TH.R3.count) {
             const g = list[0].data, at_ = (node.get(list[0].node_id) || {}).name;
             F({ rule: 'R3', subject: g.name, activity: list[0].node_id, stage: null, count: list.length, of: null,
-                text: `“${g.name}” blocked ${list.length} times in one run${at_ ? ' at ' + at_ : ''}${g.tool ? ', on the same tool, ' + g.tool : ''} (${c.first})`,
+                text: T('rec.f.R3', { guardrail: g.name, n: list.length, at: at_ ? T('rec.f.R3.at', { activity: at_ }) : '', tool: g.tool ? T('rec.f.R3.tool', { tool: g.tool }) : '', first: c.first }),
                 customers: [c.index], refs: list.map(e => refOf(c, r, e)) });
         }
     }
     // R4 the policy refuses a person at a task
     const refusals = customers.flatMap(c => c.runs.flatMap(r => r.events.filter(e => e.type === 'authorization.decided' && (e.data || {}).decision === 'deny' && e.node_id).map(e => ({ c, r, e }))));
-    if (refusals.length >= T.R4.count) {
+    if (refusals.length >= TH.R4.count) {
         const byAct = new Map();
         for (const x of refusals) { const k = x.e.node_id; if (!byAct.has(k)) byAct.set(k, []); byAct.get(k).push(x); }
         for (const [aid, list] of byAct) {
-            const who = list.map(x => `${x.e.data.principal ? x.e.data.principal.id : 'someone'} (${String(x.e.data.reason || 'refused').replace(/_/g, ' ')})`);
+            const who = list.map(x => `${x.e.data.principal ? x.e.data.principal.id : T('rec.someone')} (${x.e.data.reason ? String(x.e.data.reason).replace(/_/g, ' ') : T('rec.refused')})`);
             F({ rule: 'R4', subject: (node.get(aid) || {}).name || aid, activity: aid, stage: null, count: list.length, of: null,
-                text: `${(node.get(aid) || {}).name || aid}: ${list.length === 1 ? 'refused ' : list.length + ' refusals: '}${who.join(', ')}`,
+                text: T('rec.f.R4', { activity: (node.get(aid) || {}).name || aid, n: list.length, who: who.join(', ') }),
                 customers: [...new Set(list.map(x => x.c.index))], refs: list.map(x => refOf(x.c, x.r, x.e)),
                 people: list.map(x => ({ customer: x.c.index, who: x.e.data.principal ? x.e.data.principal.id : null, reason: x.e.data.reason || null, rule: x.e.data.rule || null })) });
         }
@@ -257,18 +260,18 @@ function findings(X, M, T, options) {
     // R5 customers need a reminder
     const remindIds = new Set(((options.recommendations || {}).reminders) || (X.D.touchpoints || []).filter(t => /remind/i.test(t.id + ' ' + t.name)).map(t => t.id));
     const reminded = customers.filter(c => c.tps.some(t => remindIds.has(t.id)));
-    if (reminded.length && reminded.length / N >= T.R5.share) {
+    if (reminded.length && reminded.length / N >= TH.R5.share) {
         const tp = reminded.map(c => ({ c, t: c.tps.find(t => remindIds.has(t.id)) }));
         F({ rule: 'R5', subject: tp[0].t.name, stage: tp[0].t.stage, count: reminded.length, of: N, share: reminded.length / N,
-            text: `${reminded.length} of ${N} journeys needed a reminder (${fmtPct(reminded.length, N)})`,
+            text: T('rec.f.R5', { count: reminded.length, of: N, pct: fmtPct(reminded.length, N) }),
             customers: reminded.map(c => c.index), refs: tp.map(x => ({ customer: x.c.index, run: null, seq: null, journey_seq: x.t.seq })) });
     }
     // R6 mood falls at a stage
     for (const s of stages) {
-        const dips = customers.flatMap(c => c.moods.filter(m => m.stage === s.id && m.change <= T.R6.change).map(m => ({ c, m })));
+        const dips = customers.flatMap(c => c.moods.filter(m => m.stage === s.id && m.change <= TH.R6.change).map(m => ({ c, m })));
         if (!dips.length) continue;
         F({ rule: 'R6', subject: s.name, stage: s.id, count: dips.length, of: null,
-            text: `${s.name}: ${plural(dips.length, 'fall')} of mood: ${dips.map(d => `${d.c.first} ${String(d.m.change).replace('-', '−')} (${d.m.reason})`).join('; ')}`,
+            text: T('rec.f.R6', { stage: s.name, n: dips.length, dips: dips.map(d => `${d.c.first} ${T.plain(d.m.change).replace('-', '−')} (${d.m.reason})`).join('; ') }),
             customers: [...new Set(dips.map(d => d.c.index))], refs: dips.map(d => ({ customer: d.c.index, run: null, seq: null, journey_seq: d.m.seq })),
             dips: dips.map(d => ({ customer: d.c.index, change: d.m.change, reason: d.m.reason, basis: d.m.basis })) });
     }
@@ -283,31 +286,31 @@ function findings(X, M, T, options) {
         for (const a of m.activities || []) { const v = (a.measures['activity.tokens'] || {}).value; if (v) acts.push({ name: a.name, workflow: w.name, tokens: v, n: a.measures['activity.tokens'].n }); }
     }
     acts.sort((a, b) => b.tokens - a.tokens || (a.name < b.name ? -1 : 1));
-    if (acts.length && tokens && acts[0].tokens / tokens > T.R7.share) {
+    if (acts.length && tokens && acts[0].tokens / tokens > TH.R7.share) {
         const a = acts[0], act = [...node.values()].find(n => n.kind === 'activity' && n.name === a.name);
         F({ rule: 'R7', subject: a.name, activity: act ? act.a.id : null, workflow: a.workflow, stage: null, count: a.tokens, of: tokens, share: a.tokens / tokens,
-            text: `${a.name}: ${num(a.tokens)} of ${num(tokens)} tokens (${fmtPct(a.tokens, tokens)})`,
+            text: T('rec.f.R7', { activity: a.name, count: num(a.tokens), of: num(tokens), pct: fmtPct(a.tokens, tokens) }),
             customers: customers.filter(c => c.runs.some(r => r.events.some(e => e.node_id === (act && act.a.id) && e.type === 'activity.completed'))).map(c => c.index), refs: [] });
     }
     // R8 customers leave at a stage
     for (const s of stages) {
         const v = (stageM(s.id)['stage.abandoned'] || {}).value;
-        if (!v || v / N < T.R8.share) continue;
+        if (!v || v / N < TH.R8.share) continue;
         const who = customers.filter(c => c.status === 'abandoned' && c.stage === s.id);
-        F({ rule: 'R8', subject: s.name, stage: s.id, count: v, of: N, share: v / N, text: `${s.name}: ${v} of ${N} left here (${fmtPct(v, N)})`,
+        F({ rule: 'R8', subject: s.name, stage: s.id, count: v, of: N, share: v / N, text: T('rec.f.R8', { stage: s.name, count: v, of: N, pct: fmtPct(v, N) }),
             customers: who.map(c => c.index), refs: who.map(c => ({ customer: c.index, run: null, seq: null })) });
     }
     // R9 right first time is low
     for (const wid of workflowIds) {
         const w = X.wfById.get(wid), m = w && wfM.get(w.name), v = m && m.measures['workflow.first_pass_yield'];
-        if (!v || v.value === null || v.value === undefined || !(v.value < T.R9.yield)) continue;
+        if (!v || v.value === null || v.value === undefined || !(v.value < TH.R9.yield)) continue;
         const bad = runsOf(wid).filter(({ r }) => r.status !== 'completed' || r.events.some(e => e.type === 'activity.failed' || e.type === 'activity.compensated'));
         const ok = Math.round(v.value * v.n);
-        F({ rule: 'R9', subject: w.name, workflow: w.name, stage: null, count: ok, of: v.n, share: v.value, text: `${w.name}: right first time ${ok} of ${v.n} runs (${rpct(ok, v.n)})`,
+        F({ rule: 'R9', subject: w.name, workflow: w.name, stage: null, count: ok, of: v.n, share: v.value, text: T('rec.f.R9', { workflow: w.name, count: ok, of: v.n, pct: rpct(ok, v.n) }),
             customers: [...new Set(bad.map(x => x.c.index))], refs: bad.map(({ c, r }) => ({ customer: c.index, run: r.index, seq: null })) });
     }
     // R10 the customer hears nothing, grouped by the stage the silence falls in
-    const silent = customers.filter(c => c.silence.ms >= T.R10.days * DAY && c.silence.stage);
+    const silent = customers.filter(c => c.silence.ms >= TH.R10.days * DAY && c.silence.stage);
     for (const s of stages) {
         const here = silent.filter(c => c.silence.stage === s.id);
         if (!here.length) continue;
@@ -315,7 +318,7 @@ function findings(X, M, T, options) {
         const longest = here.reduce((a, c) => (c.silence.ms > a.silence.ms ? c : a), here[0]);
         F({ rule: 'R10', subject: s.name, stage: s.id, count: here.length, of: reached, share: here.length / reached,
             median_days: days(median(here.map(c => c.silence.ms))), longest_days: days(longest.silence.ms), longest: longest.index,
-            text: `${s.name}: ${here.length} of ${reached} who reached it heard nothing for ${r1(T.R10.days)} days or more (median ${Math.round(days(median(here.map(c => c.silence.ms))))} days, longest ${Math.round(days(longest.silence.ms))}, ${longest.first})`,
+            text: T('rec.f.R10', { stage: s.name, count: here.length, of: reached, days: r1(TH.R10.days), median: Math.round(days(median(here.map(c => c.silence.ms)))), longest: Math.round(days(longest.silence.ms)), first: longest.first }),
             customers: here.map(c => c.index), refs: here.map(c => ({ customer: c.index, run: null, seq: null, journey_seq: c.silence.after_seq })),
             silences: here.map(c => ({ customer: c.index, days: days(c.silence.ms), after: c.silence.after, before: c.silence.before, journey_seq: c.silence.after_seq })) });
     }
@@ -323,24 +326,24 @@ function findings(X, M, T, options) {
     const outs = customers.flatMap(c => c.runs.flatMap(r => r.events.filter(e => e.type === 'event.timed_out').map(e => ({ c, r, e }))));
     const byWait = new Map();
     for (const x of outs) { const k = `${x.e.data.name}|${x.c.index}`; if (!byWait.has(k)) byWait.set(k, []); byWait.get(k).push(x); }
-    if (outs.length >= T.R11.count) for (const list of byWait.values()) {
+    if (outs.length >= TH.R11.count) for (const list of byWait.values()) {
         const x = list[0], ev = node.get(x.e.node_id), def = ev && ev.e && ev.e.event_definition || {};
         F({ rule: 'R11', subject: x.e.data.name, event: x.e.node_id, stage: x.c.stageAt(iso(x.e.time)), count: list.length, of: null,
-            text: `“${x.e.data.name}” did not arrive in time${list.length > 1 ? `, ${WORDS[list.length] || list.length} times` : ''} (${x.c.first})`, wait_ms: duration(def.timeout), timeout_edge: def.timeout_edge_id || null,
+            text: T('rec.f.R11', { event: x.e.data.name, n: list.length, times: list.length > 1 && list.length <= 12 ? T.word(list.length) : list.length, first: x.c.first }), wait_ms: duration(def.timeout), timeout_edge: def.timeout_edge_id || null,
             customers: [x.c.index], refs: list.map(y => refOf(y.c, y.r, y.e)) });
     }
     // R12 a service level slips
     for (const wid of workflowIds) {
         const runs = runsOf(wid), slip = runs.filter(({ r }) => r.events.some(e => e.type === 'sla.warning' || e.type === 'sla.breached'));
-        if (!slip.length || slip.length / runs.length < T.R12.share) continue;
+        if (!slip.length || slip.length / runs.length < TH.R12.share) continue;
         const w = X.wfById.get(wid), by = new Map();
         for (const { c, r } of slip) for (const e of r.events) if (e.type === 'sla.warning' || e.type === 'sla.breached') {
             const k = e.data.name; if (!by.has(k)) by.set(k, { name: k, warnings: 0, breaches: 0, runs: new Set() });
             const b = by.get(k); b[e.type === 'sla.warning' ? 'warnings' : 'breaches']++; b.runs.add(r.run_id);
         }
-        const parts = [...by.values()].map(b => `“${b.name}”: ${b.runs.size} of ${runs.length} runs${b.breaches ? `, ${plural(b.breaches, 'breach', 'breaches')}` : ''}${b.warnings ? `, ${plural(b.warnings, 'warning')}` : ''}`);
+        const parts = [...by.values()].map(b => T('rec.f.R12.level', { level: b.name, count: b.runs.size, of: runs.length, breaches: b.breaches, warnings: b.warnings }));
         F({ rule: 'R12', subject: w.name, workflow: w.name, stage: null, count: slip.length, of: runs.length, share: slip.length / runs.length,
-            text: `${w.name}: ${slip.length} of ${runs.length} runs slipped (${rpct(slip.length, runs.length)}). ${parts.join('; ')}`,
+            text: T('rec.f.R12', { workflow: w.name, count: slip.length, of: runs.length, pct: rpct(slip.length, runs.length), levels: parts.join('; ') }),
             customers: [...new Set(slip.map(x => x.c.index))], refs: slip.map(({ c, r }) => ({ customer: c.index, run: r.index, seq: (r.events.find(e => e.type === 'sla.warning' || e.type === 'sla.breached') || {}).seq })),
             levels: [...by.values()].map(b => ({ name: b.name, runs: b.runs.size, warnings: b.warnings, breaches: b.breaches })) });
     }
@@ -360,7 +363,7 @@ const SUPPORT = {
     cost: {},
 };
 
-function actions(X, M, T, found, options) {
+function actions(X, M, TH, found, options) {
     const { stages, customers, node, stageById } = X;
     const N = customers.length, fs = found.list, recs = [];
     const ownerOf = stageId => (stageById[stageId] || {}).owner || null;
@@ -393,14 +396,15 @@ function actions(X, M, T, found, options) {
 
     // R10 → tell customers where things stand
     for (const f of fs.filter(f => f.rule === 'R10')) {
-        const who = f.customers, s = stageById[f.stage], d = Math.round(T.R10.days);
+        const who = f.customers, s = stageById[f.stage], d = Math.round(TH.R10.days);
         const sup = support('silence', f, who), dips = sup.filter(x => x.rule === 'R6');
         add({ type: 'silence', id: `silence-${slug(f.stage)}`, kind: 'experience', stage: f.stage, effort: 2, severity: SEVERITY.late, findings: [f, ...sup], customers: who,
-            title: `Tell customers where their ${s.name.toLowerCase()} stands`,
-            finding: `${f.count === f.of ? `Every customer who reached ${s.name}` : `${f.count} of ${f.of} customers who reached ${s.name}`} heard nothing for ${d} days or more, a median of ${Math.round(f.median_days)} days; ${customers[f.longest].first} waited longest, ${Math.round(f.longest_days)} days.${dips.length ? ` Mood fell in ${s.name} ${plural(dips.reduce((a, x) => a + x.count, 0), 'time')} for ${listNames([...new Set(dips.flatMap(x => x.customers.filter(i => who.includes(i))))].map(i => customers[i].first))}.` : ''}`,
-            action: `Add a touchpoint “${s.name} update”: a short message on day ${d} of ${s.name}, and at once when something it waits for is late.`,
-            effect: { method: 'estimate', text: `No customer would go ${d} days without a word in ${s.name} (${f.count} of ${f.of} now). The change adds a touchpoint the recorded runs never had, so a replay cannot show it (REPLAY_UNRECORDED). Measured after the change by the longest silence and the mood at the end of ${s.name}.`,
-                before: { [`Silent ${d} days or more in ${s.name}`]: `${f.count} of ${f.of}` }, after: { [`Silent ${d} days or more in ${s.name}`]: `0 of ${f.of}` } } });
+            title: T('rec.silence.title', { stage: s.name, stage_lower: s.name.toLowerCase() }),
+            finding: T('rec.silence.finding', { all: f.count === f.of ? 'yes' : 'no', count: f.count, of: f.of, stage: s.name, d, median: Math.round(f.median_days), first: customers[f.longest].first, longest: Math.round(f.longest_days) })
+                + (dips.length ? T('rec.silence.finding.mood', { stage: s.name, n: dips.reduce((a, x) => a + x.count, 0), names: listNames([...new Set(dips.flatMap(x => x.customers.filter(i => who.includes(i))))].map(i => customers[i].first)) }) : ''),
+            action: T('rec.silence.action', { stage: s.name, d }),
+            effect: { method: 'estimate', text: T('rec.silence.effect', { d, stage: s.name, count: f.count, of: f.of }),
+                before: { [T('rec.silence.measure', { d, stage: s.name })]: T('rec.of', { count: f.count, of: f.of }) }, after: { [T('rec.silence.measure', { d, stage: s.name })]: T('rec.of', { count: 0, of: f.of }) } } });
     }
     // R2 → hand the work to a person at the first failure
     const esc = fs.filter(f => f.rule === 'R2');
@@ -416,12 +420,13 @@ function actions(X, M, T, found, options) {
         const { stage, owner } = stagesOf(esc);
         const names = esc.map(f => f.subject);
         add({ type: 'handover', id: 'handover-first-failure', kind: 'quality', stage, owner, effort: 1, severity: late ? SEVERITY.late : SEVERITY.friction, findings: [...esc, ...sup], customers: who, activities: acts,
-            title: `Hand ${names.length === 1 ? `“${names[0]}”` : 'the check'} to a person at the first failure`,
-            finding: `${esc.map(f => `At ${f.subject} the outcome contract handed ${f.count === 1 ? 'one run' : f.count + ' runs'} to a person (${listNames(f.customers.map(i => customers[i].first))})`).join('; ')}, each after ${attempts / Math.max(1, failed.length) === 2 ? 'a second attempt that failed as the first had' : 'repeated attempts'}.${late ? ' A service level of the step was breached while it waited.' : ''}`,
-            action: `Set the outcome contract budget of ${listNames(names)} to one attempt (budgets.max_attempts: 1) when a document cannot be read or a guardrail blocked it, so the person gets it at once.`,
-            effect: { method: 'estimate', text: `${plural(extra.length, 'failed attempt')} fewer, about ${Math.round(extraMs / 60000)} minutes of agent time (the recorded durations of the attempts not made). A counterfactual replay with ai: recorded can measure it: node tools/visualization/recommendation-replay.mjs.`,
-                before: { 'Attempts at the step': String(attempts), 'Agent time on the failed attempts': `${Math.round(failed.flat().reduce((a, e) => a + ((e.data || {}).duration_ms || 0), 0) / 60000)} min` },
-                after: { 'Attempts at the step': String(attempts - extra.length), 'Agent time on the failed attempts': `${Math.round((failed.flat().reduce((a, e) => a + ((e.data || {}).duration_ms || 0), 0) - extraMs) / 60000)} min` } },
+            title: names.length === 1 ? T('rec.handover.title.one', { activity: names[0] }) : T('rec.handover.title'),
+            finding: T('rec.handover.finding', { at: esc.map(f => T('rec.handover.finding.at', { activity: f.subject, n: f.count, names: listNames(f.customers.map(i => customers[i].first)) })).join('; '), second: attempts / Math.max(1, failed.length) === 2 ? 'yes' : 'no' })
+                + (late ? T('rec.handover.finding.late') : ''),
+            action: T('rec.handover.action', { activities: listNames(names) }),
+            effect: { method: 'estimate', text: T('rec.handover.effect', { n: extra.length, minutes: Math.round(extraMs / 60000) }),
+                before: { [T('rec.measure.attempts')]: String(attempts), [T('rec.measure.agent_time')]: T('unit.min_short', { n: Math.round(failed.flat().reduce((a, e) => a + ((e.data || {}).duration_ms || 0), 0) / 60000) }) },
+                after: { [T('rec.measure.attempts')]: String(attempts - extra.length), [T('rec.measure.agent_time')]: T('unit.min_short', { n: Math.round((failed.flat().reduce((a, e) => a + ((e.data || {}).duration_ms || 0), 0) - extraMs) / 60000) }) } },
             detail: esc.flatMap(f => f.refs.map(rf => {
                 const c = customers[rf.customer], run = c.runs[rf.run];
                 const fails = run.events.filter(e => e.type === 'activity.failed' && e.node_id === f.activity);
@@ -430,7 +435,7 @@ function actions(X, M, T, found, options) {
                 const person = run.events.filter(e => e.type === 'activity.completed' && e.node_id === f.activity && e.data && e.data.principal && e.data.principal.kind === 'person').pop();
                 const unread = ((((escE || {}).data || {}).rejected_output || {}).documents || []).filter(d => d.status === 'unreadable').map(d => String(d.type).replace(/_/g, ' '));
                 const started = run.events.filter(e => e.type === 'activity.started' && e.node_id === f.activity);
-                const note = k => blocks.length ? (k === 0 ? 'report withheld' : 'withheld again') : unread.length ? (k === 0 ? `${unread.join(', ')} unreadable` : 'the same, again') : (k === 0 ? 'contract not met' : 'not met again');
+                const note = k => blocks.length ? T(k === 0 ? 'rec.note.withheld' : 'rec.note.withheld_again') : unread.length ? (k === 0 ? T('rec.note.unreadable', { what: unread.join(', ') }) : T('rec.note.same_again')) : T(k === 0 ? 'rec.note.not_met' : 'rec.note.not_met_again');
                 return { customer: c.index, name: c.name, run: rf.run, run_short: run.short, workflow: run.workflow, step: f.subject, actor: X.actor.get(f.activity) || 'ai_agent',
                     from_seq: started.length ? started[0].seq : null, to_seq: person ? person.seq : rf.seq, escalated_seq: rf.seq,
                     attempts: fails.map((e, k) => ({ n: k + 1, time: (started[k] || e).time, ms: (e.data || {}).duration_ms || 0, seq: e.seq, note: note(k) })),
@@ -444,11 +449,11 @@ function actions(X, M, T, found, options) {
         const who = [...new Set(ref.flatMap(f => f.customers))], people = ref.flatMap(f => f.people);
         const { stage, owner } = stagesOf(ref);
         add({ type: 'routing', id: 'routing-allowed', kind: 'trust', stage, effort: 1, severity: SEVERITY.friction, findings: ref, customers: who, owner,
-            title: 'Send each task to someone allowed to decide it',
-            finding: `${WORDS[people.length] ? WORDS[people.length][0].toUpperCase() + WORDS[people.length].slice(1) : people.length} ${people.length === 1 ? 'task' : 'tasks'} went first to a person the policy then refused: ${people.map(p => `${p.who} at ${(ref.find(f => f.people.includes(p)) || {}).subject} (${String(p.reason || '').replace(/_/g, ' ')})`).join('; ')}. Each refusal was right; the routing was not.`,
-            action: `Offer a task only to the people the policy allows for it: ${ref.map(f => f.subject).join('; ')}.`,
-            effect: { method: 'estimate', text: `${plural(people.length, 'refusal')} fewer, the same people deciding. A replay holds people's work as recorded, so it cannot show the routing; the policy's own decisions in the record say who was allowed.`,
-                before: { 'Refusals by the policy': String(people.length) }, after: { 'Refusals by the policy': '0' } } });
+            title: T('rec.routing.title'),
+            finding: T('rec.routing.finding', { n: people.length, N: people.length <= 12 ? T.Word(people.length) : people.length, who: people.map(p => T('rec.routing.finding.who', { who: p.who, activity: (ref.find(f => f.people.includes(p)) || {}).subject, reason: String(p.reason || '').replace(/_/g, ' ') })).join('; ') }),
+            action: T('rec.routing.action', { activities: ref.map(f => f.subject).join('; ') }),
+            effect: { method: 'estimate', text: T('rec.routing.effect', { n: people.length }),
+                before: { [T('rec.measure.refusals')]: String(people.length) }, after: { [T('rec.measure.refusals')]: '0' } } });
     }
     // R11 → shorten the wait, or chase before it fails; a wait that leads to a reminder belongs to R5
     const reminderTargets = new Set();
@@ -465,20 +470,21 @@ function actions(X, M, T, found, options) {
             const stayed = c.hist.filter(h => h.stage === f.stage).reduce((a, h) => a + h.ms, 0);
             const sup = support('wait', f, f.customers);
             add({ type: 'wait', id: `wait-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [...sup.filter(x => x.rule === 'R1'), ...sup.filter(x => x.rule === 'R6'), f], customers: f.customers,
-                title: target ? `${target.name} on day ${Nw}, not day ${W}` : `Act on day ${Nw} when “${f.subject}” has not come`,
-                finding: `${c.name} did not answer “${f.subject}” in ${W} days; the run took the timeout path${target ? ` to ${target.name}` : ''}.${sup.some(x => x.rule === 'R1') ? ` The stage ${sname(f.stage)} outlasted its time.` : ''}${sup.some(x => x.rule === 'R6') ? ` ${c.first}'s mood fell there.` : ''}`,
-                action: `Wait ${Nw} days for “${f.subject}”${target ? ` before ${target.name}` : ''}, not ${W}.`,
-                effect: { method: 'estimate', text: `${c.first}'s ${sname(f.stage)} about ${shift} days shorter (${days(stayed)} → about ${r1(days(stayed) - shift)} days), the journey about ${r1(c.days - shift)} days instead of ${c.days}. A replay holds timeouts as recorded, so this is an estimate.`,
-                    before: { [`${c.first}, ${sname(f.stage)}`]: `${days(stayed)} d`, [`${c.first}, start to end`]: `${c.days} d` }, after: { [`${c.first}, ${sname(f.stage)}`]: `≈ ${r1(days(stayed) - shift)} d`, [`${c.first}, start to end`]: `≈ ${r1(c.days - shift)} d` } } });
+                title: target ? T('rec.wait.title', { target: target.name, n: Nw, w: W }) : T('rec.wait.title.act', { n: Nw, event: f.subject }),
+                finding: T('rec.wait.finding', { name: c.name, event: f.subject, w: W, target: target ? T('rec.wait.finding.to', { target: target.name }) : '' })
+                    + (sup.some(x => x.rule === 'R1') ? T('rec.wait.finding.outlasted', { stage: sname(f.stage) }) : '') + (sup.some(x => x.rule === 'R6') ? T('rec.wait.finding.mood', { first: c.first }) : ''),
+                action: T('rec.wait.action', { n: Nw, event: f.subject, w: W, before: target ? T('rec.wait.action.before', { target: target.name }) : '' }),
+                effect: { method: 'estimate', text: T('rec.wait.effect', { first: c.first, stage: sname(f.stage), shift, stayed: days(stayed), shorter: r1(days(stayed) - shift), journey: r1(c.days - shift), days: c.days }),
+                    before: { [`${c.first}, ${sname(f.stage)}`]: T('unit.d_short', { n: days(stayed) }), [T('rec.measure.start_to_end', { first: c.first })]: T('unit.d_short', { n: c.days }) }, after: { [`${c.first}, ${sname(f.stage)}`]: `≈ ${T('unit.d_short', { n: r1(days(stayed) - shift) })}`, [T('rec.measure.start_to_end', { first: c.first })]: `≈ ${T('unit.d_short', { n: r1(c.days - shift) })}` } } });
         } else {
             const at2 = W ? Math.round(W * 2 / 3) : null;
             const sup = support('chase', f, f.customers);
             add({ type: 'chase', id: `chase-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 2, severity: failedRun ? SEVERITY.lost : SEVERITY.late, findings: [...sup.filter(x => x.rule === 'R1'), f, ...sup.filter(x => x.rule === 'R12')], customers: f.customers,
-                title: `Follow up before “${f.subject}” times out`,
-                finding: `“${f.subject}” never came for ${c.name}. After ${W} days the wait ran out${failedRun ? ' and the run failed' : ''}${run.events.some(e => e.type === 'activity.compensated') ? '; what it had done was undone' : ''}. Nobody followed up in between.`,
-                action: `Add a timer on the wait for “${f.subject}” at day ${at2} that opens a task to follow up, before the ${W}-day deadline.`,
-                effect: { method: 'estimate', text: `A chance to save ${failedRun ? 'the run that failed' : 'the wait'}. A replay cannot show it: the new task has no recording (REPLAY_UNRECORDED). Measured by how often “${f.subject}” times out.`,
-                    before: { 'Runs failed': failedRun ? '1' : '0' }, after: { 'Runs failed': failedRun ? '0, if the follow-up works' : '0' } } });
+                title: T('rec.chase.title', { event: f.subject }),
+                finding: T('rec.chase.finding', { event: f.subject, name: c.name, w: W, failed: failedRun ? 'yes' : 'no', undone: run.events.some(e => e.type === 'activity.compensated') ? 'yes' : 'no' }),
+                action: T('rec.chase.action', { event: f.subject, at: at2, w: W }),
+                effect: { method: 'estimate', text: T('rec.chase.effect', { failed: failedRun ? 'yes' : 'no', event: f.subject }),
+                    before: { [T('rec.measure.runs_failed')]: failedRun ? '1' : '0' }, after: { [T('rec.measure.runs_failed')]: failedRun ? T('rec.chase.if_works') : '0' } } });
         }
     }
     // R5 → remind sooner
@@ -489,19 +495,20 @@ function actions(X, M, T, found, options) {
         const c = customers[remindF.customers[0]], stay = c.hist.filter(h => h.stage === remindF.stage).reduce((a, h) => a + h.ms, 0);
         const med = ((((X.mj.stages || []).find(st => st.id === remindF.stage || st.name === sname(remindF.stage)) || { measures: {} }).measures['stage.duration_median_ms']) || {}).value;
         add({ type: 'reminder', id: 'remind-earlier', kind: 'experience', stage: remindF.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [remindF, ...sup], customers: remindF.customers,
-            title: W ? `Remind on day ${Nw}, not day ${W}` : 'Remind sooner, and say what is missing',
-            finding: `${listNames(remindF.customers.map(i => customers[i].first))} needed a reminder${W ? ` after ${W} days` : ''}; ${c.first}'s ${sname(remindF.stage)} took ${days(stay)} days where the median is ${med ? (med < 2 * DAY ? r1(med / H) + ' hours' : days(med) + ' days') : 'not known'}.${sup.length ? ' The reminder itself lowered the mood.' : ''}`,
-            action: W ? `Send the reminder after ${Nw} days, and let it say exactly what is missing.` : 'Send the reminder sooner, and let it say exactly what is missing.',
-            effect: { method: 'estimate', text: `${W ? `Up to ${W - Nw} days shorter` : 'Shorter'} for a customer who answers the reminder as ${c.first} did. Measured by the share of journeys reminded and the time in ${sname(remindF.stage)}.`,
-                before: { [`${c.first}, ${sname(remindF.stage)}`]: `${days(stay)} d` }, after: { [`${c.first}, ${sname(remindF.stage)}`]: W ? `≈ ${r1(days(stay) - (W - Nw))} d` : 'shorter' } } });
+            title: W ? T('rec.reminder.title', { n: Nw, w: W }) : T('rec.reminder.title.sooner'),
+            finding: T('rec.reminder.finding', { names: listNames(remindF.customers.map(i => customers[i].first)), after: W ? T('rec.reminder.finding.after', { w: W }) : '', first: c.first, stage: sname(remindF.stage), stay: days(stay), median: med ? (med < 2 * DAY ? T('rec.hours', { n: r1(med / H) }) : T('rec.days', { n: days(med) })) : T('rec.not_known') })
+                + (sup.length ? T('rec.reminder.finding.mood') : ''),
+            action: W ? T('rec.reminder.action', { n: Nw }) : T('rec.reminder.action.sooner'),
+            effect: { method: 'estimate', text: T('rec.reminder.effect', { shorter: W ? T('rec.reminder.effect.up_to', { n: W - Nw }) : T('rec.reminder.effect.shorter'), first: c.first, stage: sname(remindF.stage) }),
+                before: { [`${c.first}, ${sname(remindF.stage)}`]: T('unit.d_short', { n: days(stay) }) }, after: { [`${c.first}, ${sname(remindF.stage)}`]: W ? `≈ ${T('unit.d_short', { n: r1(days(stay) - (W - Nw)) })}` : T('rec.shorter') } } });
     }
     // R8 → find out why customers leave (a domain recommendation that names R8 at the stage replaces it)
     for (const f of fs.filter(f => f.rule === 'R8')) {
         add({ type: 'leave', id: `leave-${slug(f.stage)}`, kind: 'experience', stage: f.stage, effort: 3, severity: SEVERITY.lost, findings: [f], customers: f.customers,
-            title: `Find out why customers leave at ${sname(f.stage)}`,
-            finding: `${f.count} of ${f.of} customers left at ${sname(f.stage)}: ${listNames(f.customers.map(i => customers[i].name))}.`,
-            action: `Ask the customers who leave at ${sname(f.stage)} why, and offer a person to talk to before the journey closes.`,
-            effect: { method: 'pilot', text: `Not measurable by replay: the path is new. Run as a pilot and measure the customers who leave at ${sname(f.stage)}.` } });
+            title: T('rec.leave.title', { stage: sname(f.stage) }),
+            finding: T('rec.leave.finding', { count: f.count, of: f.of, stage: sname(f.stage), names: listNames(f.customers.map(i => customers[i].name)) }),
+            action: T('rec.leave.action', { stage: sname(f.stage) }),
+            effect: { method: 'pilot', text: T('rec.leave.effect', { stage: sname(f.stage) }) } });
     }
     // R7 → a lighter model for the clear cases
     const cost = fs.find(f => f.rule === 'R7');
@@ -512,16 +519,16 @@ function actions(X, M, T, found, options) {
         const cur = M.currency ? M.currency + ' ' : '';
         const same = recs.find(r => r.type === 'handover' && r.activities.includes(cost.activity));
         add({ type: 'cost', id: `cost-${slug(cost.subject)}`, kind: 'cost', stage: same ? stageOfActivity(cost.activity, (same.findings.find(f => f.activity === cost.activity) || {}).refs) : stageOfActivity(cost.activity), effort: 2, severity: perJourney < material ? SEVERITY.cost : SEVERITY.friction, findings: [cost], customers: customers.map(c => c.index),
-            title: `Try a lighter model for the clear cases of ${cost.subject}`,
-            finding: `${cost.subject} uses ${fmtPct(cost.count, cost.of)} of all model tokens (${num(cost.count)} of ${num(cost.of)}). The period cost ${cur}${total.toFixed(2)} in models and tools, ${cur}${perJourney.toFixed(3)} per journey${perJourney < material ? `, below the materiality of ${cur}${material.toFixed(2)} per journey` : ''}.`,
-            action: `Replay the recorded runs with a lighter model tier for the clear cases, and keep the stronger tier when the agent's confidence is low.`,
-            effect: { method: 'replay-live', text: `A replay with ai: live runs the agent again on the recorded runs and compares the contracts met. Not run yet.` } });
+            title: T('rec.cost.title', { activity: cost.subject }),
+            finding: T('rec.cost.finding', { activity: cost.subject, pct: fmtPct(cost.count, cost.of), count: num(cost.count), of: num(cost.of), total: `${cur}${T.fixed(total, 2)}`, per: `${cur}${T.fixed(perJourney, 3)}`, below: perJourney < material ? T('rec.cost.finding.below', { material: `${cur}${T.fixed(material, 2)}` }) : '' }),
+            action: T('rec.cost.action'),
+            effect: { method: 'replay-live', text: T('rec.cost.effect') } });
     }
     return recs;
 }
 
 /** Domain recommendations from the journey's options */
-function domain(X, M, T, found, options) {
+function domain(X, M, TH, found, options) {
     const rules = ((options.recommendations || {}).rules) || [];
     const out = [], problems = [];
     const { customers, stageById, stages, mj } = X;
@@ -563,18 +570,19 @@ function domain(X, M, T, found, options) {
         if ((rule.for || 'customer') === 'journey' && backing.length) { who = [...new Set(backing.flatMap(f => f.customers))].sort((a, b) => a - b); backing = backing.filter(f => f.customers.some(i => who.includes(i))); }
         const sev = typeof rule.severity === 'number' ? rule.severity : backing.some(f => f.rule === 'R8') ? SEVERITY.lost : SEVERITY.late;
         const vars = { count: who.length, of: customers.length, names: listNames(who.map(i => customers[i].name)), first_names: listNames(who.map(i => customers[i].first)), stage: (stageById[stage] || {}).name || stage };
+        const fill = (text, v) => T.format(String(text || ''), v);
         const effect = rule.effect && typeof rule.effect === 'object' ? rule.effect : { method: typeof rule.effect === 'string' ? rule.effect : 'pilot' };
         out.push({ type: 'domain', origin: 'domain', id: slug(rule.id), kind, stage, effort, severity: sev, customers: who, owner: typeof rule.owner === 'string' ? rule.owner : undefined,
-            findings: [...backing, { rule: 'domain', name: 'The journey’s own rule', kind, subject: rule.title, stage, count: who.length, of: customers.length, threshold: 'from the options', text: fill(rule.finding || `${who.length} of ${customers.length} customers meet the condition of this journey's options: ${vars.names}.`, vars), customers: who, refs: who.map(i => ({ customer: i, run: null, seq: null })) }],
+            findings: [...backing, { rule: 'domain', name: T('rec.domain.name'), kind, subject: rule.title, stage, count: who.length, of: customers.length, threshold: T('rec.domain.threshold'), text: fill(rule.finding || T('rec.domain.finding.count', { count: who.length, of: customers.length, names: vars.names }), vars), customers: who, refs: who.map(i => ({ customer: i, run: null, seq: null })) }],
             replaces: named,
-            title: fill(rule.title, vars), finding: fill(rule.finding || `${vars.names}: the journey's options name this case.`, vars), action: fill(rule.action || rule.title, vars),
-            effect: { method: METHODS.includes(effect.method) ? effect.method : 'pilot', text: fill(effect.text || 'Not knowable from the record: run it as a pilot and measure it.', vars) } });
+            title: fill(rule.title, vars), finding: fill(rule.finding || T('rec.domain.finding', { names: vars.names }), vars), action: fill(rule.action || rule.title, vars),
+            effect: { method: METHODS.includes(effect.method) ? effect.method : 'pilot', text: fill(effect.text || T('rec.domain.effect'), vars) } });
     }
     return { recs: out, problems };
 }
 
 /** What each stage-scoped rule found in a stage, fired or not: the evidence of an empty state */
-function stageChecks(X, T, found) {
+function stageChecks(X, TH, found) {
     const { stages, customers } = X;
     const out = {};
     for (const s of stages) {
@@ -584,20 +592,20 @@ function stageChecks(X, T, found) {
         const longest = Math.max(0, ...customers.map(c => c.silence.stage === s.id ? c.silence.ms : 0));
         const waits = customers.flatMap(c => c.runs.flatMap(r => r.events.filter(e => e.type === 'event.waiting' && c.stageAt(iso(e.time)) === s.id).map(e => e.data.name)));
         const agents = customers.some(c => c.runs.some(r => r.events.some(e => e.type === 'contract.checked' && c.stageAt(iso(e.time)) === s.id)));
-        const dips = customers.flatMap(c => c.moods.filter(m => m.stage === s.id && m.change <= T.R6.change)).length;
+        const dips = customers.flatMap(c => c.moods.filter(m => m.stage === s.id && m.change <= TH.R6.change)).length;
         const left = customers.filter(c => c.status === 'abandoned' && c.stage === s.id).length;
         const reminded = found.list.find(f => f.rule === 'R5' && f.stage === s.id);
         const longestStay = Math.max(0, ...entered.flatMap(c => c.hist.filter(h => h.stage === s.id && h.to).map(h => h.ms)));
         out[s.id] = {
             stage: s.id, name: s.name, entered: entered.length, longest_stay_ms: longestStay, max: s.max,
             checks: [
-                { rule: 'R1', name: 'Outlasts its time', value: `${stuck} of ${entered.length} stuck`, threshold: thresholdText('R1', T), fired: has('R1') },
-                { rule: 'R2', name: 'Contract hands over', value: agents ? (found.list.some(f => f.rule === 'R2') ? 'handed over elsewhere' : 'no handover') : 'no agent here', threshold: thresholdText('R2', T), fired: false },
-                { rule: 'R5', name: 'Reminders', value: reminded ? `${reminded.count} reminded` : '0 reminders', threshold: thresholdText('R5', T), fired: has('R5') },
-                { rule: 'R6', name: 'Mood falls', value: dips ? plural(dips, 'fall') : `no fall in ${s.name}`, threshold: thresholdText('R6', T), fired: has('R6') },
-                { rule: 'R8', name: 'Customers leave', value: `${left} left here`, threshold: thresholdText('R8', T), fired: has('R8') },
-                { rule: 'R10', name: 'Silence', value: longest ? `longest ${longest < 2 * DAY ? Math.round(longest / H) + ' h' : days(longest) + ' days'}` : 'no silence', threshold: thresholdText('R10', T), fired: has('R10') },
-                { rule: 'R11', name: 'Awaited event', value: waits.length ? `${[...new Set(waits)].join(', ')} ${found.list.some(f => f.rule === 'R11' && f.stage === s.id) ? 'timed out' : 'always came'}` : 'no wait here', threshold: thresholdText('R11', T), fired: has('R11') },
+                { rule: 'R1', name: T('rec.check.R1'), value: T('rec.check.R1.value', { count: stuck, of: entered.length }), threshold: thresholdText('R1', TH), fired: has('R1') },
+                { rule: 'R2', name: T('rec.check.R2'), value: T(agents ? (found.list.some(f => f.rule === 'R2') ? 'rec.check.R2.elsewhere' : 'rec.check.R2.none') : 'rec.check.R2.no_agent'), threshold: thresholdText('R2', TH), fired: false },
+                { rule: 'R5', name: T('rec.check.R5'), value: T('rec.check.R5.value', { n: reminded ? reminded.count : 0, any: reminded ? 'yes' : 'no' }), threshold: thresholdText('R5', TH), fired: has('R5') },
+                { rule: 'R6', name: T('rec.check.R6'), value: dips ? T('rec.check.R6.value', { n: dips }) : T('rec.check.R6.none', { stage: s.name }), threshold: thresholdText('R6', TH), fired: has('R6') },
+                { rule: 'R8', name: T('rec.check.R8'), value: T('rec.check.R8.value', { n: left }), threshold: thresholdText('R8', TH), fired: has('R8') },
+                { rule: 'R10', name: T('rec.check.R10'), value: longest ? T('rec.check.R10.value', { longest: longest < 2 * DAY ? T('unit.h_short', { n: Math.round(longest / H) }) : T('rec.days', { n: days(longest) }) }) : T('rec.check.R10.none'), threshold: thresholdText('R10', TH), fired: has('R10') },
+                { rule: 'R11', name: T('rec.check.R11'), value: waits.length ? T('rec.check.R11.value', { events: [...new Set(waits)].join(', '), out: found.list.some(f => f.rule === 'R11' && f.stage === s.id) ? 'yes' : 'no' }) : T('rec.check.R11.none'), threshold: thresholdText('R11', TH), fired: has('R11') },
             ],
         };
     }
@@ -607,17 +615,16 @@ function stageChecks(X, T, found) {
 /** The short line a card shows: the rule that started the recommendation and its numbers */
 function triggerOf(r, X) {
     const f = id => r.findings.find(x => x.rule === id);
-    const n = (x, w) => `${x.count} of ${x.of} ${w}`;
     switch (r.type) {
-        case 'silence': { const x = f('R10'); return `R10 · ${n(x, 'silent')} ${Math.round(x.threshold ? parseFloat(String(x.threshold).replace(/[^0-9.]/g, '')) : 7)} days or more`; }
-        case 'handover': { const k = r.findings.filter(x => x.rule === 'R2').reduce((a, x) => a + x.count, 0); return `R2 · ${plural(k, 'run')} handed to a person`; }
-        case 'routing': { const xs = r.findings.filter(x => x.rule === 'R4'); return `R4 · ${plural(xs.reduce((a, x) => a + x.count, 0), 'refusal')} at ${plural(xs.length, 'task')}`; }
-        case 'wait': { const x = f('R1'); return x ? `R1 · ${n(x, 'outlasted')} (${Math.round(x.share * 100)}%)` : `R11 · ${f('R11').subject} timed out`; }
-        case 'reminder': { const x = f('R5'); return `R5 · ${n(x, 'reminded')} (${fmtPct(x.count, x.of)})`; }
-        case 'chase': return `R11 · ${f('R11').subject} never came`;
-        case 'leave': { const x = f('R8'); return `R8 · ${n(x, 'left here')}`; }
-        case 'cost': { const x = f('R7'); return `R7 · ${fmtPct(x.count, x.of)} of tokens`; }
-        default: { const x = f('R8'); return x ? `R8 · ${n(x, 'left here')} · domain` : `domain · ${plural(r.customers.length, 'customer')}`; }
+        case 'silence': { const x = f('R10'); return T('rec.trigger.silence', { count: x.count, of: x.of, d: Math.round(x.threshold ? parseFloat(String(x.threshold).replace(/[^0-9.]/g, '')) : 7) }); }
+        case 'handover': { const k = r.findings.filter(x => x.rule === 'R2').reduce((a, x) => a + x.count, 0); return T('rec.trigger.handover', { n: k }); }
+        case 'routing': { const xs = r.findings.filter(x => x.rule === 'R4'); return T('rec.trigger.routing', { n: xs.reduce((a, x) => a + x.count, 0), tasks: xs.length }); }
+        case 'wait': { const x = f('R1'); return x ? T('rec.trigger.wait.R1', { count: x.count, of: x.of, pct: T.percent(Math.round(x.share * 100)) }) : T('rec.trigger.wait', { event: f('R11').subject }); }
+        case 'reminder': { const x = f('R5'); return T('rec.trigger.reminder', { count: x.count, of: x.of, pct: fmtPct(x.count, x.of) }); }
+        case 'chase': return T('rec.trigger.chase', { event: f('R11').subject });
+        case 'leave': { const x = f('R8'); return T('rec.trigger.leave', { count: x.count, of: x.of }); }
+        case 'cost': { const x = f('R7'); return T('rec.trigger.cost', { pct: fmtPct(x.count, x.of) }); }
+        default: { const x = f('R8'); return x ? T('rec.trigger.domain.R8', { count: x.count, of: x.of }) : T('rec.trigger.domain', { n: r.customers.length }); }
     }
 }
 
@@ -626,19 +633,22 @@ function triggerOf(r, X) {
  * @returns {{ as_of, thresholds, rules, journeys: [{ index, name, customers, recommendations, findings, checks, problems }], recommendations }}
  */
 function compute(record, options = {}) {
-    options = options || {};
+    // The words are in options.lang (English by default); options with "translations" are read in it
+    const I18N = i18n();
+    T = I18N.translator(I18N.choose((options || {}).lang));
+    options = I18N.localize(options || {}, T.lang);
     if (!record || !Array.isArray(record.journeys) || !Array.isArray(record.workflows)) throw new Error('A journey record has journeys and workflows (awa journey export)');
     const M = options.measures || measuresLib().compute_measures(record);
-    const T = thresholdsOf(options);
+    const TH = thresholdsOf(options);
     const conf = options.recommendations || {};
     const wording = conf.wording || {};
     const replays = conf.replays && typeof conf.replays === 'object' && !Array.isArray(conf.replays) ? conf.replays : {};
     const journeys = [];
     record.journeys.forEach((J, jk) => {
         const X = readJourney(record, jk, M, options);
-        const found = findings(X, M, T, options);
-        let recs = actions(X, M, T, found, options);
-        const dom = domain(X, M, T, found, options);
+        const found = findings(X, M, TH, options);
+        let recs = actions(X, M, TH, found, options);
+        const dom = domain(X, M, TH, found, options);
         // a domain recommendation that names a rule at its stage takes that rule's place
         for (const d of dom.recs) recs = recs.filter(r => !(r.type === 'leave' && d.replaces.includes('R8') && r.stage === d.stage));
         recs = recs.concat(dom.recs);
@@ -671,7 +681,7 @@ function compute(record, options = {}) {
                         run_short: withRun ? c.runs[withRun.run].short : (c.runs[0] || {}).short || null, seq: withRun ? withRun.seq : null,
                         journey_seq: jseq ? jseq.journey_seq : null, ...(sil ? { silent_days: sil.days } : {}) };
                 }),
-                severity: r.severity, impact, effort: r.effort, effort_text: EFFORT_TEXT[r.effort], priority: r.effort ? r2(impact / r.effort) : 0,
+                severity: r.severity, impact, effort: r.effort, effort_text: T(`rec.effort.${r.effort}`), priority: r.effort ? r2(impact / r.effort) : 0,
                 finding: typeof w.finding === 'string' ? w.finding : r.finding, action: typeof w.action === 'string' ? w.action : r.action, effect,
                 trigger: triggerOf(r, X), ...(r.detail ? { detail: r.detail } : {}),
                 ...(r.replay ? { replay: r.replay } : {}), status: 'new',
@@ -681,10 +691,10 @@ function compute(record, options = {}) {
         out.forEach((r, k) => { r.rank = k + 1; });
         journeys.push({ index: jk, name: X.D.name, customers: N, stages: X.stages.map(s => ({ id: s.id, name: s.name, owner: s.owner, max: s.max })),
             recommendations: out, findings: found.list.map(f => ({ rule: f.rule, name: f.name, subject: f.subject, stage: f.stage || null, text: f.text, customers: f.customers })),
-            checks: stageChecks(X, T, found), problems: dom.problems,
+            checks: stageChecks(X, TH, found), problems: dom.problems,
             rules_checked: RULES.length, workflows: X.workflowIds.length });
     });
-    return { as_of: record.as_of || M.as_of, thresholds: T, rules: RULES, journeys, recommendations: journeys.flatMap(j => j.recommendations) };
+    return { as_of: record.as_of || M.as_of, lang: T.lang, thresholds: TH, rules: RULES.map(r => ruleOf(r.id)), journeys, recommendations: journeys.flatMap(j => j.recommendations) };
 }
 
 const api = { compute, RULES, KINDS, METHODS, DEFAULTS, thresholds: thresholdsOf, holds, conditionProblems, duration, EFFORT_TEXT };

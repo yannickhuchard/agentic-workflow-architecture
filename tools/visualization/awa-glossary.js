@@ -149,7 +149,26 @@ const TERMS = [
         definition: 'One document of a journey: the customers’ stories in their own words, the work behind them, the analysis and the recommendations, in HTML, PDF and DOCX.' },
 ];
 
-const glossary = { groups: GROUPS, terms: TERMS };
+/**
+ * The glossary in a language: the terms, definitions, other names and group labels of the catalogue (awa-i18n.js,
+ * keys gloss.<id>.term, .def, .aliases, gloss.group.<id>), English where a catalogue has none. The section references
+ * are the same in every language. A search finds a term by its English words too.
+ */
+function inLanguage(lang) {
+    const I18N = root.AWA_I18N || (typeof require === 'function' ? require('./awa-i18n.js') : null);
+    const l = I18N ? I18N.choose(lang) : 'en';
+    if (l === 'en') return glossary;
+    const t = I18N.translator(l), has = key => I18N.has(l, key);
+    const word = (key, english) => (has(key) ? t(key) : english);
+    return {
+        lang: l,
+        groups: GROUPS.map(g => ({ ...g, label: word(`gloss.group.${g.id}`, g.label) })),
+        terms: TERMS.map(x => ({ ...x, term: word(`gloss.${x.id}.term`, x.term), definition: word(`gloss.${x.id}.def`, x.definition),
+            aliases: [...(has(`gloss.${x.id}.aliases`) ? t(`gloss.${x.id}.aliases`).split('|').map(a => a.trim()).filter(Boolean) : []), x.term, ...(x.aliases || [])] })),
+    };
+}
+
+const glossary = { lang: 'en', groups: GROUPS, terms: TERMS, in: inLanguage };
 root.AWA_GLOSSARY = glossary;
 if (typeof module !== 'undefined' && module.exports) module.exports = glossary;
 })(typeof window !== 'undefined' ? window : globalThis);
