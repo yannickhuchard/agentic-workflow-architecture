@@ -308,6 +308,20 @@ function withLang(url, lang) {
     catch (error) { return url; }
 }
 
+/**
+ * Say a page's fixed words in a language: an element with data-i18n gets the message as its text, data-i18n-html as
+ * its markup (the catalogue's own, never a record's), data-i18n-label as its aria-label, data-i18n-title as its title,
+ * data-i18n-placeholder as its placeholder.
+ */
+function translateDom(rootEl, tr) {
+    const all = sel => [...rootEl.querySelectorAll(sel)];
+    for (const el of all('[data-i18n]')) el.textContent = tr(el.dataset.i18n);
+    for (const el of all('[data-i18n-html]')) el.innerHTML = tr(el.dataset.i18nHtml);
+    for (const el of all('[data-i18n-label]')) el.setAttribute('aria-label', tr(el.dataset.i18nLabel));
+    for (const el of all('[data-i18n-title]')) el.title = tr(el.dataset.i18nTitle);
+    for (const el of all('[data-i18n-placeholder]')) el.placeholder = tr(el.dataset.i18nPlaceholder);
+}
+
 const STYLE = `.awa-lang{position:relative;flex:none;display:inline-block}
 .awa-lang-b{height:32px;min-width:44px;padding:0 8px 0 10px;border-radius:var(--radius,8px);border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:none;color:inherit;font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .awa-lang-b:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
@@ -368,7 +382,7 @@ function switcher({ lang, onChange, label = 'Language' }) {
 }
 
 const api = { LANGS, NAMES, LOCALES, catalogue, available, norm, choose, localeFor, plural, plain, fixed, number, percent, money, date, list, parse, format, message, has, t, translator,
-    localize, overlay, apply, forPage, named, setPage, withLang, switcher,
+    localize, overlay, apply, forPage, named, setPage, withLang, switcher, translateDom,
     /** The keys that were looked up and missing, by language: { key: [langs] } */
     missing: () => Object.fromEntries([...lost].map(([k, v]) => [k, [...v]])),
     /** What this runtime's Intl lacks, and what is used in its place */

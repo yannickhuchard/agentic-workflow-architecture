@@ -121,17 +121,17 @@ async function printLayout(page, model, theme) {
 }
 
 /** The model of a dossier and its theme, from a record (a file or an object), the journey's options and the edition */
-function buildModel({ record, optionsFile, edition = 'professional', customer, evidence, source }) {
+function buildModel({ record, optionsFile, edition = 'professional', customer, evidence, source, lang }) {
     const rec = typeof record === 'string' ? JSON.parse(fs.readFileSync(record, 'utf8')) : record;
     const { options, brand } = readOptions(optionsFile);
     const evFile = evidence || (typeof record === 'string' ? path.join(path.dirname(record), 'evidence/evidence-report.json') : null);
     const ev = evFile && fs.existsSync(evFile) ? JSON.parse(fs.readFileSync(evFile, 'utf8')) : null;
-    return { model: D.build(rec, options, { edition, customer, evidence: ev, source }), theme: D.theme(brand) };
+    return { model: D.build(rec, options, { edition, customer, evidence: ev, source, lang }), theme: D.theme(brand) };
 }
 
 /** Build a dossier and write the formats asked for. Returns { model, files } */
-async function makeDossier({ record, optionsFile, edition = 'professional', customer, evidence, source, formats = ['html'], out }) {
-    const { model, theme } = buildModel({ record, optionsFile, edition, customer, evidence, source });
+async function makeDossier({ record, optionsFile, edition = 'professional', customer, evidence, source, lang, formats = ['html'], out }) {
+    const { model, theme } = buildModel({ record, optionsFile, edition, customer, evidence, source, lang });
     const files = {};
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const html = HTML.render(model, { theme });
