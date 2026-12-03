@@ -13,7 +13,7 @@ Validate, show and simulate [Agentic Workflow Architecture](../../README.md) wor
 | `server/start.mjs` | all | Optional: starts the AWA MCP server ([`apps/mcp-server`](../../apps/mcp-server)) over stdio from a clone of this repository, instead of the hosted one |
 | `assets/` | Claude Code, Cursor, the MCP Bundle | Icons |
 
-The MCP server has eight tools: `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard` and `make_dossier`. Everything is a simulation: no tool, command, model or production system is called, and nothing is stored.
+The MCP server has nine tools: `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard`, `show_film` and `make_dossier`. Everything is a simulation: no tool, command, model or production system is called, and nothing is stored.
 
 **Install it:** follow [Connect AWA to your AI assistant](../../docs/guides/connect-ai-assistants.md). In Claude Code: `/plugin marketplace add yannickhuchard/agentic-workflow-architecture`, then `/plugin install awa@agentic-workflow-architecture`.
 

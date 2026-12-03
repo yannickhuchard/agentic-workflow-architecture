@@ -11,6 +11,7 @@
 | `awa-glossary.js` | The terms the journey view's glossary explains ([Glossary](#glossary)) |
 | `awa-recommendations.js` | The recommendations of a record: twelve rules over the measures and the journal, and the journey's own ([Recommendations](#recommendations)) |
 | `recommendation-replay.mjs` | Measures the effect of a recommendation by counterfactual replay, where a replay can, and stores the reports with the example |
+| `awa-film.js`, `awa-film-player.js` | A journey told as a film: the storyboard written from the record, and its player in the journey view ([Film](#film)) |
 | `awa-dossier.js`, `awa-dossier-html.js`, `awa-dossier-print.js`, `awa-dossier-docx.js`, `awa-dossier-node.js` | The dossier of a journey: its content, and its HTML, PDF (print layout) and DOCX writers ([tools/dossier](../dossier/README.md)) |
 | `brands/` | AWA's own design tokens (`awa.DESIGN.md`) and a fictional company's brand to start from (Valoria Life, light and dark) |
 
@@ -270,3 +271,26 @@ Valoria Life is made up for AWA's examples; its name, logo and colours belong to
 
 The MCP server's widgets take a brand inline: see `apps/mcp-server/README.md`.
 
+## Film
+
+**Film**, beside the playback controls of the journey view, tells what the view shows as a film of about two and a half minutes, in the frame of the demonstration videos ([tools/video](../video/README.md)). It follows the customer being read, or the one with the most to show: their journey moment by moment, the work behind the moments that matter (a guardrail, a refusal, a decision, a person asked), then every customer, the measures and what to change first. **Open this moment** leaves the film at the place it was showing. Space plays and pauses, the arrow keys go from scene to scene, Escape closes.
+
+No one writes a script: `awa-film.js` makes the storyboard from any record. A caption is a sentence of the record or a count over it, and there is no model and no clock, so the same record gives the same film.
+
+```js
+const { build_story } = require('./journey-story-builder.js'), { storyboard } = require('./awa-film.js');
+const film = storyboard(build_story(record, options), { record, customer: 'APP-24002', seconds: 150 });
+// in a page that has the journey view: AWA_FILM_PLAYER.open(film, { play: true })
+```
+
+| Option | Meaning |
+|---|---|
+| `record` | The portfolio the story was built from. Gives the closing measures |
+| `recommendations` | A result of `awa-recommendations.js`. Gives "what to change first" |
+| `journey`, `customer` | Whom to follow, by name or id |
+| `title`, `opening`, `closing` | The words of the cards |
+| `subject` | What a customer is called: `["household", "households"]` |
+| `seconds` | The length aimed at, 60 to 300 (default 150) |
+| `simulated` | Says on the cards that the record is simulated |
+
+The MCP server's `show_film` plays the same film in a conversation. The film is drawn by the viewer's browser: there is no video file. To record an MP4 of a live execution, use [tools/video](../video/README.md).
