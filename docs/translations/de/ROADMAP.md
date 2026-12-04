@@ -52,7 +52,7 @@ Eine außerhalb dieses Repositorys geschriebene Implementierung besteht die Konf
 
 ## 5. Ökosystem
 
-Werkzeuge und Frameworks lesen, schreiben und führen AWA-Dokumente aus.
+Tools und Frameworks lesen, schreiben und führen AWA-Dokumente aus.
 
 | Ergebnis | Abgeschlossen, wenn |
 |---|---|

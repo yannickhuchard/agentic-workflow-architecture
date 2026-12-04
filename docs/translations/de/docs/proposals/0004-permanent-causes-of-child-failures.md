@@ -18,7 +18,7 @@ source_sha256: 244018bdc5bb1081643184feab1508179538253c5b1644428f626af62338221c
 | | |
 |---|---|
 | **Entscheidung** | Das Fehlschlagen eines Kind-Durchlaufs trägt seine **Ursache**: den Code des ersten Fehlers auf der tiefsten Ebene. Ist die Ursache ein dauerhafter Code oder ein Code, den `non_retryable_errors` der Aufrufaktivität aufführt, schlägt die Aufrufaktivität sofort fehl und startet keinen weiteren Kind-Durchlauf. |
-| **Gewählt, weil** | Eine Ablehnung durch die Richtlinie, eine Blockade durch eine Leitplanke oder ein fehlender Workflow wiederholt sich bei jedem Versuch identisch. Ein erneuter Versuch verschwendet Durchläufe und füllt die Aufzeichnung mit Kopien derselben Ablehnung. |
+| **Gewählt, weil** | Eine Ablehnung durch die Richtlinie, eine Blockade durch eine Leitplanke oder ein fehlender Workflow wiederholt sich bei jedem Versuch identisch. Eine Wiederholung verschwendet Durchläufe und füllt die Aufzeichnung mit Kopien derselben Ablehnung. |
 | **Kosten** | Eine Aufrufaktivität, deren Kind abgelehnt wurde, schlägt früher fehl als zuvor. Journale erhalten das Feld `error.cause`, das Leser, die unbekannte Felder ignorieren, beiseitelassen. |
 | **Alternativen** | Jedes `SUBWORKFLOW_FAILED` weiterhin wiederholen; der Aufrufaktivität den eigenen Code des Kindes geben; jeden Workflow die Ursachen aufführen lassen, bei denen abgebrochen wird. |
 
@@ -66,8 +66,8 @@ Der Text steht in der Spezifikation: die Tabelle der dauerhaften Codes in 10.1, 
 
 | Fall | Was er zeigt |
 |---|---|
-| `subworkflow-permanent-cause-is-not-retried` | Ein mit `FORBIDDEN` abgelehntes Kind: ein Kind-Durchlauf, die Aufrufaktivität schlägt mit der Ursache `FORBIDDEN` fehl, kein erneuter Versuch |
-| `subworkflow-cause-named-by-the-retry-policy-is-not-retried` | Ein Kind, das mit einem fachlichen Code fehlschlägt, den die Aufrufaktivität in `non_retryable_errors` aufführt: kein erneuter Versuch |
+| `subworkflow-permanent-cause-is-not-retried` | Ein mit `FORBIDDEN` abgelehntes Kind: ein Kind-Durchlauf, die Aufrufaktivität schlägt mit der Ursache `FORBIDDEN` fehl, keine Wiederholung |
+| `subworkflow-cause-named-by-the-retry-policy-is-not-retried` | Ein Kind, das mit einem fachlichen Code fehlschlägt, den die Aufrufaktivität in `non_retryable_errors` aufführt: keine Wiederholung |
 | `subworkflow-transient-cause-is-retried-with-its-cause` | Ein Kind, das in eine Zeitüberschreitung läuft: wird wie bisher erneut versucht, mit der Ursache `TIMEOUT` in der Aufzeichnung |
 | `subworkflow-cause-comes-from-the-deepest-run` | Ein von einer Leitplanke blockierter Enkel: Weder die Aufrufaktivität des Kindes noch die der Wurzel wird erneut versucht, und beide nennen `GUARDRAIL_BLOCKED` |
 
@@ -85,14 +85,14 @@ Jedes Dokument bleibt gültig. Ein Verhalten ändert sich: Eine Aufrufaktivität
 
 ## Strategie der Weiterentwicklung
 
-Der Vorschlag ist der erste Schritt eines Plans, der erneute Versuche über jede Art von Akteur hinweg vorhersehbar macht.
+Der Vorschlag ist der erste Schritt eines Plans, der Wiederholungen über jede Art von Akteur hinweg vorhersehbar macht.
 
 | Schritt | Version | Was sich ändert | Kompatibilität |
 |---|---|---|---|
 | **1. Dauerhafte Ursachen** (dieser Vorschlag) | 1.1 | Die Ursache wandert aus Kind-Durchläufen nach oben; die dauerhaften Codes werden einmal in 10.1 aufgeführt; eine dauerhafte Ursache wird nicht erneut versucht | Dokumente unverändert; eine dauerhaft abgelehnte Aufrufaktivität schlägt früher fehl; Journale erhalten `error.cause` |
-| **2. Fehlerklassen** | 1.2 | Jeder Code der Spezifikation gehört zu einer Klasse: `transient` (eine Zeitüberschreitung, ein nicht verfügbarer Dienst), `permanent` (die Tabelle in 10.1) oder `judged` (ein abgelehntes Ergebnis). Werkzeuge, A2A-Agenten, MCP- und gRPC-Executors melden die Klasse ihrer Fehler, und eine Wiederholungsrichtlinie kann die Klassen nennen, die sie erneut versucht | Eine Minor-Version: Die Klassen beschreiben die aktuellen Regeln, und eine Richtlinie, die keine Klasse nennt, verhält sich wie heute |
+| **2. Fehlerklassen** | 1.2 | Jeder Code der Spezifikation gehört zu einer Klasse: `transient` (eine Zeitüberschreitung, ein nicht verfügbarer Dienst), `permanent` (die Tabelle in 10.1) oder `judged` (ein abgelehntes Ergebnis). Tools, A2A-Agenten, MCP- und gRPC-Executors melden die Klasse ihrer Fehler, und eine Wiederholungsrichtlinie kann die Klassen nennen, die sie erneut versucht | Eine Minor-Version: Die Klassen beschreiben die aktuellen Regeln, und eine Richtlinie, die keine Klasse nennt, verhält sich wie heute |
 | **3. Ein ebenenübergreifendes Budget für Versuche** | 1.2 oder 1.3 | Ein Durchlauf der Tiefe 0 kann ein Gesamtbudget an Versuchen für sich und seine Kinder tragen, sodass sich verschachtelte Wiederholungsrichtlinien nicht vervielfachen (drei Versuche auf jeder von drei Ebenen ergeben heute 27 Versuche) | Ein neues optionales Feld; ohne es behält jede Ebene ihre eigene Richtlinie |
-| **4. Circuit Breaking** | Später | Ein Host hört für eine deklarierte Zeit auf, ein Werkzeug oder einen Agenten aufzurufen, der immer wieder aus einem vorübergehenden Grund fehlschlägt, und zeichnet auf, dass er dies getan hat | Eine neue optionale Einstellung des Einsatzes |
+| **4. Circuit Breaking** | Später | Ein Host hört für eine deklarierte Zeit auf, ein Tool oder einen Agenten aufzurufen, der immer wieder aus einem vorübergehenden Grund fehlschlägt, und zeichnet auf, dass er dies getan hat | Eine neue optionale Einstellung des Deployments |
 
 Jeder spätere Schritt ist ein eigener Vorschlag, mit seinen Konformitätsfällen und zwei Implementierungen, nach [`GOVERNANCE.md`](../../GOVERNANCE.md).
 

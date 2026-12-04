@@ -68,7 +68,7 @@
 <li><code>wait_time</code> (Zeit im Ruhezustand, z. B. in einer Warteschlange für Personen)</li>
 <li><code>lead_time</code> (gesamte Durchlaufzeit von Anfang bis Ende)</li>
 </ul>
-<p>Vor allem klassifiziert AWA nativ <strong>Verschwendungskategorien nach DOWNTIME</strong>. Schlägt ein Knoten vom Typ <code>application</code> fehl und erzwingt einen erneuten Versuch, protokolliert die Engine dies als <code>defect</code>. Wird ein Token angehalten, weil eine menschliche Eingabe aussteht, wird es als <code>waiting</code> gekennzeichnet. Die Architektur gibt diese umfangreichen JSON-Protokolle aus, mit denen Lean-Praktiker genau sehen können, welche Schritte keinen <code>value_added</code> erbringen.</p>
+<p>Vor allem klassifiziert AWA nativ <strong>Verschwendungskategorien nach DOWNTIME</strong>. Schlägt ein Knoten vom Typ <code>application</code> fehl und erzwingt eine Wiederholung, protokolliert die Engine dies als <code>defect</code>. Wird ein Token angehalten, weil eine menschliche Eingabe aussteht, wird es als <code>waiting</code> gekennzeichnet. Die Architektur gibt diese umfangreichen JSON-Protokolle aus, mit denen Lean-Praktiker genau sehen können, welche Schritte keinen <code>value_added</code> erbringen.</p>
 <h2 id="4-the-transformation-strategy-from-legacy-to-agentic"><a class="anchor" href="#4-the-transformation-strategy-from-legacy-to-agentic" aria-hidden="true" tabindex="-1">#</a>4. Die Transformationsstrategie: Von Legacy zu agentisch</h2>
 <p>Die letzte und wichtigste Fähigkeit von AWA besteht darin, den Übergang von starrer Anwendungslogik oder langsamen menschlichen Workflows zu agentischen Pfaden zu ermöglichen.</p>
 <p>Das Vorgehen ist einfach:</p>

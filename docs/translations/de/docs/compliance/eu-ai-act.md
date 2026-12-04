@@ -20,8 +20,8 @@ Die Geltungsbeginne der einzelnen Pflichten legen Artikel 113 der Verordnung und
 
 AWA erzeugt Nachweise in drei Schritten.
 
-1. **Der Workflow deklariert die Maßnahmen.** Ein Workflow-Dokument und seine Einsatzdatei legen fest, wer jeden Schritt ausführt, was jeder Schritt erreichen muss, welche Prüfungen für jedes Ergebnis gelten, wo eine Person entscheidet, welche Leitplanken Eingaben und Ausgaben untersuchen und wer was tun darf.
-2. **Die Engine zeichnet auf, was geschehen ist.** Jeder Durchlauf schreibt ein Journal, an das nur angehängt wird (Abschnitt 9 der Spezifikation): jede Aktivität, jede Prüfung und ihr Ergebnis, jedes Modell und die Entscheidung, die es getroffen hat, jede Entscheidung einer Person und wer sie getroffen hat, jede Ablehnung, jede Leitplanke, die eingegriffen hat, und jeden Werkzeugaufruf.
+1. **Der Workflow deklariert die Maßnahmen.** Ein Workflow-Dokument und seine Deployment-Datei legen fest, wer jeden Schritt ausführt, was jeder Schritt erreichen muss, welche Prüfungen für jedes Ergebnis gelten, wo eine Person entscheidet, welche Leitplanken Eingaben und Ausgaben untersuchen und wer was tun darf.
+2. **Die Engine zeichnet auf, was geschehen ist.** Jeder Durchlauf schreibt ein Journal, an das nur angehängt wird (Abschnitt 9 der Spezifikation): jede Aktivität, jede Prüfung und ihr Ergebnis, jedes Modell und die Entscheidung, die es getroffen hat, jede Entscheidung einer Person und wer sie getroffen hat, jede Ablehnung, jede Leitplanke, die eingegriffen hat, und jeden Tool-Aufruf.
 3. **Der Nachweisbericht sagt, was die Aufzeichnungen zeigen.** `awa evidence` berechnet einen Bericht aus den Journalen (Abschnitt 32 der Spezifikation). Jede Aussage zitiert die Journaleinträge, auf denen sie beruht, und jeder Teil des Berichts nennt die Vorschriften, denen er dienen kann.
 
 Da der Bericht aus dem Journal berechnet wird, erhalten zwei Personen, die ihn auf denselben Aufzeichnungen ausführen, denselben Bericht. Beide SDKs erzeugen aus denselben Journalen identische Berichte.
@@ -33,7 +33,7 @@ Die Tabelle führt die Vorschriften auf, denen die Aufzeichnungen von AWA dienen
 | Vorschrift | Was sie verlangt | Was AWA aufzeichnet und tut | Berichtsteil |
 |---|---|---|---|
 | **Art. 12 Abs. 1** Aufzeichnungspflichten | Automatische Aufzeichnung von Ereignissen über die Lebensdauer des Systems | Das Journal jedes Durchlaufs, mit jedem Ereignis ab 1 nummeriert und ohne Lücken; Aufzeichnungen der Customer Journey für Prozesse, die sich über mehrere Durchläufe erstrecken | `operation`, `data`, `retention` |
-| **Art. 12 Abs. 2** Protokollierung für Risiken, Beobachtung nach dem Inverkehrbringen und Betrieb | Protokolle, die Risikosituationen erkennbar machen, die Beobachtung nach dem Inverkehrbringen und die Überwachung durch den Betreiber unterstützen | Ablehnungen, Fehlschläge, erneute Versuche, Dead Letters, Eingriffe von Leitplanken, Warnungen und Verletzungen von Service-Levels, Werkzeugaufrufe nach Ziel | `refusals`, `failures`, `service_levels`, `tools`, `guardrails` |
+| **Art. 12 Abs. 2** Protokollierung für Risiken, Beobachtung nach dem Inverkehrbringen und Betrieb | Protokolle, die Risikosituationen erkennbar machen, die Beobachtung nach dem Inverkehrbringen und die Überwachung durch den Betreiber unterstützen | Ablehnungen, Fehlschläge, Wiederholungen, Dead Letters, Eingriffe von Leitplanken, Warnungen und Verletzungen von Service-Levels, Tool-Aufrufe nach Ziel | `refusals`, `failures`, `service_levels`, `tools`, `guardrails` |
 | **Art. 12 Abs. 3 Buchst. d** Identifizierung der Personen, die Ergebnisse überprüfen (Systeme nach Anhang III Nummer 1 Buchstabe a) | Die Identität jeder an der Überprüfung von Ergebnissen beteiligten Person | Der Principal jeder Person, die eine Aufgabe abschließt oder genehmigt, mit jeder Genehmigung nach einer Regel des Vier-Augen-Prinzips | `oversight` |
 | **Art. 13 Abs. 3 Buchst. b** Merkmale und Leistung | Informationen über die Genauigkeit und die Leistung des Systems | Jedes verwendete Modell, pro Aktivität, mit den Entscheidungen, die es getroffen hat; jede Vertragsprüfung und jedes Ergebnis einer Verifikation | `models`, `outcomes` |
 | **Art. 13 Abs. 3 Buchst. d** Maßnahmen der menschlichen Aufsicht | Eine Beschreibung der Aufsichtsmaßnahmen | Eskalationen an eine Person, menschliche Entscheidungen, Abbrüche, Funktionstrennung und Regeln des Vier-Augen-Prinzips, Eskalationen durch Leitplanken | `oversight` |
@@ -42,7 +42,7 @@ Die Tabelle führt die Vorschriften auf, denen die Aufzeichnungen von AWA dienen
 | **Art. 14 Abs. 5** Überprüfung durch zwei Personen (Systeme nach Anhang III Nummer 1 Buchstabe a) | Getrennte Überprüfung durch mindestens zwei natürliche Personen | Regeln des Vier-Augen-Prinzips, die verschiedene Genehmigende zählen, und Funktionstrennung, die verhindert, dass die beantragende Person genehmigt | `oversight` |
 | **Art. 15 Abs. 1** und **Abs. 3** Genauigkeit | Ein angemessenes Maß an Genauigkeit, mit angegebenen Kennzahlen | Ergebnisverträge und Verifikation bei jedem Ergebnis, mit jedem Bestehen und jeder Verletzung; Kennzahlen wie „Auf Anhieb richtig“; Evaluationsdatensätze und Bewertungen (Abschnitt 33) | `outcomes` |
 | **Art. 15 Abs. 4** Robustheit | Widerstandsfähigkeit gegenüber Fehlern und Störungen, mit Redundanz und Sicherungsplänen | Erneute Versuche mit Backoff, Dead Letters, Modell-Fallback über Anbieter hinweg, Kompensation abgeschlossener Schritte, blockierende Leitplanken | `failures`, `compensations`, `refusals`, `guardrails` |
-| **Art. 15 Abs. 5** Cybersicherheit | Widerstandsfähigkeit gegen Versuche, die Verwendung oder die Ausgaben des Systems zu verändern | Merkmale von Prompt-Injection in Eingaben und Werkzeugergebnissen, Autorisierungsentscheidungen zu jeder Handlung, Einsatzberechtigungen für Werkzeuge und Agenten | `refusals`, `guardrails` |
+| **Art. 15 Abs. 5** Cybersicherheit | Widerstandsfähigkeit gegen Versuche, die Verwendung oder die Ausgaben des Systems zu verändern | Merkmale von Prompt-Injection in Eingaben und Tool-Ergebnissen, Autorisierungsentscheidungen zu jeder Handlung, Deployment-Berechtigungen für Tools und Agenten | `refusals`, `guardrails` |
 | **Art. 26 Abs. 2** Aufsicht durch kompetente Personen | Aufsicht, die Personen mit der nötigen Kompetenz, Ausbildung und Befugnis übertragen ist | Principals mit Rollen und Attributen sowie eine Richtlinie, die nur diese Rollen entscheiden lässt | `oversight` |
 | **Art. 26 Abs. 5** Überwachung des Betriebs | Überwachung auf Grundlage der Betriebsanleitung | Kennzahlen (Abschnitt 21), OpenTelemetry-Traces (Abschnitt 26), Service-Levels (Abschnitt 23), der Nachweisbericht selbst | `operation`, `failures`, `service_levels`, `tools` |
 | **Art. 26 Abs. 6** Aufbewahrung von Protokollen | Protokolle, die mindestens sechs Monate aufbewahrt werden, sofern anderes Recht nichts anderes vorsieht | Journale in einem Laufzeitverzeichnis oder einem gemeinsamen PostgreSQL-Speicher; der Bericht sagt, welche Aufzeichnungen über welchen Zeitraum vorgehalten werden | `retention`, `data` |
@@ -57,7 +57,7 @@ Andere Vorschriften stützen sich auf dieselben Aufzeichnungen:
 
 Ein Einsatz erzeugt brauchbare Nachweise, wenn er die Maßnahmen deklariert, die die Pflichten verlangen. Das durchgearbeitete Beispiel in [`examples/claims-settlement/evidence`](../../examples/claims-settlement/evidence) nutzt jede der folgenden.
 
-**1. Die Personen und die Agenten benennen.** `authorization.principals` des Einsatzes gibt jedem Agenten und jeder Anwendung eine Identität, und die authentifizierte Anfrage liefert die Identität jeder Person. Jede Entscheidung in den Aufzeichnungen nennt dann, wer sie getroffen hat.
+**1. Die Personen und die Agenten benennen.** `authorization.principals` des Deployments gibt jedem Agenten und jeder Anwendung eine Identität, und die authentifizierte Anfrage liefert die Identität jeder Person. Jede Entscheidung in den Aufzeichnungen nennt dann, wer sie getroffen hat.
 
 ```json
 { "id": "agent:assessor", "kind": "ai_agent", "name": "Damage assessment agent", "acts_for": { "roles": ["Damage assessor"] } }
@@ -103,7 +103,7 @@ Ein mit `awa serve` gestarteter Server bietet denselben Bericht unter `GET /api/
 
 ## Das durchgearbeitete Beispiel
 
-[`examples/claims-settlement/evidence`](../../examples/claims-settlement/evidence) führt drei Kfz-Schadensfälle durch den Workflow zur Schadensregulierung, unter einem Einsatz mit Principals, einer Richtlinie, einer Funktionstrennung, einer Regel des Vier-Augen-Prinzips und zwei Leitplanken. Anschließend erzeugt es den Bericht in JSON, Markdown und HTML. Das Skript legt die Uhr und die Kennungen fest, sodass die Dateien bei jedem Lauf identisch sind.
+[`examples/claims-settlement/evidence`](../../examples/claims-settlement/evidence) führt drei Kfz-Schadensfälle durch den Workflow zur Schadensregulierung, unter einem Deployment mit Principals, einer Richtlinie, einer Funktionstrennung, einer Regel des Vier-Augen-Prinzips und zwei Leitplanken. Anschließend erzeugt es den Bericht in JSON, Markdown und HTML. Das Skript legt die Uhr und die Kennungen fest, sodass die Dateien bei jedem Lauf identisch sind.
 
 | Schadensfall | Was geschieht | Wo der Bericht es aussagt |
 |---|---|---|

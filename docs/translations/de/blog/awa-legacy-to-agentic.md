@@ -39,7 +39,7 @@ Während ein Token durch den Graphen fließt, erfasst und protokolliert AWA auto
 - `wait_time` (Zeit im Ruhezustand, z. B. in einer Warteschlange für Personen)
 - `lead_time` (gesamte Durchlaufzeit von Anfang bis Ende)
 
-Vor allem klassifiziert AWA nativ **Verschwendungskategorien nach DOWNTIME**. Schlägt ein Knoten vom Typ `application` fehl und erzwingt einen erneuten Versuch, protokolliert die Engine dies als `defect`. Wird ein Token angehalten, weil eine menschliche Eingabe aussteht, wird es als `waiting` gekennzeichnet. Die Architektur gibt diese umfangreichen JSON-Protokolle aus, mit denen Lean-Praktiker genau sehen können, welche Schritte keinen `value_added` erbringen.
+Vor allem klassifiziert AWA nativ **Verschwendungskategorien nach DOWNTIME**. Schlägt ein Knoten vom Typ `application` fehl und erzwingt eine Wiederholung, protokolliert die Engine dies als `defect`. Wird ein Token angehalten, weil eine menschliche Eingabe aussteht, wird es als `waiting` gekennzeichnet. Die Architektur gibt diese umfangreichen JSON-Protokolle aus, mit denen Lean-Praktiker genau sehen können, welche Schritte keinen `value_added` erbringen.
 
 ## 4. Die Transformationsstrategie: Von Legacy zu agentisch
 
