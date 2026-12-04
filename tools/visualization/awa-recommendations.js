@@ -109,8 +109,8 @@ const thresholdText = (id, t) => ({
     R5: `≥ ${T.percent(pct(t.R5.share, 1))}`, R6: `≤ ${T.plain(t.R6.change).replace('-', '−')}`, R7: `> ${T.percent(pct(t.R7.share, 1))}`, R8: `≥ ${T.percent(pct(t.R8.share, 1))}`,
     R9: `< ${T.percent(pct(t.R9.yield, 1))}`, R10: T('rec.threshold.R10', { n: r1(t.R10.days) }), R11: `≥ ${t.R11.count}`, R12: `≥ ${T.percent(pct(t.R12.share, 1))}`,
 }[id]);
-/** A rule as the result shows it: its name in the language asked for */
-const ruleOf = id => ({ ...RULE[id], name: T(`rec.rule.${id}`) });
+/** A rule as the result shows it: its name, and its default threshold, in the language asked for */
+const ruleOf = id => ({ ...RULE[id], name: T(`rec.rule.${id}`), ...(T.lang === 'en' ? {} : { threshold: thresholdText(id, thresholdsOf({})) }) });   // English: as it always was
 
 // ---------------------------------------------------------------- conditions: data, never code
 const OPS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'exists'];
