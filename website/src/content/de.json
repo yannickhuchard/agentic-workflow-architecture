@@ -49,6 +49,8 @@
     "jumpTo": "Springen zu",
     "docDescription": "{title}, aus dem Repository von Agentic Workflow Architecture.",
     "englishOnly": "Dieses Dokument wird auf Englisch im Repository gepflegt; diese Seite zeigt es so, wie es dort steht.",
+    "translationNote": "Übersetzung. Maßgeblich ist der englische Text; bei der Spezifikation ist nur er normativ: [auf Englisch lesen]({english}).",
+    "translationStale": "Übersetzung einer früheren Fassung: Der englische Text wurde seitdem geändert und ist maßgeblich. [Die aktuelle englische Fassung lesen]({english}).",
     "onGitHub": "Auf GitHub bearbeiten",
     "backToTop": "Nach oben",
     "and": " und "

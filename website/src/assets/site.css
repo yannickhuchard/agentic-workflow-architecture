@@ -447,6 +447,8 @@ figure.shot figcaption { padding: 14px 18px; font-size: 14px; color: var(--soft)
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
 .doc-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--accbg); border: 1px solid var(--accline); font-size: 14px; color: var(--soft); margin-bottom: 28px; max-width: 78ch; }
 .doc-note svg { color: var(--acc2); flex: none; margin-top: 2px; }
+.doc-note.stale { background: var(--waitbg); border-color: var(--waitline); }
+.doc-note.stale svg { color: var(--wait); }
 .doc-foot { margin-top: 48px; display: flex; gap: 12px; flex-wrap: wrap; }
 .levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .levels li { display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel); font: 13px var(--mono); color: var(--soft); }

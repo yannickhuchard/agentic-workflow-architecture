@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { TRANSLATED_LANGS, readTranslation } from './translations.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -253,6 +254,15 @@ export function loadData(REPO) {
   }
   for (const a of appendices) anchors[a.n] = `appendix ${a.n.toLowerCase()} ${a.title}`.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
   const spec = { version: version[1], state: version[2] || 'released', sections, appendices, levels: levelRows, impl, projections, schemas, anchors };
+  // the conformance levels in the languages the specification is translated into (docs/translations)
+  const specIn = {};
+  for (const lang of TRANSLATED_LANGS) {
+    const tr = readTranslation(REPO, lang, 'docs/specification.md');
+    if (!tr) continue;
+    const table = (tr.text.split(/^### 2\.1 .*$/m)[1] || '').split(/^### 2\.2 /m)[0];
+    const levels = [...table.matchAll(/^\| `(\w+)` \| (.+?) \| (.+?) \|$/gm)].map((m) => ({ level: m[1], text: m[2], sections: m[3] }));
+    if (levels.length === levelRows.length) specIn[lang] = { levels };
+  }
 
   // ---------------------------------------------------------------- proposals and roadmap
   const aepIndex = read('docs/proposals/README.md').split('## Index')[1] || '';
@@ -265,5 +275,13 @@ export function loadData(REPO) {
   const guide = read('docs/guides/connect-ai-assistants.md');
   const tools = [...guide.split('## What you get')[1].split('Everything is a simulation')[0].matchAll(/^\| `(\w+)` \| (.+?) \| (.+?) \|$/gm)].map((m) => ({ name: m[1], view: m[3] }));
 
-  return { examples, evidence, dossiers, spec, proposals, roadmap: { date: roadmapDate, steps: roadmapSteps }, tools };
+  // the proposals' titles in the languages their index is translated into
+  const proposalTitlesIn = {};
+  for (const lang of TRANSLATED_LANGS) {
+    const tr = readTranslation(REPO, lang, 'docs/proposals/README.md');
+    if (!tr) continue;
+    const index = tr.text.split(/^## \S.*$/m).find((part) => /^\| \d{4} \| \[/m.test(part)) || '';
+    proposalTitlesIn[lang] = Object.fromEntries([...index.matchAll(/^\| (\d{4}) \| \[(.+?)\]\(/gm)].map((m) => [m[1], m[2].replace(/`/g, '')]));
+  }
+  return { examples, evidence, dossiers, spec, specIn, proposals, proposalTitlesIn, roadmap: { date: roadmapDate, steps: roadmapSteps }, tools };
 }

@@ -49,6 +49,8 @@
     "jumpTo": "Sprangen op",
     "docDescription": "{title}, aus dem Repository vun Agentic Workflow Architecture.",
     "englishOnly": "Dëst Dokument gëtt op Englesch am Repository gefouert; dës Säit weist et esou, wéi et do steet.",
+    "translationNote": "Iwwersetzung. Den englesche Text ass maassgeblech; bei der Spezifikatioun ass just hien normativ: [op Englesch liesen]({english}).",
+    "translationStale": "Iwwersetzung vun enger fréierer Versioun: Den englesche Text huet sech zënterhier geännert an ass maassgeblech. [Déi aktuell englesch Versioun liesen]({english}).",
     "onGitHub": "Op GitHub änneren",
     "backToTop": "No uewen",
     "and": " an "
