@@ -72,7 +72,7 @@
     "interchange": "Austauschformater",
     "governance": "Gouvernance",
     "proposals": "Virschléi",
-    "roadmap": "Feierplang",
+    "roadmap": "Fuerplang",
     "privacy": "Dateschutz"
   },
   "scene": {
@@ -748,7 +748,7 @@
       "licenceSub": "Spezifikatioun a SDKen"
     },
     "roadmap": {
-      "title": "De Feierplang bei en internationale Standard",
+      "title": "De Fuerplang bei en internationale Standard",
       "status": "Stand vum {date}",
       "steps": [
         ["2.0.0 publizéieren", "wait", "waart op d'Zougäng"],
@@ -790,7 +790,7 @@
     "moreH": "Weideres",
     "links": {
       "governance": "Gouvernance",
-      "roadmap": "Feierplang",
+      "roadmap": "Fuerplang",
       "contributing": "Matmaachen",
       "conduct": "Verhalenscodex",
       "security": "Sécherheet",

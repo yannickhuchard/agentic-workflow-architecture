@@ -100,7 +100,7 @@
       "from": "Aus der Aufzeichnung zum Strom",
       "a": "Haushalte werden beliefert",
       "b": "Schritte ohne menschliches Eingreifen",
-      "c": "versteckte Anweisung von einer Schutzregel gestoppt"
+      "c": "versteckte Anweisung von einer Leitplanke gestoppt"
     },
     "contract": {
       "title": "Ergebnisvertrag · {activity}",
@@ -152,7 +152,7 @@
       "jl": ["Phasen, Ziele und Ausstiege", "Kontaktpunkte und die Dokumente, die den Besitzer wechseln", "Stimmung, als gemessen oder abgeleitet gekennzeichnet", "56 Kennzahlen, jede mit ihrer Anzahl"],
       "t": "Vertrauen",
       "td": "Was es sicher macht, Agenten in einem regulierten Prozess handeln zu lassen.",
-      "tl": ["Ergebnisverträge und Verifikation", "Schutzregeln für alles, was hinein- und hinausgeht", "Identität, Vier-Augen-Prinzip, Funktionstrennung", "Nachweise für Prüfer, mit Verweis auf das Journal"],
+      "tl": ["Ergebnisverträge und Verifikation", "Leitplanken für alles, was hinein- und hinausgeht", "Identität, Vier-Augen-Prinzip, Funktionstrennung", "Nachweise für Prüfer, mit Verweis auf das Journal"],
       "more": "Funktionsweise",
       "moodArt": "Stimmung, abgeleitet (gestrichelt)",
       "trustArt1": "Prüfen",
@@ -179,8 +179,8 @@
       "toolsSub": "{n} fehlgeschlagen, {pct}",
       "costSub": "{n} Journeys, {tokens} Eingabe-Tokens",
       "note": "Gescriptete Szenarien, simuliert: keine Produktionszahlen. Beim Build von awa-kpis.js aus `{file}` berechnet.",
-      "guardrail": "Schutzregel",
-      "moment": "Eine Schutzregel hält zurück, was das Tool {tool} an „{activity}“ zurückgab: Sie fand Anweisungen, die für das prüfende System versteckt waren. Der Agent übergibt den Fall an {person}, {role}.",
+      "guardrail": "Leitplanke",
+      "moment": "Eine Leitplanke hält zurück, was das Tool {tool} an „{activity}“ zurückgab: Sie fand Anweisungen, die für das prüfende System versteckt waren. Der Agent übergibt den Fall an {person}, {role}.",
       "role": "Netzingenieurin",
       "openMoment": "Diesen Moment live öffnen"
     },
@@ -212,7 +212,7 @@
     }
   },
   "how": {
-    "description": "Ein Workflow aus dem Strombeispiel, von der Arbeit bis zum Kunden, in sechs Schritten: Die Arbeit fügt sich zusammen, das Ergebnis steht fest, eine Schutzregel greift, eine Person übernimmt, die Journey darüber, der Workflow wird zur Journey.",
+    "description": "Ein Workflow aus dem Strombeispiel, von der Arbeit bis zum Kunden, in sechs Schritten: Die Arbeit fügt sich zusammen, das Ergebnis steht fest, eine Leitplanke greift, eine Person übernimmt, die Journey darüber, der Workflow wird zur Journey.",
     "eyebrow": "Funktionsweise",
     "h1": "Ein Workflow, von der Arbeit bis zum Kunden.",
     "sub": "Scrollen Sie, oder wählen Sie einen Schritt. Die Daten stammen aus dem Strombeispiel: {customer} beantragt eine Belieferung, mit Solarmodulen auf dem Dach.",
@@ -222,13 +222,13 @@
     "beats": [
       ["Die Arbeit fügt sich zusammen", "Elf Aktivitäten landen auf drei Ebenen: Systeme, KI-Agenten, Menschen. Kanten verbinden sie; die ersten Token setzen sich in Bewegung."],
       ["Das Ergebnis steht fest", "Unterlagen prüfen erledigt ein KI-Agent. Sein Vertrag legt das Ergebnis fest: jedes Dokument geprüft und lesbar, eine Sicherheit von mindestens 0,75, zwei Versuche, fünf Minuten. Wie, entscheidet der Agent."],
-      ["Eine Schutzregel greift", "Ein Inbetriebnahmeprotokoll enthält Anweisungen, die für das prüfende System versteckt sind. Die Schutzregel für das Tool-Ergebnis blockiert es: Der Inhalt erreicht den Agenten nie, und das Journal hält fest, wo und welcher Art, nicht den Text."],
+      ["Eine Leitplanke greift", "Ein Inbetriebnahmeprotokoll enthält Anweisungen, die für das prüfende System versteckt sind. Die Leitplanke für das Tool-Ergebnis blockiert es: Der Inhalt erreicht den Agenten nie, und das Journal hält fest, wo und welcher Art, nicht den Text."],
       ["Eine Person übernimmt", "Der Vertrag ist nicht erfüllt, also geht der Schritt an eine Person. Hana prüft das Protokoll von Hand. Da sie den Fall bearbeitet hat, darf sie ihn nicht auch freigeben: Funktionstrennung. Gabriel gibt frei."],
       ["Die Journey darüber", "Vom Kunden aus gesehen ist dieselbe Arbeit eine Journey: sieben Phasen, jede getragen von den Schritten darunter, und die Stimmung des Kunden steigt, sobald die Einspeisung genehmigt ist."],
       ["Der Workflow wird zur Journey", "Die Arbeit faltet sich in ihre Phasen, und die Ansicht wird zur Journey-Ansicht: acht Haushalte, wie jeder endete, jede Zahl mit ihrer Anzahl."]
     ],
     "guard": {
-      "title": "Schutzregel · blockieren",
+      "title": "Leitplanke · blockieren",
       "name": "Anweisungen in hochgeladenen Dokumenten",
       "rec": "Das Journal hält fest, wo und welcher Art, nicht den Text."
     },
@@ -258,8 +258,8 @@
       },
       "trust": {
         "h": "Vertrauen",
-        "p": "Verträge, Schutzregeln und Identität entscheiden, was das Ergebnis eines Agenten bewirken darf, und das Journal bewahrt den Beleg.",
-        "l": ["Ergebnisverträge und Verifikation, die im Zweifel ablehnen ([§ 7](/spec/read#7-verification), [§ 11](/spec/read#11-outcome-contracts))", "Schutzregeln für Eingaben, Ausgaben und Tool-Ergebnisse ([§ 31](/spec/read#31-guardrails))", "Identität, Funktionstrennung und Vier-Augen-Prinzip ([§ 30](/spec/read#30-identity-and-authorization))", "Nachweisberichte mit Verweis auf das Journal ([§ 32](/spec/read#32-evidence))"]
+        "p": "Verträge, Leitplanken und Identität entscheiden, was das Ergebnis eines Agenten bewirken darf, und das Journal bewahrt den Beleg.",
+        "l": ["Ergebnisverträge und Verifikation, die im Zweifel ablehnen ([§ 7](/spec/read#7-verification), [§ 11](/spec/read#11-outcome-contracts))", "Leitplanken für Eingaben, Ausgaben und Tool-Ergebnisse ([§ 31](/spec/read#31-guardrails))", "Identität, Funktionstrennung und Vier-Augen-Prinzip ([§ 30](/spec/read#30-identity-and-authorization))", "Nachweisberichte mit Verweis auf das Journal ([§ 32](/spec/read#32-evidence))"]
       }
     },
     "next": {
@@ -288,7 +288,7 @@
       "othersH": "Weitere Beispiele im Repository",
       "othersP": "Kleinere Dokumente, die jeweils eine Fähigkeit zeigen.",
       "others": [
-        ["claims-settlement", "Schadenregulierung", "Der erste Workflow: ein Rezept, aus Läufen gewonnenes Wissen und ein Nachweisbericht mit Vier-Augen-Prinzip und Schutzregeln."],
+        ["claims-settlement", "Schadenregulierung", "Der erste Workflow: ein Rezept, aus Läufen gewonnenes Wissen und ein Nachweisbericht mit Vier-Augen-Prinzip und Leitplanken."],
         ["customer-support-ai", "Kundensupport", "Ein KI-Agent antwortet, eine Person übernimmt, wenn der Vertrag nicht erfüllt ist."],
         ["order-processing", "Auftragsabwicklung", "Entscheidungen per Tabelle, parallele Arbeit und Kompensation."],
         ["retail-distribution", "Handelslogistik", "Roboter und Anwendungen in einem Ablauf."],
@@ -390,7 +390,7 @@
         ["Referenzadapter", "Ein Node-Server ohne Abhängigkeiten, der jedes System spielt.", "examples/electricity-onboarding/adapters/"],
         ["Acht Szenarien", "Wer was wann tut; was am Ende aufgezeichnet sein muss.", "examples/electricity-onboarding/scenarios/"],
         ["BPMN 2.0 und DMN", "Die zwei Workflows exportiert, Entscheidungstabellen inbegriffen.", "examples/electricity-onboarding/bpmn/"],
-        ["Deployment", "Prinzipale, Richtlinie, Funktionstrennung, Vier-Augen-Prinzip, Schutzregeln.", "examples/electricity-onboarding/deployment.json"],
+        ["Deployment", "Prinzipale, Richtlinie, Funktionstrennung, Vier-Augen-Prinzip, Leitplanken.", "examples/electricity-onboarding/deployment.json"],
         ["Nachweisbericht", "Abschnitt 32, in HTML, JSON und Markdown.", "/downloads/electricity-onboarding/evidence-report.html"]
       ]
     },
@@ -436,7 +436,7 @@
         ["Wiedergabe eines Laufs", "Jeder Schritt eines aufgezeichneten Laufs, mit der Begründung dahinter und einer Zeitleiste zum Durchblättern."],
         ["Rezept", "RECIPE.md, aus einem Lauf geschrieben: wie man den Workflow von Grund auf baut."],
         ["Wissen", "Strategien und Fehlermuster aus den Läufen, von einer Person geprüft."],
-        ["Nachweisbericht", "Drei Schäden unter einer Richtlinie mit Vier-Augen-Prinzip und zwei Schutzregeln."]
+        ["Nachweisbericht", "Drei Schäden unter einer Richtlinie mit Vier-Augen-Prinzip und zwei Leitplanken."]
       ],
       "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture\nnode examples/claims-journey/make-journeys.mjs && node examples/claims-journey/make-story.mjs",
       "shelf": [
@@ -444,7 +444,7 @@
         ["Fünf Workflows", "Meldung, Regulierung, Nachbetreuung, Abschluss und Verlängerung, als AWA-Dokumente.", "examples/claims-journey/"],
         ["Schadenregulierung", "Der Workflow mit Simulation, Läufen, Rezept und Wissen.", "examples/claims-settlement/"],
         ["RECIPE.md", "Wie man den Workflow neu baut, aus einem Lauf geschrieben.", "examples/claims-settlement/RECIPE.md"],
-        ["Nachweisbericht", "Abschnitt 32: Vier-Augen-Prinzip, Funktionstrennung, Schutzregeln.", "/downloads/claims/evidence-report.html"],
+        ["Nachweisbericht", "Abschnitt 32: Vier-Augen-Prinzip, Funktionstrennung, Leitplanken.", "/downloads/claims/evidence-report.html"],
         ["Durchgang nach Personas", "Ein Skript, das die Journeys liest, wie jede Persona es täte.", "examples/claims-journey/persona-walkthrough.mjs"]
       ]
     }
@@ -630,7 +630,7 @@
       "a2a": "Agenten über A2A",
       "interchange": "Austauschformate",
       "identity": "Identität und Autorisierung",
-      "guardrails": "Schutzregeln",
+      "guardrails": "Leitplanken",
       "evidence": "Nachweise",
       "journal": "Journal",
       "explanation": "Erklärung",
@@ -697,8 +697,8 @@
     "report": "Einen Nachweisbericht öffnen",
     "excerptLabel": "Ein Auszug aus dem Nachweisbericht des Strombeispiels",
     "steps": [
-      ["Der Workflow erklärt die Maßnahmen", "Wer jeden Schritt ausführt, was er erreichen muss, die Prüfungen, wo eine Person entscheidet, die Schutzregeln, wer was darf.", "Workflow- und Deployment-Dokumente"],
-      ["Die Engine zeichnet auf, was geschah", "Ein Journal, an das nur angefügt wird: jede Aktivität und Prüfung, jede Modellentscheidung, jede Entscheidung einer Person und wer sie traf, jede Ablehnung und Schutzregel.", "Spezifikation § 9"],
+      ["Der Workflow erklärt die Maßnahmen", "Wer jeden Schritt ausführt, was er erreichen muss, die Prüfungen, wo eine Person entscheidet, die Leitplanken, wer was darf.", "Workflow- und Deployment-Dokumente"],
+      ["Die Engine zeichnet auf, was geschah", "Ein Journal, an das nur angefügt wird: jede Aktivität und Prüfung, jede Modellentscheidung, jede Entscheidung einer Person und wer sie traf, jede Ablehnung und Leitplanke.", "Spezifikation § 9"],
       ["Der Bericht sagt, was die Aufzeichnung zeigt", "awa evidence berechnet ihn; jede Aussage verweist auf ihre Einträge, jeder Teil nennt die Vorschriften, für die er dienen kann. Dieselben Aufzeichnungen, derselbe Bericht, in beiden SDKs.", "Spezifikation § 32"]
     ],
     "provEyebrow": "Vorschriften und Aufzeichnungen",
@@ -708,12 +708,12 @@
     "cols": { "provision": "Vorschrift", "asks": "Verlangt", "records": "Was AWA aufzeichnet und tut", "part": "Berichtsteil" },
     "rows": [
       ["Art. 12(1)", "Aufzeichnungspflicht", "Das Journal jedes Laufs, jedes Ereignis lückenlos ab 1 nummeriert; Journey-Aufzeichnungen", "operation, data, retention"],
-      ["Art. 12(2)", "Protokolle für Risiko und Überwachung", "Ablehnungen, Fehler, Wiederholungen, Dead Letters, Eingriffe von Schutzregeln, Service-Level, Tool-Aufrufe", "refusals, failures, tools"],
+      ["Art. 12(2)", "Protokolle für Risiko und Überwachung", "Ablehnungen, Fehler, Wiederholungen, Dead Letters, Eingriffe von Leitplanken, Service-Level, Tool-Aufrufe", "refusals, failures, tools"],
       ["Art. 12(3)(d)", "Personen, die Ergebnisse überprüfen", "Der Prinzipal jeder Person, die eine Aufgabe abschließt oder freigibt", "oversight"],
       ["Art. 13(3)(b)", "Genauigkeit und Leistung", "Jedes verwendete Modell, pro Aktivität, mit seinen Entscheidungen; jede Vertragsprüfung", "models, outcomes"],
       ["Art. 14(4)", "Wirksame menschliche Aufsicht", "Verträge, die eskalieren, menschliche Aufgaben, Abbruch; jede Entscheidung mit ihrem Prinzipal und dem Ergebnis, das sie ersetzte", "oversight, guardrails"],
       ["Art. 14(5)", "Überprüfung durch zwei Personen", "Vier-Augen-Regeln, die verschiedene Freigebende zählen; Funktionstrennung", "oversight"],
-      ["Art. 15(4)", "Robustheit", "Wiederholungen mit Backoff, Dead Letters, Modell-Fallback, Kompensation, blockierende Schutzregeln", "failures, compensations"],
+      ["Art. 15(4)", "Robustheit", "Wiederholungen mit Backoff, Dead Letters, Modell-Fallback, Kompensation, blockierende Leitplanken", "failures, compensations"],
       ["Art. 15(5)", "Cybersicherheit", "Marker für Prompt Injection in Eingaben und Tool-Ergebnissen; Autorisierung jeder Aktion", "refusals, guardrails"],
       ["Art. 26(5)", "Überwachung des Betriebs", "Kennzahlen, OpenTelemetry-Traces, Service-Level, der Bericht selbst", "operation, service_levels"],
       ["Art. 26(6)", "Protokolle sechs Monate aufbewahren", "Journale in einem Laufzeitverzeichnis oder einem gemeinsamen PostgreSQL-Speicher, mit ihrem Zeitraum", "retention, data"]
@@ -724,13 +724,13 @@
     "fwP": "Jeder Teil des Berichts nennt auch die Funktionen des NIST AI RMF und die Abschnitte der ISO/IEC 42001, denen er dient, so wie der Compliance-Leitfaden sie zuordnet.",
     "declareEyebrow": "Ein Deployment für Nachweise einrichten",
     "declareH": "Sechs Dinge festlegen.",
-    "declare": ["Benennen Sie die Menschen und die Agenten: Jede Entscheidung nennt, wer sie traf.", "Legen Sie fest, wer entscheiden darf: Funktionstrennung, Vier-Augen-Prinzip.", "Fügen Sie Schutzregeln für Eingaben, Ausgaben und Tool-Ergebnisse hinzu.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag.", "Bewahren Sie die Journale so lange auf, wie Ihre Pflichten es verlangen.", "Überwachen Sie den Betrieb: Kennzahlen, OpenMetrics, OpenTelemetry."],
+    "declare": ["Benennen Sie die Menschen und die Agenten: Jede Entscheidung nennt, wer sie traf.", "Legen Sie fest, wer entscheiden darf: Funktionstrennung, Vier-Augen-Prinzip.", "Fügen Sie Leitplanken für Eingaben, Ausgaben und Tool-Ergebnisse hinzu.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag.", "Bewahren Sie die Journale so lange auf, wie Ihre Pflichten es verlangen.", "Überwachen Sie den Betrieb: Kennzahlen, OpenMetrics, OpenTelemetry."],
     "claimsSettlement": "Schadenregulierung",
     "reportsEyebrow": "Nachweisberichte",
     "reportsH": "Drei Berichte aus drei Aufzeichnungen.",
     "reportsP": "Von awa evidence aus den Journalen der Beispiele berechnet, mit festem Stichtag, damit dieselben Aufzeichnungen immer denselben Bericht ergeben.",
     "checklistH": "Checkliste für Betreiber",
-    "checklist": ["Entscheiden Sie mit Ihren Beratern, ob Ihr System in den Anwendungsbereich fällt und in welche Risikoklasse.", "Geben Sie jedem Agenten, jeder Anwendung und jeder Person im Deployment eine Identität.", "Schreiben Sie eine Richtlinie, die nur kompetente Rollen entscheiden lässt, mit Funktionstrennung und Vier-Augen-Prinzip, wo eine Entscheidung sie braucht.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag und eine Eskalation an eine Person, wo es um viel geht.", "Fügen Sie Schutzregeln für Eingaben und Ausgaben gegen Prompt Injection und für personenbezogene Daten hinzu.", "Bewahren Sie die Journale in einem Laufzeitverzeichnis oder einem gemeinsamen Speicher so lange auf, wie Ihre Pflichten es verlangen.", "Erstellen Sie den Nachweisbericht für jeden Überwachungszeitraum mit festem Stichtag und archivieren Sie ihn mit den Journalen, auf die er verweist.", "Prüfen Sie in jedem Zeitraum die Teile oversight, refusals, failures und guardrails, und handeln Sie nach dem, was sie zeigen."]
+    "checklist": ["Entscheiden Sie mit Ihren Beratern, ob Ihr System in den Anwendungsbereich fällt und in welche Risikoklasse.", "Geben Sie jedem Agenten, jeder Anwendung und jeder Person im Deployment eine Identität.", "Schreiben Sie eine Richtlinie, die nur kompetente Rollen entscheiden lässt, mit Funktionstrennung und Vier-Augen-Prinzip, wo eine Entscheidung sie braucht.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag und eine Eskalation an eine Person, wo es um viel geht.", "Fügen Sie Leitplanken für Eingaben und Ausgaben gegen Prompt Injection und für personenbezogene Daten hinzu.", "Bewahren Sie die Journale in einem Laufzeitverzeichnis oder einem gemeinsamen Speicher so lange auf, wie Ihre Pflichten es verlangen.", "Erstellen Sie den Nachweisbericht für jeden Überwachungszeitraum mit festem Stichtag und archivieren Sie ihn mit den Journalen, auf die er verweist.", "Prüfen Sie in jedem Zeitraum die Teile oversight, refusals, failures und guardrails, und handeln Sie nach dem, was sie zeigen."]
   },
   "community": {
     "h1": "Ein offener Standard auf dem Weg zu einer neutralen Heimat.",
