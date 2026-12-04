@@ -1,6 +1,7 @@
 // The dossier (tools/visualization/awa-dossier*.js, tools/dossier): every chapter is there, every figure is the one
 // awa-kpis.js computes, every sentence of a customer's story carries a journal reference that exists, a client edition
-// leaves out what it should, the DOCX is well formed, and the dossier's own AWA workflow runs in simulation.
+// leaves out what it should, the DOCX is well formed, the dossier says the same in French, German and Luxembourgish,
+// and the dossier's own AWA workflow runs in simulation.
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'fs';
 import os from 'os';
@@ -217,6 +218,86 @@ describe('dossier: every client edition of both examples tells the customer\'s j
             });
         }
     }
+});
+
+describe('dossier: in French, German and Luxembourgish', () => {
+    const I18N = require(path.join(VIEWS, 'awa-i18n.js'));
+    (globalThis as any).AWA_I18N_QUIET = true;
+    const CHAPTERS = ['dossier.ch.summary', 'dossier.ch.glance', 'dossier.ch.voices', 'dossier.ch.work', 'dossier.ch.analysis', 'dossier.ch.recommendations', 'dossier.ch.appendix'];
+    for (const example of ['electricity-onboarding', 'life-insurance-savings']) {
+        const { record, options, evidence } = load(example);
+        const en = D.build(record, options, { edition: 'professional', evidence });
+        for (const lang of ['fr', 'de', 'lb']) {
+            const T = I18N.translator(lang);
+            const model = D.build(record, options, { edition: 'professional', evidence, lang });
+            it(`${example}, ${I18N.NAMES[lang]}: the chapters in ${I18N.NAMES[lang]}, the same figures as in English`, () => {
+                expect(model.lang).toBe(lang);
+                expect(model.contents.map((c: any) => c.title)).toEqual(CHAPTERS.map(k => T(k)));
+                expect(model.summary.figures.map((f: any) => [f.measure, f.value, f.n])).toEqual(en.summary.figures.map((f: any) => [f.measure, f.value, f.n]));
+                expect(model.recommendations.list.map((r: any) => r.id)).toEqual(en.recommendations.list.map((r: any) => r.id));
+            });
+            it(`${example}, ${I18N.NAMES[lang]}: every sentence keeps its journal references, the same records as in English`, () => {
+                const said = D.sentences(model), english = D.sentences(en);
+                expect(said.length).toBe(english.length);
+                expect(said.map((s: any) => s.refs)).toEqual(english.map((s: any) => s.refs));
+                for (const s of said) {
+                    expect(s.refs.length, s.text).toBeGreaterThan(0);
+                    const row = record.journeys[0].instances.find((i: any) => i.instance.subject_key === s.persona);
+                    for (const r of s.refs) {
+                        const events = r.run === 'J' ? row.instance.events : row.runs.find((x: any) => x.run_id.slice(4, 8) === r.run).events;
+                        expect(events.some((e: any) => e.seq === r.seq), `${s.text} ${r.run}·${r.seq}`).toBe(true);
+                    }
+                    // the narrator's own words are in the language: no sentence opens as an English one would
+                    expect(s.text, s.text).not.toMatch(/^(On (a |[A-Z][a-z]+day\b|\d)|The next|The same|Then nothing|I [a-z]|What I did not see|Nobody wrote|As far as the record)/);
+                }
+            });
+            it(`${example}, ${I18N.NAMES[lang]}: HTML, print layout and DOCX say their language`, () => {
+                expect(HTML.render(model)).toContain(`<html lang="${lang}"`);
+                expect(PRINT.render(model)).toContain(`<html lang="${lang}"`);
+                const parts = unzip(DOCX.render(model));
+                expect(parts['word/styles.xml']).toContain(`<w:lang w:val="${T.locale}"`);
+                expect(parts['docProps/core.xml']).toContain(`<dc:language>${T.locale}</dc:language>`);
+            });
+        }
+        it(`${example}: English, asked for by name, is the dossier as it always was`, () => {
+            expect(HTML.render(D.build(record, options, { edition: 'professional', evidence, lang: 'en' }))).toBe(HTML.render(en));
+        });
+    }
+    it('Léa tells her journey in French in the words her options give, and her client edition leaves out the internals', () => {
+        const { record, options, evidence } = load('life-insurance-savings');
+        const model = D.build(record, options, { edition: 'client', customer: 'ENR-26001', evidence, lang: 'fr' });
+        const said = D.sentences(model).map((s: any) => s.text);
+        expect(said[0]).toBe('Un lundi matin, j\'ai reçu l\'invitation dans le portail RH.');
+        expect(said).toContain('Cinq minutes plus tard, j\'ai reçu une proposition de placement pour un profil équilibré.');
+        expect(said.join(' ')).not.toMatch(/garde-fou|contrat de résultat|jetons|politique d'autorisation|quatre yeux/i);
+        expect(model.personas[0].facts.slice(0, 3)).toEqual([['Employeur', 'Kestrel Engineering S.à r.l.'], ['Épargne', '375 euros par mois'], ['Profil', 'équilibré']]);
+        expect(model.meta.subject).toEqual(['affilié', 'affiliés']);
+    });
+    it('German puts the verb second after a time, and the subject first without one', () => {
+        const { record, options, evidence } = load('electricity-onboarding');
+        const said = D.sentences(D.build(record, options, { edition: 'professional', evidence, lang: 'de' })).map((s: any) => s.text);
+        expect(said).toContain('An einem Mittwochmorgen stellte ich meinen Antrag über das Webformular.');
+        expect(said).toContain('Ich wurde um Unterlagen gebeten.');
+        expect(said).toContain('Dann vierzehn Tage lang nichts.');
+    });
+    it('is written by awa dossier --lang, and an unknown language is refused', async () => {
+        const { dossierCommand } = await import('../src/cli/commands/dossier');
+        const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'awa-dossier-')), 'lea');
+        const log = vi.spyOn(console, 'log').mockImplementation(() => { });
+        const errors: string[] = [];
+        const error = vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errors.push(a.join(' ')); });
+        const exit = vi.spyOn(process, 'exit').mockImplementation(((code?: number) => { throw new Error(`exit ${code}`); }) as any);
+        const file = path.join(root, 'examples/life-insurance-savings/journeys.json'), opts = path.join(root, 'examples/life-insurance-savings/views/story-options.json');
+        try {
+            await dossierCommand.parseAsync(['--file', file, '--options', opts, '--edition', 'client', '--customer', 'ENR-26001', '--lang', 'fr', '--out', out], { from: 'user' });
+            const html = fs.readFileSync(out + '.html', 'utf8');
+            expect(html).toContain('<html lang="fr"');
+            expect(html).toContain('j\'ai reçu l\'invitation dans le portail RH');
+            await expect(dossierCommand.parseAsync(['--file', file, '--lang', 'es', '--out', out + '-es'], { from: 'user' })).rejects.toThrow('exit 1');
+            expect(errors.join('\n')).toContain('--lang is en, fr, de or lb');
+            expect(fs.existsSync(out + '-es.html')).toBe(false);
+        } finally { log.mockRestore(); error.mockRestore(); exit.mockRestore(); }
+    });
 });
 
 describe('dossier: a portfolio of several journeys (examples/claims-journey)', () => {

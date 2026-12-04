@@ -50,7 +50,7 @@ The views appear only in clients that support MCP Apps. Elsewhere the tools answ
 
 ## 4. What only the publisher can do
 
-1. **Host the server** at a stable public HTTPS address ending in `/mcp`. Set `AWA_MCP_HOST=0.0.0.0`, `AWA_MCP_PUBLIC_URL=https://<host>/mcp` and, if the platform reaches the container under its own domain, `AWA_MCP_ALLOWED_HOSTS`. The address cannot be changed after publication without contacting support. Put a rate limit in front of it: the server has no authentication because it holds no data.
+1. **Host the server** at a stable public HTTPS address ending in `/mcp`. Set `AWA_MCP_HOST=0.0.0.0`, `AWA_MCP_PUBLIC_URL=https://<host>/mcp` and, if the platform reaches the container under its own domain, `AWA_MCP_ALLOWED_HOSTS`. The address cannot be changed after publication without contacting support. The server limits each client itself in public mode (60 requests a minute, 20 simulations a minute, per instance; [README.md](README.md#rate-limits-and-api-keys)); behind proxies, set `AWA_MCP_RATE_TRUSTED_PROXIES` to their number (2 behind Firebase Hosting and Cloud Run). It needs no authentication because it holds no data; `npm run key:new` makes an optional API key for a heavier user.
 2. **Check the deployment**: `GET /health` answers `{"status":"ok",…,"mode":"public"}`; then connect an MCP client and call `load_claims_example`.
 3. **Developer account and identity**: complete individual or business verification in the OpenAI organisation settings.
 4. **Domain verification**: the portal shows a challenge token and the address where it must be served as plain text. Set `AWA_MCP_OPENAI_CHALLENGE=<token>`: the server then serves it at `/.well-known/openai-apps-challenge`. If the portal names another path, serve it from the hosting layer.
@@ -60,7 +60,7 @@ The views appear only in clients that support MCP Apps. Elsewhere the tools answ
 8. **Run each review case** in ChatGPT against the hosted server, then accept the terms and the attestations, and submit.
 9. **After approval**, publish. Later changes to the server are picked up by scans; changes to the listing need a new ZIP.
 
-No OAuth is needed: the tools are declared `noauth` and `mcp.json` declares `auth.type: "none"`. No reviewer account is needed for the same reason. If the server ever stores data per user, this changes: see how SEDA does it.
+No OAuth is needed: the tools are declared `noauth` and `mcp.json` declares `auth.type: "none"`. No reviewer account is needed for the same reason. If the server ever stores data per user, or a directory requires OAuth, this changes: [docs/oauth.md](docs/oauth.md) gives what the MCP specification requires and the steps (a hosted authorization server, the AWA server as a resource server at a second address).
 
 ## 5. Review cases
 
@@ -115,6 +115,15 @@ State on 27 November 2026. Every package starts the same server. Today the local
 - **Codex**: `codex mcp add` and `codex plugin marketplace add` were not run.
 - **The views in Claude and Cursor**: whether they display the MCP Apps widgets was not checked.
 - **The MCP Bundle on macOS and Windows**: it was built and started on Linux only. It holds no native module: the Prisma client that the SDK imports is included as generated JavaScript, without the query engines, which are built for one platform and which the server never uses (it opens no database).
+
+## Rate limits and API keys (3 December 2026)
+
+| Check | Result |
+|---|---|
+| `npm test`, with `tests/rate-limit.test.js` and `tests/limits.test.js` added | Buckets refill at the rate and are forgotten once full; 429 with `Retry-After` and a JSON-RPC error; a stricter budget for calls that run the simulator; the client's address read from the entry the outermost trusted proxy wrote, forged entries ignored or charged to the forwarding address; nothing limited on the loopback; a configured key lifts the budget, a wrong key or none keeps the anonymous one, and no key or hash is written to any output; every input of every tool has a bound and a value past it is refused; every tool answers well within its time at the input limits |
+| Docker image in public mode | See [deploy/README.md](../../deploy/README.md#check-the-rate-limits): rate limits through a forwarded header and an API key, checked against the built image |
+
+Not verified: the shape of `X-Forwarded-For` that Firebase Hosting and Cloud Run send. It comes from published reports, not from Google's documentation; deploy/README.md gives the check to run once after deployment.
 
 ## What was verified
 

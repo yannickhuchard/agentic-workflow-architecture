@@ -46,7 +46,8 @@ test('every widget is one self-contained document built from its view, with the 
         assert.equal(/__AWA_WIDGET_[A-Z]+__/.test(html), false, `${name} has an unfilled placeholder`);
         assert.equal(html.includes('AWA_SAMPLES = ['), false, `${name} carries replay sample data`);
         assert.equal(html.includes('window.AWA_STORY ='), false, `${name} carries journey sample data`);
-        assert.ok(html.length < 400_000, `${name} is ${html.length} bytes`);
+        // the journey view carries its words in four languages (only the messages its code asks for)
+        assert.ok(html.length < (name === 'journeys' ? 520_000 : 400_000), `${name} is ${html.length} bytes`);
         assert.ok(fs.existsSync(widget.bundle.html));
         assert.equal(widget_html(name), html, 'bundled once');
     }
@@ -58,4 +59,20 @@ test('every widget is one self-contained document built from its view, with the 
     for (const name of Object.keys(WIDGETS)) if (name !== 'map') assert.ok(widget_html(name).includes('window.AWA_set_brand = setBrand') && widget_html(name).includes('root.AWA_brand = api'), `${name} can take a brand`);   // a map is given its colour by the server
     assert.ok(widget_html('journeys').includes('root.AWA_GLOSSARY = glossary'), 'the journey view carries its glossary');
     assert.throws(() => widget_html('nothing'), /Unknown widget/);
+});
+
+test('a widget carries the words of its view in four languages, and only those its code asks for', () => {
+    const catalogues = html => Object.fromEntries([...html.matchAll(/AWA_I18N_CATALOGUES = root\.AWA_I18N_CATALOGUES \|\| \{\}\)\["(\w+)"\] = (\{.*?\});? \}\)/g)].map(m => [m[1], JSON.parse(m[2]).messages]));
+    // a map carries no catalogue: the server sends its few words in the language of the call (show_map's lang)
+    for (const name of Object.keys(WIDGETS).filter(n => n !== 'map')) {
+        const c = catalogues(widget_html(name));
+        assert.deepEqual(Object.keys(c), ['en', 'fr', 'de', 'lb'], name);
+        assert.ok(c.en['ui.language'] && c.fr['ui.language'] === 'Langue', `${name} names the switcher in each language`);
+        assert.equal(c.en['print.ap.colophon'], undefined, `${name} leaves out the printed dossier's words`);
+    }
+    const journeys = catalogues(widget_html('journeys')), dashboard = catalogues(widget_html('dashboard')), run = catalogues(widget_html('run'));
+    assert.equal(journeys.de['jv.glossary'], 'Glossar');
+    assert.ok(journeys.fr['gloss.guardrail.term'] && journeys.lb['film.chapter.opening'] && journeys.de['w.expand'], 'the glossary, the film and the bridge\'s own words');
+    assert.ok(dashboard.fr['db.h'] && dashboard.fr['kpi.journey.started'] && !dashboard.fr['jv.recs.map']);
+    assert.ok(run.lb['rp.d.status'] && run.de['w.wf.roles'] && !run.de['db.h']);
 });

@@ -1,0 +1,25 @@
+{
+  "name": "awa-website",
+  "private": true,
+  "description": "The AWA website: a small static site generator, its content in four languages, and its checks",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test:browser": "node test/site.check.mjs",
+    "perf": "node test/perf.mjs",
+    "review": "node test/review.mjs",
+    "images": "node scripts/capture-images.mjs",
+    "serve": "node test/serve.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "esbuild": "0.24.0",
+    "marked": "15.0.12",
+    "playwright": "1.63.0",
+    "three": "0.170.0"
+  }
+}

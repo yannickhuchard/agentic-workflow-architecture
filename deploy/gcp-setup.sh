@@ -59,7 +59,7 @@ gcloud iam service-accounts add-iam-policy-binding "$SERVICE_ACCOUNT" --role rol
 PROVIDER_NAME="projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/providers/$PROVIDER"
 cat <<EOF
 
-Done. Set these two repository variables (Settings, Secrets and variables, Actions, Variables):
+Done. Set these two as repository variables, or as secrets (Settings, Secrets and variables, Actions):
 
   GCP_WORKLOAD_IDENTITY_PROVIDER = $PROVIDER_NAME
   GCP_SERVICE_ACCOUNT            = $SERVICE_ACCOUNT
@@ -69,5 +69,6 @@ Or, with the GitHub command line signed in:
   gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --repo $GITHUB_REPOSITORY --body "$PROVIDER_NAME"
   gh variable set GCP_SERVICE_ACCOUNT --repo $GITHUB_REPOSITORY --body "$SERVICE_ACCOUNT"
 
-They are identifiers, not secrets. Then run the workflow "Deploy the MCP server" from the Actions tab.
+They are identifiers, not secrets; "gh secret set" stores them as secrets instead. Then run the workflow
+"Deploy the MCP server" from the Actions tab, or deploy from this machine (deploy/README.md).
 EOF

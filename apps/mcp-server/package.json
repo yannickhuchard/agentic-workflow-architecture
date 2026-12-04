@@ -17,7 +17,8 @@
     "plugin:package": "node scripts/package-plugin.mjs",
     "bundle:mcpb": "node scripts/build-mcpb.mjs",
     "clients:schemas": "node scripts/check-client-schemas.mjs",
-    "hosted:set": "node scripts/set-hosted-address.mjs"
+    "hosted:set": "node scripts/set-hosted-address.mjs",
+    "key:new": "node scripts/new-key.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.4",

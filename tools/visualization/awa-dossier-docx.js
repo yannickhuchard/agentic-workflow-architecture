@@ -15,9 +15,16 @@ const zlib = typeof require === 'function' ? require('zlib') : null;
 const x = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 const hex = c => String(c || '#000000').replace('#', '').toUpperCase();
 const DAY = 86400000, H = 3600000;
-const fmtH = ms => ms === null || ms === undefined ? '' : ms === 0 ? '0' : ms < H ? `${Math.round(ms / 60000)} min` : ms < 48 * H ? `${String(Math.round(ms / H * 10) / 10).replace(/\.0$/, '')} h` : `${(ms / DAY).toFixed(1)} d`;
-const days = p => (p ? String(p).replace(/^P(\d+)D$/, '$1 days').replace(/^P/, '') : 'no limit');
-const METHOD = { replay: 'Replay', measured: 'Measured', estimate: 'Estimate', pilot: 'Pilot', 'replay-live': 'Replay, not run' };
+/** The dossier's words in the model's language (awa-dossier.js words()): set by render() */
+let L = null;
+const t = (key, params) => L.t(key, params);
+const fmtH = ms => ms === null || ms === undefined ? '' : ms === 0 ? '0' : ms < H ? t('unit.min_short', { n: Math.round(ms / 60000) }) : ms < 48 * H ? t('unit.h_short', { n: Math.round(ms / H * 10) / 10 }) : t('unit.d_short', { n: L.dec(ms / DAY, 1) });
+const days = p => (p ? (/^P(\d+)D$/.test(String(p)) ? t('rec.days', { n: Number(/^P(\d+)D$/.exec(String(p))[1]) }) : String(p).replace(/^P/, '')) : t('html.no_limit'));
+const METHOD = k => (['replay', 'measured', 'estimate', 'pilot', 'replay-live'].includes(k) ? t(`method.${k}`) : k);
+const n2 = v => (v === null || v === undefined ? v : L.lang === 'en' ? String(v) : L.t.plain(v));
+const grouped = n => (L.lang === 'en' ? Number(n).toLocaleString('en-US') : L.num(n));
+/** The language of the document, as Word writes it */
+const wordLang = () => (L.lang === 'en' ? 'en-GB' : L.t.locale);
 
 // ---------------------------------------------------------------- a zip archive with fixed dates
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -63,7 +70,7 @@ function styles(T) {
     const font = f => `<w:rFonts w:ascii="${x(f)}" w:hAnsi="${x(f)}" w:cs="${x(f)}" w:eastAsia="${x(f)}"/>`;
     const st = (id, name, ppr, rpr, extra = '') => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/>${extra}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${font(T.body)}<w:sz w:val="21"/><w:szCs w:val="21"/><w:color w:val="${hex(T.ink2)}"/><w:lang w:val="en-GB" w:eastAsia="en-GB" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${font(T.body)}<w:sz w:val="21"/><w:szCs w:val="21"/><w:color w:val="${hex(T.ink2)}"/><w:lang w:val="${wordLang()}" w:eastAsia="${wordLang()}" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
 ${st('Title', 'Title', '<w:spacing w:after="200"/>', `${font(T.display)}<w:b/><w:sz w:val="64"/><w:color w:val="${hex(T.ink)}"/>`)}
 ${st('Subtitle', 'Subtitle', '<w:spacing w:after="240"/>', `<w:sz w:val="26"/><w:color w:val="${hex(T.ink2)}"/>`)}
@@ -89,101 +96,103 @@ ${st('Footer', 'footer', '', `<w:sz w:val="16"/><w:color w:val="${hex(T.ink3)}"/
 function render(m, opts = {}) {
     if (!zlib) throw new Error('awa-dossier-docx.js runs in Node');
     pic = 0;
-    const T = opts.theme || require('./awa-dossier.js').AWA_THEME, images = opts.images || {}, client = m.edition === 'client', S = m.meta.subject;
+    const DOSS = require('./awa-dossier.js');
+    L = DOSS.words(m.lang);
+    const T = opts.theme || DOSS.AWA_THEME, images = opts.images || {}, client = m.edition === 'client', S = m.meta.subject;
     const rels = [], media = [];
     const img = key => { const im = images[key]; if (!im || !im.png) return ''; const rid = `rIdImg${media.length + 1}`; media.push([`word/media/figure${media.length + 1}.png`, im.png]); rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/figure${media.length}.png"/>`); return image(rid, im); };
     const b = [];
     // the cover
-    b.push(p(client ? `Your ${m.meta.journey.toLowerCase()} · client edition` : 'A dossier on one journey and the work behind it · professional edition', 'Kicker'));
+    b.push(p(client ? t('docx.kicker.client', { journey: m.meta.journey, journey_lower: m.meta.journey.toLowerCase() }) : t('docx.kicker'), 'Kicker'));
     b.push(p(client ? m.meta.client.name : m.meta.journey, 'Title'));
-    b.push(p(client ? 'Every step you took with us, in your words and in the record: what you chose, what was checked, and what we recommend for next time.' : m.meta.lead, 'Subtitle'));
+    b.push(p(client ? t('html.cover.lead.client') : m.meta.lead, 'Subtitle'));
     b.push(img('cover'));
-    b.push(table(['Scope', 'Period', 'Record as of', 'Edition'], [[client ? `${m.meta.client.name}, one journey` : `1 journey, ${m.meta.workflows.length} workflows, ${m.meta.customers} ${S[1]}, ${m.meta.runs} runs`, m.meta.period.text, `${m.meta.as_of_text}; ${m.meta.run_events.toLocaleString('en-US')} run events, ${m.meta.journey_events} journey events`, client ? 'Client: your journey only' : 'Professional: with cost, agents and every customer']]));
-    b.push(p(`${m.meta.source ? `Computed from ${m.meta.source}. ` : ''}${m.meta.fictional} A reference such as J·37 is journey record 37 of the customer in question; 00f7·46 is event 46 of run 000000f7.`, 'Caption'));
-    b.push(h(2, 'Contents'));
-    b.push(table(['Chapter', 'What it holds'], m.contents.map(c => [`${c.n} ${c.title}`, c.sub]), [3200, 6160]));
+    b.push(table([t('html.meta.scope'), t('html.meta.period'), t('print.meta.as_of'), t('html.meta.edition')], [[client ? t('docx.scope.client', { name: m.meta.client.name }) : t('docx.scope', { n: m.meta.workflows.length, customers: m.meta.customers, subjects: S[1], runs: m.meta.runs }), m.meta.period.text, `${m.meta.as_of_text}; ${t('print.meta.events', { run: grouped(m.meta.run_events), journey: m.meta.journey_events })}`, client ? t('print.meta.client') : t('print.meta.professional')]]));
+    b.push(p(`${m.meta.source ? t('html.foot.source', { source: m.meta.source }) : ''}${m.meta.fictional} ${t('docx.reference')}`, 'Caption'));
+    b.push(h(2, t('print.contents')));
+    b.push(table([t('docx.col.chapter'), t('docx.col.holds')], m.contents.map(c => [`${c.n} ${c.title}`, c.sub]), [3200, 6160]));
 
     if (!client) {
-        b.push(h(1, '01 Summary')); b.push(p(m.summary.headline, 'Subtitle'));
-        b.push(h(2, 'The figures, with their counts'));
-        b.push(table(['Figure', 'Count or base', 'What it says'], m.summary.figures.map(f => [f.show, f.unit, f.text]), [1800, 1600, 5960]));
-        b.push(h(2, 'Three findings'));
+        b.push(h(1, `01 ${t('dossier.ch.summary')}`)); b.push(p(m.summary.headline, 'Subtitle'));
+        b.push(h(2, t('docx.figures')));
+        b.push(table([t('docx.col.figure'), t('docx.col.count'), t('docx.col.says')], m.summary.figures.map(f => [f.show, f.unit, f.text]), [1800, 1600, 5960]));
+        b.push(h(2, t('html.summary.findings')));
         m.summary.findings.forEach((f, i) => { b.push(h(3, `${i + 1}. ${f.title}`)); b.push(p(f.text)); });
-        b.push(h(2, 'What to change first'));
-        b.push(table(['No.', 'Recommendation', 'Owner', 'Effect known by'], m.summary.first.map(r => [String(r.rank), r.title, r.owner || '', METHOD[r.method] || r.method]), [700, 4660, 2400, 1600]));
+        b.push(h(2, t('docx.first')));
+        b.push(table([t('docx.col.no'), t('docx.col.recommendation'), t('html.col.owner'), t('docx.col.known_by')], m.summary.first.map(r => [String(r.rank), r.title, r.owner || '', METHOD(r.method)]), [700, 4660, 2400, 1600]));
     }
     const glance = () => {
-        b.push(h(1, client ? '02 Your stages' : '02 The journey at a glance'));
+        b.push(h(1, `02 ${t(client ? 'dossier.ch.client.glance' : 'dossier.ch.glance')}`));
         const st = m.glance.stages;
-        b.push(p(`Each row is ${client ? 'your journey' : `one of the ${S[1]}`}, with the time spent in each stage it reached.`));
-        b.push(table(['Who', ...st.map(s => s.name)], m.glance.rows.map(r => [`${r.name} (${r.status === 'completed' ? 'reached the end' : r.status === 'abandoned' ? 'left' : 'stuck'}, ${r.days.toFixed(1)} d)`, ...r.cells.map(c => (c ? fmtH(c.ms) || '0' : ''))])));
-        if (!client) { b.push(h(2, 'The stages, their owners and their times')); b.push(table(['Stage', 'Owner', 'Given', 'Median', 'Entered', 'Done', 'Stuck', 'Left'], st.map(s => [s.name, s.owner || '', days(s.max), s.median_ms === null || s.median_ms === undefined ? '' : fmtH(s.median_ms), String(s.entered), String(s.completed), String(s.stalled), String(s.abandoned)]))); }
+        b.push(p(client ? t('docx.glance.client') : t('docx.glance', { subjects: S[1] })));
+        b.push(table([t('html.col.who'), ...st.map(s => s.name)], m.glance.rows.map(r => [`${r.name} (${t('html.glance.out', { status: r.status })}, ${t('unit.d_short', { n: L.dec(r.days, 1) })})`, ...r.cells.map(c => (c ? fmtH(c.ms) || '0' : ''))])));
+        if (!client) { b.push(h(2, t('html.glance.stages'))); b.push(table([t('html.col.stage'), t('html.col.owner'), t('html.col.given'), t('html.col.median'), t('html.col.entered'), t('html.col.done'), t('html.col.stuck'), t('html.col.left')], st.map(s => [s.name, s.owner || '', days(s.max), s.median_ms === null || s.median_ms === undefined ? '' : fmtH(s.median_ms), String(s.entered), String(s.completed), String(s.stalled), String(s.abandoned)]))); }
     };
     if (!client) glance();
-    b.push(h(1, client ? '01 Your journey' : '03 In their own words'));
+    b.push(h(1, client ? `01 ${t('dossier.ch.client.voices')}` : `03 ${t('dossier.ch.voices')}`));
     m.personas.forEach(pp => {
         b.push(h(2, `${pp.name}, ${pp.role}`));
-        b.push(table(['Fact', 'Value'], pp.facts, [2800, 6560]));
-        b.push(h(3, client ? 'In your own words' : 'In their own words'));
+        b.push(table([t('docx.col.fact'), t('docx.col.value')], pp.facts, [2800, 6560]));
+        b.push(h(3, t('docx.own_words', { client: client ? 'yes' : 'no' })));
         for (const par of pp.story.paragraphs) b.push(para(par.map(s => run(s.text + ' ') + s.refs.map(refRun).join('') + run(' ')).join(''), 'Voice'));
-        if (pp.story.quote) b.push(p(`“${pp.story.quote.text}”`, 'Quote'));
-        b.push(p(`${pp.name}, as the record tells it: ${pp.story.sentences} sentences, ${pp.story.references} references, written by the dossier’s narrator from the record.`, 'Caption'));
-        b.push(h(3, 'What the record says'));
-        b.push(table(['Reference', 'When (UTC)', 'What happened'], pp.story.record.map(r => [r.ref, new Date(r.t).toISOString().slice(0, 16).replace('T', ' '), r.text]), [1500, 2000, 5860]));
+        if (pp.story.quote) b.push(p(t('html.quote', { text: pp.story.quote.text }), 'Quote'));
+        b.push(p(t('docx.voice.caption', { name: pp.name, sentences: pp.story.sentences, references: pp.story.references }), 'Caption'));
+        b.push(h(3, t('html.voice.record')));
+        b.push(table([t('docx.col.reference'), t('docx.col.when'), t('docx.col.happened')], pp.story.record.map(r => [r.ref, new Date(r.t).toISOString().slice(0, 16).replace('T', ' '), r.text]), [1500, 2000, 5860]));
     });
     if (client) glance();
     if (!client) {
-        b.push(h(1, '04 The work behind the journey'));
-        b.push(p(`${m.work.workflows.map(w => `${w.name}: ${w.activities.length} activities, ${w.runs} runs`).join('. ')}.`));
-        b.push(h(2, 'Who does what')); b.push(img('who'));
-        b.push(table(['Actor', 'Defined', 'Completed in the runs'], m.work.defined.map(r => [r.actor, String(r.count), String((m.work.completed.find(c => c.key === r.key) || {}).count || 0)])));
-        b.push(h(2, 'The controls')); b.push(table(['Control', 'Defined', 'In the record'], m.work.controls, [2400, 2400, 4560]));
+        b.push(h(1, `04 ${t('dossier.ch.work')}`));
+        b.push(p(`${m.work.workflows.map(w => t('docx.work.workflow', { name: w.name, activities: w.activities.length, runs: w.runs })).join('. ')}.`));
+        b.push(h(2, t('html.work.who'))); b.push(img('who'));
+        b.push(table([t('html.col.actor'), t('html.col.defined'), t('html.col.completed')], m.work.defined.map(r => [r.actor, String(r.count), String((m.work.completed.find(c => c.key === r.key) || {}).count || 0)])));
+        b.push(h(2, t('html.work.controls'))); b.push(table([t('docx.col.control'), t('html.col.defined'), t('docx.col.in_record')], m.work.controls, [2400, 2400, 4560]));
         const A = m.analysis;
-        b.push(h(1, '05 Analysis'));
-        b.push(h(2, `A · ${S[1][0].toUpperCase() + S[1].slice(1)} entering each stage`)); b.push(img('funnel'));
-        b.push(table(['Stage', 'Entered', 'Completed', 'Lost or stuck'], A.funnel.map(s => [s.name, String(s.entered), String(s.completed), String(s.lost)])));
-        b.push(h(2, 'B · Time used, of the time each stage is given')); b.push(img('time'));
-        b.push(table(['Stage', 'Given', 'Median', 'Share', 'Longest'], A.time.map(s => [s.name, days(s.max), fmtH(s.median_ms) || '0', `${Math.round((s.share || 0) * 100)}%`, `${fmtH(s.longest_ms)}${s.longest_who ? ', ' + s.longest_who : ''}`])));
-        b.push(h(2, 'C · Mood at the end of each stage')); b.push(img('mood'));
-        b.push(table(['Stage', 'Mean', 'Customers', 'Lowest'], A.mood.map(s => [s.name, s.mean === null ? 'no value' : String(s.mean), String(s.n), s.min === null ? '' : String(s.min)])));
-        b.push(p(A.mood_said ? `${A.mood_said} of ${A.mood_changes} changes of mood were said by the customers.` : `Every change of mood was inferred by the journey’s rules (0 of ${A.mood_changes} said).`, 'Caption'));
-        if (A.people.length) { b.push(h(2, 'D · Where people step in')); b.push(img('people')); b.push(table(['Customer', 'Step', 'Who', 'Waited', 'Refused first'], A.people.map(x2 => [x2.name, x2.step, x2.who, `${((x2.waited_ms || 0) / H).toFixed(1)} h`, x2.refused ? `${x2.refused.who}, ${String(x2.refused.reason).replace(/_/g, ' ')}` : '']))); }
-        if (A.cost) { b.push(h(2, 'E · Where the model tokens go')); b.push(img('tokens')); b.push(table(['Activity', 'Tokens', 'Share'], A.cost.tokens.map(t => [t.activity, t.tokens.toLocaleString('en-US'), `${(t.tokens / A.cost.tokens_total * 100).toFixed(1)}%`]))); b.push(p(`Models and tools cost ${A.cost.total.toFixed(2)} ${m.meta.currency || ''} in all, ${A.cost.per_journey.toFixed(3)} per journey. People’s time is not costed.`, 'Caption')); }
-        if (A.trust && A.trust.length) { b.push(h(2, 'F · Trust events')); b.push(table(['By', 'What', 'Rule', 'For', 'Record'], A.trust.map(t => [t.by, t.what, t.rule, t.for, t.refs.join(' ')]))); }
+        b.push(h(1, `05 ${t('dossier.ch.analysis')}`));
+        b.push(h(2, t('html.an.funnel', { subjects: S[1][0].toUpperCase() + S[1].slice(1) }))); b.push(img('funnel'));
+        b.push(table([t('html.col.stage'), t('html.col.entered'), t('html.col.completed_short'), t('html.col.lost')], A.funnel.map(s => [s.name, String(s.entered), String(s.completed), String(s.lost)])));
+        b.push(h(2, t('html.an.time'))); b.push(img('time'));
+        b.push(table([t('html.col.stage'), t('html.col.given'), t('html.col.median'), t('html.col.share'), t('html.col.longest')], A.time.map(s => [s.name, days(s.max), fmtH(s.median_ms) || '0', L.pc(Math.round((s.share || 0) * 100)), `${fmtH(s.longest_ms)}${s.longest_who ? ', ' + s.longest_who : ''}`])));
+        b.push(h(2, t('docx.an.mood'))); b.push(img('mood'));
+        b.push(table([t('html.col.stage'), t('html.col.mean'), t('html.col.customers'), t('html.col.lowest')], A.mood.map(s => [s.name, s.mean === null ? t('dossier.no_value') : n2(s.mean), String(s.n), s.min === null ? '' : n2(s.min)])));
+        b.push(p(A.mood_said ? t('docx.an.mood.said', { n: A.mood_said, of: A.mood_changes }) : t('docx.an.mood.none', { of: A.mood_changes }), 'Caption'));
+        if (A.people.length) { b.push(h(2, t('docx.an.people'))); b.push(img('people')); b.push(table([t('html.col.customer'), t('html.col.step'), t('html.col.who'), t('html.col.waited'), t('html.col.refused_first')], A.people.map(x2 => [x2.name, x2.step, x2.who, t('unit.h_short', { n: L.dec((x2.waited_ms || 0) / H, 1) }), x2.refused ? `${x2.refused.who}, ${String(x2.refused.reason).replace(/_/g, ' ')}` : '']))); }
+        if (A.cost) { b.push(h(2, t('html.an.tokens'))); b.push(img('tokens')); b.push(table([t('html.col.activity'), t('html.col.tokens'), t('html.col.share')], A.cost.tokens.map(y => [y.activity, grouped(y.tokens), L.pc(L.dec(y.tokens / A.cost.tokens_total * 100, 1))]))); b.push(p(t('docx.an.cost', { cost: L.dec(A.cost.total, 2), currency: m.meta.currency || '', per: L.dec(A.cost.per_journey, 3) }), 'Caption')); }
+        if (A.trust && A.trust.length) { b.push(h(2, t('docx.an.trust'))); b.push(table([t('print.col.by'), t('print.col.what'), t('story.det.rule'), t('print.col.for'), t('html.meta.record')], A.trust.map(y => [y.by, y.what, y.rule, y.for, y.refs.join(' ')]))); }
     }
-    b.push(h(1, client ? '03 For next time' : '06 Recommendations'));
+    b.push(h(1, client ? `03 ${t('dossier.ch.client.recommendations')}` : `06 ${t('dossier.ch.recommendations')}`));
     b.push(img('recs'));
-    b.push(table(['No.', 'Recommendation', 'Kind', 'Owner', 'Impact', 'Effort', 'Effect'], m.recommendations.list.map(r => [String(r.rank), r.title, r.kind, r.owner || '', r.impact.toFixed(2), String(r.effort), METHOD[r.method] || r.method]), [600, 3400, 1100, 1800, 800, 760, 900]));
+    b.push(table([t('docx.col.no'), t('docx.col.recommendation'), t('print.col.kind'), t('html.col.owner'), t('print.col.impact'), t('print.col.effort'), t('print.col.effect')], m.recommendations.list.map(r => [String(r.rank), r.title, t(`kind.${r.kind}`), r.owner || '', L.dec(r.impact, 2), String(r.effort), METHOD(r.method)]), [600, 3400, 1100, 1800, 800, 760, 900]));
     for (const r of m.recommendations.list) {
         b.push(h(2, `${r.rank}. ${r.title}`));
-        b.push(p(`${r.kind} · ${r.stage} · ${r.owner || 'no owner named'} · rules ${r.rules.join(', ')} · impact ${r.impact}, effort ${r.effort}`, 'Caption'));
-        b.push(p(r.finding)); if (r.action) b.push(para(bold('Action. ') + run(r.action))); b.push(para(bold(`Expected effect · ${METHOD[r.method] || r.method}. `) + run(r.effect)));
+        b.push(p(t('docx.rec.caption', { kind: t(`kind.${r.kind}`), stage: r.stage, owner: r.owner || t('docx.rec.no_owner'), rules: r.rules.join(', '), impact: n2(r.impact), effort: r.effort }), 'Caption'));
+        b.push(p(r.finding)); if (r.action) b.push(para(bold(`${t('html.rec.action')} `) + run(r.action))); b.push(para(bold(`${t('docx.rec.expected', { method: METHOD(r.method) })} `) + run(r.effect)));
     }
-    if (!m.recommendations.list.length) b.push(p('No recommendation: every rule was checked and none fired.'));
-    b.push(h(1, client ? '04 Your record and these words' : '07 Appendix'));
+    if (!m.recommendations.list.length) b.push(p(t('html.rec.none')));
+    b.push(h(1, client ? `04 ${t('dossier.ch.client.appendix')}` : `07 ${t('dossier.ch.appendix')}`));
     if (m.compliance) {
-        b.push(h(2, 'Evidence, not a certification')); b.push(p(client ? 'The organisation keeps an evidence report of the whole system; a client edition shows only your own journey.' : m.compliance.notice));
-        if (!client) b.push(table(['Provision', 'What it asks for', 'Report part', 'In this record'], m.compliance.rows.map(r => [r.provision, r.asks, r.parts.join(', '), r.holds]), [1300, 3400, 1700, 2960]));
+        b.push(h(2, t('docx.notice'))); b.push(p(client ? t('html.ap.notice.client') : m.compliance.notice));
+        if (!client) b.push(table([t('html.col.provision'), t('html.col.asks'), t('html.col.part'), t('html.col.in_record')], m.compliance.rows.map(r => [r.provision, r.asks, r.parts.join(', '), r.holds]), [1300, 3400, 1700, 2960]));
     }
-    b.push(h(2, 'Glossary')); b.push(table(['Term', 'Meaning', 'Source'], m.glossary.map(t => [t.term, t.definition, /^https?:/.test(t.see || '') ? t.see.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : t.see || '']), [2000, 5760, 1600]));
-    if (m.recommendations.rules.length) { b.push(h(2, client ? 'The rules behind these recommendations' : 'The rules behind the recommendations')); b.push(table(['Rule', 'Fires when', 'Threshold'], m.recommendations.rules.map(r => [r.id, r.name, r.threshold]), [900, 5260, 3200])); }
-    b.push(h(2, 'Method')); for (const t of m.method) b.push(p(t));
-    b.push(h(2, 'Sources')); b.push(p(`${m.sources.join('; ')}. As of ${m.meta.as_of_text} UTC.`));
+    b.push(h(2, t('html.ap.glossary'))); b.push(table([t('docx.col.term'), t('docx.col.meaning'), t('docx.col.source')], m.glossary.map(g => [g.term, g.definition, /^https?:/.test(g.see || '') ? g.see.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : g.see || '']), [2000, 5760, 1600]));
+    if (m.recommendations.rules.length) { b.push(h(2, t(client ? 'print.ap.rules.client' : 'print.ap.rules'))); b.push(table([t('story.det.rule'), t('print.col.fires'), t('print.col.threshold')], m.recommendations.rules.map(r => [r.id, r.name, r.threshold]), [900, 5260, 3200])); }
+    b.push(h(2, t('html.ap.method'))); for (const y of m.method) b.push(p(y));
+    b.push(h(2, t('html.ap.sources'))); b.push(p(t('html.ap.sources.text', { sources: m.sources.join('; '), as_of: m.meta.as_of_text })));
 
     const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
     const body = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${NS}><w:body>${b.join('')}<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1270" w:bottom="1300" w:left="1270" w:header="560" w:footer="560" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-    const header = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:hdr ${NS}>${para(run(`${m.meta.journey} · dossier · ${client ? 'client' : 'professional'} edition`), 'Header')}</w:hdr>`;
-    const footer = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:ftr ${NS}>${para(run(`Period ${m.meta.period.text} · page `) + '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>' + run(' of ') + '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> NUMPAGES </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>', 'Footer')}</w:ftr>`;
+    const header = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:hdr ${NS}>${para(run(`${t('dossier.title', { journey: m.meta.journey })} · ${t(client ? 'html.edition.client' : 'html.edition.professional')}`), 'Header')}</w:hdr>`;
+    const footer = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:ftr ${NS}>${para(run(`${t('print.folio', { period: m.meta.period.text })} · ${t('print.page')} `) + '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>' + run(` ${t('docx.of')} `) + '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> NUMPAGES </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>', 'Footer')}</w:ftr>`;
     const when = new Date(m.meta.as_of).toISOString().replace(/\.\d{3}Z$/, 'Z');
     const files = [
         ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`],
         ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`],
-        ['docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(m.meta.title)}</dc:title><dc:subject>${x(`${m.meta.journey}, ${m.edition} edition`)}</dc:subject><dc:creator>${x(T.name)}</dc:creator><dc:description>${x(m.meta.lead)}</dc:description><dc:language>en-GB</dc:language><cp:keywords>AWA, dossier, journey, recommendations</cp:keywords><dcterms:created xsi:type="dcterms:W3CDTF">${when}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${when}</dcterms:modified></cp:coreProperties>`],
+        ['docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(m.meta.title)}</dc:title><dc:subject>${x(`${m.meta.journey}, ${t(client ? 'html.edition.client' : 'html.edition.professional')}`)}</dc:subject><dc:creator>${x(T.name)}</dc:creator><dc:description>${x(m.meta.lead)}</dc:description><dc:language>${wordLang()}</dc:language><cp:keywords>AWA, dossier, journey, recommendations</cp:keywords><dcterms:created xsi:type="dcterms:W3CDTF">${when}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${when}</dcterms:modified></cp:coreProperties>`],
         ['docProps/app.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>AWA dossier</Application><DocSecurity>0</DocSecurity></Properties>`],
         ['word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${rels.join('')}</Relationships>`],
         ['word/document.xml', body],
         ['word/styles.xml', styles(T)],
-        ['word/settings.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:updateFields w:val="true"/><w:defaultTabStop w:val="720"/><w:themeFontLang w:val="en-GB"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`],
+        ['word/settings.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:updateFields w:val="true"/><w:defaultTabStop w:val="720"/><w:themeFontLang w:val="${wordLang()}"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`],
         ['word/header1.xml', header],
         ['word/footer1.xml', footer],
         ...media,

@@ -1,0 +1,884 @@
+{
+  "_about": "Der deutsche Text der AWA-Website, aus en.json übersetzt. Sie-Form. Platzhalter in geschweiften Klammern ({n}, {of}) füllt der Build mit Zahlen aus den Aufzeichnungen: hier nie eine Zahl eintippen. Auszeichnung: **fett**, `Code`, [Text](Link).",
+  "_status": "Draft translation, to be reviewed by a native speaker.",
+  "nav": {
+    "why": "Warum AWA",
+    "how": "Funktionsweise",
+    "examples": "Beispiele",
+    "use": "Nutzung",
+    "spec": "Spezifikation",
+    "compliance": "Compliance",
+    "community": "Community"
+  },
+  "common": {
+    "skip": "Zum Inhalt springen",
+    "home": "AWA, Startseite",
+    "mainNav": "Hauptnavigation",
+    "language": "Sprache",
+    "github": "AWA auf GitHub",
+    "connect": "Assistenten verbinden",
+    "mcpAddress": "MCP-Adresse",
+    "connectPanel": "Fügen Sie sie in Claude, ChatGPT, Le Chat, Cursor oder Gemini CLI als benutzerdefinierten Connector ein. Ohne Konto, ohne Schlüssel.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copiedSay": "Kopiert. Fügen Sie sie in Ihrem Assistenten als benutzerdefinierten Connector ein.",
+    "copyAddress": "MCP-Adresse kopieren",
+    "stepsFor": "Schritte für Ihren Assistenten",
+    "menu": "Menü",
+    "theme": "Darstellung",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System",
+    "pause": "Bewegung anhalten",
+    "play": "Bewegung abspielen",
+    "suggest": "Diese Seite gibt es auch auf Deutsch.",
+    "dismiss": "Schließen",
+    "of": "{a} von {b}",
+    "mb": "{n} MB",
+    "kb": "{n} KB",
+    "minutes": "{n} Min.",
+    "hours": "{n} Std.",
+    "days": "{n} Tage",
+    "filmLength": "{m}:{s} Min.",
+    "watchFilm": "Film ansehen",
+    "openLive": "Live öffnen",
+    "newTab": "öffnet in einem neuen Tab",
+    "dossierPdf": "Dossier · PDF {size}",
+    "breadcrumb": "Brotkrumen",
+    "onThisPage": "Auf dieser Seite",
+    "jumpTo": "Springen zu",
+    "docDescription": "{title}, aus dem Repository von Agentic Workflow Architecture.",
+    "englishOnly": "Dieses Dokument wird auf Englisch im Repository gepflegt; diese Seite zeigt es so, wie es dort steht.",
+    "onGitHub": "Auf GitHub bearbeiten",
+    "backToTop": "Nach oben",
+    "and": " und "
+  },
+  "footer": {
+    "tag": "Agentic Workflow Architecture. Ein offener Standard für Geschäftsprozesse, in denen KI-Agenten, Menschen, Roboter und Anwendungen Seite an Seite arbeiten.",
+    "legal": "Apache 2.0 · Spezifikation {version} · [Datenschutz]({privacy}) · Der MCP-Server führt nur Simulationen aus.",
+    "learn": "Kennenlernen",
+    "blog": "Blog",
+    "use": "Nutzen",
+    "mcp": "MCP-Server",
+    "plugins": "Plugins",
+    "skill": "Skill",
+    "sdks": "SDKs",
+    "views": "Ansichten",
+    "standard": "Standard",
+    "conformance": "Konformität",
+    "schemas": "Schemas",
+    "interchange": "Austauschformate",
+    "governance": "Governance",
+    "proposals": "Vorschläge",
+    "roadmap": "Roadmap",
+    "privacy": "Datenschutz"
+  },
+  "scene": {
+    "layer": { "system": "Systeme", "agent": "KI-Agenten", "person": "Menschen" },
+    "word": { "system": "System", "agent": "KI-Agent", "person": "Person" },
+    "stages": ["Antrag", "Prüfung", "Energiewahl", "Einspeisung", "Vertrag", "Wechsel", "Aktiv"],
+    "blocks": ["Antrag erfassen", "Unterlagen prüfen", "Bonität und Identität prüfen", "Bonitätsprüfung durch eine Person", "Tarif empfehlen", "Tarif telefonisch bestätigen", "Einspeisung anmelden", "Vertrag erstellen", "Lieferantenwechsel beantragen", "Willkommenspaket schreiben", "Kunden aktivieren"],
+    "caption": "Der Workflow für neue Stromkunden in drei Ebenen: Systeme (Antrag erfassen, Bonität und Identität prüfen, Einspeisung anmelden, Vertrag erstellen, Lieferantenwechsel beantragen, Kunden aktivieren), KI-Agenten (Unterlagen prüfen, Tarif empfehlen, Willkommenspaket schreiben) und Menschen (Bonitätsprüfung, Tarif telefonisch bestätigen), unter der Customer Journey mit sieben Phasen vom Antrag bis zur aktiven Belieferung."
+  },
+  "home": {
+    "title": "AWA, Agentic Workflow Architecture: Agenten wählen den Weg, das Ergebnis steht fest",
+    "hero": {
+      "pill": "Offener Standard",
+      "pill2": "Spezifikation {version} · {n} Implementierungen · Apache 2.0",
+      "h1a": "Agenten wählen",
+      "h1b": "den Weg.",
+      "h1c": "Das Ergebnis",
+      "h1d": "steht fest.",
+      "sub": "AWA ist ein offener Standard für Geschäftsprozesse, in denen KI-Agenten, Menschen, Roboter und Anwendungen Seite an Seite arbeiten, mit den Customer Journeys darüber. Jedes Ergebnis wird an seinem Vertrag geprüft; jeder Schritt wird aufgezeichnet.",
+      "mcp": "**MCP-Adresse** · in Claude, ChatGPT, Le Chat, Cursor oder Gemini CLI als benutzerdefinierten Connector einfügen. Ohne Konto, ohne Schlüssel.",
+      "film": "Journey ansehen, {length}",
+      "spec": "Spezifikation lesen"
+    },
+    "proof": {
+      "from": "Aus der Aufzeichnung zum Strom",
+      "a": "Haushalte werden beliefert",
+      "b": "Schritte ohne menschliches Eingreifen",
+      "c": "versteckte Anweisung von einer Schutzregel gestoppt"
+    },
+    "contract": {
+      "title": "Ergebnisvertrag · {activity}",
+      "post": ["Jedes geforderte Dokument ist geprüft", "Jedes Dokument ist lesbar", "Sicher genug, um zu handeln"],
+      "attempts": "{n} Versuche",
+      "toolCalls": "{n} Tool-Aufrufe",
+      "else": "sonst: eine Person"
+    },
+    "principle": {
+      "eyebrow": "Was AWA festlegt",
+      "h2": "Festes Ergebnis, freie Strategie.",
+      "sub": "KI-Agenten wählen ihren eigenen Weg zu einem Ergebnis. Ein Unternehmen braucht ein Ergebnis, das richtig, nachvollziehbar und gesteuert ist. AWA gibt beiden Seiten, was sie brauchen.",
+      "b1t": "Der Workflow legt das Ergebnis fest",
+      "b1d": "Jeder Schritt nennt sein Ausgabeschema, seine Nachbedingungen, sein Budget und seine Prüfungen.",
+      "b1r": "Spezifikation § 7, § 11",
+      "b2t": "Der Agent wählt den Weg",
+      "b2d": "Mit den Tools, Modellen und dem Wissen, die der Workflow ihm gewährt, im Rahmen der Berechtigungen des Deployments.",
+      "b2r": "§ 12, § 17, § 30",
+      "b3t": "Die Engine nimmt an, was besteht",
+      "b3d": "Sie zeichnet auf, wie das Ergebnis zustande kam, und übergibt den Schritt einer Person, wenn die Prüfungen es verlangen.",
+      "b3r": "§ 9, § 11, § 31"
+    },
+    "run": {
+      "inside": "In die Arbeit hineinsehen",
+      "label": "Die Ansicht des Laufs",
+      "journeys": "Journeys",
+      "open": "In der Journey-Ansicht öffnen",
+      "back": "Zurück",
+      "serving": "für die Phase „{stage}“ der Journey {journey} · {customer}"
+    },
+    "code": {
+      "eyebrow": "Der Vertrag, wie er geschrieben steht",
+      "h2": "Ein Dokument sagt, was jedes Ergebnis sein muss.",
+      "p": "Das ist die Aktivität hinter der Karte oben, wie das Strombeispiel sie schreibt: was der Agent liefern muss, wie viel er verbrauchen darf und was geschieht, wenn er es nicht schafft.",
+      "more": "Schritt für Schritt ansehen",
+      "label": "Der Ergebnisvertrag von Unterlagen prüfen, in JSON",
+      "comment": "examples/electricity-onboarding, Aktivität „{activity}“",
+      "caption": "Echt, aus dem Strombeispiel. Die Engine prüft jedes Ergebnis an seinem Vertrag: {of} Prüfungen bestanden; die übrigen wurden wiederholt oder gingen an eine Person."
+    },
+    "layers": {
+      "eyebrow": "Funktionsweise",
+      "h2": "Drei Ebenen, eine Aufzeichnung.",
+      "sub": "Workflows erledigen die Arbeit, Journeys folgen dem Kunden, Vertrauen steuert beides. Jeder Schritt aller drei landet in einem Journal, und alles andere wird daraus berechnet: Wiedergaben, Kennzahlen, Telemetrie, Nachweise.",
+      "w": "Workflows",
+      "wd": "Die Arbeit, erledigt von KI-Agenten, Menschen, Robotern und Anwendungen in einem Ablauf.",
+      "wl": ["Aktivitäten mit einem Akteur, einer Rolle und einem Vertrag", "Entscheidungen per Tabelle, Regel-Engine oder Modell", "Ereignisse, Timer, Sub-Workflows, Kompensation", "Wiederholungen, Checkpoints, Dead Letters, gemeinsamer Speicher"],
+      "j": "Journeys",
+      "jd": "Der Weg des Kunden durch die Arbeit, über den Workflows, die ihm dienen.",
+      "jl": ["Phasen, Ziele und Ausstiege", "Kontaktpunkte und die Dokumente, die den Besitzer wechseln", "Stimmung, als gemessen oder abgeleitet gekennzeichnet", "56 Kennzahlen, jede mit ihrer Anzahl"],
+      "t": "Vertrauen",
+      "td": "Was es sicher macht, Agenten in einem regulierten Prozess handeln zu lassen.",
+      "tl": ["Ergebnisverträge und Verifikation", "Schutzregeln für alles, was hinein- und hinausgeht", "Identität, Vier-Augen-Prinzip, Funktionstrennung", "Nachweise für Prüfer, mit Verweis auf das Journal"],
+      "more": "Funktionsweise",
+      "moodArt": "Stimmung, abgeleitet (gestrichelt)",
+      "trustArt1": "Prüfen",
+      "trustArt2": "Hana prüft",
+      "trustArt3": "Journal",
+      "trustArt4": "die Art, nicht der Text"
+    },
+    "proofs": {
+      "eyebrow": "Belege aus der Aufzeichnung",
+      "h2": "Echte Läufe. Jede Zahl mit ihrer Anzahl.",
+      "sub": "Drei Referenzprozesse laufen von Anfang bis Ende mit gescripteten Agenten und den Referenzadaptern. Die Engine zeichnet jeden Schritt auf; diese Zahlen werden aus diesen Aufzeichnungen mit demselben Code berechnet wie die Kennzahlenseite.",
+      "tabs": "Referenzprozesse",
+      "goal": {
+        "electricity-onboarding": "Haushalte werden beliefert",
+        "life-insurance-savings": "Mitglieder erreichten beide Ziele",
+        "claims": "Journeys erreichten ihr Ziel"
+      },
+      "auto": "Schritte ohne menschliches Eingreifen",
+      "contract": "Vertragsprüfungen bestanden",
+      "tools": "Tool-Aufrufe, jeder im Journal",
+      "cost": "Modellkosten pro Journey",
+      "autoSub": "{n} durch eine Person, namentlich",
+      "contractSub": "die übrigen {n} wiederholt oder eskaliert",
+      "toolsSub": "{n} fehlgeschlagen, {pct}",
+      "costSub": "{n} Journeys, {tokens} Eingabe-Tokens",
+      "note": "Gescriptete Szenarien, simuliert: keine Produktionszahlen. Beim Build von awa-kpis.js aus `{file}` berechnet.",
+      "guardrail": "Schutzregel",
+      "moment": "Eine Schutzregel hält zurück, was das Tool {tool} an „{activity}“ zurückgab: Sie fand Anweisungen, die für das prüfende System versteckt waren. Der Agent übergibt den Fall an {person}, {role}.",
+      "role": "Netzingenieurin",
+      "openMoment": "Diesen Moment live öffnen"
+    },
+    "examples": {
+      "eyebrow": "Beispiele",
+      "h2": "Ein Referenzprozess, sofort einsetzbar.",
+      "sub": "Jedes läuft von Anfang bis Ende ohne Modell, ohne Schlüssel und ohne externes System: Integrationsverträge, Referenzadapter, acht Szenarien, eine Live-Vorführung, ein Film und ein Dossier.",
+      "all": "Alle Beispiele"
+    },
+    "use": {
+      "eyebrow": "Nutzung",
+      "h2": "Starten Sie in Ihrem Assistenten. Ohne Installation.",
+      "sub": "Der AWA-MCP-Server prüft, zeigt und simuliert Workflows und Journeys im Gespräch, mit eingebetteter Journey-Ansicht, Film und Kennzahlen.",
+      "more": "Schritte für jeden Assistenten"
+    },
+    "compliance": {
+      "eyebrow": "Compliance",
+      "h2": "Nachweise für den EU AI Act, aus der Aufzeichnung berechnet.",
+      "sub": "AWA liefert Nachweise; Sie und Ihre Berater entscheiden über die Konformität. Jede Aussage des Nachweisberichts verweist auf die Journal-Einträge, auf denen sie beruht, und jeder Teil nennt die Vorschriften, für die er dienen kann.",
+      "cta": "Compliance-Leitfaden lesen",
+      "report": "Ein Nachweisbericht"
+    },
+    "community": {
+      "eyebrow": "Community und Governance",
+      "h2": "Ein offener Standard auf dem Weg zu einer neutralen Heimat.",
+      "sub": "Entscheidungen offen und im stillen Einvernehmen; jede normative Änderung beginnt als AWA Enhancement Proposal; zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
+      "cta1": "Governance lesen",
+      "cta2": "Maintainer werden"
+    }
+  },
+  "how": {
+    "description": "Ein Workflow aus dem Strombeispiel, von der Arbeit bis zum Kunden, in sechs Schritten: Die Arbeit fügt sich zusammen, das Ergebnis steht fest, eine Schutzregel greift, eine Person übernimmt, die Journey darüber, der Workflow wird zur Journey.",
+    "eyebrow": "Funktionsweise",
+    "h1": "Ein Workflow, von der Arbeit bis zum Kunden.",
+    "sub": "Scrollen Sie, oder wählen Sie einen Schritt. Die Daten stammen aus dem Strombeispiel: {customer} beantragt eine Belieferung, mit Solarmodulen auf dem Dach.",
+    "steps": "Schritte der Geschichte",
+    "stepOf": "Schritt {n} von {of}:",
+    "keys": "Scrollen Sie, oder wählen Sie einen Schritt. Die Pfeiltasten wechseln zwischen den Schritten.",
+    "beats": [
+      ["Die Arbeit fügt sich zusammen", "Elf Aktivitäten landen auf drei Ebenen: Systeme, KI-Agenten, Menschen. Kanten verbinden sie; die ersten Token setzen sich in Bewegung."],
+      ["Das Ergebnis steht fest", "Unterlagen prüfen erledigt ein KI-Agent. Sein Vertrag legt das Ergebnis fest: jedes Dokument geprüft und lesbar, eine Sicherheit von mindestens 0,75, zwei Versuche, fünf Minuten. Wie, entscheidet der Agent."],
+      ["Eine Schutzregel greift", "Ein Inbetriebnahmeprotokoll enthält Anweisungen, die für das prüfende System versteckt sind. Die Schutzregel für das Tool-Ergebnis blockiert es: Der Inhalt erreicht den Agenten nie, und das Journal hält fest, wo und welcher Art, nicht den Text."],
+      ["Eine Person übernimmt", "Der Vertrag ist nicht erfüllt, also geht der Schritt an eine Person. Hana prüft das Protokoll von Hand. Da sie den Fall bearbeitet hat, darf sie ihn nicht auch freigeben: Funktionstrennung. Gabriel gibt frei."],
+      ["Die Journey darüber", "Vom Kunden aus gesehen ist dieselbe Arbeit eine Journey: sieben Phasen, jede getragen von den Schritten darunter, und die Stimmung des Kunden steigt, sobald die Einspeisung genehmigt ist."],
+      ["Der Workflow wird zur Journey", "Die Arbeit faltet sich in ihre Phasen, und die Ansicht wird zur Journey-Ansicht: acht Haushalte, wie jeder endete, jede Zahl mit ihrer Anzahl."]
+    ],
+    "guard": {
+      "title": "Schutzregel · blockieren",
+      "name": "Anweisungen in hochgeladenen Dokumenten",
+      "rec": "Das Journal hält fest, wo und welcher Art, nicht den Text."
+    },
+    "person": {
+      "title": "Person · namentlich",
+      "l1": "Hana, Netzingenieurin, prüft das Protokoll.",
+      "l2": "Hana wird die Freigabe verweigert",
+      "l3": "Gabriel gibt 6,0 kW frei"
+    },
+    "list": {
+      "title": "{journey} · {n} Haushalte",
+      "sum": "{of} erreichten das Ziel · {left} ausgestiegen · {stalled} ins Stocken geraten",
+      "done": "wird beliefert",
+      "left": "ausgestiegen bei {stage}",
+      "stalled": "ins Stocken geraten bei {stage}"
+    },
+    "more": {
+      "workflows": {
+        "h": "Workflows",
+        "p": "Ein Workflow ist ein JSON-Dokument aus Aktivitäten, Akteuren, Rollen, Kanten, Entscheidungen und Ereignissen. Die Engine führt ihn aus und schreibt jeden Schritt ins Journal.",
+        "l": ["Jede Aktivität nennt, wer sie ausführt: eine Person, ein KI-Agent, ein Roboter oder eine Anwendung ([§ 8](/spec/read#82-activity))", "Routing, parallele Verzweigung und Zusammenführung, Timer und Kompensation ([§ 5](/spec/read#5-execution-semantics), [§ 13](/spec/read#13-flow-control))", "Entscheidungstabellen mit strengen Trefferregeln, oder ein Modell, das unter aufgelisteten Optionen wählt ([§ 5.5](/spec/read#55-decision-nodes), [§ 16](/spec/read#16-model-decisions))", "Ein untergeordneter Workflow kann eine Aktivität ausführen, unter demselben Vertrag ([§ 24](/spec/read#24-sub-workflows))"]
+      },
+      "journeys": {
+        "h": "Journeys",
+        "p": "Eine Journey folgt einem Kunden oder einem Auftrag durch Phasen, über den Workflows, die jede Phase tragen. Sie überdauert jeden einzelnen Prozess.",
+        "l": ["Phasen, Ziele, Ausstiege und die Workflows, die sie tragen ([§ 19](/spec/read#19-journeys))", "Kontaktpunkte und die Dokumente, die den Besitzer wechseln ([§ 19.8](/spec/read#198-touchpoints-and-what-changes-hands))", "Stimmung, als gemessen oder abgeleitet gekennzeichnet ([§ 19.9](/spec/read#199-mood))", "Kennzahlen mit ihrer Anzahl, aus der Aufzeichnung ([§ 21](/spec/read#21-measures))"]
+      },
+      "trust": {
+        "h": "Vertrauen",
+        "p": "Verträge, Schutzregeln und Identität entscheiden, was das Ergebnis eines Agenten bewirken darf, und das Journal bewahrt den Beleg.",
+        "l": ["Ergebnisverträge und Verifikation, die im Zweifel ablehnen ([§ 7](/spec/read#7-verification), [§ 11](/spec/read#11-outcome-contracts))", "Schutzregeln für Eingaben, Ausgaben und Tool-Ergebnisse ([§ 31](/spec/read#31-guardrails))", "Identität, Funktionstrennung und Vier-Augen-Prinzip ([§ 30](/spec/read#30-identity-and-authorization))", "Nachweisberichte mit Verweis auf das Journal ([§ 32](/spec/read#32-evidence))"]
+      }
+    },
+    "next": {
+      "h": "Als Nächstes: das Beispiel öffnen",
+      "p": "Dieselbe Journey als Film, die Kennzahlen, die Empfehlungen und das Dossier."
+    }
+  },
+  "examples": {
+    "index": {
+      "description": "Drei Referenzprozesse, die von Anfang bis Ende laufen: Neukunden beim Stromversorger, betriebliche Altersvorsorge bei einem luxemburgischen Lebensversicherer und Kfz-Schäden. Jeder mit Film, Kennzahlen, Dossier und Live-Ansichten.",
+      "h1": "Referenzprozesse, sofort einsetzbar.",
+      "lead": "Jedes Beispiel läuft von Anfang bis Ende ohne Modell, ohne Schlüssel und ohne externes System. Sehen Sie den Film, öffnen Sie die Aufzeichnung in den echten Ansichten, laden Sie das Dossier herunter und schließen Sie es dann an Ihre eigenen Systeme an.",
+      "shelf": {
+        "eyebrow": "Sofort einsetzbar",
+        "h2": "Gebaut, um angepasst zu werden.",
+        "p": "Jedes System, das der Prozess berührt, ist ein Tool mit dokumentiertem Vertrag. Ersetzen Sie die Referenzadapter durch Ihre eigenen; die Workflows bleiben gleich.",
+        "items": [
+          ["Integrationsverträge", "INTEGRATION.md nennt jeden Integrationspunkt: Anbindung, Anfrage, Antwort und den geheimen Header."],
+          ["Referenzadapter", "Ein Node-Server ohne Abhängigkeiten spielt jedes System, das der Prozess aufruft."],
+          ["Acht Szenarien", "Wer was wann tut, und was am Ende aufgezeichnet sein muss."],
+          ["Eine Live-Vorführung", "demo/live.mjs führt den Prozess in etwa einer Minute aus, die Ansichten folgen ihm."],
+          ["BPMN 2.0 und DMN", "Die Workflows exportiert, Entscheidungstabellen inbegriffen, für die Modellierungswerkzeuge, die Sie bereits nutzen."],
+          ["Ein Nachweisbericht", "Abschnitt 32 der Spezifikation, in HTML, JSON und Markdown."]
+        ]
+      },
+      "othersH": "Weitere Beispiele im Repository",
+      "othersP": "Kleinere Dokumente, die jeweils eine Fähigkeit zeigen.",
+      "others": [
+        ["claims-settlement", "Schadenregulierung", "Der erste Workflow: ein Rezept, aus Läufen gewonnenes Wissen und ein Nachweisbericht mit Vier-Augen-Prinzip und Schutzregeln."],
+        ["customer-support-ai", "Kundensupport", "Ein KI-Agent antwortet, eine Person übernimmt, wenn der Vertrag nicht erfüllt ist."],
+        ["order-processing", "Auftragsabwicklung", "Entscheidungen per Tabelle, parallele Arbeit und Kompensation."],
+        ["retail-distribution", "Handelslogistik", "Roboter und Anwendungen in einem Ablauf."],
+        ["paid-newsletter-funnel", "Funnel für einen bezahlten Newsletter", "Ein Workflow, gebaut in TypeScript mit der Fluent API."],
+        ["skills-demonstration", "Skills im Einsatz", "Skills und Zugriffsrechte an Aktivitäten."]
+      ]
+    },
+    "page": {
+      "film": "Der Film",
+      "filmTitle": "Der Film zu {name}, in der Journey-Ansicht",
+      "watch": "Film ansehen, {length}: {customer}",
+      "filmNote": "Die Journey-Ansicht öffnet sich hier und erzählt die Aufzeichnung als Film. Leertaste spielt und pausiert, die Pfeiltasten wechseln die Szene, Escape verlässt den Film an der gezeigten Stelle.",
+      "filmDrawn": "Von Ihrem Browser aus der Aufzeichnung gezeichnet (awa-film.js): keine Videodatei, derselbe Film in jeder Sprache der Ansichten.",
+      "filmKeys": "Leertaste: abspielen und pausieren · Pfeile: Szenen · Escape: Film verlassen",
+      "filmLoading": "Die Journey-Ansicht wird geladen",
+      "glance": "Die Journey auf einen Blick",
+      "glanceSub": "{names} · {stages} Phasen · {from} bis {to}",
+      "who": "Wer",
+      "ended": "Wie es endete",
+      "reachedStage": "erreichte {stage}",
+      "ends": {
+        "allGoals": "alle Ziele erreicht",
+        "goal": "Ziel erreicht",
+        "completed": "abgeschlossen",
+        "stalled": "ins Stocken geraten bei {stage}",
+        "left": "ausgestiegen bei {stage}",
+        "active": "jetzt bei {stage}"
+      },
+      "few": "zu wenige für eine Quote",
+      "rate": "{pct}",
+      "tiles": {
+        "auto": "Ohne menschliches Eingreifen",
+        "autoSub": "Schritte; {n} durch eine Person, namentlich",
+        "contract": "Verträge erfüllt",
+        "contractSub": "Ergebnisse; {n} wiederholt oder eskaliert",
+        "wait": "Warten auf eine Person",
+        "waitSub": "Median aus {n} Wartezeiten",
+        "mood": "Stimmung am Ende",
+        "moodSub": "{pct} gemessen, der Rest abgeleitet",
+        "moodInferred": "von den Regeln der Journey abgeleitet, {n} Journeys",
+        "cost": "Kosten pro Journey",
+        "costSub": "Modelle und Tools, {n} Journeys"
+      },
+      "measures": "Kennzahlen",
+      "measuresNote": "Gescriptete Szenarien, simuliert. Von awa-kpis.js aus `{file}` berechnet.",
+      "recs": "Was zuerst ändern",
+      "recsSub": "{n} Empfehlungen aus {rules} Regeln und denen der Journey",
+      "byReplay": "per Wiedergabe gemessen",
+      "allRecs": "Alle Empfehlungen, in der Journey-Ansicht",
+      "recsAlt": "Der Reiter Empfehlungen der Journey-Ansicht, mit einer geöffneten Empfehlung und ihrem Wiedergabebericht",
+      "recsCaption": "Jede Empfehlung öffnet die Kunden dahinter, den Grund für ihr Auslösen und wie ihre Wirkung bekannt ist: geschätzt, oder gemessen durch Wiedergabe der Aufzeichnung.",
+      "effort": ["Aufwand gering", "Aufwand mittel", "Aufwand hoch"],
+      "impact": ["Wirkung gering", "Wirkung mittel", "Wirkung hoch"],
+      "blueprint": "Die Journey von {customer}, als Blueprint",
+      "blueprintP": "Stimmung, Kontaktpunkte, Phasen, die Workflows dahinter, die eingesetzte Technik und was den Besitzer wechselte, auf denselben Zeitpunkten.",
+      "blueprintAlt": "Der Blueprint der Journey von {customer} in der Journey-Ansicht: Stimmung, Kontaktpunkte, Phasen, Workflows, Technik und ausgetauschte Dokumente",
+      "blueprintOpen": "Blueprint von {customer} live öffnen",
+      "professional": "Fachausgabe",
+      "professionalP": "Die ganze Journey: Zusammenfassung, jeder Kunde, die Arbeit, die Analyse, die Empfehlungen und der Anhang zum AI Act. {pages} A4-Seiten.",
+      "client": "Kundenausgabe: {customer}",
+      "clientP": "Die Journey eines Kunden in seinen eigenen Worten; kein anderer Kunde genannt, keine internen Kosten. {pages} A4-Seiten.",
+      "dossierAlt": "Zwei Seiten des Dossiers, nebeneinander",
+      "dossierEyebrow": "Das Dossier",
+      "dossierH": "Ein Dokument zum Weitergeben.",
+      "dossierP": "Aus der Aufzeichnung geschrieben, jeder Satz mit Verweis darauf. Getaggtes PDF, HTML und Word, unter der Marke von AWA oder des Unternehmens.",
+      "liveEyebrow": "Live öffnen",
+      "liveH": "Die echten Ansichten, mit dieser Aufzeichnung geladen.",
+      "liveP": "Jede öffnet sich in einem neuen Tab an der genannten Stelle, in der Sprache dieser Seite.",
+      "live": {
+        "atlas": "Alle Kunden",
+        "atlasP": "Der Atlas: jede Journey, jeder Kunde, wie jeder endete.",
+        "story": "Die Journey von {customer}",
+        "storyP": "Der Blueprint: Stimmung, Kontaktpunkte, Systeme, was den Besitzer wechselte.",
+        "run": "Der Lauf hinter einem Moment",
+        "runP": "Der Workflow Schritt für Schritt wiedergegeben, mit den Belegen aus dem Journal.",
+        "recs": "Empfehlungen",
+        "recsP": "Wirkung und Aufwand, vorher und nachher.",
+        "measures": "Kennzahlen",
+        "measuresP": "Wer wartet, wie Journeys enden, Nacharbeit, Kosten."
+      },
+      "shelfEyebrow": "Sofort einsetzbar",
+      "shelfH": "An Ihre eigenen Systeme anschließen.",
+      "shelfP": "Jedes System, das der Prozess berührt, ist ein Tool mit dokumentiertem Vertrag. Ersetzen Sie die Referenzadapter durch Ihre eigenen; die Workflows bleiben gleich."
+    },
+    "electricity-onboarding": {
+      "name": "Neukunden beim Stromversorger",
+      "h1": "Einen Haushalt mit Solarmodulen aufnehmen, vom Webformular bis zur Belieferung",
+      "lead": "Ein Energieversorger nimmt acht Haushalte auf: Ein KI-Agent prüft ihre Unterlagen, ein Kreditsachbearbeiter und eine Netzingenieurin greifen ein, wo die Regeln eine Person verlangen, und der Lieferantenwechsel läuft über das Register des Marktes.",
+      "card": "Ein Versorger nimmt einen Haushalt mit Solarmodulen auf: Ein Agent prüft die Unterlagen, eine Netzingenieurin genehmigt die Einspeisung.",
+      "meta": "{workflows} Workflows · {stages} Phasen · {subjects} Haushalte · {runs} Läufe",
+      "goal": "{of} werden beliefert",
+      "statGoal": "{left} beim Antrag ausgestiegen, {stalled} noch im Wechsel",
+      "chips": ["{workflows} Workflows · {stages} Phasen · {subjects} Haushalte · {runs} Läufe", "Fiktiver Versorger und fiktive Kunden"],
+      "tileGoal": "Werden beliefert",
+      "blueprintCustomer": "Tomás Reyes",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/electricity-onboarding/demo/live.mjs",
+      "shelf": [
+        ["INTEGRATION.md", "Jeder Integrationspunkt: Anbindung, Anfrage, Antwort, der geheime Header.", "examples/electricity-onboarding/INTEGRATION.md"],
+        ["Referenzadapter", "Ein Node-Server ohne Abhängigkeiten, der jedes System spielt.", "examples/electricity-onboarding/adapters/"],
+        ["Acht Szenarien", "Wer was wann tut; was am Ende aufgezeichnet sein muss.", "examples/electricity-onboarding/scenarios/"],
+        ["BPMN 2.0 und DMN", "Die zwei Workflows exportiert, Entscheidungstabellen inbegriffen.", "examples/electricity-onboarding/bpmn/"],
+        ["Deployment", "Prinzipale, Richtlinie, Funktionstrennung, Vier-Augen-Prinzip, Schutzregeln.", "examples/electricity-onboarding/deployment.json"],
+        ["Nachweisbericht", "Abschnitt 32, in HTML, JSON und Markdown.", "/downloads/electricity-onboarding/evidence-report.html"]
+      ]
+    },
+    "life-insurance-savings": {
+      "name": "Betriebliche Altersvorsorge",
+      "h1": "Ein Jahr betriebliche Altersvorsorge bei einem luxemburgischen Lebensversicherer",
+      "lead": "Von der Einladung im HR-Portal bis zur Steuerbescheinigung und zur Jahresprüfung: Beratung durch einen KI-Berater und zugelassene Berater, Sorgfaltsprüfung mit Vier-Augen-Prinzip, dreißig Tage Widerrufsrecht, ein Jahr Gehaltsumwandlung, der Abzug nach Art. 111bis als Entscheidungstabelle.",
+      "card": "Ein Jahr mit einem luxemburgischen Lebensversicherer, vom HR-Portal bis zur Steuerbescheinigung. Fiktiver Versicherer; keine Steuerberatung.",
+      "meta": "{workflows} Workflows · {stages} Phasen · {subjects} Mitglieder · {runs} Läufe",
+      "goal": "{of} erreichten beide Ziele",
+      "statGoal": "{left} vor Jahresende ausgestiegen",
+      "chips": ["{workflows} Workflows · {stages} Phasen · {subjects} Mitglieder · {runs} Läufe", "Fiktiv: Valoria Life S.A., Kestrel Engineering", "Keine Steuer- oder Rechtsberatung"],
+      "tileGoal": "Beide Ziele erreicht",
+      "blueprintCustomer": "Léa Muller",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/life-insurance-savings/demo/live.mjs",
+      "shelf": [
+        ["INTEGRATION.md", "Jeder Integrationspunkt: Anbindung, Anfrage, Antwort, der geheime Header.", "examples/life-insurance-savings/INTEGRATION.md"],
+        ["Referenzadapter", "Ein Node-Server ohne Abhängigkeiten, der jedes System spielt.", "examples/life-insurance-savings/adapters/"],
+        ["Acht Szenarien", "Wer was wann tut; was am Ende aufgezeichnet sein muss.", "examples/life-insurance-savings/scenarios/"],
+        ["FACTS.md", "Jede rechtliche und steuerliche Zahl, ihre Quelle und wie sicher sie ist.", "examples/life-insurance-savings/FACTS.md"],
+        ["BPMN 2.0 und DMN", "Die sieben Workflows exportiert, Entscheidungstabellen inbegriffen.", "examples/life-insurance-savings/bpmn/"],
+        ["Nachweisbericht", "Abschnitt 32, in HTML, JSON und Markdown.", "/downloads/life-insurance-savings/evidence-report.html"]
+      ]
+    },
+    "claims": {
+      "name": "Schäden",
+      "h1": "Sechs Kunden schließen eine Kfz-Versicherung ab, melden einen Schaden und verlängern",
+      "lead": "Das erste Beispiel, drei Journeys tief: Vertragsabschluss, Kfz-Schaden und Verlängerung, mit fünf Workflows dahinter, einem Agenten für die Schadenmeldung, Sachbearbeitern, die entscheiden, und einer Verlängerung, die eine Erinnerung manchmal rettet.",
+      "card": "Sechs Kunden schließen eine Kfz-Versicherung ab, melden einen Schaden und verlängern. Das erste Beispiel, drei Journeys tief.",
+      "meta": "{journeys} Journeys · {workflows} Workflows · {instances} begleitete Journeys · {runs} Läufe",
+      "goal": "{of} erreichten das Ziel",
+      "statGoal": "{left} ausgestiegen, {stalled} ins Stocken geraten, über {journeys} Journeys",
+      "chips": ["{journeys} Journeys · {workflows} Workflows · {subjects} Kunden · {runs} Läufe", "Fiktiver Versicherer und fiktive Kunden"],
+      "tileGoal": "Ziel erreicht",
+      "blueprintCustomer": "A. Okafor",
+      "replay": "Wiedergabe und Rezept",
+      "replayEyebrow": "Wiedergabe und Rezept",
+      "replayH": "Ein Lauf, wiedergegeben; der Workflow, erklärt.",
+      "replayP": "Der Workflow zur Schadenregulierung hinter der Journey Kfz-Schaden kommt mit Beispielläufen, die Sie Schritt für Schritt wiedergeben können, einem Rezept, das erklärt, wie man ihn neu baut, aus seinen Läufen gewonnenem Wissen und einem Nachweisbericht.",
+      "replayOpen": "Wiedergabe eines Laufs öffnen",
+      "recipe": "Das Rezept lesen",
+      "replayItems": [
+        ["Wiedergabe eines Laufs", "Jeder Schritt eines aufgezeichneten Laufs, mit der Begründung dahinter und einer Zeitleiste zum Durchblättern."],
+        ["Rezept", "RECIPE.md, aus einem Lauf geschrieben: wie man den Workflow von Grund auf baut."],
+        ["Wissen", "Strategien und Fehlermuster aus den Läufen, von einer Person geprüft."],
+        ["Nachweisbericht", "Drei Schäden unter einer Richtlinie mit Vier-Augen-Prinzip und zwei Schutzregeln."]
+      ],
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture\nnode examples/claims-journey/make-journeys.mjs && node examples/claims-journey/make-story.mjs",
+      "shelf": [
+        ["Die drei Journeys", "Vertragsabschluss, Kfz-Schaden und Verlängerung, mit ihren Phasen und Zielen.", "examples/claims-journey/"],
+        ["Fünf Workflows", "Meldung, Regulierung, Nachbetreuung, Abschluss und Verlängerung, als AWA-Dokumente.", "examples/claims-journey/"],
+        ["Schadenregulierung", "Der Workflow mit Simulation, Läufen, Rezept und Wissen.", "examples/claims-settlement/"],
+        ["RECIPE.md", "Wie man den Workflow neu baut, aus einem Lauf geschrieben.", "examples/claims-settlement/RECIPE.md"],
+        ["Nachweisbericht", "Abschnitt 32: Vier-Augen-Prinzip, Funktionstrennung, Schutzregeln.", "/downloads/claims/evidence-report.html"],
+        ["Durchgang nach Personas", "Ein Skript, das die Journeys liest, wie jede Persona es täte.", "examples/claims-journey/persona-walkthrough.mjs"]
+      ]
+    }
+  },
+  "use": {
+    "h1": "Nutzen Sie AWA dort, wo Sie schon arbeiten.",
+    "lead": "In Ihrem Assistenten mit einer Adresse, in Ihrem Coding-Agenten mit einem Skill, in Ihrem Code mit den SDKs. Alles, was der gehostete Server ausführt, ist eine Simulation.",
+    "chipTools": "{n} Tools",
+    "chipAssistants": "{n} Assistenten",
+    "stuck": "Nicht weiter? Der [vollständige Leitfaden]({guide}) behandelt jeden Assistenten, den Server auf dem eigenen Rechner und die Fehlersuche.",
+    "nav": {
+      "mcp": "MCP-Server",
+      "plugins": "Plugins",
+      "skill": "Skill",
+      "sdks": "SDKs",
+      "cli": "Kommandozeile",
+      "views": "Ansichten und Marke"
+    },
+    "mcp": {
+      "title": "MCP-Server",
+      "hosted": "gehostet",
+      "hostedLong": "gehostet · ohne Konto · ohne Schlüssel",
+      "health": "Status: `/health` antwortet `ok`",
+      "tabs": "Assistenten",
+      "toolsTitle": "Die zehn Tools",
+      "colTool": "Tool",
+      "colDoes": "Was es tut",
+      "colView": "Ansicht",
+      "sim": "Alles, was er ausführt, ist eine Simulation; zwischen zwei Aufrufen bleibt nichts gespeichert. [Datenschutzhinweis]({privacy}).",
+      "serverOnly": "Nur der Server, ohne das Plugin:"
+    },
+    "assistants": {
+      "claude": {
+        "name": "claude.ai",
+        "steps": ["Öffnen Sie auf claude.ai **Einstellungen**, **Connectors** und dann **Benutzerdefinierten Connector hinzufügen**.", "Nennen Sie ihn **AWA**, fügen Sie die Adresse ein und wählen Sie **Hinzufügen**. Der Server braucht keine Authentifizierung.", "Wählen Sie in einem Gespräch **+**, **Connectors** und schalten Sie AWA ein.", "Fragen Sie: „Lade das AWA-Schadenbeispiel und zeig sein Dashboard.“ Die Journey-Ansicht und das Dashboard öffnen sich im Gespräch."],
+        "note": "Benutzerdefinierte Connectors gibt es in jedem Tarif (einer im Free-Tarif); in Team- und Enterprise-Tarifen fügt ein Owner sie hinzu."
+      },
+      "claudecode": {
+        "name": "Claude Code",
+        "steps": ["Fügen Sie den Marketplace hinzu und installieren Sie das Plugin, direkt von GitHub: kein Klon nötig.", "Führen Sie `/reload-plugins` aus, oder starten Sie eine neue Sitzung.", "Führen Sie `/mcp` aus: `plugin:awa:awa` ist verbunden, mit zehn Tools.", "Probieren Sie `/awa:example`, oder fragen Sie: „Prüfe diesen Workflow.“"],
+        "note": "Das Plugin bringt den Server, den AWA-Skill und vier Befehle mit: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
+      },
+      "desktop": {
+        "name": "Claude Desktop",
+        "steps": ["Claude Desktop zeigt die benutzerdefinierten Connectors Ihres claude.ai-Kontos: Fügen Sie AWA dort hinzu, wie im Reiter claude.ai.", "Wählen Sie in einem Gespräch **+** und dann **Connectors**: AWA erscheint mit seinen zehn Tools.", "Fragen Sie: „Lade das AWA-Schadenbeispiel und zeig sein Dashboard.“"],
+        "note": "Um den Server stattdessen auf Ihrem eigenen Rechner auszuführen, bauen Sie das MCP-Bundle aus einem Klon: `npm run bundle:mcpb` in `apps/mcp-server`."
+      },
+      "chatgpt": {
+        "name": "ChatGPT",
+        "steps": ["Öffnen Sie in ChatGPT **Plugins**, wählen Sie **+** und dann **Benutzerdefinierten MCP-Server hinzufügen**. Fehlt der Eintrag, schalten Sie zuerst in den Einstellungen den Entwicklermodus ein.", "Fügen Sie die Adresse ein, wählen Sie keine Authentifizierung, bestätigen Sie den Hinweis zu benutzerdefinierten Servern und legen Sie das Plugin an.", "Schalten Sie das Plugin in einem Gespräch ein und fragen Sie: „Lade das AWA-Schadenbeispiel und führe mich durch die Journey eines Kunden.“"],
+        "note": "Die Journey-Ansicht öffnet sich im Gespräch. Nach einer Änderung am Server aktualisieren Sie die Verbindung in den Einstellungen des Plugins."
+      },
+      "lechat": {
+        "name": "Le Chat",
+        "steps": ["Öffnen Sie in Le Chat **Intelligence**, **Connectors** und dann **Connector hinzufügen**, und wählen Sie **Benutzerdefinierter MCP-Connector**.", "Nennen Sie ihn **AWA** und fügen Sie die Adresse ein. Le Chat findet keine Authentifizierung, was für diesen Server richtig ist.", "Schalten Sie AWA in einem Gespräch im Tool-Menü ein und fragen Sie: „Lade das AWA-Schadenbeispiel. Wer steckt fest, und wer sollte handeln?“"],
+        "note": "Einen Connector hinzuzufügen erfordert Administratorrechte in Ihrem Le-Chat-Arbeitsbereich; in einem Einzeltarif sind Sie der Administrator. Le Chat antwortet in Textform aus den Ergebnissen der Tools."
+      },
+      "cursor": {
+        "name": "Cursor",
+        "steps": ["Öffnen Sie `~/.cursor/mcp.json` (oder `.cursor/mcp.json` in einem Projekt).", "Fügen Sie den Server `awa` mit der gehosteten Adresse hinzu, wie unten.", "Schalten Sie `awa` in den **Cursor Settings**, Abschnitt MCP, ein: Er zeigt zehn Tools."],
+        "note": "Das Cursor-Plugin in `plugins/awa-code` fügt den AWA-Skill, eine Regel für `.awa.json`-Dateien und vier Befehle hinzu."
+      },
+      "codex": {
+        "name": "Codex",
+        "steps": ["Klonen Sie das Repository: Es ist zugleich ein Codex-Marketplace, `awa-local`.", "Fügen Sie den Marketplace hinzu, oder starten Sie die ChatGPT-Desktop-App mit geöffnetem Klon neu.", "Öffnen Sie das Plugin-Verzeichnis, wählen Sie `awa-local` und installieren Sie **AWA Workflows & Journeys**."],
+        "note": "Das Plugin verbindet sich mit dem gehosteten Server; der Klon enthält nur seine Beschreibung."
+      },
+      "gemini": {
+        "name": "Gemini CLI",
+        "steps": ["Klonen Sie das Repository und verlinken Sie die Erweiterung in `plugins/awa-code`.", "Starten Sie `gemini` und führen Sie `/mcp` aus: Der Server `awa` erscheint mit zehn Tools.", "Fragen Sie: „Prüfe examples/claims-settlement/claims-settlement.awa.json mit den AWA-Tools.“"],
+        "note": "Die Erweiterung verbindet sich mit dem gehosteten Server; `git pull` hält sie aktuell."
+      },
+      "vibe": {
+        "name": "Mistral Vibe",
+        "steps": ["Klonen Sie das Repository und verlinken Sie den Plugin-Ordner nach `~/.vibe/plugins`.", "Starten Sie `vibe` und fragen Sie: „Welche AWA-Tools hast du?“ Es listet die zehn Tools.", "Die Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate` und `awa:example` kommen mit."],
+        "note": "Vibe liest Plugins im Format von Claude Code; der Server, den es nutzt, ist der gehostete."
+      }
+    },
+    "tools": {
+      "validate_document": ["Prüft einen Workflow oder eine Journey und beschreibt jedes Problem in klaren Worten", "keine"],
+      "show_workflow": ["Zeichnet einen Workflow mit den Daten, die fließen", "Workflow-Graph"],
+      "simulate_workflow": ["Führt einen Workflow einmal in der Simulation aus und gibt ihn wieder", "Wiedergabe"],
+      "show_journeys": ["Zeigt Customer Journeys aus einem Portfolio-Export", "Journey-Ansicht"],
+      "simulate_journey": ["Spielt Geschäftsereignisse durch Journeys", "Journey-Ansicht"],
+      "load_claims_example": ["Öffnet das mitgelieferte fiktive Schadenbeispiel", "Journey-Ansicht"],
+      "show_dashboard": ["Kennzahlen: wer feststeckt, Ergebnisse, Nacharbeit, Kosten", "Dashboard"],
+      "show_film": ["Erzählt eine Journey als Film von etwa zweieinhalb Minuten", "Journey-Ansicht"],
+      "show_map": ["Zeigt eine Journey auf einer Seite, wie ein Whiteboard: Phasen, Akteure, Meilensteine", "Karte"],
+      "make_dossier": ["Schreibt das Dossier einer Journey-Aufzeichnung", "HTML"]
+    },
+    "plugin": { "title": "Plugin", "where": "Claude Code, Cursor, Codex, Vibe" },
+    "skill": {
+      "title": "Skill",
+      "where": "jeder Coding-Agent, über skills.sh",
+      "h2": "Bringen Sie Ihrem Coding-Agenten AWA bei.",
+      "p": "Ein Entscheidungsleitfaden, ein geprüfter Workflow und eine geprüfte Journey zum Start, und Referenzdateien, die der Agent liest, wenn eine Aufgabe sie braucht. Funktioniert in Claude Code, Codex, Cursor, OpenCode und den anderen Agenten, die skills.sh unterstützt.",
+      "note": "Fügen Sie `-g` für alle Projekte hinzu. Zum Prüfen und Ausführen von Dokumenten nutzt der Skill einen gebauten Klon; setzen Sie `AWA_REPOSITORY`, wenn Sie anderswo arbeiten.",
+      "listing": "Der Skill auf skills.sh"
+    },
+    "sdk": {
+      "title": "SDK und Kommandozeile",
+      "where": "TypeScript, Python, Java-Modell",
+      "v2": "Version 2 erscheint mit dem nächsten Release. Bis dahin: aus einem Klon bauen, zwei Befehle."
+    },
+    "plugins": {
+      "h2": "Der Server, der Skill und vier Befehle, pro Assistent verpackt.",
+      "p": "Jedes Paket verbindet sich mit dem gehosteten Server. Auf Ihrem Rechner läuft nichts, außer Sie entscheiden sich dafür.",
+      "claudecode": { "name": "Claude Code", "what": "Plugin: Server, Skill, 4 Befehle", "note": "Aus dem Marketplace dieses Repositorys, `agentic-workflow-architecture`." },
+      "cursor": { "name": "Cursor", "what": "der Server in mcp.json, oder das Plugin", "note": "Das Plugin in `plugins/awa-code` fügt den Skill, eine Regel und vier Befehle hinzu." },
+      "codex": { "name": "Codex und die ChatGPT-Desktop-App", "what": "lokaler Marketplace", "note": "Der Marketplace `awa-local` enthält **AWA Workflows & Journeys**." },
+      "gemini": { "name": "Gemini CLI und Mistral Vibe", "what": "derselbe Plugin-Ordner", "note": "`gemini extensions link`, oder ein Link in `~/.vibe/plugins`." }
+    },
+    "sdks": {
+      "h2": "Workflows aus Ihrem Code ausführen.",
+      "p": "Die Referenzimplementierung in TypeScript, eine zweite Implementierung in Python, die dieselbe Konformitätssuite besteht, und ein Java-Datenmodell.",
+      "v2": "**Version 2, die diese Seite beschreibt, erscheint mit dem nächsten Release.** Bis dahin bauen Sie aus einem Klon:",
+      "tabs": "Sprachen",
+      "java": "Java-Datenmodell",
+      "http": "HTTP-API",
+      "more": "Mehr: [TypeScript]({ts}), [Python]({py}), [Java]({java})."
+    },
+    "cli": {
+      "h2": "Ausführen, wiedergeben, messen, berichten.",
+      "p": "Der Befehl `awa` führt einen Workflow in der Simulation aus, gibt einen aufgezeichneten Lauf unter einer Änderung wieder, berechnet die Kennzahlen, schreibt das Dossier und den Nachweisbericht und importiert und exportiert BPMN.",
+      "more": "Jeder Befehl und seine Optionen: [der Leitfaden zur Kommandozeile]({guide})."
+    },
+    "views": {
+      "h2": "Die Aufzeichnung sehen: Journeys, Läufe, Kennzahlen.",
+      "p": "Die Ansichten sind einzelne Dateien ohne Build und ohne Netzwerk. Öffnen Sie sie hier mit einem Beispiel oder mit Ihrer eigenen Aufzeichnung.",
+      "list": [
+        ["Journey-Ansicht", "Jede Journey und jeder Kunde, bis zum Lauf hinter jedem Moment."],
+        ["Wiedergabe", "Ein Lauf, aus seinem Journal Schritt für Schritt wiedergegeben."],
+        ["Kennzahlenseite", "Wer wartet, wie Journeys enden, Nacharbeit und Kosten."],
+        ["Film", "Eine Journey, in etwa zweieinhalb Minuten erzählt."],
+        ["Dossier", "Die Journey als ein Dokument: HTML, PDF und Word."]
+      ],
+      "brandH": "Unter Ihrer Marke",
+      "brandP": "Eine DESIGN.md oder eine brand.json bringt Farben, Schriften und Logo eines Unternehmens auf die Journey-Ansicht, die Wiedergabe, die Kennzahlenseite und das Dossier. [Die DESIGN.md von Valoria Life]({design}) ist ein vollständiges Beispiel.",
+      "brandExample": "Am Beispiel der Altersvorsorge ansehen"
+    }
+  },
+  "spec": {
+    "versionDraft": "Version {v} · Entwurf",
+    "versionReleased": "Version {v}",
+    "versionNote": "veröffentlicht mit den SDKs 2.0.0 · normativ · Apache 2.0",
+    "citation": "Agentic Workflow Architecture (AWA) Specification, version {v} ({state}). Apache License 2.0. {url}",
+    "draft": "Entwurf",
+    "released": "veröffentlicht",
+    "h1": "Die AWA-Spezifikation",
+    "lead": "Workflows definieren, ausführen, beobachten und aus ihnen lernen, in denen Menschen, KI-Agenten, Roboter und Anwendungen zusammenarbeiten. Wo Spezifikation und SDK sich widersprechen, hat die Spezifikation recht und das SDK einen Fehler.",
+    "read": "Online lesen",
+    "markdown": "Markdown",
+    "schemas": "JSON-Schemas",
+    "cite": "AWA zitieren",
+    "cited": "Zitat kopiert.",
+    "statSections": "Abschnitte und {n} Anhänge",
+    "statLevels": "Konformitätsstufen",
+    "statImpl": "Implementierungen auf jeder Stufe",
+    "statProj": "informative Projektionen: {list}",
+    "groups": {
+      "define": "Die Arbeit definieren",
+      "run": "Zuverlässig ausführen",
+      "connect": "Agenten und Tools anbinden",
+      "govern": "Steuern",
+      "learn": "Aus der Aufzeichnung lernen"
+    },
+    "items": {
+      "documents": "Dokumente",
+      "flow": "Ablauf",
+      "decisions": "Entscheidungen",
+      "modelDecisions": "Modellentscheidungen",
+      "contexts": "Kontexte",
+      "subworkflows": "Sub-Workflows",
+      "journeys": "Journeys",
+      "contracts": "Ergebnisverträge",
+      "resilience": "Resilienz",
+      "events": "Geschäftsereignisse",
+      "serviceLevels": "Service-Level",
+      "versions": "Versionen im Lauf",
+      "sharedStore": "Gemeinsamer Speicher",
+      "routing": "Modell-Routing",
+      "tools": "Tools",
+      "a2a": "Agenten über A2A",
+      "interchange": "Austauschformate",
+      "identity": "Identität und Autorisierung",
+      "guardrails": "Schutzregeln",
+      "evidence": "Nachweise",
+      "journal": "Journal",
+      "explanation": "Erklärung",
+      "replay": "Kontrafaktische Wiedergabe",
+      "measures": "Kennzahlen",
+      "telemetry": "Telemetrie",
+      "knowledge": "Wissen",
+      "evaluation": "Evaluierung"
+    },
+    "stdH": "Was sie standardisiert",
+    "confH": "Konformität",
+    "confP": "Sprachunabhängige Testfälle in {n} Stufen. Eine Implementierung beansprucht eine Stufe, wenn sie jeden Fall dieser Stufe besteht, und veröffentlicht einen Bericht, den jeder nachvollziehen kann.",
+    "confKey": "✓ = {list} bestehen jeden Fall der Stufe",
+    "implCol": "Implementierung",
+    "levelsCol": "Stufen",
+    "allLevels": "alle {n} Stufen",
+    "dataModel": "Datenmodell",
+    "yours": "Ihre",
+    "claim": "eine Stufe beanspruchen",
+    "passedBy": "bestanden von {list}",
+    "confMore": "Stufen, Testfälle und wie man eine beansprucht",
+    "changesH": "Wie sie sich ändert",
+    "changesP": "Jede normative Änderung beginnt als AWA Enhancement Proposal: sieben Tage Prüfung, zwei Maintainer, einer davon Herausgeber der Spezifikation, und eine Veröffentlichung, sobald eine zweite Implementierung die Testfälle besteht.",
+    "propose": "Eine Änderung vorschlagen",
+    "conf": {
+      "title": "Konformität",
+      "h1": "Konformität: was es heißt, AWA zu implementieren.",
+      "lead": "Die Konformitätssuite enthält sprachunabhängige Testfälle in {n} Stufen. Eine Implementierung beansprucht eine Stufe, wenn sie jeden Fall dieser Stufe besteht, ohne einen auszulassen.",
+      "levelsH": "Stufen",
+      "level": "Stufe",
+      "does": "Eine Implementierung dieser Stufe",
+      "sections": "Abschnitte",
+      "passes": "besteht jeden Fall",
+      "claimH": "Eine Stufe beanspruchen",
+      "claimP": "Ein Anspruch nennt drei Dinge, und jeder kann ihn nachvollziehen.",
+      "claimSteps": ["Die Version der Spezifikation, zum Beispiel 1.1.", "Die beanspruchten Stufen, zum Beispiel `core`, `decision`, `verified`.", "Den Commit der ausgeführten Konformitätssuite, mit der Ausgabe des Testlaufs.", "Eröffnen Sie ein Issue mit der Konformitätsvorlage, um in Abschnitt 2.2 der Spezifikation aufgeführt zu werden ([Governance](/community/governance#conformance-claims))."],
+      "suiteH": "Die Konformitätssuite"
+    },
+    "schemasPage": {
+      "title": "Schemas",
+      "h1": "Die Schemas: das Modell, maschinenlesbar.",
+      "lead": "Die JSON-Schemas sind normativ, zusammen mit der Spezifikation. Die anderen Formate sind informative Projektionen desselben Modells.",
+      "normH": "JSON-Schemas",
+      "normP": "{n} Schemas, hier ausgeliefert und im Repository gepflegt. Wo ein anderes Format abweicht, gelten die JSON-Schemas.",
+      "file": "Datei",
+      "what": "Was sie beschreibt",
+      "size": "Größe",
+      "projH": "Informative Projektionen",
+      "projP": "Dasselbe Modell für die Werkzeuge, die Sie bereits nutzen, im Gleichschritt mit der Spezifikation.",
+      "proj": {
+        "openapi": "OpenAPI",
+        "graphql": "GraphQL",
+        "avro": "Avro",
+        "ddl": "PostgreSQL-DDL",
+        "xsd": "XML Schema des Austausch-Namensraums awa:"
+      }
+    }
+  },
+  "compliance": {
+    "h1": "Nachweise für den EU AI Act, aus der Aufzeichnung berechnet.",
+    "lead": "Für Betreiber und Anbieter von Hochrisiko-KI-Systemen und für die Prüfer, die deren Nachweise lesen. Dieselbe Aufzeichnung lässt sich auch dem NIST AI RMF 1.0 und der ISO/IEC 42001:2023 zuordnen.",
+    "caution": "**AWA liefert Nachweise. Es macht ein System nicht konform.** Ihre Organisation und ihre Berater entscheiden über Anwendungsbereich, Risikoklasse und darüber, ob die Nachweise jede Pflicht erfüllen. Prüfen Sie die Anwendungsdaten aus Artikel 113 für Ihr System.",
+    "guide": "Compliance-Leitfaden lesen",
+    "report": "Einen Nachweisbericht öffnen",
+    "excerptLabel": "Ein Auszug aus dem Nachweisbericht des Strombeispiels",
+    "steps": [
+      ["Der Workflow erklärt die Maßnahmen", "Wer jeden Schritt ausführt, was er erreichen muss, die Prüfungen, wo eine Person entscheidet, die Schutzregeln, wer was darf.", "Workflow- und Deployment-Dokumente"],
+      ["Die Engine zeichnet auf, was geschah", "Ein Journal, an das nur angefügt wird: jede Aktivität und Prüfung, jede Modellentscheidung, jede Entscheidung einer Person und wer sie traf, jede Ablehnung und Schutzregel.", "Spezifikation § 9"],
+      ["Der Bericht sagt, was die Aufzeichnung zeigt", "awa evidence berechnet ihn; jede Aussage verweist auf ihre Einträge, jeder Teil nennt die Vorschriften, für die er dienen kann. Dieselben Aufzeichnungen, derselbe Bericht, in beiden SDKs.", "Spezifikation § 32"]
+    ],
+    "provEyebrow": "Vorschriften und Aufzeichnungen",
+    "provH": "Was jede Pflicht verlangt, und was die Aufzeichnung enthält.",
+    "provP": "Eine informative Zuordnung ([Spezifikation § 32.4]({s})). Die Artikel 9, 11, 72 und 73 stützen sich auf dieselbe Aufzeichnung: Evaluierung, das Workflow-Dokument und sein Rezept, das Journal jedes Laufs.",
+    "tableLabel": "Vorschriften des EU AI Act und die Aufzeichnungen, die ihnen dienen",
+    "cols": { "provision": "Vorschrift", "asks": "Verlangt", "records": "Was AWA aufzeichnet und tut", "part": "Berichtsteil" },
+    "rows": [
+      ["Art. 12(1)", "Aufzeichnungspflicht", "Das Journal jedes Laufs, jedes Ereignis lückenlos ab 1 nummeriert; Journey-Aufzeichnungen", "operation, data, retention"],
+      ["Art. 12(2)", "Protokolle für Risiko und Überwachung", "Ablehnungen, Fehler, Wiederholungen, Dead Letters, Eingriffe von Schutzregeln, Service-Level, Tool-Aufrufe", "refusals, failures, tools"],
+      ["Art. 12(3)(d)", "Personen, die Ergebnisse überprüfen", "Der Prinzipal jeder Person, die eine Aufgabe abschließt oder freigibt", "oversight"],
+      ["Art. 13(3)(b)", "Genauigkeit und Leistung", "Jedes verwendete Modell, pro Aktivität, mit seinen Entscheidungen; jede Vertragsprüfung", "models, outcomes"],
+      ["Art. 14(4)", "Wirksame menschliche Aufsicht", "Verträge, die eskalieren, menschliche Aufgaben, Abbruch; jede Entscheidung mit ihrem Prinzipal und dem Ergebnis, das sie ersetzte", "oversight, guardrails"],
+      ["Art. 14(5)", "Überprüfung durch zwei Personen", "Vier-Augen-Regeln, die verschiedene Freigebende zählen; Funktionstrennung", "oversight"],
+      ["Art. 15(4)", "Robustheit", "Wiederholungen mit Backoff, Dead Letters, Modell-Fallback, Kompensation, blockierende Schutzregeln", "failures, compensations"],
+      ["Art. 15(5)", "Cybersicherheit", "Marker für Prompt Injection in Eingaben und Tool-Ergebnissen; Autorisierung jeder Aktion", "refusals, guardrails"],
+      ["Art. 26(5)", "Überwachung des Betriebs", "Kennzahlen, OpenTelemetry-Traces, Service-Level, der Bericht selbst", "operation, service_levels"],
+      ["Art. 26(6)", "Protokolle sechs Monate aufbewahren", "Journale in einem Laufzeitverzeichnis oder einem gemeinsamen PostgreSQL-Speicher, mit ihrem Zeitraum", "retention, data"]
+    ],
+    "others": "Artikel 9 (Risikomanagement) und Artikel 72 (Beobachtung nach dem Inverkehrbringen) nutzen Evaluierungsdatensätze und kontrafaktische Wiedergabe; Artikel 11 das Workflow-Dokument und sein Rezept; Artikel 73 das Journal jedes Laufs.",
+    "fwEyebrow": "NIST AI RMF und ISO/IEC 42001",
+    "fwH": "Dieselben Nachweise, für zwei weitere Rahmenwerke.",
+    "fwP": "Jeder Teil des Berichts nennt auch die Funktionen des NIST AI RMF und die Abschnitte der ISO/IEC 42001, denen er dient, so wie der Compliance-Leitfaden sie zuordnet.",
+    "declareEyebrow": "Ein Deployment für Nachweise einrichten",
+    "declareH": "Sechs Dinge festlegen.",
+    "declare": ["Benennen Sie die Menschen und die Agenten: Jede Entscheidung nennt, wer sie traf.", "Legen Sie fest, wer entscheiden darf: Funktionstrennung, Vier-Augen-Prinzip.", "Fügen Sie Schutzregeln für Eingaben, Ausgaben und Tool-Ergebnisse hinzu.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag.", "Bewahren Sie die Journale so lange auf, wie Ihre Pflichten es verlangen.", "Überwachen Sie den Betrieb: Kennzahlen, OpenMetrics, OpenTelemetry."],
+    "claimsSettlement": "Schadenregulierung",
+    "reportsEyebrow": "Nachweisberichte",
+    "reportsH": "Drei Berichte aus drei Aufzeichnungen.",
+    "reportsP": "Von awa evidence aus den Journalen der Beispiele berechnet, mit festem Stichtag, damit dieselben Aufzeichnungen immer denselben Bericht ergeben.",
+    "checklistH": "Checkliste für Betreiber",
+    "checklist": ["Entscheiden Sie mit Ihren Beratern, ob Ihr System in den Anwendungsbereich fällt und in welche Risikoklasse.", "Geben Sie jedem Agenten, jeder Anwendung und jeder Person im Deployment eine Identität.", "Schreiben Sie eine Richtlinie, die nur kompetente Rollen entscheiden lässt, mit Funktionstrennung und Vier-Augen-Prinzip, wo eine Entscheidung sie braucht.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag und eine Eskalation an eine Person, wo es um viel geht.", "Fügen Sie Schutzregeln für Eingaben und Ausgaben gegen Prompt Injection und für personenbezogene Daten hinzu.", "Bewahren Sie die Journale in einem Laufzeitverzeichnis oder einem gemeinsamen Speicher so lange auf, wie Ihre Pflichten es verlangen.", "Erstellen Sie den Nachweisbericht für jeden Überwachungszeitraum mit festem Stichtag und archivieren Sie ihn mit den Journalen, auf die er verweist.", "Prüfen Sie in jedem Zeitraum die Teile oversight, refusals, failures und guardrails, und handeln Sie nach dem, was sie zeigen."]
+  },
+  "community": {
+    "h1": "Ein offener Standard auf dem Weg zu einer neutralen Heimat.",
+    "lead": "Entscheidungen offen und im stillen Einvernehmen. Jede normative Änderung beginnt als AWA Enhancement Proposal, und zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
+    "stats": {
+      "spec": "Spezifikation, {n} Abschnitte",
+      "specDraft": "Entwurf bis v2.0.0",
+      "specReleased": "veröffentlicht",
+      "levels": "Konformitätsstufen",
+      "levelsSub": "sprachunabhängige Testfälle",
+      "impl": "Implementierungen bestehen alle",
+      "aep": "Enhancement Proposals",
+      "aepSub": "AEP {first} bis {last}",
+      "licence": "Lizenz",
+      "licenceSub": "Spezifikation und SDKs"
+    },
+    "roadmap": {
+      "title": "Die Roadmap zu einem internationalen Standard",
+      "status": "Stand vom {date}",
+      "steps": [
+        ["2.0.0 veröffentlichen", "wait", "wartet auf Zugangsdaten"],
+        ["Offene Governance", "done", "eingerichtet; Maintainer gesucht"],
+        ["Nachweise für regulierte Einsätze", "done", "Leitfaden und durchgerechnetes Beispiel"],
+        ["Eine dritte Implementierung", "next", "eine unabhängige"],
+        ["Ökosystem", "now", "diese Website, SchemaStore"],
+        ["Zertifizierung", "later", "ein Konformitätszeichen"],
+        ["Eine neutrale Heimat", "later", "eine Stiftung"]
+      ],
+      "states": { "done": "erledigt", "wait": "wartet", "now": "in Arbeit", "next": "als Nächstes", "later": "später" }
+    },
+    "govEyebrow": "Governance",
+    "govH": "Stilles Einvernehmen, offen.",
+    "govP": "Ein Vorschlag oder Pull Request ist angenommen, wenn ein Maintainer zustimmt und kein Maintainer innerhalb der Prüfungsfrist widerspricht. Die Frist wächst mit dem, was die Änderung berührt.",
+    "govMore": "Governance lesen",
+    "cols": { "change": "Art der Änderung", "review": "Prüfungsfrist", "approvals": "Zustimmungen" },
+    "decisions": [
+      ["Eine Korrektur an einem SDK, der Dokumentation oder einem Beispiel", "Keine über die Prüfung hinaus", "Ein Maintainer"],
+      ["Eine neue SDK-Funktion, die die Spezifikation unverändert lässt", "Drei Arbeitstage", "Ein Maintainer"],
+      ["Eine Änderung an der Spezifikation, den Schemas oder der Konformitätssuite", "Sieben Tage, über einen Vorschlag", "Zwei Maintainer, einer davon Herausgeber der Spezifikation"],
+      ["Eine Änderung der Governance", "Vierzehn Tage", "Zwei Drittel der Maintainer"]
+    ],
+    "rolesH": "Rollen",
+    "roles": [
+      ["Mitwirkende", "Alle, die ein Issue, einen Vorschlag oder einen Pull Request eröffnen."],
+      ["Maintainer", "Prüft und führt zusammen, sortiert Issues, hält SDKs, Suite und Dokumentation stimmig, bereitet Releases vor."],
+      ["Herausgeber der Spezifikation", "Verantwortet den Text der Spezifikation, ihre Begriffe und Nummerierung, und entscheidet, wann ein Vorschlag bereit ist."],
+      ["Implementierende", "Bauen eine Implementierung, im Repository oder außerhalb, und berichten über ihre Konformität."]
+    ],
+    "aepH": "AWA Enhancement Proposals",
+    "aepP": "Jede Änderung an einem normativen Artefakt: das Problem, der normative Text, die Konformitätsfälle, die Wirkung auf bestehende Dokumente.",
+    "aepAll": "Wie Vorschläge funktionieren",
+    "aepStatus": { "final": "endgültig", "implemented": "umgesetzt", "accepted": "angenommen", "review": "in Prüfung", "draft": "Entwurf", "withdrawn": "zurückgezogen", "superseded": "ersetzt" },
+    "maintainEyebrow": "Maintainer gesucht",
+    "maintainH": "Maintainer werden.",
+    "maintainP": "Das Projekt sucht Maintainer für jedes SDK, für die Konformitätssuite und für die Ansichten, aus mehreren Organisationen: Das ist die Bedingung für eine neutrale Heimat.",
+    "maintainSteps": ["Lesen Sie, [wie Rollen übernommen werden]({governance}) und [wer heute was betreut]({maintainers}).", "Beginnen Sie mit einem Issue oder einem Pull Request: [die Hinweise zum Mitwirken]({contributing}) sagen, wie.", "Prüfen Sie Vorschläge und Pull Requests in Ihrem Bereich; anhaltende Beiträge führen zu einer Nominierung.", "Oder lassen Sie Ihre Implementierung aufführen: Eröffnen Sie ein [Issue]({issues}) mit ihrem Konformitätsbericht."],
+    "moreH": "Weiteres",
+    "links": {
+      "governance": "Governance",
+      "roadmap": "Roadmap",
+      "contributing": "Mitwirken",
+      "conduct": "Verhaltenskodex",
+      "security": "Sicherheit",
+      "design": "Wie die Ansichten gestaltet sind"
+    }
+  },
+  "why": {
+    "h1": "Festes Ergebnis, freie Strategie.",
+    "lead": "KI-Agenten wählen ihren eigenen Weg zu einem Ergebnis. Ein Unternehmen braucht ein Ergebnis, das richtig, nachvollziehbar und gesteuert ist. AWA ist der offene Standard, der beiden Seiten gibt, was sie brauchen, in einem Dokument und einer Aufzeichnung.",
+    "fixesH2": "Drei Regeln machen es möglich.",
+    "tension": {
+      "eyebrow": "Das Spannungsfeld",
+      "h2": "Agenten bringen Urteilsvermögen. Ein Unternehmen braucht Garantien.",
+      "p": "Jeden Schritt eines Agenten festzulegen, verschenkt, was er gut kann. Nichts festzulegen lässt ein Unternehmen außerstande, zu erklären, zu messen oder zu prüfen, was in seinem Namen geschah. AWA legt das Ergebnis fest und zeichnet den Weg auf.",
+      "agents": "Was Agenten mitbringen",
+      "agentsL": ["Einen eigenen Weg zu einem Ergebnis, bei jedem Lauf anders", "Tools, Modelle und Wissen, wie der Fall es braucht", "Tempo bei den Fällen, die in die Regeln passen, und bei denen, die es nicht tun"],
+      "business": "Was ein Unternehmen braucht",
+      "businessL": ["Ergebnisse, die stimmen, an einem Vertrag geprüft", "Eine Person, die entscheidet, wo viel auf dem Spiel steht", "Eine Aufzeichnung, der ein Prüfer folgen kann, und Kennzahlen mit ihrer Anzahl"]
+    },
+    "std": {
+      "eyebrow": "Was AWA standardisiert",
+      "h2": "Dreiunddreißig Abschnitte, fünf Anliegen.",
+      "p": "Ein Dokumentformat, das Verhalten einer Engine, die Aufzeichnung, die sie schreibt, und was aus dieser Aufzeichnung berechnet wird. Jedes Anliegen verweist auf die Abschnitte, die es festlegen.",
+      "define": "Das Dokument: Aktivitäten, Akteure, Entscheidungen, Kontexte, Journeys.",
+      "run": "Das Verhalten der Engine, wenn etwas schiefgeht, Zeit braucht oder sich ändert.",
+      "connect": "Wie Agenten Modelle, Tools und andere Agenten erreichen, und wie AWA mit BPMN austauscht.",
+      "govern": "Wer handeln darf, was hinein- und hinausgeht, und die Nachweise für Prüfer.",
+      "learn": "Wiedergaben, Kennzahlen, Telemetrie, Wissen und Evaluierung, alles aus dem Journal."
+    },
+    "cmp": {
+      "eyebrow": "AWA und Ihre Formate",
+      "h2": "Behalten Sie Ihre Modelle. Ergänzen Sie, was Agenten brauchen.",
+      "p": "AWA importiert und exportiert BPMN und DMN ohne Verlust und exportiert nach Serverless Workflow. Es ersetzt kein Agenten-Framework: Ein Agent, der mit einem davon gebaut ist, kann eine AWA-Aktivität ausführen.",
+      "cols": { "what": "Format", "mapped": "Zuordnung durch AWA", "best": "Wofür es am besten ist", "adds": "Was AWA ergänzt" },
+      "rows": [
+        ["BPMN 2.0", "Import und Export, verlustfrei aus AWA", "Prozessmodellierung, die Fachbereich und IT teilen", "KI-Agenten als Akteure, Ergebnisverträge, Verifikation, Tools, Modell-Routing, ein spezifiziertes Journal"],
+        ["DMN 1.x", "Import und Export von Entscheidungstabellen", "Regeln in Tabellen, die der Fachbereich verantwortet", "Entscheidungen, die ein Modell zu Ende führen kann, wenn keine Regel greift, unter aufgelisteten Optionen"],
+        ["Serverless Workflow 1.0", "Export, mit dem, was sich nicht abbilden lässt", "Service-Orchestrierung auf jeder konformen Laufzeit", "Menschen und Agenten als vollwertige Aktivitäten, Verträge, Wissen, Journeys"],
+        ["Arazzo 1.0", "Keine Zuordnung", "Abfolgen von API-Aufrufen", "Menschen, Agenten, Entscheidungen, Warten, Kompensation, Journeys"],
+        ["Agenten-Frameworks", "Keine Zuordnung: Es sind Programme", "Den Agenten selbst schreiben: seine Schleife, sein Gedächtnis, seine Tools", "Eine portable Beschreibung der Arbeit rund um den Agenten, und ihre Aufzeichnung"]
+      ],
+      "more": "Der vollständige Vergleich, mit dem, was jedes Format hat und AWA nicht: [AWA und die Formate, die Organisationen bereits nutzen]({interchange})."
+    },
+    "uses": [
+      ["MCP", "Agenten rufen MCP-Tools im Rahmen der Berechtigungen des Deployments auf, jeder Aufruf im Journal.", "17.7"],
+      ["A2A", "Ein über das Agent2Agent-Protokoll erreichter Agent kann eine Aktivität ausführen, unter demselben Vertrag.", "28"],
+      ["CloudEvents", "Workflows veröffentlichen Geschäftsereignisse im CloudEvents-Format und warten auf sie, mit Korrelation und Fristen.", "18"],
+      ["OpenTelemetry", "Jeder Lauf und jede Journey wird zu einem Trace, mit denselben Kennungen in jeder Implementierung.", "26"]
+    ],
+    "who": {
+      "eyebrow": "Für wen",
+      "h2": "Sechs Türen zum selben Standard.",
+      "list": [
+        ["Architekten", "Eine herstellerneutrale Beschreibung agentischer Prozesse, die Framework-Wechsel übersteht, mit BPMN im Bestand.", "Spezifikation lesen", "/spec"],
+        ["Prozessverantwortliche", "Sehen Sie, wo Kunden hängen bleiben, was Agenten in Ihrem Namen tun und was Sie zuerst ändern sollten.", "Journey ansehen", "/examples/electricity-onboarding#film"],
+        ["Entwickler", "In zwei Minuten in Ihrem Assistenten startklar; der Skill und die SDKs, wenn Sie bauen.", "Assistenten verbinden", "/use#mcp"],
+        ["Compliance-Verantwortliche", "Nachweise für die Artikel 12 bis 15 und 26, jede Aussage auf einen Eintrag zurückgeführt.", "Nachweise ansehen", "/compliance"],
+        ["Standardisierer", "Normativer Text, Konformitätsstufen, zwei Implementierungen und offene Governance.", "Governance lesen", "/community/governance"],
+        ["Berater", "Referenzprozesse, sofort einsetzbar, unter der Marke Ihres Kunden.", "Beispiele ansehen", "/examples"]
+      ]
+    },
+    "band": {
+      "h": "Probieren Sie es in Ihrem Assistenten.",
+      "p": "Eine Adresse, ohne Konto, ohne Schlüssel. Alles, was er ausführt, ist eine Simulation."
+    }
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "description": "Was der gehostete AWA-MCP-Server und diese Website erhalten, was sie speichern und was nicht.",
+    "h1": "Datenschutzhinweis für den AWA-MCP-Server und diese Website",
+    "intro": "Dieser Hinweis gilt für den gehosteten AWA-MCP-Server unter {mcp}, die AWA-Plugins und -Connectors, die ihn nutzen, und diese Website. Betreiber ist Yannick Huchard, Maintainer des Open-Source-Projekts Agentic Workflow Architecture.",
+    "sections": [
+      ["Was der Server erhält", "Nur die Argumente des Tools, das Ihr KI-Assistent aufruft: die AWA-Dokumente, die er übergibt (Workflows, Customer Journeys, simulierte Ergebnisse, Geschäftsereignisse, eine optionale Marke). Der Server verlangt weder ein Konto noch persönliche Angaben. Ein API-Schlüssel, den der Maintainer einigen intensiven Nutzern gibt, hebt deren Limits an; er ist optional, und der Server speichert nur einen Hash jedes Schlüssels. Legen Sie keine personenbezogenen oder vertraulichen Daten in die Dokumente, die Sie senden; das mitgelieferte Beispiel ist fiktiv."],
+      ["Was er damit tut", ["Er prüft, zeigt oder simuliert die Dokumente im Arbeitsspeicher und sendet das Ergebnis zurück.", "Jedes Tool liest nur. Nichts, was ein Dokument nennt, wird ausgeführt: kein Befehl, kein HTTP-Aufruf, kein Modell, kein Produktivsystem.", "Er speichert nichts: keine Datenbank, keine Dateien, keine Sitzung zwischen zwei Aufrufen. Er schreibt den Inhalt von Anfragen nicht in seine Protokolle.", "Um zu begrenzen, wie oft ein Aufrufer ihn nutzen kann, zählt er die Anfragen jedes Aufrufers nach IP-Adresse, nur im Arbeitsspeicher und höchstens so lange, bis der Zähler zurückgesetzt wird (unter einer Minute). Die Adresse wird nie gespeichert, protokolliert oder weitergegeben.", "Er liest weder Ihr Gespräch noch Ihr Gedächtnis noch Ihre Dateien über die Argumente des Tools hinaus, und er gibt nichts an andere weiter."]],
+      ["Diese Website", "Die Website setzt keine Cookies, betreibt keine Reichweitenmessung und lädt nichts von anderen Hosts. Sie merkt sich Ihre Sprache und Darstellung im lokalen Speicher Ihres Browsers, der Ihr Gerät nie verlässt. Die Ansichten, die sie ausliefert, laden die Schriften eines Unternehmens nur dann von Google Fonts, wenn die Marke einer Aufzeichnung sie verlangt, und die Dossiers, die Sie herunterladen, laden ihre beim Öffnen von Google Fonts."],
+      ["Was die Hosting-Plattform aufzeichnet", "Der Server läuft auf Google Cloud Run in der Europäischen Union (Region europe-west1), hinter Firebase Hosting, das auch diese Website ausliefert. Wie bei jedem Webdienst dort führt Google Cloud übliche Anfrageprotokolle: Zeit, Adresse und Pfad, Status, Antwortzeit, IP-Adresse und User-Agent. Sie enthalten nicht den Inhalt der Anfrage. Diese Protokolle dienen nur dem Betrieb des Dienstes und der Abwehr von Missbrauch, und Google Cloud löscht sie nach seiner Standard-Aufbewahrungsfrist von 30 Tagen. Google handelt als Auftragsverarbeiter nach dem [Cloud Data Processing Addendum](https://cloud.google.com/terms/data-processing-addendum)."],
+      ["Ihr KI-Assistent", "Der Assistent, den Sie nutzen (Claude, ChatGPT, Le Chat, Cursor, Gemini CLI oder ein anderer), entscheidet, was er an den Server sendet, und bewahrt Ihr Gespräch nach seiner eigenen Datenschutzerklärung auf. Dieser Hinweis gilt nicht für ihn."],
+      ["Fragen und Anliegen", "Eröffnen Sie ein Issue im [Repository des Projekts](https://github.com/yannickhuchard/agentic-workflow-architecture/issues). Nach der DSGVO können Sie fragen, welche Daten Sie betreffen, und deren Löschung verlangen; da der Server selbst nichts speichert, können nur die oben genannten Anfrageprotokolle der Plattform eine IP-Adresse enthalten (die Ratenbegrenzung vergisst sie innerhalb einer Minute)."]
+    ],
+    "updated": "Zuletzt aktualisiert: {date}."
+  },
+  "blog": {
+    "title": "Blog",
+    "h1": "Notizen aus dem Projekt",
+    "lead": "Artikel über AWA und die Arbeit rundherum."
+  },
+  "notfound": {
+    "title": "Seite nicht gefunden",
+    "h1": "Diese Seite gibt es nicht.",
+    "p": "Die Adresse hat sich vielleicht geändert. Die Startseite führt überallhin.",
+    "home": "Zur Startseite"
+  }
+}

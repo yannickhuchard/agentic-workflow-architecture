@@ -13,10 +13,10 @@ jobs:
       run:
         working-directory: sdk/typescript
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: sdk/typescript/package-lock.json
       - run: npm ci
@@ -44,8 +44,8 @@ jobs:
       run:
         working-directory: sdk/python
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev,web]"
@@ -82,13 +82,13 @@ jobs:
     env:
       AWA_TEST_POSTGRES_URL: postgres://awa:awa@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: sdk/typescript/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: npm ci && npx prisma generate
@@ -109,12 +109,14 @@ jobs:
       run:
         working-directory: sdk/java
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
           cache: maven
+          # v6 turns the compiler annotations off by default: keep them on pull requests
+          problem-matcher: true
       # Reads every example and conformance document into the Java types and writes it back unchanged
       - run: mvn -B -q test
 
@@ -122,8 +124,8 @@ jobs:
     name: Conformance cases are up to date
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python3 spec/conformance/generate.py
@@ -133,10 +135,10 @@ jobs:
     name: Journey view and measures page in a browser
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: sdk/typescript/package-lock.json
       - run: npm ci && npx prisma generate && npm run build
@@ -157,10 +159,10 @@ jobs:
     name: MCP server, widgets and plugin package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: |
             sdk/typescript/package-lock.json
@@ -178,9 +180,29 @@ jobs:
     name: Guides are up to date
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python3 docs/build-guides.py
       - run: git diff --exit-code docs
+
+  website:
+    name: Website is what its build makes, and passes its checks in a browser
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - name: The committed site and the Hosting headers are what the build makes
+        run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: Every page in every language at 1440 and 390, links, accessibility, the 3D scene, the views
+        run: npm run test:browser

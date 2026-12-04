@@ -1,0 +1,884 @@
+{
+  "_about": "De lëtzebuergeschen Text vum AWA-Site, aus en.json iwwersat. Dir-Form. Plazhalter an geschweifte Klameren ({n}, {of}) fëllt de Build mat Zuelen aus den Opzeechnungen: hei ni eng Zuel aginn. Markup: **fett**, `Code`, [Text](Link).",
+  "_status": "Draft translation, to be reviewed by a native speaker.",
+  "nav": {
+    "why": "Firwat AWA",
+    "how": "Wéi et funktionéiert",
+    "examples": "Beispiller",
+    "use": "Benotzen",
+    "spec": "Spezifikatioun",
+    "compliance": "Konformitéit",
+    "community": "Communautéit"
+  },
+  "common": {
+    "skip": "Op den Inhalt sprangen",
+    "home": "AWA, Startsäit",
+    "mainNav": "Haaptnavigatioun",
+    "language": "Sprooch",
+    "github": "AWA op GitHub",
+    "connect": "Assistent verbannen",
+    "mcpAddress": "MCP-Adress",
+    "connectPanel": "Setzt se an Claude, ChatGPT, Le Chat, Cursor oder Gemini CLI als personaliséierte Connector an. Ouni Kont, ouni Schlëssel.",
+    "copy": "Kopéieren",
+    "copied": "Kopéiert",
+    "copiedSay": "Kopéiert. Setzt se an Ärem Assistent als personaliséierte Connector an.",
+    "copyAddress": "MCP-Adress kopéieren",
+    "stepsFor": "D'Schrëtt fir Ären Assistent",
+    "menu": "Menü",
+    "theme": "Usiicht",
+    "light": "Hell",
+    "dark": "Däischter",
+    "system": "System",
+    "pause": "Beweegung stoppen",
+    "play": "Beweegung ofspillen",
+    "suggest": "Dës Säit gëtt et och op Lëtzebuergesch.",
+    "dismiss": "Zoumaachen",
+    "of": "{a} vun {b}",
+    "mb": "{n} MB",
+    "kb": "{n} KB",
+    "minutes": "{n} Min.",
+    "hours": "{n} St.",
+    "days": "{n} Deeg",
+    "filmLength": "{m} Min. {s}",
+    "watchFilm": "De Film kucken",
+    "openLive": "Live opmaachen",
+    "newTab": "geet an engem neien Tab op",
+    "dossierPdf": "Dossier · PDF {size}",
+    "breadcrumb": "Brout-Kraumen",
+    "onThisPage": "Op dëser Säit",
+    "jumpTo": "Sprangen op",
+    "docDescription": "{title}, aus dem Repository vun Agentic Workflow Architecture.",
+    "englishOnly": "Dëst Dokument gëtt op Englesch am Repository gefouert; dës Säit weist et esou, wéi et do steet.",
+    "onGitHub": "Op GitHub änneren",
+    "backToTop": "No uewen",
+    "and": " an "
+  },
+  "footer": {
+    "tag": "Agentic Workflow Architecture. En oppene Standard fir Geschäftsprozesser, an deenen KI-Agenten, Mënschen, Roboter an Applikatiounen niewentenee schaffen.",
+    "legal": "Apache 2.0 · Spezifikatioun {version} · [Dateschutz]({privacy}) · De MCP-Server mécht nëmme Simulatiounen.",
+    "learn": "Kenneléieren",
+    "blog": "Blog",
+    "use": "Benotzen",
+    "mcp": "MCP-Server",
+    "plugins": "Plugins",
+    "skill": "Skill",
+    "sdks": "SDKen",
+    "views": "Usiichten",
+    "standard": "Standard",
+    "conformance": "Konformitéitsstufen",
+    "schemas": "Schemaen",
+    "interchange": "Austauschformater",
+    "governance": "Gouvernance",
+    "proposals": "Virschléi",
+    "roadmap": "Feierplang",
+    "privacy": "Dateschutz"
+  },
+  "scene": {
+    "layer": { "system": "Systemer", "agent": "KI-Agenten", "person": "Mënschen" },
+    "word": { "system": "System", "agent": "KI-Agent", "person": "Persoun" },
+    "stages": ["Ufro", "Iwwerpréiwung", "Energiewiel", "Aspeisung", "Kontrakt", "Wiessel", "Aktiv"],
+    "blocks": ["Ufro registréieren", "Dokumenter iwwerpréiwen", "Bonitéit an Identitéit préiwen", "Kreditiwwerpréiwung vun enger Persoun", "Tarif recommandéieren", "Tarif per Telefon confirméieren", "Aspeisung umellen", "Kontrakt erstellen", "Fournisseurswiessel ufroen", "Wëllkommpak schreiwen", "Client aktivéieren"],
+    "caption": "De Workflow fir nei Stroumclienten an dräi Schichten: Systemer (Ufro registréieren, Bonitéit an Identitéit préiwen, Aspeisung umellen, Kontrakt erstellen, Fournisseurswiessel ufroen, Client aktivéieren), KI-Agenten (Dokumenter iwwerpréiwen, Tarif recommandéieren, Wëllkommpak schreiwen) a Mënschen (Kreditiwwerpréiwung, Tarif per Telefon confirméieren), ënnert dem Clientsparcours mat siwe Stadien, vun der Ufro bis zur aktiver Liwwerung."
+  },
+  "home": {
+    "title": "AWA, Agentic Workflow Architecture: d'Agente wielen de Wee, d'Resultat steet fest",
+    "hero": {
+      "pill": "Oppene Standard",
+      "pill2": "Spezifikatioun {version} · {n} Implementatiounen · Apache 2.0",
+      "h1a": "D'Agente wielen",
+      "h1b": "de Wee.",
+      "h1c": "D'Resultat",
+      "h1d": "steet fest.",
+      "sub": "AWA ass en oppene Standard fir Geschäftsprozesser, an deenen KI-Agenten, Mënschen, Roboter an Applikatiounen niewentenee schaffen, mat de Clientsparcoursen driwwer. All Resultat gëtt géint säi Kontrakt gepréift; all Schrëtt gëtt opgezeechent.",
+      "mcp": "**MCP-Adress** · setzt se an Claude, ChatGPT, Le Chat, Cursor oder Gemini CLI als personaliséierte Connector an. Ouni Kont, ouni Schlëssel.",
+      "film": "E Parcours kucken, {length}",
+      "spec": "D'Spezifikatioun liesen"
+    },
+    "proof": {
+      "from": "Aus der Opzeechnung vum Stroum",
+      "a": "Stéit kréie Stroum geliwwert",
+      "b": "Schrëtt ouni Mënsch",
+      "c": "verstoppt Instruktioun vun enger Schutzregel gestoppt"
+    },
+    "contract": {
+      "title": "Resultatskontrakt · {activity}",
+      "post": ["All gefuerdert Dokument ass gepréift", "All Dokument ass liesbar", "Sécher genuch fir ze handelen"],
+      "attempts": "{n} Versich",
+      "toolCalls": "{n} Tool-Opruffer",
+      "else": "soss: eng Persoun"
+    },
+    "principle": {
+      "eyebrow": "Wat AWA festleet",
+      "h2": "Fixt Resultat, fräi Strategie.",
+      "sub": "KI-Agente wielen hiren eegene Wee bei e Resultat. Eng Entreprise brauch e Resultat, dat richteg, noverfollegbar a gestéiert ass. AWA gëtt béide Säiten, wat se brauchen.",
+      "b1t": "De Workflow leet d'Resultat fest",
+      "b1d": "All Schrëtt seet säin Ausgabeschema, seng Nobedéngungen, säi Budget a seng Kontrollen.",
+      "b1r": "Spezifikatioun § 7, § 11",
+      "b2t": "Den Agent wielt de Wee",
+      "b2d": "Mat den Tools, de Modeller an dem Wëssen, déi de Workflow him gëtt, am Kader vun de Rechter vum Deployment.",
+      "b2r": "§ 12, § 17, § 30",
+      "b3t": "De Motor hëlt un, wat besteet",
+      "b3d": "En zeechent op, wéi d'Resultat zoustane koum, a gëtt de Schrëtt enger Persoun, wann d'Kontrollen et verlaangen.",
+      "b3r": "§ 9, § 11, § 31"
+    },
+    "run": {
+      "inside": "An d'Aarbecht eraluussen",
+      "label": "D'Usiicht vum Laf",
+      "journeys": "Parcoursen",
+      "open": "An der Parcours-Usiicht opmaachen",
+      "back": "Zréck",
+      "serving": "fir d'Stadium „{stage}“ vum Parcours {journey} · {customer}"
+    },
+    "code": {
+      "eyebrow": "De Kontrakt, wéi e geschriwwe steet",
+      "h2": "Een Dokument seet, wat all Resultat muss sinn.",
+      "p": "Dat ass d'Aktivitéit hannert der Kaart uewendriwwer, esou wéi d'Stroumbeispill se schreift: wat den Agent liwwere muss, wéi vill e verbrauche kann a wat geschitt, wann en et net packt.",
+      "more": "Schrëtt fir Schrëtt kucken",
+      "label": "De Resultatskontrakt vun Dokumenter iwwerpréiwen, a JSON",
+      "comment": "examples/electricity-onboarding, Aktivitéit „{activity}“",
+      "caption": "Echt, aus dem Stroumbeispill. De Motor préift all Resultat géint säi Kontrakt: {of} Kontrolle bestanen; déi aner goufen nach eng Kéier probéiert oder enger Persoun ginn."
+    },
+    "layers": {
+      "eyebrow": "Wéi et funktionéiert",
+      "h2": "Dräi Schichten, eng Opzeechnung.",
+      "sub": "D'Workflows maachen d'Aarbecht, d'Parcoursen verfollegen de Client, d'Vertraue stéiert béid. All Schrëtt vun allen dräi steet an engem Journal, an alles anescht gëtt draus berechent: Widderginn, Moossen, Telemetrie, Beweiser.",
+      "w": "Workflows",
+      "wd": "D'Aarbecht, gemaach vu KI-Agenten, Mënschen, Roboteren an Applikatiounen an engem Oflaf.",
+      "wl": ["Aktivitéite mat engem Akteur, enger Roll an engem Kontrakt", "Entscheedungen per Tabell, Reegelmotor oder Modell", "Evenementer, Timer, Sub-Workflows, Kompensatioun", "Neiversich, Checkpointen, Dead Letters, gedeelte Späicher"],
+      "j": "Parcoursen",
+      "jd": "De Wee vum Client duerch d'Aarbecht, iwwer de Workflows, déi him déngen.",
+      "jl": ["Stadien, Ziler an Ausstiger", "Kontaktpunkten an d'Dokumenter, déi d'Hand wiesselen", "Stëmmung, als gemooss oder ofgeleet markéiert", "56 Moossen, all mat hirer Unzuel"],
+      "t": "Vertrauen",
+      "td": "Wat et sécher mécht, Agenten an engem reguléierte Prozess handelen ze loossen.",
+      "tl": ["Resultatskontrakter a Verifikatioun", "Schutzreegele fir dat, wat eran- an erausgeet", "Identitéit, Véier-Aen-Prinzip, Trennung vun de Funktiounen", "Beweiser fir d'Auditeuren, mat Referenz op de Journal"],
+      "more": "wéi et funktionéiert",
+      "moodArt": "Stëmmung, ofgeleet (gestréchelt)",
+      "trustArt1": "Préiwen",
+      "trustArt2": "Hana préift",
+      "trustArt3": "Journal",
+      "trustArt4": "d'Aart, net den Text"
+    },
+    "proofs": {
+      "eyebrow": "De Beweis, aus der Opzeechnung",
+      "h2": "Echt Leef. All Zuel mat hirer Unzuel.",
+      "sub": "Dräi Referenzprozesser lafe vun Ufank bis Enn mat geskripten Agenten an de Referenzadapteren. De Motor zeechent all Schrëtt op; dës Zuele ginn aus dësen Opzeechnunge mam selwechte Code berechent wéi d'Moossensäit.",
+      "tabs": "Referenzprozesser",
+      "goal": {
+        "electricity-onboarding": "Stéit kréie Stroum geliwwert",
+        "life-insurance-savings": "Memberen hunn allebéid Ziler erreecht",
+        "claims": "Parcoursen hunn hiert Zil erreecht"
+      },
+      "auto": "Schrëtt ouni Mënsch",
+      "contract": "Kontraktkontrolle bestanen",
+      "tools": "Tool-Opruffer, all am Journal",
+      "cost": "Modellkäschte pro Parcours",
+      "autoSub": "{n} vun enger Persoun, mam Numm",
+      "contractSub": "déi aner {n} nach eng Kéier probéiert oder eskaléiert",
+      "toolsSub": "{n} feelgeschloen, {pct}",
+      "costSub": "{n} Parcoursen, {tokens} Input-Tokens",
+      "note": "Geskript Szenarien, simuléiert: keng Produktiounszuelen. Beim Build vun awa-kpis.js aus `{file}` berechent.",
+      "guardrail": "Schutzregel",
+      "moment": "Eng Schutzregel hält zréck, wat d'Tool {tool} un „{activity}“ zréckginn huet: si huet Instruktioune fonnt, déi fir de kontrolléierende System verstoppt waren. Den Agent gëtt den Dossier un {person}, {role}.",
+      "role": "Netzingenieurin",
+      "openMoment": "Dëse Moment live opmaachen"
+    },
+    "examples": {
+      "eyebrow": "Beispiller",
+      "h2": "E Referenzprozess, direkt asatzbereet.",
+      "sub": "All Beispill leeft vun Ufank bis Enn ouni Modell, ouni Schlëssel an ouni externe System: Integratiounskontrakter, Referenzadapteren, aacht Szenarien, eng Live-Virféierung, e Film an en Dossier.",
+      "all": "All d'Beispiller"
+    },
+    "use": {
+      "eyebrow": "Benotzen",
+      "h2": "Fänkt an Ärem Assistent un. Näischt ze installéieren.",
+      "sub": "Den AWA-MCP-Server préift, weist a simuléiert Workflows a Parcoursen am Gespréich, mat der Parcours-Usiicht, dem Film an de Moossen dran.",
+      "more": "D'Schrëtt fir all Assistent"
+    },
+    "compliance": {
+      "eyebrow": "Konformitéit",
+      "h2": "Beweiser fir den EU AI Act, aus der Opzeechnung berechent.",
+      "sub": "AWA liwwert Beweiser; Dir an Är Beroder entscheet iwwer d'Konformitéit. All Aussoe vum Beweisbericht referéiert op d'Journal-Androungen, op deenen se baséiert, an all Deel nennt d'Bestëmmungen, fir déi en déngen kann.",
+      "cta": "De Konformitéitsguide liesen",
+      "report": "E Beweisbericht"
+    },
+    "community": {
+      "eyebrow": "Communautéit a Gouvernance",
+      "h2": "En oppene Standard, ënnerwee bei en neutralt Doheem.",
+      "sub": "Entscheedungen am Ëffentlechen, am stëllen Averständnis; all normativ Ännerung fänkt als AWA Enhancement Proposal un; zwou Implementatioune bestätegen eng Regel, éier se publizéiert gëtt.",
+      "cta1": "D'Gouvernance liesen",
+      "cta2": "Maintainer ginn"
+    }
+  },
+  "how": {
+    "description": "E Workflow aus dem Stroumbeispill, vun der Aarbecht bis bei de Client, a sechs Schrëtt: d'Aarbecht setzt sech zesummen, d'Resultat steet fest, eng Schutzregel gräift, eng Persoun iwwerhëlt, de Parcours driwwer, de Workflow gëtt zum Parcours.",
+    "eyebrow": "Wéi et funktionéiert",
+    "h1": "E Workflow, vun der Aarbecht bis bei de Client.",
+    "sub": "Scrollt, oder wielt e Schrëtt. D'Donnéeë kommen aus dem Stroumbeispill: {customer} freet eng Liwwerung un, mat Solarmoduler um Daach.",
+    "steps": "Schrëtt vun der Geschicht",
+    "stepOf": "Schrëtt {n} vun {of}:",
+    "keys": "Scrollt, oder wielt e Schrëtt. D'Feiltaste wiesselen tëscht de Schrëtt.",
+    "beats": [
+      ["D'Aarbecht setzt sech zesummen", "Eelef Aktivitéite landen op dräi Schichten: Systemer, KI-Agenten, Mënschen. Kante verbannen se; déi éischt Tokens setze sech a Beweegung."],
+      ["D'Resultat steet fest", "Dokumenter iwwerpréiwe mécht e KI-Agent. Säi Kontrakt leet d'Resultat fest: all Dokument gepréift a liesbar, eng Sécherheet vu mindestens 0,75, zwee Versich, fënnef Minutten. Wéi, entscheet den Agent."],
+      ["Eng Schutzregel gräift", "En Inbetriebnamprotokoll huet Instruktiounen, déi fir de kontrolléierende System verstoppt sinn. D'Schutzregel um Resultat vum Tool blockéiert et: den Inhalt kënnt ni beim Agent un, an de Journal hält fest wou a wéi eng Aart, net den Text."],
+      ["Eng Persoun iwwerhëlt", "De Kontrakt ass net erfëllt, also geet de Schrëtt un eng Persoun. D'Hana préift de Rapport mat der Hand. Well si den Dossier behandelt huet, dierf si en net och fräiginn: Trennung vun de Funktiounen. De Gabriel gëtt fräi."],
+      ["De Parcours driwwer", "Vum Client aus gesinn ass déi selwecht Aarbecht e Parcours: siwe Stadien, all gedroe vun de Schrëtt drënner, an d'Stëmmung vum Client klëmmt, soubal d'Aspeisung genehmegt ass."],
+      ["De Workflow gëtt zum Parcours", "D'Aarbecht klappt sech an hir Stadien, an d'Usiicht gëtt d'Parcours-Usiicht: aacht Stéit, wéi all eenzelt opgehalen huet, all Zuel mat hirer Unzuel."]
+    ],
+    "guard": {
+      "title": "Schutzregel · blockéieren",
+      "name": "Instruktiounen an eropgeluedenen Dokumenter",
+      "rec": "De Journal hält fest wou a wéi eng Aart, net den Text."
+    },
+    "person": {
+      "title": "Persoun · mam Numm",
+      "l1": "D'Hana, Netzingenieurin, préift de Rapport.",
+      "l2": "D'Fräigab gëtt der Hana refuséiert",
+      "l3": "De Gabriel gëtt 6,0 kW fräi"
+    },
+    "list": {
+      "title": "{journey} · {n} Stéit",
+      "sum": "{of} hunn d'Zil erreecht · {left} ausgestidden · {stalled} hänke bliwwen",
+      "done": "kritt Stroum",
+      "left": "ausgestidden bei {stage}",
+      "stalled": "hänke bliwwen bei {stage}"
+    },
+    "more": {
+      "workflows": {
+        "h": "Workflows",
+        "p": "E Workflow ass e JSON-Dokument mat Aktivitéiten, Akteuren, Rollen, Kanten, Entscheedungen an Evenementer. De Motor féiert en aus a schreift all Schrëtt an de Journal.",
+        "l": ["All Aktivitéit seet, wien se mécht: eng Persoun, e KI-Agent, e Roboter oder eng Applikatioun ([§ 8](/spec/read#82-activity))", "Routing, parallel Verzweigung a Zesummeféierung, Timer a Kompensatioun ([§ 5](/spec/read#5-execution-semantics), [§ 13](/spec/read#13-flow-control))", "Entscheedungstabelle mat strenge Reegelen, oder e Modell, dat ënner opgelëschten Optioune wielt ([§ 5.5](/spec/read#55-decision-nodes), [§ 16](/spec/read#16-model-decisions))", "En ënnergeuerdnete Workflow kann eng Aktivitéit maachen, ënnert dem selwechte Kontrakt ([§ 24](/spec/read#24-sub-workflows))"]
+      },
+      "journeys": {
+        "h": "Parcoursen",
+        "p": "E Parcours verfollegt e Client oder eng Bestellung duerch Stadien, iwwer de Workflows, déi all Stadium droen. E bleift iwwer all eenzelne Prozess eraus.",
+        "l": ["Stadien, Ziler, Ausstiger an d'Workflows, déi se droen ([§ 19](/spec/read#19-journeys))", "Kontaktpunkten an d'Dokumenter, déi d'Hand wiesselen ([§ 19.8](/spec/read#198-touchpoints-and-what-changes-hands))", "Stëmmung, als gemooss oder ofgeleet markéiert ([§ 19.9](/spec/read#199-mood))", "Moossen mat hirer Unzuel, aus der Opzeechnung ([§ 21](/spec/read#21-measures))"]
+      },
+      "trust": {
+        "h": "Vertrauen",
+        "p": "Kontrakter, Schutzreegelen an Identitéit entscheeden, wat d'Resultat vun engem Agent dierf, an de Journal hält de Beweis.",
+        "l": ["Resultatskontrakter a Verifikatioun, déi am Zweiwel refuséieren ([§ 7](/spec/read#7-verification), [§ 11](/spec/read#11-outcome-contracts))", "Schutzreegele fir Inputen, Outputen an d'Resultater vun Tools ([§ 31](/spec/read#31-guardrails))", "Identitéit, Trennung vun de Funktiounen a Véier-Aen-Prinzip ([§ 30](/spec/read#30-identity-and-authorization))", "Beweisberichter mat Referenz op de Journal ([§ 32](/spec/read#32-evidence))"]
+      }
+    },
+    "next": {
+      "h": "Als Nächst: d'Beispill opmaachen",
+      "p": "Dee selwechte Parcours als Film, d'Moossen, d'Recommandatiounen an den Dossier."
+    }
+  },
+  "examples": {
+    "index": {
+      "description": "Dräi Referenzprozesser, déi vun Ufank bis Enn lafen: nei Stroumclienten, betriblech Pensiounsspuer bei enger lëtzebuergescher Liewensversécherung an Autosschied. All mat sengem Film, senge Moossen, sengem Dossier a sengen Live-Usiichten.",
+      "h1": "Referenzprozesser, direkt asatzbereet.",
+      "lead": "All Beispill leeft vun Ufank bis Enn ouni Modell, ouni Schlëssel an ouni externe System. Kuckt säi Film, maacht seng Opzeechnung an den echten Usiichten op, luet säin Dossier erof an da verbannt et mat Ären eegene Systemer.",
+      "shelf": {
+        "eyebrow": "Direkt asatzbereet",
+        "h2": "Gemaach, fir ugepasst ze ginn.",
+        "p": "All System, dat de Prozess beréiert, ass en Tool mat engem dokumentéierte Kontrakt. Ersetzt d'Referenzadapteren duerch Är eegen; d'Workflows bleiwen d'selwecht.",
+        "items": [
+          ["Integratiounskontrakter", "INTEGRATION.md nennt all Integratiounspunkt: Bindung, Ufro, Äntwert an de geheimen Header."],
+          ["Referenzadapteren", "En Node-Server ouni Ofhängegkeete spillt all System, dat de Prozess oprifft."],
+          ["Aacht Szenarien", "Wien wat wéini mécht, a wat um Enn opgezeechent muss sinn."],
+          ["Eng Live-Virféierung", "demo/live.mjs leeft de Prozess an ongeféier enger Minutt, an d'Usiichte verfollegen en."],
+          ["BPMN 2.0 an DMN", "D'Workflows exportéiert, Entscheedungstabellen inbegraff, fir d'Modelléierungsinstrumenter, déi Dir schonn hutt."],
+          ["E Beweisbericht", "Abschnitt 32 vun der Spezifikatioun, an HTML, JSON a Markdown."]
+        ]
+      },
+      "othersH": "Méi Beispiller am Repository",
+      "othersP": "Méi kleng Dokumenter, déi all eng Fäegkeet weisen.",
+      "others": [
+        ["claims-settlement", "Schuedregulatioun", "Den éischte Workflow: e Rezept, Wëssen aus de Leef an e Beweisbericht mam Véier-Aen-Prinzip a Schutzreegelen."],
+        ["customer-support-ai", "Clientssupport", "E KI-Agent äntwert, eng Persoun iwwerhëlt, wann de Kontrakt net erfëllt ass."],
+        ["order-processing", "Bestellungsveraarbechtung", "Entscheedungen per Tabell, parallel Aarbecht a Kompensatioun."],
+        ["retail-distribution", "Handelslogistik", "Roboter an Applikatiounen an engem Oflaf."],
+        ["paid-newsletter-funnel", "Funnel fir eng bezuelte Newsletter", "E Workflow, an TypeScript mat der Fluent API gebaut."],
+        ["skills-demonstration", "Skills am Asaz", "Skills an Zougrëffsrechter op Aktivitéiten."]
+      ]
+    },
+    "page": {
+      "film": "De Film",
+      "filmTitle": "De Film iwwer {name}, an der Parcours-Usiicht",
+      "watch": "De Film kucken, {length}: {customer}",
+      "filmNote": "D'Parcours-Usiicht geet hei op an erzielt d'Opzeechnung als Film. D'Leertast spillt a stoppt, d'Feiltaste wiesselen d'Zeen, Escape verléisst de Film um gewisene Moment.",
+      "filmDrawn": "Vun Ärem Browser aus der Opzeechnung gezeechent (awa-film.js): keng Videosdatei, dee selwechte Film an all Sprooch vun den Usiichten.",
+      "filmKeys": "Leertast: ofspillen a stoppen · Feiler: Zeenen · Escape: de Film verloossen",
+      "filmLoading": "D'Parcours-Usiicht gëtt gelueden",
+      "glance": "De Parcours op ee Bléck",
+      "glanceSub": "{names} · {stages} Stadien · vum {from} bis den {to}",
+      "who": "Wien",
+      "ended": "Wéi et opgehalen huet",
+      "reachedStage": "huet {stage} erreecht",
+      "ends": {
+        "allGoals": "all d'Ziler erreecht",
+        "goal": "Zil erreecht",
+        "completed": "ofgeschloss",
+        "stalled": "hänke bliwwen bei {stage}",
+        "left": "ausgestidden bei {stage}",
+        "active": "elo bei {stage}"
+      },
+      "few": "ze wéineg fir e Taux",
+      "rate": "{pct}",
+      "tiles": {
+        "auto": "Ouni Mënsch",
+        "autoSub": "Schrëtt; {n} vun enger Persoun, mam Numm",
+        "contract": "Kontrakter erfëllt",
+        "contractSub": "Resultater; {n} nach eng Kéier probéiert oder eskaléiert",
+        "wait": "Waarden op eng Persoun",
+        "waitSub": "Median vun {n} Waardezäiten",
+        "mood": "Stëmmung um Enn",
+        "moodSub": "{pct} gemooss, de Rescht ofgeleet",
+        "moodInferred": "vun de Reegele vum Parcours ofgeleet, {n} Parcoursen",
+        "cost": "Käschte pro Parcours",
+        "costSub": "Modeller an Tools, {n} Parcoursen"
+      },
+      "measures": "Moossen",
+      "measuresNote": "Geskript Szenarien, simuléiert. Vun awa-kpis.js aus `{file}` berechent.",
+      "recs": "Wat fir d'éischt änneren",
+      "recsSub": "{n} Recommandatiounen aus {rules} Reegelen an deene vum Parcours",
+      "byReplay": "duerch Widderginn gemooss",
+      "allRecs": "All d'Recommandatiounen, an der Parcours-Usiicht",
+      "recsAlt": "Den Tab Recommandatiounen vun der Parcours-Usiicht, mat enger opgemaachter Recommandatioun an hirem Widderginnsbericht",
+      "recsCaption": "All Recommandatioun weist d'Clienten derhannert, firwat se ausgeléist gouf, a wéi hir Wierkung bekannt ass: geschat, oder gemooss duerch d'Widderginn vun der Opzeechnung.",
+      "effort": ["Opwand kleng", "Opwand mëttel", "Opwand grouss"],
+      "impact": ["Wierkung kleng", "Wierkung mëttel", "Wierkung grouss"],
+      "blueprint": "De Parcours vum {customer}, als Blueprint",
+      "blueprintP": "Stëmmung, Kontaktpunkten, Stadien, d'Workflows derhannert, déi benotzten Technik a wat d'Hand gewiesselt huet, op deene selwechte Momenter.",
+      "blueprintAlt": "De Blueprint vum Parcours vum {customer} an der Parcours-Usiicht: Stëmmung, Kontaktpunkten, Stadien, Workflows, Technik an ausgetosch Dokumenter",
+      "blueprintOpen": "De Blueprint vum {customer} live opmaachen",
+      "professional": "Fachausgab",
+      "professionalP": "De ganze Parcours: Resumé, all Client, d'Aarbecht, d'Analys, d'Recommandatiounen an den Annex zum AI Act. {pages} A4-Säiten.",
+      "client": "Clientsausgab: {customer}",
+      "clientP": "De Parcours vun engem Client a sengen eegene Wierder; keen anere Client genannt, keng intern Käschten. {pages} A4-Säiten.",
+      "dossierAlt": "Zwou Säite vum Dossier, niewentenee",
+      "dossierEyebrow": "Den Dossier",
+      "dossierH": "Een Dokument fir weiderzeginn.",
+      "dossierP": "Aus der Opzeechnung geschriwwen, all Saz mat Referenz drop. Getaggte PDF, HTML a Word, ënnert der Mark vun AWA oder vun der Entreprise.",
+      "liveEyebrow": "Live opmaachen",
+      "liveH": "Déi echt Usiichten, mat dëser Opzeechnung gelueden.",
+      "liveP": "All geet an engem neien Tab op der genannter Plaz op, an der Sprooch vun dëser Säit.",
+      "live": {
+        "atlas": "All d'Clienten",
+        "atlasP": "Den Atlas: all Parcours, all Client, wéi all eenzelen opgehalen huet.",
+        "story": "De Parcours vum {customer}",
+        "storyP": "De Blueprint: Stëmmung, Kontaktpunkten, Systemer, wat d'Hand gewiesselt huet.",
+        "run": "De Laf hannert engem Moment",
+        "runP": "De Workflow Schrëtt fir Schrëtt erëmginn, mat de Beweiser aus dem Journal.",
+        "recs": "Recommandatiounen",
+        "recsP": "Wierkung an Opwand, virdrun an duerno.",
+        "measures": "Moossen",
+        "measuresP": "Wien waart, wéi d'Parcoursen ophalen, Noaarbecht, Käschten."
+      },
+      "shelfEyebrow": "Direkt asatzbereet",
+      "shelfH": "Mat Ären eegene Systemer verbannen.",
+      "shelfP": "All System, dat de Prozess beréiert, ass en Tool mat engem dokumentéierte Kontrakt. Ersetzt d'Referenzadapteren duerch Är eegen; d'Workflows bleiwen d'selwecht."
+    },
+    "electricity-onboarding": {
+      "name": "Nei Stroumclienten",
+      "h1": "E Stot mat Solarmoduler ophuelen, vum Webformulaire bis zur Liwwerung",
+      "lead": "En Energiefournisseur hëlt aacht Stéit op: e KI-Agent préift hir Dokumenter, e Kreditberoder an eng Netzingenieurin gräifen an, wou d'Reegelen eng Persoun verlaangen, an de Fournisseurswiessel leeft iwwer de Register vum Maart.",
+      "card": "E Fournisseur hëlt e Stot mat Solarmoduler op: en Agent préift d'Dokumenter, eng Netzingenieurin genehmegt d'Aspeisung.",
+      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Stéit · {runs} Leef",
+      "goal": "{of} kréie Stroum geliwwert",
+      "statGoal": "{left} bei der Ufro ausgestidden, {stalled} nach am Wiessel",
+      "chips": ["{workflows} Workflows · {stages} Stadien · {subjects} Stéit · {runs} Leef", "Fiktive Fournisseur a fiktiv Clienten"],
+      "tileGoal": "Kréie Stroum geliwwert",
+      "blueprintCustomer": "Tomás Reyes",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/electricity-onboarding/demo/live.mjs",
+      "shelf": [
+        ["INTEGRATION.md", "All Integratiounspunkt: Bindung, Ufro, Äntwert, de geheimen Header.", "examples/electricity-onboarding/INTEGRATION.md"],
+        ["Referenzadapteren", "En Node-Server ouni Ofhängegkeeten, deen all System spillt.", "examples/electricity-onboarding/adapters/"],
+        ["Aacht Szenarien", "Wien wat wéini mécht; wat um Enn opgezeechent muss sinn.", "examples/electricity-onboarding/scenarios/"],
+        ["BPMN 2.0 an DMN", "Déi zwee Workflows exportéiert, Entscheedungstabellen inbegraff.", "examples/electricity-onboarding/bpmn/"],
+        ["Deployment", "Prinzipaler, Politik, Trennung vun de Funktiounen, Véier-Aen-Prinzip, Schutzreegelen.", "examples/electricity-onboarding/deployment.json"],
+        ["Beweisbericht", "Abschnitt 32, an HTML, JSON a Markdown.", "/downloads/electricity-onboarding/evidence-report.html"]
+      ]
+    },
+    "life-insurance-savings": {
+      "name": "Betriblech Pensiounsspuer",
+      "h1": "E Joer betriblech Pensiounsspuer bei enger lëtzebuergescher Liewensversécherung",
+      "lead": "Vun der Invitatioun am HR-Portal bis zum Steiercertificat an zur Joresrevue: Berodung duerch e KI-Beroder an zougeloosse Beroder, Sorgfaltspréiwung mam Véier-Aen-Prinzip, drësseg Deeg fir zréckzetrieden, e Joer Gehaltsofzuch, den Ofzuch nom Art. 111bis als Entscheedungstabell.",
+      "card": "E Joer mat enger lëtzebuergescher Liewensversécherung, vum HR-Portal bis zum Steiercertificat. Fiktiv Versécherung; keng Steierberodung.",
+      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Memberen · {runs} Leef",
+      "goal": "{of} hunn allebéid Ziler erreecht",
+      "statGoal": "{left} virum Enn vum Joer ausgestidden",
+      "chips": ["{workflows} Workflows · {stages} Stadien · {subjects} Memberen · {runs} Leef", "Fiktiv: Valoria Life S.A., Kestrel Engineering", "Keng Steier- oder Rechtsberodung"],
+      "tileGoal": "Allebéid Ziler erreecht",
+      "blueprintCustomer": "Léa Muller",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/life-insurance-savings/demo/live.mjs",
+      "shelf": [
+        ["INTEGRATION.md", "All Integratiounspunkt: Bindung, Ufro, Äntwert, de geheimen Header.", "examples/life-insurance-savings/INTEGRATION.md"],
+        ["Referenzadapteren", "En Node-Server ouni Ofhängegkeeten, deen all System spillt.", "examples/life-insurance-savings/adapters/"],
+        ["Aacht Szenarien", "Wien wat wéini mécht; wat um Enn opgezeechent muss sinn.", "examples/life-insurance-savings/scenarios/"],
+        ["FACTS.md", "All juristesch a steierlech Zuel, hir Quell a wéi sécher se ass.", "examples/life-insurance-savings/FACTS.md"],
+        ["BPMN 2.0 an DMN", "Déi siwe Workflows exportéiert, Entscheedungstabellen inbegraff.", "examples/life-insurance-savings/bpmn/"],
+        ["Beweisbericht", "Abschnitt 32, an HTML, JSON a Markdown.", "/downloads/life-insurance-savings/evidence-report.html"]
+      ]
+    },
+    "claims": {
+      "name": "Schied",
+      "h1": "Sechs Clienten schléissen eng Autosversécherung of, mellen e Schued a verlängeren",
+      "lead": "Dat éischt Beispill, dräi Parcoursen déif: Ofschloss, Autosschued a Verlängerung, mat fënnef Workflows derhannert, engem Agent fir d'Schuedmeldung, Sachbeaarbechter, déi entscheeden, an enger Verlängerung, déi eng Erënnerung heiansdo rett.",
+      "card": "Sechs Clienten schléissen eng Autosversécherung of, mellen e Schued a verlängeren. Dat éischt Beispill, dräi Parcoursen déif.",
+      "meta": "{journeys} Parcoursen · {workflows} Workflows · {instances} begleet Parcoursen · {runs} Leef",
+      "goal": "{of} hunn d'Zil erreecht",
+      "statGoal": "{left} ausgestidden, {stalled} hänke bliwwen, iwwer {journeys} Parcoursen",
+      "chips": ["{journeys} Parcoursen · {workflows} Workflows · {subjects} Clienten · {runs} Leef", "Fiktiv Versécherung a fiktiv Clienten"],
+      "tileGoal": "Zil erreecht",
+      "blueprintCustomer": "A. Okafor",
+      "replay": "Widderginn a Rezept",
+      "replayEyebrow": "Widderginn a Rezept",
+      "replayH": "E Laf, erëmginn; de Workflow, erkläert.",
+      "replayP": "De Workflow fir d'Schuedregulatioun hannert dem Parcours Autosschued kënnt mat Beispillleef, déi Dir Schrëtt fir Schrëtt erëmgi kënnt, engem Rezept, dat erkläert, wéi een en nei baut, Wëssen aus senge Leef an engem Beweisbericht.",
+      "replayOpen": "D'Widderginn vun engem Laf opmaachen",
+      "recipe": "D'Rezept liesen",
+      "replayItems": [
+        ["Widderginn vun engem Laf", "All Schrëtt vun engem opgezeechente Laf, mat der Begrënnung derhannert an enger Zäitlinn fir duerchzebliederen."],
+        ["Rezept", "RECIPE.md, aus engem Laf geschriwwen: wéi een de Workflow vun Null op baut."],
+        ["Wëssen", "Strategien a Feelermuster aus de Leef, vun enger Persoun nogekuckt."],
+        ["Beweisbericht", "Dräi Schied ënnert enger Politik mam Véier-Aen-Prinzip an zwou Schutzreegelen."]
+      ],
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture\nnode examples/claims-journey/make-journeys.mjs && node examples/claims-journey/make-story.mjs",
+      "shelf": [
+        ["Déi dräi Parcoursen", "Ofschloss, Autosschued a Verlängerung, mat hire Stadien an Ziler.", "examples/claims-journey/"],
+        ["Fënnef Workflows", "Meldung, Regulatioun, Suivi, Ofschloss a Verlängerung, als AWA-Dokumenter.", "examples/claims-journey/"],
+        ["Schuedregulatioun", "De Workflow mat senger Simulatioun, senge Leef, sengem Rezept a sengem Wëssen.", "examples/claims-settlement/"],
+        ["RECIPE.md", "Wéi een de Workflow nei baut, aus engem Laf geschriwwen.", "examples/claims-settlement/RECIPE.md"],
+        ["Beweisbericht", "Abschnitt 32: Véier-Aen-Prinzip, Trennung vun de Funktiounen, Schutzreegelen.", "/downloads/claims/evidence-report.html"],
+        ["Duerchgang no Personaen", "E Skript, dat d'Parcoursen esou liest, wéi all Persona et géif maachen.", "examples/claims-journey/persona-walkthrough.mjs"]
+      ]
+    }
+  },
+  "use": {
+    "h1": "Benotzt AWA do, wou Dir schonn schafft.",
+    "lead": "An Ärem Assistent mat enger Adress, an Ärem Coding-Agent mat engem Skill, an Ärem Code mat den SDKen. Alles, wat de gehoste Server mécht, ass eng Simulatioun.",
+    "chipTools": "{n} Tools",
+    "chipAssistants": "{n} Assistenten",
+    "stuck": "Hänkt Dir? De [kompletten Guide]({guide}) behandelt all Assistent, de Server op Ärem eegene Computer an d'Feelersich.",
+    "nav": {
+      "mcp": "MCP-Server",
+      "plugins": "Plugins",
+      "skill": "Skill",
+      "sdks": "SDKen",
+      "cli": "Kommandozeil",
+      "views": "Usiichten a Mark"
+    },
+    "mcp": {
+      "title": "MCP-Server",
+      "hosted": "gehost",
+      "hostedLong": "gehost · ouni Kont · ouni Schlëssel",
+      "health": "Zoustand: `/health` äntwert `ok`",
+      "tabs": "Assistenten",
+      "toolsTitle": "Déi zéng Tools",
+      "colTool": "Tool",
+      "colDoes": "Wat et mécht",
+      "colView": "Usiicht",
+      "sim": "Alles, wat e mécht, ass eng Simulatioun; tëscht zwee Opruffer gëtt näischt gespäichert. [Dateschutzhiweis]({privacy}).",
+      "serverOnly": "Nëmmen de Server, ouni de Plugin:"
+    },
+    "assistants": {
+      "claude": {
+        "name": "claude.ai",
+        "steps": ["Maacht op claude.ai **Astellungen**, **Connectors** an duerno **Personaliséierte Connector derbäisetzen** op.", "Nennt en **AWA**, setzt d'Adress an a wielt **Derbäisetzen**. De Server brauch keng Authentifikatioun.", "Wielt an engem Gespréich **+**, **Connectors** a schalt AWA an.", "Frot: „Lued d'AWA-Schuedbeispill a weis säin Dashboard.“ D'Parcours-Usiicht an d'Dashboard ginn am Gespréich op."],
+        "note": "Personaliséiert Connectors ginn et an all Tarif (een am Free-Tarif); an den Team- an Enterprise-Tariffer setzt en Owner se derbäi."
+      },
+      "claudecode": {
+        "name": "Claude Code",
+        "steps": ["Setzt de Marketplace derbäi an installéiert de Plugin, direkt vu GitHub: kee Klon néideg.", "Féiert `/reload-plugins` aus, oder start eng nei Sessioun.", "Féiert `/mcp` aus: `plugin:awa:awa` ass verbonnen, mat zéng Tools.", "Probéiert `/awa:example`, oder frot: „Préif dëse Workflow.“"],
+        "note": "De Plugin bréngt de Server, den AWA-Skill a véier Befeeler mat: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
+      },
+      "desktop": {
+        "name": "Claude Desktop",
+        "steps": ["Claude Desktop weist d'personaliséiert Connectors vun Ärem claude.ai-Kont: setzt AWA do derbäi, wéi am Tab claude.ai.", "Wielt an engem Gespréich **+** an duerno **Connectors**: AWA steet do mat sengen zéng Tools.", "Frot: „Lued d'AWA-Schuedbeispill a weis säin Dashboard.“"],
+        "note": "Fir de Server amplaz op Ärem eegene Computer lafen ze loossen, baut de MCP-Bundle aus engem Klon: `npm run bundle:mcpb` an `apps/mcp-server`."
+      },
+      "chatgpt": {
+        "name": "ChatGPT",
+        "steps": ["Maacht an ChatGPT **Plugins** op, wielt **+** an duerno **Personaliséierte MCP-Server derbäisetzen**. Wann Dir et net gesitt, schalt fir d'éischt an den Astellungen den Entwécklermodus an.", "Setzt d'Adress an, wielt keng Authentifikatioun, akzeptéiert d'Warnung iwwer personaliséiert Serveren a leet de Plugin un.", "Schalt de Plugin an engem Gespréich an a frot: „Lued d'AWA-Schuedbeispill a féier mech duerch de Parcours vun engem Client.“"],
+        "note": "D'Parcours-Usiicht geet am Gespréich op. No enger Ännerung um Server aktualiséiert d'Verbindung an den Astellunge vum Plugin."
+      },
+      "lechat": {
+        "name": "Le Chat",
+        "steps": ["Maacht an Le Chat **Intelligence**, **Connectors** an duerno **Connector derbäisetzen** op, a wielt **Personaliséierte MCP-Connector**.", "Nennt en **AWA** a setzt d'Adress an. Le Chat fënnt keng Authentifikatioun, wat fir dëse Server richteg ass.", "Schalt AWA an engem Gespréich am Tool-Menü an a frot: „Lued d'AWA-Schuedbeispill. Wien hänkt, a wien soll handelen?“"],
+        "note": "Fir e Connector derbäizesetze braucht Dir Administrateursrechter an Ärem Le-Chat-Beräich; an engem individuellen Tarif sidd Dir den Administrateur. Le Chat äntwert als Text aus de Resultater vun den Tools."
+      },
+      "cursor": {
+        "name": "Cursor",
+        "steps": ["Maacht `~/.cursor/mcp.json` op (oder `.cursor/mcp.json` an engem Projet).", "Setzt de Server `awa` mat der gehoster Adress derbäi, wéi hei drënner.", "Schalt `awa` an de **Cursor Settings**, Rubrik MCP, an: e weist zéng Tools."],
+        "note": "De Cursor-Plugin an `plugins/awa-code` setzt den AWA-Skill, eng Regel fir `.awa.json`-Fichieren a véier Befeeler derbäi."
+      },
+      "codex": {
+        "name": "Codex",
+        "steps": ["Klont de Repository: en ass gläichzäiteg e Codex-Marketplace, `awa-local`.", "Setzt de Marketplace derbäi, oder start d'ChatGPT-Desktop-App mam opgemaachte Klon nei.", "Maacht de Plugin-Verzeechnes op, wielt `awa-local` an installéiert **AWA Workflows & Journeys**."],
+        "note": "De Plugin verbënnt sech mam gehoste Server; de Klon huet nëmme seng Beschreiwung."
+      },
+      "gemini": {
+        "name": "Gemini CLI",
+        "steps": ["Klont de Repository a verlinkt d'Extensioun an `plugins/awa-code`.", "Start `gemini` a féiert `/mcp` aus: de Server `awa` steet do mat zéng Tools.", "Frot: „Préif examples/claims-settlement/claims-settlement.awa.json mat den AWA-Tools.“"],
+        "note": "D'Extensioun verbënnt sech mam gehoste Server; `git pull` hält se aktuell."
+      },
+      "vibe": {
+        "name": "Mistral Vibe",
+        "steps": ["Klont de Repository a verlinkt de Plugin-Dossier an `~/.vibe/plugins`.", "Start `vibe` a frot: „Wéi eng AWA-Tools hues du?“ Et lëscht déi zéng Tools op.", "D'Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate` an `awa:example` kommen derbäi."],
+        "note": "Vibe liest Plugins am Format vu Claude Code; de Server, deen et benotzt, ass de gehosten."
+      }
+    },
+    "tools": {
+      "validate_document": ["Préift e Workflow oder e Parcours a beschreift all Problem a kloere Wierder", "keng"],
+      "show_workflow": ["Zeechent e Workflow mat den Donnéeën, déi fléissen", "Workflow-Graph"],
+      "simulate_workflow": ["Féiert e Workflow eemol an der Simulatioun aus a gëtt en erëm", "Widderginn"],
+      "show_journeys": ["Weist Clientsparcoursen aus engem Portfolio-Export", "Parcours-Usiicht"],
+      "simulate_journey": ["Spillt Geschäftsevenementer duerch d'Parcoursen", "Parcours-Usiicht"],
+      "load_claims_example": ["Mécht dat matgeliwwert fiktivt Schuedbeispill op", "Parcours-Usiicht"],
+      "show_dashboard": ["Moossen: wien hänkt, Resultater, Noaarbecht, Käschten", "Dashboard"],
+      "show_film": ["Erzielt e Parcours als Film vun ongeféier zwou an enger hallwer Minutt", "Parcours-Usiicht"],
+      "show_map": ["Weist e Parcours op enger Säit, wéi e Whiteboard: Etappen, Akteuren, Meilesteng", "Kaart"],
+      "make_dossier": ["Schreift den Dossier vun enger Parcours-Opzeechnung", "HTML"]
+    },
+    "plugin": { "title": "Plugin", "where": "Claude Code, Cursor, Codex, Vibe" },
+    "skill": {
+      "title": "Skill",
+      "where": "all Coding-Agent, iwwer skills.sh",
+      "h2": "Bréngt Ärem Coding-Agent AWA bäi.",
+      "p": "En Entscheedungsguide, e gepréifte Workflow an e gepréifte Parcours fir unzefänken, a Referenzfichieren, déi den Agent liest, wann eng Aufgab se brauch. Funktionéiert an Claude Code, Codex, Cursor, OpenCode an den aneren Agenten, déi skills.sh ënnerstëtzt.",
+      "note": "Setzt `-g` fir all Projeten derbäi. Fir Dokumenter ze préiwen an auszeféieren, benotzt de Skill e gebauten Klon; setzt `AWA_REPOSITORY`, wann Dir soss anzwousch schafft.",
+      "listing": "De Skill op skills.sh"
+    },
+    "sdk": {
+      "title": "SDK a Kommandozeil",
+      "where": "TypeScript, Python, Java-Modell",
+      "v2": "Versioun 2 kënnt mam nächste Release eraus. Bis dohin: aus engem Klon bauen, zwee Befeeler."
+    },
+    "plugins": {
+      "h2": "De Server, de Skill a véier Befeeler, pro Assistent agepaakt.",
+      "p": "All Pak verbënnt sech mam gehoste Server. Op Ärem Computer leeft näischt, ausser Dir wëllt et esou.",
+      "claudecode": { "name": "Claude Code", "what": "Plugin: Server, Skill, 4 Befeeler", "note": "Aus dem Marketplace vun dësem Repository, `agentic-workflow-architecture`." },
+      "cursor": { "name": "Cursor", "what": "de Server an mcp.json, oder de Plugin", "note": "De Plugin an `plugins/awa-code` setzt de Skill, eng Regel a véier Befeeler derbäi." },
+      "codex": { "name": "Codex an d'ChatGPT-Desktop-App", "what": "lokale Marketplace", "note": "De Marketplace `awa-local` huet **AWA Workflows & Journeys**." },
+      "gemini": { "name": "Gemini CLI a Mistral Vibe", "what": "dee selwechte Plugin-Dossier", "note": "`gemini extensions link`, oder e Link an `~/.vibe/plugins`." }
+    },
+    "sdks": {
+      "h2": "Workflows aus Ärem Code lafe loossen.",
+      "p": "D'Referenzimplementatioun an TypeScript, eng zweet Implementatioun an Python, déi déi selwecht Konformitéitssuite besteet, an en Java-Datemodell.",
+      "v2": "**Versioun 2, déi dës Säit beschreift, kënnt mam nächste Release eraus.** Bis dohi baut Dir aus engem Klon:",
+      "tabs": "Sproochen",
+      "java": "Java-Datemodell",
+      "http": "HTTP-API",
+      "more": "Méi: [TypeScript]({ts}), [Python]({py}), [Java]({java})."
+    },
+    "cli": {
+      "h2": "Ausféieren, erëmginn, moossen, berichten.",
+      "p": "De Befeel `awa` féiert e Workflow an der Simulatioun aus, gëtt en opgezeechente Laf ënnert enger Ännerung erëm, berechent d'Moossen, schreift den Dossier an de Beweisbericht, an importéiert an exportéiert BPMN.",
+      "more": "All Befeel a seng Optiounen: [de Guide vun der Kommandozeil]({guide})."
+    },
+    "views": {
+      "h2": "D'Opzeechnung gesinn: Parcoursen, Leef, Moossen.",
+      "p": "D'Usiichte sinn eenzel Fichieren ouni Build an ouni Netz. Maacht se hei mat engem Beispill op, oder mat Ärer eegener Opzeechnung.",
+      "list": [
+        ["Parcours-Usiicht", "All Parcours an all Client, bis bei de Laf hannert all Moment."],
+        ["Widderginn", "E Laf, aus sengem Journal Schrëtt fir Schrëtt erëmginn."],
+        ["Moossensäit", "Wien waart, wéi d'Parcoursen ophalen, Noaarbecht a Käschten."],
+        ["Film", "E Parcours, an ongeféier zwou an enger hallwer Minutt erzielt."],
+        ["Dossier", "De Parcours als een Dokument: HTML, PDF a Word."]
+      ],
+      "brandH": "Ënnert Ärer Mark",
+      "brandP": "Eng DESIGN.md oder eng brand.json bréngt d'Faarwen, d'Schrëften an de Logo vun enger Entreprise op d'Parcours-Usiicht, d'Widderginn, d'Moossensäit an den Dossier. [D'DESIGN.md vu Valoria Life]({design}) ass e komplett Beispill.",
+      "brandExample": "Um Beispill vun der Pensiounsspuer kucken"
+    }
+  },
+  "spec": {
+    "versionDraft": "Versioun {v} · Entworf",
+    "versionReleased": "Versioun {v}",
+    "versionNote": "publizéiert mat den SDKen 2.0.0 · normativ · Apache 2.0",
+    "citation": "Agentic Workflow Architecture (AWA) Specification, version {v} ({state}). Apache License 2.0. {url}",
+    "draft": "Entworf",
+    "released": "publizéiert",
+    "h1": "D'AWA-Spezifikatioun",
+    "lead": "Workflows definéieren, ausféieren, observéieren an dovunner léieren, an deenen Mënschen, KI-Agenten, Roboter an Applikatiounen zesumme schaffen. Wou d'Spezifikatioun an en SDK sech widderspriechen, huet d'Spezifikatioun Recht an den SDK e Feeler.",
+    "read": "Online liesen",
+    "markdown": "Markdown",
+    "schemas": "JSON-Schemaen",
+    "cite": "AWA zitéieren",
+    "cited": "Zitat kopéiert.",
+    "statSections": "Abschnitter an {n} Annexen",
+    "statLevels": "Konformitéitsstufen",
+    "statImpl": "Implementatiounen op all Stuf",
+    "statProj": "informativ Projektiounen: {list}",
+    "groups": {
+      "define": "D'Aarbecht definéieren",
+      "run": "Zouverlässeg ausféieren",
+      "connect": "Agenten an Tools verbannen",
+      "govern": "Stéieren",
+      "learn": "Aus der Opzeechnung léieren"
+    },
+    "items": {
+      "documents": "Dokumenter",
+      "flow": "Oflaf",
+      "decisions": "Entscheedungen",
+      "modelDecisions": "Modellentscheedungen",
+      "contexts": "Kontexter",
+      "subworkflows": "Sub-Workflows",
+      "journeys": "Parcoursen",
+      "contracts": "Resultatskontrakter",
+      "resilience": "Resilienz",
+      "events": "Geschäftsevenementer",
+      "serviceLevels": "Service-Niveauen",
+      "versions": "Versiounen am Laf",
+      "sharedStore": "Gedeelte Späicher",
+      "routing": "Modell-Routing",
+      "tools": "Tools",
+      "a2a": "Agenten iwwer A2A",
+      "interchange": "Austauschformater",
+      "identity": "Identitéit an Autorisatioun",
+      "guardrails": "Schutzreegelen",
+      "evidence": "Beweiser",
+      "journal": "Journal",
+      "explanation": "Erklärung",
+      "replay": "Kontrafaktescht Widderginn",
+      "measures": "Moossen",
+      "telemetry": "Telemetrie",
+      "knowledge": "Wëssen",
+      "evaluation": "Evaluatioun"
+    },
+    "stdH": "Wat se standardiséiert",
+    "confH": "Konformitéit",
+    "confP": "Sproochonofhängeg Testfäll an {n} Stufen. Eng Implementatioun reklaméiert eng Stuf, wann se all Fall vun där Stuf besteet, a publizéiert e Bericht, deen jidderee kann nospillen.",
+    "confKey": "✓ = {list} bestinn all Fall vun der Stuf",
+    "implCol": "Implementatioun",
+    "levelsCol": "Stufen",
+    "allLevels": "all {n} Stufen",
+    "dataModel": "Datemodell",
+    "yours": "Är",
+    "claim": "eng Stuf reklaméieren",
+    "passedBy": "bestanen vun {list}",
+    "confMore": "Stufen, Testfäll a wéi een eng reklaméiert",
+    "changesH": "Wéi se sech ännert",
+    "changesP": "All normativ Ännerung fänkt als AWA Enhancement Proposal un: siwen Deeg Iwwerpréiwung, zwee Maintainer, ee vun hinnen Editeur vun der Spezifikatioun, an eng Publikatioun, soubal eng zweet Implementatioun d'Testfäll besteet.",
+    "propose": "Eng Ännerung proposéieren",
+    "conf": {
+      "title": "Konformitéit",
+      "h1": "Konformitéit: wat et heescht, AWA ze implementéieren.",
+      "lead": "D'Konformitéitssuite huet sproochonofhängeg Testfäll an {n} Stufen. Eng Implementatioun reklaméiert eng Stuf, wann se all Fall vun där Stuf besteet, ouni een auszeloossen.",
+      "levelsH": "Stufen",
+      "level": "Stuf",
+      "does": "Eng Implementatioun op dëser Stuf",
+      "sections": "Abschnitter",
+      "passes": "besteet all Fall",
+      "claimH": "Eng Stuf reklaméieren",
+      "claimP": "E Reklamatioun nennt dräi Saachen, an jidderee kann se nospillen.",
+      "claimSteps": ["D'Versioun vun der Spezifikatioun, zum Beispill 1.1.", "Déi reklaméiert Stufen, zum Beispill `core`, `decision`, `verified`.", "De Commit vun der Konformitéitssuite, déi gelaf ass, mat der Ausgab vum Testlaf.", "Maacht en Issue mat der Konformitéitsvirlag op, fir am Abschnitt 2.2 vun der Spezifikatioun opgelëscht ze ginn ([Gouvernance](/community/governance#conformance-claims))."],
+      "suiteH": "D'Konformitéitssuite"
+    },
+    "schemasPage": {
+      "title": "Schemaen",
+      "h1": "D'Schemaen: de Modell, fir Maschinne liesbar.",
+      "lead": "D'JSON-Schemaen sinn normativ, zesumme mat der Spezifikatioun. Déi aner Formater sinn informativ Projektioune vum selwechte Modell.",
+      "normH": "JSON-Schemaen",
+      "normP": "{n} Schemaen, hei zur Verfügung gestallt an am Repository gefouert. Wou en anert Format ofwäicht, gëllen d'JSON-Schemaen.",
+      "file": "Fichier",
+      "what": "Wat en beschreift",
+      "size": "Gréisst",
+      "projH": "Informativ Projektiounen",
+      "projP": "Dee selwechte Modell fir d'Instrumenter, déi Dir schonn hutt, am Gläichschrëtt mat der Spezifikatioun.",
+      "proj": {
+        "openapi": "OpenAPI",
+        "graphql": "GraphQL",
+        "avro": "Avro",
+        "ddl": "PostgreSQL-DDL",
+        "xsd": "XML Schema vum Austausch-Nummraum awa:"
+      }
+    }
+  },
+  "compliance": {
+    "h1": "Beweiser fir den EU AI Act, aus der Opzeechnung berechent.",
+    "lead": "Fir Bedreiwer a Fournisseure vu KI-Systemer mat héijem Risiko, a fir d'Auditeuren, déi hir Beweiser liesen. Dës Opzeechnung léisst sech och dem NIST AI RMF 1.0 an der ISO/IEC 42001:2023 zouuerdnen.",
+    "caution": "**AWA liwwert Beweiser. Et mécht e System net konform.** Är Organisatioun an hir Beroder entscheeden iwwer den Uwennungsberäich, d'Risikoklass an doriwwer, ob d'Beweiser all Flicht erfëllen. Préift d'Datumer vum Artikel 113 fir Äre System.",
+    "guide": "De Konformitéitsguide liesen",
+    "report": "E Beweisbericht opmaachen",
+    "excerptLabel": "En Auszuch aus dem Beweisbericht vum Stroumbeispill",
+    "steps": [
+      ["De Workflow erkläert d'Moossnamen", "Wien all Schrëtt mécht, wat en erreeche muss, d'Kontrollen, wou eng Persoun entscheet, d'Schutzreegelen, wien wat dierf.", "Workflow- an Deployment-Dokumenter"],
+      ["De Motor zeechent op, wat geschitt ass", "E Journal, un deen nëmmen ugehaange gëtt: all Aktivitéit a Kontroll, all Modellentscheedung, all Entscheedung vun enger Persoun a wien se geholl huet, all Refus an all Schutzregel.", "Spezifikatioun § 9"],
+      ["De Bericht seet, wat d'Opzeechnung weist", "awa evidence berechent en; all Aussoe referéiert op hir Androungen, all Deel nennt d'Bestëmmungen, fir déi en déngen kann. Déi selwecht Opzeechnungen, dee selwechte Bericht, an allebéid SDKen.", "Spezifikatioun § 32"]
+    ],
+    "provEyebrow": "Bestëmmungen an Opzeechnungen",
+    "provH": "Wat all Flicht verlaangt, a wat d'Opzeechnung huet.",
+    "provP": "Eng informativ Zouuerdnung ([Spezifikatioun § 32.4]({s})). D'Artikelen 9, 11, 72 an 73 stäipe sech op déi selwecht Opzeechnung: Evaluatioun, de Workflow-Dokument a säi Rezept, de Journal vun all Laf.",
+    "tableLabel": "Bestëmmunge vum EU AI Act an d'Opzeechnungen, déi hinnen déngen",
+    "cols": { "provision": "Bestëmmung", "asks": "Verlaangt", "records": "Wat AWA opzeechent a mécht", "part": "Deel vum Bericht" },
+    "rows": [
+      ["Art. 12(1)", "Opzeechnungsflicht", "De Journal vun all Laf, all Evenement ouni Lück vun 1 un nummeréiert; Parcours-Opzeechnungen", "operation, data, retention"],
+      ["Art. 12(2)", "Protokoller fir Risiko an Iwwerwaachung", "Refusen, Feeler, Neiversich, Dead Letters, Agrëffer vu Schutzreegelen, Service-Niveauen, Tool-Opruffer", "refusals, failures, tools"],
+      ["Art. 12(3)(d)", "Persounen, déi Resultater iwwerpréiwen", "De Prinzipal vun all Persoun, déi eng Aufgab ofschléisst oder fräigëtt", "oversight"],
+      ["Art. 13(3)(b)", "Genauegkeet a Leeschtung", "All benotzt Modell, pro Aktivitéit, mat sengen Entscheedungen; all Kontraktkontroll", "models, outcomes"],
+      ["Art. 14(4)", "Wierksam mënschlech Opsiicht", "Kontrakter, déi eskaléieren, mënschlech Aufgaben, Ofbroch; all Entscheedung mat hirem Prinzipal an dem Resultat, dat se ersat huet", "oversight, guardrails"],
+      ["Art. 14(5)", "Iwwerpréiwung duerch zwou Persounen", "Véier-Aen-Reegelen, déi verschidde Fräiginner zielen; Trennung vun de Funktiounen", "oversight"],
+      ["Art. 15(4)", "Robustheet", "Neiversich mat Backoff, Dead Letters, Modell-Fallback, Kompensatioun, Schutzreegelen, déi blockéieren", "failures, compensations"],
+      ["Art. 15(5)", "Cybersécherheet", "Marqueure fir Prompt Injection an Inputen an an de Resultater vun Tools; Autorisatioun vun all Aktioun", "refusals, guardrails"],
+      ["Art. 26(5)", "Iwwerwaachung vum Bedrib", "Moossen, OpenTelemetry-Traces, Service-Niveauen, de Bericht selwer", "operation, service_levels"],
+      ["Art. 26(6)", "Protokoller sechs Méint halen", "Journaler an engem Lafzäitverzeechnes oder an engem gedeelte PostgreSQL-Späicher, mat hirem Zäitraum", "retention, data"]
+    ],
+    "others": "Den Artikel 9 (Risikomanagement) an den Artikel 72 (Observatioun nom Inverkéiersetzen) benotzen Evaluatiounsdatesätz a kontrafaktescht Widderginn; den Artikel 11 de Workflow-Dokument a säi Rezept; den Artikel 73 de Journal vun all Laf.",
+    "fwEyebrow": "NIST AI RMF an ISO/IEC 42001",
+    "fwH": "Déi selwecht Beweiser, fir zwee weider Referenzrummen.",
+    "fwP": "All Deel vum Bericht nennt och d'Funktioune vum NIST AI RMF an d'Klauselen vun der ISO/IEC 42001, deenen en déngt, esou wéi de Konformitéitsguide se zouuerdent.",
+    "declareEyebrow": "En Deployment fir Beweiser ariichten",
+    "declareH": "Sechs Saache festleeën.",
+    "declare": ["Nennt d'Mënschen an d'Agenten: all Entscheedung nennt, wien se geholl huet.", "Leet fest, wien entscheeden dierf: Trennung vun de Funktiounen, Véier-Aen-Prinzip.", "Setzt Schutzreegele fir Inputen, Outputen an d'Resultater vun Tools derbäi.", "Gitt all KI-Aktivitéit e Resultatskontrakt.", "Haalt d'Journaler esou laang, wéi Är Flichten et verlaangen.", "Iwwerwaacht de Bedrib: Moossen, OpenMetrics, OpenTelemetry."],
+    "claimsSettlement": "Schuedregulatioun",
+    "reportsEyebrow": "Beweisberichter",
+    "reportsH": "Dräi Berichter aus dräi Opzeechnungen.",
+    "reportsP": "Vun awa evidence aus de Journaler vun de Beispiller berechent, mat engem fixen Datum, fir datt déi selwecht Opzeechnungen ëmmer dee selwechte Bericht ginn.",
+    "checklistH": "Checklëscht fir Bedreiwer",
+    "checklist": ["Entscheet mat Äre Beroder, ob Äre System betraff ass an a wéi enger Risikoklass.", "Gitt all Agent, all Applikatioun an all Persoun am Deployment eng Identitéit.", "Schreift eng Politik, déi nëmme kompetent Rollen entscheede léisst, mat Trennung vun de Funktiounen a Véier-Aen-Prinzip, wou eng Entscheedung se brauch.", "Gitt all KI-Aktivitéit e Resultatskontrakt, an eng Eskalatioun un eng Persoun, wou vill um Spill steet.", "Setzt Schutzreegele fir Inputen an Outputen géint Prompt Injection a fir perséinlech Donnéeën derbäi.", "Haalt d'Journaler an engem Lafzäitverzeechnes oder engem gedeelte Späicher esou laang, wéi Är Flichten et verlaangen.", "Maacht de Beweisbericht fir all Iwwerwaachungsperiod mat engem fixen Datum, an archivéiert en mat de Journaler, op déi e referéiert.", "Kuckt bei all Period d'Deeler oversight, refusals, failures a guardrails no, a handelt no deem, wat se weisen."]
+  },
+  "community": {
+    "h1": "En oppene Standard, ënnerwee bei en neutralt Doheem.",
+    "lead": "Entscheedungen am Ëffentlechen, am stëllen Averständnis. All normativ Ännerung fänkt als AWA Enhancement Proposal un, an zwou Implementatioune bestätegen eng Regel, éier se publizéiert gëtt.",
+    "stats": {
+      "spec": "Spezifikatioun, {n} Abschnitter",
+      "specDraft": "Entworf bis v2.0.0",
+      "specReleased": "publizéiert",
+      "levels": "Konformitéitsstufen",
+      "levelsSub": "sproochonofhängeg Testfäll",
+      "impl": "Implementatiounen bestinn all",
+      "aep": "Enhancement Proposals",
+      "aepSub": "AEP {first} bis {last}",
+      "licence": "Lizenz",
+      "licenceSub": "Spezifikatioun a SDKen"
+    },
+    "roadmap": {
+      "title": "De Feierplang bei en internationale Standard",
+      "status": "Stand vum {date}",
+      "steps": [
+        ["2.0.0 publizéieren", "wait", "waart op d'Zougäng"],
+        ["Oppe Gouvernance", "done", "ageriicht; Maintainer gesicht"],
+        ["Beweiser fir reguléiert Asätz", "done", "Guide a komplett Beispill"],
+        ["Eng drëtt Implementatioun", "next", "eng onofhängeg"],
+        ["Ökosystem", "now", "dëse Site, SchemaStore"],
+        ["Zertifizéierung", "later", "e Konformitéitszeechen"],
+        ["En neutralt Doheem", "later", "eng Fondatioun"]
+      ],
+      "states": { "done": "gemaach", "wait": "waart", "now": "amgaang", "next": "als Nächst", "later": "méi spéit" }
+    },
+    "govEyebrow": "Gouvernance",
+    "govH": "Stëllt Averständnis, am Ëffentlechen.",
+    "govP": "E Virschlag oder e Pull Request ass ugeholl, wann e Maintainer zoustëmmt a kee Maintainer bannent der Iwwerpréiwungsfrëscht widdersprécht. D'Frëscht wiisst mat deem, wat d'Ännerung beréiert.",
+    "govMore": "D'Gouvernance liesen",
+    "cols": { "change": "Aart vun Ännerung", "review": "Iwwerpréiwungsfrëscht", "approvals": "Zoustëmmungen" },
+    "decisions": [
+      ["Eng Korrektur un engem SDK, der Dokumentatioun oder engem Beispill", "Keng iwwer d'Iwwerpréiwung eraus", "Ee Maintainer"],
+      ["Eng nei SDK-Funktioun, déi d'Spezifikatioun net ännert", "Dräi Aarbechtsdeeg", "Ee Maintainer"],
+      ["Eng Ännerung un der Spezifikatioun, de Schemaen oder der Konformitéitssuite", "Siwen Deeg, iwwer e Virschlag", "Zwee Maintainer, ee vun hinnen Editeur vun der Spezifikatioun"],
+      ["Eng Ännerung vun der Gouvernance", "Véierzéng Deeg", "Zwee Drëttel vun de Maintainer"]
+    ],
+    "rolesH": "Rollen",
+    "roles": [
+      ["Contributeur", "Jiddereen, deen en Issue, e Virschlag oder e Pull Request opmécht."],
+      ["Maintainer", "Préift a féiert zesummen, sortéiert Issues, hält d'SDKen, d'Suite an d'Dokumentatioun stëmmeg, preparéiert d'Releasen."],
+      ["Editeur vun der Spezifikatioun", "Verantwort den Text vun der Spezifikatioun, hir Begrëffer an hir Nummeréierung, an entscheet, wéini e Virschlag prett ass."],
+      ["Implementéierend", "Baut eng Implementatioun, am Repository oder dobaussen, a bericht iwwer hir Konformitéit."]
+    ],
+    "aepH": "AWA Enhancement Proposals",
+    "aepP": "All Ännerung un engem normativen Artefakt: de Problem, den normativen Text, d'Konformitéitsfäll, d'Wierkung op bestoend Dokumenter.",
+    "aepAll": "Wéi Virschléi funktionéieren",
+    "aepStatus": { "final": "definitiv", "implemented": "ëmgesat", "accepted": "ugeholl", "review": "an Iwwerpréiwung", "draft": "Entworf", "withdrawn": "zréckgezunn", "superseded": "ersat" },
+    "maintainEyebrow": "Maintainer gesicht",
+    "maintainH": "Maintainer ginn.",
+    "maintainP": "De Projet sicht Maintainer fir all SDK, fir d'Konformitéitssuite a fir d'Usiichten, aus verschiddenen Organisatiounen: dat ass d'Bedéngung fir en neutralt Doheem.",
+    "maintainSteps": ["Liest, [wéi Rollen iwwerholl ginn]({governance}) a [wien haut wat betreit]({maintainers}).", "Fänkt mat engem Issue oder engem Pull Request un: [d'Hiweiser fir matzemaachen]({contributing}) soen, wéi.", "Kuckt Virschléi a Pull Requests an Ärem Beräich no; dauerhaft Bäiträg féieren zu enger Nominatioun.", "Oder loosst Är Implementatioun oplëschten: maacht en [Issue]({issues}) mat hirem Konformitéitsbericht op."],
+    "moreH": "Weideres",
+    "links": {
+      "governance": "Gouvernance",
+      "roadmap": "Feierplang",
+      "contributing": "Matmaachen",
+      "conduct": "Verhalenscodex",
+      "security": "Sécherheet",
+      "design": "Wéi d'Usiichte gestalt sinn"
+    }
+  },
+  "why": {
+    "h1": "Fixt Resultat, fräi Strategie.",
+    "lead": "KI-Agente wielen hiren eegene Wee bei e Resultat. Eng Entreprise brauch e Resultat, dat richteg, noverfollegbar a gestéiert ass. AWA ass den oppene Standard, deen allebéid Säite gëtt, wat se brauchen, an engem Dokument an enger Opzeechnung.",
+    "fixesH2": "Dräi Reegele maachen et méiglech.",
+    "tension": {
+      "eyebrow": "D'Spannungsfeld",
+      "h2": "Agente bréngen Uerteelsverméigen. Eng Entreprise brauch Garantien.",
+      "p": "All Schrëtt vun engem Agent festzeleeën, verschenkt dat, wat e gutt kann. Näischt festzeleeën léisst eng Entreprise ouni Méiglechkeet, ze erklären, ze moossen oder ze auditéieren, wat an hirem Numm gemaach gouf. AWA leet d'Resultat fest an zeechent de Wee op.",
+      "agents": "Wat d'Agente matbréngen",
+      "agentsL": ["En eegene Wee bei e Resultat, bei all Laf anescht", "Tools, Modeller a Wëssen, esou wéi de Fall et brauch", "Tempo bei de Fäll, déi an d'Reegele passen, a bei deenen, déi et net maachen"],
+      "business": "Wat eng Entreprise brauch",
+      "businessL": ["Resultater, déi stëmmen, géint e Kontrakt gepréift", "Eng Persoun, déi entscheet, wou vill um Spill steet", "Eng Opzeechnung, där en Auditeur ka nogoen, a Moossen mat hirer Unzuel"]
+    },
+    "std": {
+      "eyebrow": "Wat AWA standardiséiert",
+      "h2": "Drëssegdräi Abschnitter, fënnef Uleies.",
+      "p": "E Dokumentformat, d'Verhale vun engem Motor, d'Opzeechnung, déi e schreift, a wat aus där Opzeechnung berechent gëtt. All Uleies weist op d'Abschnitter, déi et festleeën.",
+      "define": "D'Dokument: Aktivitéiten, Akteuren, Entscheedungen, Kontexter, Parcoursen.",
+      "run": "D'Verhale vum Motor, wann eppes schief geet, Zäit brauch oder sech ännert.",
+      "connect": "Wéi Agenten Modeller, Tools an aner Agenten erreechen, a wéi AWA mat BPMN tauscht.",
+      "govern": "Wien handelen dierf, wat eran- an erausgeet, an d'Beweiser fir d'Auditeuren.",
+      "learn": "Widderginn, Moossen, Telemetrie, Wëssen an Evaluatioun, alles aus dem Journal."
+    },
+    "cmp": {
+      "eyebrow": "AWA an Är Formater",
+      "h2": "Behaalt Är Modeller. Setzt derbäi, wat Agente brauchen.",
+      "p": "AWA importéiert an exportéiert BPMN an DMN ouni Verloscht, an exportéiert op Serverless Workflow. Et ersetzt kee Framework fir Agenten: en Agent, dee mat engem vun hinne gebaut ass, kann eng AWA-Aktivitéit maachen.",
+      "cols": { "what": "Format", "mapped": "Zouuerdnung duerch AWA", "best": "Wou et am beschte fir ass", "adds": "Wat AWA derbäisetzt" },
+      "rows": [
+        ["BPMN 2.0", "Import an Export, ouni Verloscht aus AWA", "Prozessmodelléierung, déi de Fachberäich an d'IT deelen", "KI-Agenten als Akteuren, Resultatskontrakter, Verifikatioun, Tools, Modell-Routing, e spezifizéierte Journal"],
+        ["DMN 1.x", "Import an Export vun Entscheedungstabellen", "Reegelen an Tabellen, déi de Fachberäich verantwort", "Entscheedungen, déi e Modell ofschléisse kann, wa keng Regel gräift, ënner opgelëschten Optiounen"],
+        ["Serverless Workflow 1.0", "Export, mat deem, wat sech net ofbilde léisst", "Service-Orchestratioun op all konformer Lafzäit", "Mënschen an Agenten als vollwäerteg Aktivitéiten, Kontrakter, Wëssen, Parcoursen"],
+        ["Arazzo 1.0", "Keng Zouuerdnung", "Oflafe vun API-Opruffer", "Mënschen, Agenten, Entscheedungen, Waarden, Kompensatioun, Parcoursen"],
+        ["Frameworks fir Agenten", "Keng Zouuerdnung: et si Programmer", "Den Agent selwer schreiwen: seng Schläif, säi Gedächtnis, seng Tools", "Eng portabel Beschreiwung vun der Aarbecht ronderëm den Agent, an hir Opzeechnung"]
+      ],
+      "more": "De komplette Vergläich, mat deem, wat all Format huet an AWA net: [AWA an d'Formater, déi Organisatiounen schonn benotzen]({interchange})."
+    },
+    "uses": [
+      ["MCP", "Agenten ruffen MCP-Tools am Kader vun de Rechter vum Deployment op, all Opruff am Journal.", "17.7"],
+      ["A2A", "En Agent, deen iwwer de Protokoll Agent2Agent erreecht gëtt, kann eng Aktivitéit maachen, ënnert dem selwechte Kontrakt.", "28"],
+      ["CloudEvents", "Workflows publizéieren Geschäftsevenementer am Format CloudEvents a waarden op se, mat Korrelatioun an Delaien.", "18"],
+      ["OpenTelemetry", "All Laf an all Parcours gëtt zu engem Trace, mat deene selwechten Identifiant an all Implementatioun.", "26"]
+    ],
+    "who": {
+      "eyebrow": "Fir wien",
+      "h2": "Sechs Dieren zum selwechte Standard.",
+      "list": [
+        ["Architekten", "Eng neutral Beschreiwung vun agenteschen Prozesser, déi Framework-Wiessele iwwerlieft, mat BPMN am Bestand.", "D'Spezifikatioun liesen", "/spec"],
+        ["Prozessverantwortlech", "Gesitt, wou d'Clienten hänke bleiwen, wat d'Agenten an Ärem Numm maachen a wat Dir fir d'éischt ännere sollt.", "E Parcours kucken", "/examples/electricity-onboarding#film"],
+        ["Entwéckler", "An zwou Minutten an Ärem Assistent prett; de Skill an d'SDKen, wann Dir baut.", "Assistent verbannen", "/use#mcp"],
+        ["Konformitéitsverantwortlech", "Beweiser fir d'Artikelen 12 bis 15 an 26, all Aussoe op eng Androung zréckgefouert.", "D'Beweiser kucken", "/compliance"],
+        ["Standardspezialisten", "Normativen Text, Konformitéitsstufen, zwou Implementatiounen an oppe Gouvernance.", "D'Gouvernance liesen", "/community/governance"],
+        ["Beroder", "Referenzprozesser, direkt asatzbereet, ënnert der Mark vun Ärem Client.", "D'Beispiller kucken", "/examples"]
+      ]
+    },
+    "band": {
+      "h": "Probéiert et an Ärem Assistent.",
+      "p": "Eng Adress, ouni Kont, ouni Schlëssel. Alles, wat e mécht, ass eng Simulatioun."
+    }
+  },
+  "privacy": {
+    "title": "Dateschutz",
+    "description": "Wat de gehoste AWA-MCP-Server an dëse Site kréien, wat se späicheren a wat net.",
+    "h1": "Dateschutzhiweis fir den AWA-MCP-Server an dëse Site",
+    "intro": "Dësen Hiweis gëllt fir de gehoste AWA-MCP-Server ënner {mcp}, d'AWA-Plugins an -Connectors, déi en benotzen, an dëse Site. Bedriwwe gëtt e vum Yannick Huchard, Maintainer vum Open-Source-Projet Agentic Workflow Architecture.",
+    "sections": [
+      ["Wat de Server kritt", "Nëmmen d'Argumenter vum Tool, deen Ären KI-Assistent oprifft: d'AWA-Dokumenter, déi e weiderginn (Workflows, Clientsparcoursen, simuléiert Resultater, Geschäftsevenementer, eng fakultativ Mark). De Server freet weder e Kont nach perséinlech Donnéeën. En API-Schlëssel, deen de Maintainer e puer intensive Benotzer gëtt, hieft hir Limitten un; e ass fakultativ, an de Server späichert nëmmen en Hash vun all Schlëssel. Setzt keng perséinlech oder vertraulech Donnéeën an d'Dokumenter, déi Dir schéckt; dat matgeliwwert Beispill ass fiktiv."],
+      ["Wat e domat mécht", ["E préift, weist oder simuléiert d'Dokumenter am Aarbechtsspäicher a schéckt d'Resultat zréck.", "All Tool liest nëmmen. Näischt, wat en Dokument nennt, gëtt ausgefouert: kee Befeel, keen HTTP-Opruff, kee Modell, kee Produktiounssystem.", "E späichert näischt: keng Datebank, keng Fichieren, keng Sessioun tëscht zwee Opruffer. E schreift den Inhalt vun den Ufroen net a seng Protokoller.", "Fir ze limitéieren, wéi dacks een Oprufer en benotze kann, zielt e d'Ufroe vun all Oprufer no IP-Adress, nëmmen am Aarbechtsspäicher an héchstens esou laang, bis den Zieler zréckgesat gëtt (ënner enger Minutt). D'Adress gëtt ni gespäichert, protokolléiert oder weiderginn.", "E liest weder Äert Gespréich nach Äert Gedächtnis nach Är Fichieren iwwer d'Argumenter vum Tool eraus, an e gëtt näischt u keen weider."]],
+      ["Dëse Site", "De Site setzt keng Cookien, mécht keng Moossung vum Publikum a luet näischt vun aneren Hosten. E behält Är Sprooch an Är Usiicht am lokale Späicher vun Ärem Browser, deen Ären Apparat ni verléisst. D'Usiichten, déi e liwwert, lueden d'Schrëfte vun enger Entreprise nëmme vu Google Fonts, wann d'Mark vun enger Opzeechnung se verlaangt, an d'Dossieren, déi Dir eroflued, lueden hir vu Google Fonts, wann Dir se opmaacht."],
+      ["Wat d'Hosting-Plattform opzeechent", "De Server leeft op Google Cloud Run an der Europäescher Unioun (Regioun europe-west1), hannert Firebase Hosting, dat och dëse Site liwwert. Wéi bei all Webdéngscht do hält Google Cloud üblech Ufroprotokoller: Zäit, Adress a Wee, Status, Äntwertzäit, IP-Adress a User-Agent. Si enthalen net den Inhalt vun der Ufro. Dës Protokoller déngen nëmmen dem Bedrib vum Déngscht an der Ofwier vu Mëssbrauch, a Google Cloud läscht se no senger Standard-Opbewarungsfrëscht vun 30 Deeg. Google handelt als Auftragsveraarbechter no dem [Cloud Data Processing Addendum](https://cloud.google.com/terms/data-processing-addendum)."],
+      ["Ären KI-Assistent", "Den Assistent, deen Dir benotzt (Claude, ChatGPT, Le Chat, Cursor, Gemini CLI oder en aneren), entscheet, wat e bei de Server schéckt, an hält Äert Gespréich no senger eegener Dateschutzerklärung. Dësen Hiweis gëllt net fir hien."],
+      ["Froen an Ufroen", "Maacht en Issue am [Repository vum Projet](https://github.com/yannickhuchard/agentic-workflow-architecture/issues) op. No der DSGVO kënnt Dir froen, wéi eng Donnéeën Iech betreffen, an hir Läschung verlaangen; well de Server selwer näischt späichert, kënnen nëmmen déi uewe genannten Ufroprotokoller vun der Plattform eng IP-Adress enthalen (d'Begrenzung vum Débit vergësst se bannent enger Minutt)."]
+    ],
+    "updated": "Fir d'lescht aktualiséiert: {date}."
+  },
+  "blog": {
+    "title": "Blog",
+    "h1": "Notizen aus dem Projet",
+    "lead": "Artikelen iwwer AWA an d'Aarbecht ronderëm."
+  },
+  "notfound": {
+    "title": "Säit net fonnt",
+    "h1": "Dës Säit gëtt et net.",
+    "p": "D'Adress huet sech vläicht geännert. D'Startsäit féiert iwwerall hin.",
+    "home": "Op d'Startsäit"
+  }
+}

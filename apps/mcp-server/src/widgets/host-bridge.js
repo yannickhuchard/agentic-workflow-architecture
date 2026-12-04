@@ -4,7 +4,8 @@
 // ui/notifications/tool-result, ui/notifications/host-context-changed,
 // tools/call, ui/request-display-mode, ui/update-model-context,
 // ui/notifications/size-changed, ui/resource-teardown) and, where the host
-// offers them instead, reads the window.openai globals of ChatGPT.
+// offers them instead, reads the window.openai globals of ChatGPT. It says the
+// view in the language a tool result names, or in the host's locale.
 // It makes no network request of its own.
 (function () {
     'use strict';
@@ -23,6 +24,16 @@
             var nextId = 0, mcpConnected = false, disposed = false, globals = {}, lastMeta, lastOutput, resizeFrame, hostContext = {};
             var pending = new Map();
             var root = document.documentElement;
+            // The language of the view: the one a tool call names, else the host's locale when the view speaks it (once:
+            // a reader who then picks another language in the view keeps it), else the view's own choice
+            var named = false, localeSaid = false;
+            function speak(lang) {
+                var I = window.AWA_I18N, l = I && lang ? I.norm(String(lang)) : null;
+                if (!l || typeof window.AWA_set_lang !== 'function') return false;
+                if (!window.AWA_lang || window.AWA_lang() !== l) window.AWA_set_lang(l);
+                return true;
+            }
+            function speakLocale(locale) { if (named || localeSaid) return; localeSaid = speak(locale); }
             function send(message) { message.jsonrpc = '2.0'; window.parent.postMessage(message, '*'); }
             function rpc(method, params) {
                 return new Promise(function (resolve, reject) {
@@ -42,12 +53,13 @@
                 if (Number.isFinite(bottom) && bottom >= 0) root.style.setProperty('--awa-safe-bottom', bottom + 'px');
                 if (value.theme === 'light' || value.theme === 'dark') { root.dataset.awaTheme = value.theme; root.style.colorScheme = value.theme; }
                 if (typeof value.displayMode === 'string') root.dataset.awaDisplay = value.displayMode;
+                if (typeof value.locale === 'string') speakLocale(value.locale);
                 onContext(hostContext);
                 resized();
             }
             function consumeGlobals(changed) {
                 var api = openai(), supplied = {};
-                ['toolOutput', 'toolResponseMetadata', 'maxHeight', 'safeArea', 'theme', 'displayMode'].forEach(function (key) {
+                ['toolOutput', 'toolResponseMetadata', 'maxHeight', 'safeArea', 'theme', 'displayMode', 'locale'].forEach(function (key) {
                     if (api && api[key] !== undefined && api[key] !== null) supplied[key] = api[key];
                 });
                 globals = Object.assign({}, globals, supplied, changed || {});
@@ -55,7 +67,7 @@
                 var metadata = globals.toolResponseMetadata, output = globals.toolOutput;
                 if ((metadata !== lastMeta || output !== lastOutput) && (metadata || output)) {
                     lastMeta = metadata; lastOutput = output;
-                    onResult({ structuredContent: output, _meta: metadata });
+                    result({ structuredContent: output, _meta: metadata });
                 }
             }
             /** The height to ask the host for: the whole viewport in fullscreen, otherwise what the widget prefers, within the host's maximum */
@@ -98,6 +110,15 @@
                 },
                 resize: resized,
             };
+            /** A result is said in the language it names (awa.lang), or in the host's locale when it names none */
+            function result(value) {
+                var awa = value && ((value._meta && value._meta.awa) || (value.structuredContent && value.structuredContent.awa));
+                try {
+                    if (awa && typeof awa.lang === 'string' && speak(awa.lang)) named = true;
+                    else if (hostContext.locale) speakLocale(hostContext.locale);
+                } catch (error) { console.warn('The language could not be set: ' + error.message); }
+                onResult(value);
+            }
             function globalEvent(event) { consumeGlobals(event.detail && event.detail.globals || {}); }
             function messageEvent(event) {
                 if (event.source !== window.parent || !event.data || event.data.jsonrpc !== '2.0' || disposed) return;
@@ -111,7 +132,7 @@
                 if (message.id !== undefined && pending.has(message.id)) {
                     var item = pending.get(message.id); pending.delete(message.id); clearTimeout(item.timeout);
                     if (message.error) item.reject(new Error(String(message.error.message || 'The host refused the request.'))); else item.resolve(message.result);
-                } else if (message.method === 'ui/notifications/tool-result') { onResult(message.params || {}); resized(); }
+                } else if (message.method === 'ui/notifications/tool-result') { result(message.params || {}); resized(); }
                 else if (message.method === 'ui/notifications/host-context-changed') context(message.params);
             }
             window.addEventListener('message', messageEvent);

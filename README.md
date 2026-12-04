@@ -321,6 +321,7 @@ graph TD
 | `apps/kanban-web` | A Kanban board (Next.js) for the tasks of people |
 | `examples/` | Examples, starting with `claims-settlement` and `claims-journey`; `electricity-onboarding` and `life-insurance-savings` are reference processes a utility and an insurer can plug into their own systems |
 | `docs/ux` | The research behind the journey view and the measures page |
+| `website` | The public site, [agentic-workflow-architecture.web.app](https://agentic-workflow-architecture.web.app), built in English, French, German and Luxembourgish (the German and Luxembourgish copy awaits a native speaker's review): [`website/README.md`](website/README.md) |
 
 ---
 

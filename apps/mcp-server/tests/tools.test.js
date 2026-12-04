@@ -64,8 +64,8 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
 test('a view stays readable at the addresses it had before', async t => {
     const client = await connect(t);
     const at = async uri => (await client.readResource({ uri })).contents[0];
-    const now = await at('ui://awa/journeys-v4.html'), before = await at('ui://awa/journeys-v3.html');
-    assert.equal(before.uri, 'ui://awa/journeys-v3.html');
+    const now = await at('ui://awa/journeys-v5.html'), before = await at('ui://awa/journeys-v4.html');
+    assert.equal(before.uri, 'ui://awa/journeys-v4.html');
     assert.equal(before.text, now.text); assert.equal(before.mimeType, now.mimeType); assert.deepEqual(before._meta, now._meta);
     await assert.rejects(at('ui://awa/other-v1.html'), /not found/);
 });
@@ -79,12 +79,12 @@ test('a widget domain is declared only when configured, and only as an https ori
     const client = new Client({ name: 't', version: '1' });
     await server.connect(a); await client.connect(b);
     t.after(() => client.close());
-    const meta = (await client.readResource({ uri: 'ui://awa/journeys-v4.html' })).contents[0]._meta;
+    const meta = (await client.readResource({ uri: 'ui://awa/journeys-v5.html' })).contents[0]._meta;
     assert.equal(meta.ui.domain, 'https://widgets.example.org'); assert.equal(meta['openai/widgetDomain'], 'https://widgets.example.org');
     assert.deepEqual(meta.ui.csp, { connectDomains: [], resourceDomains: [] });
     await assert.rejects(createMcpServer({ widget_domain: 'http://widgets.example.org' }), /https origin/);
     await assert.rejects(createMcpServer({ widget_domain: 'https://widgets.example.org/path' }), /https origin/);
-    const plain = (await (await connect(t)).readResource({ uri: 'ui://awa/journeys-v4.html' })).contents[0]._meta;
+    const plain = (await (await connect(t)).readResource({ uri: 'ui://awa/journeys-v5.html' })).contents[0]._meta;
     assert.equal('domain' in plain.ui, false); assert.equal('openai/widgetDomain' in plain, false);
 });
 
@@ -412,4 +412,47 @@ test('make_dossier: the HTML dossier of the example, a client edition that names
     const none = await call(client, 'make_dossier', {});
     assert.equal(none.isError, true);
     assert.match(text_of(none), /portfolio, or use_claims_example/);
+});
+
+test('languages: every view tool and make_dossier take lang (en, fr, de, lb); a widget gets its result in English with what changes in each other language', async t => {
+    const client = await connect(t);
+    const I18N = (await import('../src/sdk.js')).i18n_module();
+    const tools = (await client.listTools()).tools;
+    for (const name of ['show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'make_dossier']) {
+        assert.deepEqual(tools.find(x => x.name === name).inputSchema.properties.lang.enum, ['en', 'fr', 'de', 'lb'], name);
+    }
+    const refused = await call(client, 'load_claims_example', { lang: 'es' });
+    assert.equal(refused.isError, true);
+
+    // the example: its story as written, with the translations make-story.mjs wrote beside it, and recommendations in each language
+    const example = await call(client, 'load_claims_example', { lang: 'fr' });
+    const awa = example._meta.awa;
+    assert.equal(awa.lang, 'fr');
+    assert.deepEqual(Object.keys(awa.translations).sort(), ['de', 'fr', 'lb']);
+    const french = I18N.apply(awa.story, awa.translations.fr.story);
+    assert.equal(french.journeys.length, awa.story.journeys.length);
+    assert.notEqual(french.journeys[0].instances[0].runs[0].steps[0].cap, awa.story.journeys[0].instances[0].runs[0].steps[0].cap);
+    assert.equal(french.journeys[0].instances[0].runs[0].steps[0].seq, awa.story.journeys[0].instances[0].runs[0].steps[0].seq, 'the same journal record, in other words');
+    const recs = I18N.apply(awa.recommendations, awa.translations.de.recommendations);
+    assert.deepEqual(recs.journeys.map(j => j.recommendations.map(r => r.id)), awa.recommendations.journeys.map(j => j.recommendations.map(r => r.id)));
+    assert.equal(recs.lang, 'de');
+    const plain = await call(client, 'load_claims_example', {});
+    assert.equal(plain._meta.awa.lang, undefined, 'without lang the widget follows the host\'s locale');
+
+    // a portfolio: the story is built in each language from the record
+    const portfolio = read('examples/claims-journey/journeys.json');
+    const shown = (await call(client, 'show_journeys', { portfolio, lang: 'lb' }))._meta.awa;
+    assert.equal(shown.lang, 'lb');
+    assert.equal(I18N.apply(shown.story, shown.translations.lb.story).lang, 'lb');
+
+    // the film: the same scenes in every language
+    const film = (await call(client, 'show_film', { use_claims_example: true, lang: 'de' }))._meta.awa;
+    const german = I18N.apply(film.film, film.translations.de.film);
+    assert.equal(german.lang, 'de');
+    assert.deepEqual(german.scenes.map(s => s.place), film.film.scenes.map(s => s.place));
+
+    // the dossier, in German
+    const dossier = await call(client, 'make_dossier', { use_claims_example: true, lang: 'de' });
+    assert.equal(dossier.structuredContent.lang, 'de');
+    assert.match(dossier.content.find(c => c.type === 'resource').resource.text, /<html lang="de"/);
 });

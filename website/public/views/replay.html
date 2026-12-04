@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWA Replay</title>
+<!--
+  AWA Replay: an animated, interactive view of one run, driven entirely by its
+  execution journal (specification section 9).
+
+  It needs two things: the workflow definition (.awa.json) and the journal
+  (.journal.jsonl). Open this file directly and drop them on the page, or pass
+    ?workflow=<url>&journal=<url>          to load both from URLs
+    ?run=<server>/api/v1/workflows/runs/<id>   to follow a live run over SSE
+  No build step and no network dependencies.
+-->
+<style>
+  :root {
+    color-scheme: dark;
+    /* AWA's own colours (brands/awa.DESIGN.md). A brand (?brand=, awa-brand.js) replaces them */
+    --canvas: #0b0f19; --panel: #111827; --card: #1e293b; --line: rgba(255,255,255,.08);
+    --text: #ffffff; --muted: #9ca3af; --faint: #6b7280; --wire: #4b5563; --sunk: #0b1220;
+    --running: #a855f7; --waiting: #fbbf24; --done: #10b981; --queue: #6b7280;
+    --failed: #ff4d4f; --select: #818cf8; --reasoning: #38bdf8; --meta: #f59e0b;
+    --done-ink: #a7f3d0; --failed-ink: #fecaca; --on-select: #ffffff;
+    --running-text: #a855f7; --waiting-text: #fbbf24; --done-text: #10b981; --failed-text: #ff4d4f;   /* the run's status, as words */
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif; --font-display: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--canvas); color: var(--text); font: 13px/1.45 var(--font-body); display: flex; flex-direction: column; }
+  button, select, input { font: inherit; color: inherit; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 14px; margin: 0; font-weight: 700; letter-spacing: .02em; font-family: var(--font-display); }
+  header .title { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 200px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .04em; }
+  .btn { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .btn:hover { border-color: var(--select); }
+  .btn:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
+  select { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-width: 0; overflow: hidden; }
+  #stage svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage svg.dragging { cursor: grabbing; }
+  aside { width: 380px; max-width: 45vw; border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 4px; cursor: pointer; color: var(--muted); font-weight: 600; }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--select); }
+  .pane { flex: 1; overflow: auto; padding: 14px; display: none; }
+  .pane.active { display: block; }
+  h2 { font-size: 13px; margin: 0 0 6px; }
+  h3 { font-size: 11px; margin: 14px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  pre { background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 6px 0 0; overflow: auto; max-height: 260px; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
+  dt { color: var(--muted); } dd { margin: 0; word-break: break-word; }
+  ul { margin: 4px 0 8px; padding-left: 18px; } li { margin: 2px 0; }
+  .attempt { border: 1px solid var(--line); border-left: 3px solid var(--queue); border-radius: 6px; padding: 8px 10px; margin: 8px 0; background: color-mix(in srgb, var(--text) 2%, transparent); }
+  .attempt.ok { border-left-color: var(--done); } .attempt.bad { border-left-color: var(--failed); } .attempt.live { border-left-color: var(--running); }
+  .attempt .head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .tag.execution { background: color-mix(in srgb, var(--faint) 25%, transparent); color: var(--text); }
+  .tag.reasoning { background: color-mix(in srgb, var(--reasoning) 18%, transparent); color: var(--reasoning); }
+  .tag.meta { background: color-mix(in srgb, var(--meta) 18%, transparent); color: var(--meta); }
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 5px 6px; border-radius: 5px; cursor: pointer; border-left: 2px solid transparent; }
+  .log li:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+  .log li.current { background: color-mix(in srgb, var(--select) 14%, transparent); border-left-color: var(--select); }
+  .log li.future { opacity: .4; }
+  .log .seq { color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
+  .filters { display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .filters label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  footer { border-top: 1px solid var(--line); background: var(--panel); padding: 8px 16px 10px; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .controls .now { flex: 1 1 260px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .controls .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  #track { position: relative; height: 26px; margin-top: 6px; }
+  #track input { position: absolute; inset: 0; width: 100%; margin: 0; accent-color: var(--select); }
+  #marks { position: absolute; left: 8px; right: 8px; top: 0; height: 5px; pointer-events: none; }
+  #marks i { position: absolute; top: 0; width: 2px; height: 5px; border-radius: 1px; }
+  #drop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #drop .box { max-width: 520px; text-align: center; border: 1px dashed color-mix(in srgb, var(--text) 25%, transparent); border-radius: 12px; padding: 28px; background: color-mix(in srgb, var(--panel) 70%, transparent); }
+  #drop.over .box { border-color: var(--select); background: color-mix(in srgb, var(--select) 10%, transparent); }
+  #drop .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  #legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); background: color-mix(in srgb, var(--canvas) 80%, transparent); padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); }
+  #legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; background: var(--c); vertical-align: -1px; }
+  #error { color: var(--failed-ink); margin-top: 10px; min-height: 1em; }
+  /* graph */
+  .node rect.body { fill: var(--card); stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 1; }
+  .node rect.accent { fill: var(--queue); }
+  .node text { fill: var(--text); pointer-events: none; }
+  .node .kind { font-size: 9px; font-weight: 600; fill: var(--muted); letter-spacing: .05em; }
+  .node .state { font-size: 9px; font-weight: 700; fill: var(--queue); }
+  .node .name { font-size: 11px; font-weight: 800; }
+  .node .foot { font-size: 9px; fill: var(--muted); }
+  .node { cursor: pointer; }
+  .node.selected rect.body { stroke: var(--select); stroke-width: 2; }
+  .node.s-running rect.accent, .node.s-running .state { fill: var(--running); }
+  .node.s-running rect.body { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--running) 55%, transparent)); }
+  .node.s-waiting rect.accent, .node.s-waiting .state { fill: var(--waiting); }
+  .node.s-done rect.accent, .node.s-done .state { fill: var(--done); }
+  .node.s-failed rect.accent, .node.s-failed .state { fill: var(--failed); }
+  .node.s-failed rect.body { stroke: color-mix(in srgb, var(--failed) 60%, transparent); }
+  .node.s-retrying rect.accent, .node.s-retrying .state { fill: var(--waiting); }
+  .node.s-compensated rect.accent, .node.s-compensated .state { fill: var(--meta); }
+  .edge path.wire { fill: none; stroke: var(--wire); stroke-width: 1.5; }
+  .edge.taken path.wire { stroke: var(--done); stroke-width: 3; stroke-dasharray: 7 5; animation: flow 1s linear infinite; }
+  .edge.comp path.wire { stroke-dasharray: 2 5; stroke: var(--faint); }
+  .edge text { font-size: 10px; fill: var(--muted); paint-order: stroke; stroke: var(--canvas); stroke-width: 4px; }
+  .edge.taken text { fill: var(--done-ink); }
+  .token { fill: var(--text); stroke: var(--running); stroke-width: 3; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--running) 90%, transparent)); }
+  .token.joining { stroke: var(--waiting); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--waiting) 90%, transparent)); }
+  @keyframes flow { to { stroke-dashoffset: -24; } }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .node.s-running rect.accent { animation: pulse 1.1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .edge.taken path.wire, .node.s-running rect.accent { animation: none; } }
+  @media (max-width: 760px) { main { flex-direction: column; } aside { width: auto; max-width: none; border-left: 0; border-top: 1px solid var(--line); height: 45%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="brandmark">AWA Replay</h1>
+  <span class="title" id="title" data-i18n="rp.no_run">No run loaded</span>
+  <span class="pill" id="status" hidden></span>
+  <select id="samples" aria-label="Sample runs" data-i18n-label="rp.samples" hidden></select>
+  <button class="btn" id="open" data-i18n="rp.open">Open files…</button>
+  <span id="lang-slot" style="display:contents"></span>
+  <input type="file" id="files" multiple accept=".json,.jsonl,application/json" hidden>
+</header>
+
+<main>
+  <section id="stage" aria-label="Workflow diagram" data-i18n-label="rp.stage">
+    <svg id="svg" role="img" aria-label="Workflow graph" data-i18n-label="rp.graph">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--wire)"/></marker>
+        <marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--done)"/></marker>
+      </defs>
+      <g id="view"><g id="edges"></g><g id="nodes"></g><g id="tokens"></g></g>
+    </svg>
+    <div id="legend" hidden>
+      <span style="--c:var(--queue)" data-i18n="rp.state.idle">not reached</span><span style="--c:var(--running)" data-i18n="rp.state.running">running</span>
+      <span style="--c:var(--waiting)" data-i18n="rp.state.waiting">waiting or retrying</span><span style="--c:var(--done)" data-i18n="jv.run.done">done</span>
+      <span style="--c:var(--failed)" data-i18n="jv.run.failed">failed</span><span style="--c:var(--meta)" data-i18n="rp.state.compensated">compensated</span>
+    </div>
+    <div id="drop">
+      <div class="box">
+        <h2 data-i18n="rp.drop.h">Replay a run</h2>
+        <p class="muted" data-i18n-html="rp.drop.text">Drop a workflow definition (<code>.awa.json</code>) and the journal of one of its runs (<code>.journal.jsonl</code>) here.</p>
+        <div class="row">
+          <button class="btn" id="open2" data-i18n="rp.choose">Choose files…</button>
+          <button class="btn" id="sample" hidden data-i18n="rp.sample">Load the sample run</button>
+        </div>
+        <p id="error" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <aside aria-label="Details" data-i18n-label="rp.details">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-step" aria-selected="true" aria-controls="pane-step" data-i18n="rp.tab.step">This step</button>
+      <button role="tab" id="tab-node" aria-selected="false" aria-controls="pane-node" data-i18n="rp.tab.node">Node</button>
+      <button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-i18n="rp.tab.log">Journal</button>
+    </div>
+    <div class="pane active" id="pane-step" role="tabpanel" aria-labelledby="tab-step"><p class="muted" data-i18n="rp.load">Load a run to begin.</p></div>
+    <div class="pane" id="pane-node" role="tabpanel" aria-labelledby="tab-node"><p class="muted" data-i18n="rp.select">Select a node in the diagram.</p></div>
+    <div class="pane" id="pane-log" role="tabpanel" aria-labelledby="tab-log">
+      <div class="filters">
+        <label><input type="checkbox" data-level="execution" checked> <span class="tag execution">execution</span></label>
+        <label><input type="checkbox" data-level="reasoning" checked> <span class="tag reasoning">reasoning</span></label>
+        <label><input type="checkbox" data-level="meta" checked> <span class="tag meta">meta</span></label>
+      </div>
+      <ol class="log" id="log"></ol>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div class="controls">
+    <button class="btn" id="first" title="Go to start (Home)" aria-label="Go to start" data-i18n-title="rp.first.title" data-i18n-label="rp.first">⏮</button>
+    <button class="btn" id="prev" title="Step back (←)" aria-label="Step back" data-i18n-title="rp.prev.title" data-i18n-label="rp.prev">◀</button>
+    <button class="btn" id="play" title="Play or pause (Space)" aria-label="Play" data-i18n-title="rp.play.title">▶ Play</button>
+    <button class="btn" id="next" title="Step forward (→)" aria-label="Step forward" data-i18n-title="rp.next.title" data-i18n-label="rp.next">▶|</button>
+    <button class="btn" id="last" title="Go to end (End)" aria-label="Go to end" data-i18n-title="rp.last.title" data-i18n-label="rp.last">⏭</button>
+    <select id="speed" aria-label="Playback speed" data-i18n-label="rp.speed">
+      <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+    </select>
+    <span class="now" id="now" aria-live="polite"></span>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="track"><div id="marks"></div><input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="Position in the journal" data-i18n-label="rp.scrub"></div>
+</footer>
+
+<script src="awa-i18n.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/de.js"></script>
+<script src="i18n/lb.js"></script>
+<script src="awa-brand.js"></script>
+<script src="replay-sample.js"></script>
+<script>
+(function () {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+  // the language of the page (awa-i18n.js): ?lang=, the browser's, English; a host may set it (AWA_set_lang)
+  const I18N = window.AWA_I18N;
+  let LANG = I18N.forPage({}), TL = I18N.translator(LANG);
+  const tl = (key, params) => TL(key, params);
+  const el = (tag, attrs = {}, text) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const html = (strings, ...values) => strings.reduce((out, s, i) => out + s + (i < values.length ? values[i] : ''), '');
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const json = v => esc(JSON.stringify(v, null, 2));
+  const dur = ms => ms == null || isNaN(ms) ? '' : ms < 1000 ? Math.round(ms) + ' ms' : ms < 60000 ? (ms / 1000).toFixed(1) + ' s' : Math.floor(ms / 60000) + ' min ' + Math.round(ms % 60000 / 1000) + ' s';
+
+  const W = 210, H = 85, GAP_X = 90, GAP_Y = 34;
+  const ICON = { human: '👤 HUMAN', ai_agent: '🤖 AI AGENT', robot: '🦾 ROBOT', application: '💻 SYSTEM', decision: '◆ DECISION', event: '● EVENT' };
+  const STATE_ICON = { queue: '', running: '⚡ ', waiting: '⏸ ', retrying: '↻ ', done: '✅ ', failed: '✖ ', compensated: '↩ ', joining: '⏳ ' };
+  /** A node's state on its card, in capitals, in the page's language */
+  const STATE = new Proxy({}, { get: (_, k) => (k in STATE_ICON ? STATE_ICON[k] + tl(`rp.s.${k}`).toLocaleUpperCase(TL.locale) : undefined) });
+
+  let workflow = null, events = [], nodes = new Map(), edges = [], pos = 0, timer = null, selected = null, live = null;
+  let view = { x: 0, y: 0, k: 1 };
+  const levels = { execution: true, reasoning: true, meta: true };
+
+  // ------------------------------------------------------------------ loading
+  function parseJournal(text) {
+    return text.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+  }
+
+  function load(definition, journal, name) {
+    const wf = definition && definition.workflow && !definition.activities ? definition.workflow : definition;
+    if (!wf || !Array.isArray(wf.activities) || !Array.isArray(wf.edges)) throw new Error('That is not an AWA workflow definition.');
+    const runs = [...new Set(journal.filter(e => e.workflow_id === wf.id).map(e => e.run_id))];
+    if (journal.length && !runs.length) throw new Error('The journal holds no run of this workflow (the workflow ids differ).');
+    workflow = wf;
+    events = journal.filter(e => e.run_id === runs[runs.length - 1]).sort((a, b) => a.seq - b.seq);
+    stop();
+    selected = null;
+    buildGraph();
+    drawGraph();
+    fit();
+    $('drop').hidden = true;
+    $('legend').hidden = false;
+    $('title').textContent = (name ? name + ' · ' : '') + wf.name + ' v' + wf.version + (events[0] ? ' · run ' + events[0].run_id.slice(0, 8) : '');
+    $('scrub').max = events.length;
+    drawMarks();
+    seek(live ? events.length : 0);
+  }
+
+  async function loadFiles(list) {
+    try {
+      let definition = null, journal = null;
+      for (const file of list) {
+        const text = await file.text();
+        if (/\.jsonl$/i.test(file.name)) journal = parseJournal(text);
+        else {
+          try { definition = JSON.parse(text); }
+          catch { journal = parseJournal(text); }
+        }
+      }
+      if (!definition && workflow) definition = workflow;
+      if (!definition) throw new Error('Add the workflow definition (.awa.json) as well.');
+      if (!journal) journal = [];
+      $('error').textContent = '';
+      closeLive();
+      load(definition, journal);
+    } catch (error) { fail(error); }
+  }
+
+  function fail(error) {
+    $('drop').hidden = false;
+    $('error').textContent = error.message || String(error);
+  }
+
+  function closeLive() { if (live) { live.close(); live = null; } }
+
+  // A company's brand (?brand=<url>: a DESIGN.md or a brand.json): its colours under this view's own names, its fonts and its logo
+  const BRAND_MAP = { '--canvas': '--bg', '--sunk': '--bg', '--muted': '--mute', '--wire': '--stroke', '--running': '--run', '--waiting': '--wait', '--done': '--ok', '--queue': '--faint', '--failed': '--bad',
+    '--select': '--accent', '--on-select': '--on-accent', '--reasoning': '--sky-ink', '--meta': '--left', '--done-ink': '--ok-ink', '--failed-ink': '--bad-ink',
+    '--running-text': '--run-ink', '--waiting-text': '--wait-ink', '--done-text': '--ok-ink', '--failed-text': '--bad-ink' };
+  function setBrand(source, { data_only = false, network = true } = {}) {
+    const B = window.AWA_brand; if (!B || !source) return null;
+    const brand = typeof source === 'object' && source.colors && source.colors.top ? source : B.read_brand(source, { data_only });
+    if (brand.invalid) { for (const w of brand.warnings) console.warn(`Brand: ${w}`); return null; }
+    return B.apply(brand, { header: $('brandmark'), map: BRAND_MAP, network });
+  }
+  window.AWA_set_brand = setBrand;
+  if (window.AWA_brand && new URLSearchParams(location.search).get('brand')) window.AWA_brand.from_page().then(brand => { if (brand) setBrand(brand); });
+
+  async function loadFromQuery() {
+    const query = new URLSearchParams(location.search);
+    try {
+      if (query.get('run')) {
+        const base = query.get('run').replace(/\/+$/, '');
+        const definition = await (await fetch(base + '/workflow')).json();
+        load(definition, []);
+        live = new EventSource(base + '/events/stream');
+        live.onmessage = () => { };
+        const onEvent = message => {
+          const event = JSON.parse(message.data);
+          if (events.some(e => e.seq === event.seq)) return;
+          const following = pos === events.length;
+          events.push(event);
+          $('scrub').max = events.length;
+          drawMarks();
+          if (following) seek(events.length); else render();
+          if (event.type === 'run.completed' || event.type === 'run.failed') closeLive();
+        };
+        for (const type of EVENT_TYPES) live.addEventListener(type, onEvent);
+        return true;
+      }
+      if (query.get('workflow')) {
+        const definition = await (await fetch(query.get('workflow'))).json();
+        const journal = query.get('journal') ? parseJournal(await (await fetch(query.get('journal'))).text()) : [];
+        load(definition, journal);
+        return true;
+      }
+    } catch (error) { fail(error); return true; }
+    return false;
+  }
+
+  const EVENT_TYPES = ['run.started', 'run.completed', 'run.failed', 'run.waiting', 'run.resumed', 'token.created', 'token.moved', 'token.completed', 'token.failed', 'token.waiting', 'token.resumed', 'token.joined', 'token.cancelled', 'activity.started', 'activity.completed', 'activity.failed', 'activity.retry_scheduled', 'activity.dead_lettered', 'activity.compensated', 'activity.compensation_failed', 'decision.evaluated', 'tool.invoked', 'tool.completed', 'tool.failed', 'verification.completed', 'contract.checked', 'contract.escalated', 'timer.started', 'timer.fired', 'reasoning.recorded', 'meta.recorded', 'knowledge.retrieved', 'checkpoint.saved'];
+
+  // ------------------------------------------------------------------- layout
+  function buildGraph() {
+    nodes = new Map();
+    const add = (item, kind) => nodes.set(item.id, { id: item.id, name: item.name, kind, def: item, x: 0, y: 0, w: W, h: H });
+    (workflow.events || []).forEach(e => add(e, 'event'));
+    workflow.activities.forEach(a => add(a, 'activity'));
+    (workflow.decision_nodes || []).forEach(d => add(d, 'decision'));
+    edges = workflow.edges.filter(e => nodes.has(e.source_id) && nodes.has(e.target_id)).map(e => ({ ...e }));
+    for (const a of workflow.activities) {
+      if (a.compensation && nodes.has(a.compensation.activity_id)) {
+        edges.push({ id: 'comp:' + a.id, source_id: a.id, target_id: a.compensation.activity_id, comp: true, label: 'undone by' });
+      }
+    }
+
+    // Use positions saved with the workflow if it has them for every node
+    const saved = workflow.visualization && workflow.visualization.node_positions_2d;
+    if (Array.isArray(saved) && [...nodes.keys()].every(id => saved.some(p => p.node_id === id && p.position))) {
+      for (const p of saved) { const n = nodes.get(p.node_id); if (n) { n.x = p.position.x; n.y = p.position.y; } }
+      return;
+    }
+
+    // Layered layout, left to right: a node sits one column after its furthest predecessor.
+    // Back edges (loops) are ignored for layering so cycles cannot stall it.
+    const out = new Map([...nodes.keys()].map(id => [id, []]));
+    const flow = edges.filter(e => !e.comp);
+    for (const e of flow) out.get(e.source_id).push(e.target_id);
+    const layer = new Map(), visiting = new Set(), back = new Set();
+    const order = [];
+    const visit = id => {
+      if (layer.has(id)) return;
+      visiting.add(id);
+      layer.set(id, 0);
+      for (const next of out.get(id)) {
+        if (visiting.has(next)) { back.add(id + '>' + next); continue; }
+        visit(next);
+      }
+      visiting.delete(id);
+      order.unshift(id);
+    };
+    const targets = new Set(flow.map(e => e.target_id));
+    const handlers = new Set(edges.filter(e => e.comp).map(e => e.target_id));
+    [...nodes.keys()].filter(id => !targets.has(id) && !handlers.has(id)).forEach(visit);
+    [...nodes.keys()].filter(id => !handlers.has(id)).forEach(visit);
+    for (const id of order) {
+      for (const next of out.get(id)) {
+        if (!back.has(id + '>' + next)) layer.set(next, Math.max(layer.get(next), layer.get(id) + 1));
+      }
+    }
+    // Compensation handlers sit under the activity they undo
+    for (const e of edges.filter(e => e.comp)) layer.set(e.target_id, layer.get(e.source_id) ?? 0);
+
+    const columns = [];
+    for (const id of [...order, ...handlers]) {
+      const column = layer.get(id) || 0;
+      (columns[column] = columns[column] || []).includes(id) || columns[column].push(id);
+    }
+    // Order each column by the average row of its predecessors to reduce crossings
+    const row = new Map();
+    columns.forEach((ids, c) => {
+      if (c > 0) {
+        const score = id => {
+          const preds = edges.filter(e => e.target_id === id && row.has(e.source_id)).map(e => row.get(e.source_id) + (e.comp ? 0.5 : 0));
+          return preds.length ? preds.reduce((a, b) => a + b, 0) / preds.length : 1e6;
+        };
+        ids.sort((a, b) => score(a) - score(b));
+      }
+      ids.forEach((id, r) => row.set(id, r));
+    });
+    // Wrap long flows into bands, so the whole run is readable without panning:
+    // as many columns per band as fit the stage at a comfortable size.
+    const stage = $('stage').getBoundingClientRect().width || 1100;
+    const perBand = Math.max(3, Math.floor((stage + GAP_X) / ((W + GAP_X) * 0.82)));
+    let top = 0;
+    for (let start = 0; start < columns.length; start += perBand) {
+      const band = columns.slice(start, start + perBand);
+      const tallest = Math.max(...band.map(ids => ids ? ids.length : 0));
+      band.forEach((ids, c) => {
+        const offset = (tallest - ids.length) * (H + GAP_Y) / 2;
+        ids.forEach((id, r) => {
+          const n = nodes.get(id);
+          n.x = c * (W + GAP_X); n.y = top + offset + r * (H + GAP_Y); n.band = start / perBand; n.col = c;
+        });
+      });
+      top += tallest * (H + GAP_Y) + 56;
+    }
+  }
+
+  function edgePath(e) {
+    const a = nodes.get(e.source_id), b = nodes.get(e.target_id);
+    if (e.comp || (Math.abs(a.x - b.x) < 1 && a.band === b.band)) {
+      const down = b.y >= a.y;
+      const x = a.x + W / 2, y1 = down ? a.y + H : a.y, y2 = down ? b.y : b.y + H;
+      return `M${x} ${y1} L${x} ${y2}`;
+    }
+    if ((b.band || 0) > (a.band || 0)) {
+      // continues on a later band: leave from the bottom, arrive at the top
+      const x1 = a.x + W / 2, y1 = a.y + H, x2 = b.x + W / 2, y2 = b.y;
+      const mid = (y1 + y2) / 2;
+      return `M${x1} ${y1} C${x1} ${mid + 20} ${x2} ${mid - 20} ${x2} ${y2}`;
+    }
+    if (b.x > a.x && a.band === b.band) {
+      const x1 = a.x + W, x2 = b.x, y1 = a.y + H / 2, y2 = b.y + H / 2, mid = (x1 + x2) / 2;
+      // An edge that skips columns would run behind the cards in between: go round them
+      const between = [...nodes.values()].filter(n => n.band === a.band && n.col > a.col && n.col < b.col
+        && n.y < Math.max(y1, y2) + 4 && n.y + H > Math.min(y1, y2) - 4);
+      if (between.length) {
+        const top = Math.min(...between.map(n => n.y)), bottom = Math.max(...between.map(n => n.y + H));
+        const lane = (y1 + y2) / 2 - top <= bottom - (y1 + y2) / 2 ? top - 16 : bottom + 16;
+        const bend = Math.min(GAP_X / 2, 40);
+        return `M${x1} ${y1} C${x1 + bend} ${y1} ${x1 + bend} ${lane} ${x1 + bend * 2} ${lane} L${x2 - bend * 2} ${lane} C${x2 - bend} ${lane} ${x2 - bend} ${y2} ${x2} ${y2}`;
+      }
+      return `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+    }
+    // loop back to an earlier node: arc underneath
+    const dip = Math.max(a.y, b.y) + H + 40;
+    return `M${a.x + W / 2} ${a.y + H} C${a.x + W / 2} ${dip} ${b.x + W / 2} ${dip} ${b.x + W / 2} ${b.y + H}`;
+  }
+
+  // ------------------------------------------------------------------ drawing
+  function wrap(text, max) {
+    const words = String(text).split(/\s+/), lines = [''];
+    for (const word of words) {
+      const line = lines[lines.length - 1];
+      if ((line + ' ' + word).trim().length <= max) lines[lines.length - 1] = (line + ' ' + word).trim();
+      else lines.push(word);
+    }
+    if (lines.length > 2) { lines.length = 2; lines[1] = lines[1].slice(0, max - 1) + '…'; }
+    return lines;
+  }
+
+  function drawGraph() {
+    const gEdges = $('edges'), gNodes = $('nodes');
+    gEdges.replaceChildren(); gNodes.replaceChildren(); $('tokens').replaceChildren();
+
+    for (const e of edges) {
+      const g = el('g', { class: 'edge' + (e.comp ? ' comp' : ''), 'data-id': e.id });
+      const path = el('path', { class: 'wire', d: edgePath(e), 'marker-end': 'url(#arrow)' });
+      g.append(path);
+      const label = e.condition || e.label || (e.is_default ? 'default' : '');
+      if (label) {
+        const mid = path.getPointAtLength(path.getTotalLength() / 2);
+        g.append(el('text', { x: mid.x, y: mid.y - 6, 'text-anchor': 'middle' }, label.length > 30 ? label.slice(0, 29) + '…' : label));
+      }
+      e.el = g; e.path = path;
+      gEdges.append(g);
+    }
+
+    for (const n of nodes.values()) {
+      const g = el('g', { class: 'node s-queue', transform: `translate(${n.x} ${n.y})`, tabindex: 0, role: 'button', 'data-id': n.id });
+      const kind = n.kind === 'activity' ? ICON[n.def.actor_type] || n.def.actor_type : n.kind === 'event' ? '● ' + String(n.def.event_type).toUpperCase() + ' EVENT' : ICON.decision;
+      g.append(el('rect', { class: 'body', width: W, height: H, rx: 8 }));
+      g.append(el('rect', { class: 'accent', width: 4, height: H - 16, x: 0, y: 8, rx: 2 }));
+      g.append(el('text', { class: 'kind', x: 14, y: 19 }, kind));
+      n.stateEl = el('text', { class: 'state', x: W - 10, y: 19, 'text-anchor': 'end' }, STATE.queue);
+      g.append(n.stateEl);
+      wrap(n.name, 30).forEach((line, i) => g.append(el('text', { class: 'name', x: 14, y: 40 + i * 14 }, line)));
+      n.footEl = el('text', { class: 'foot', x: 14, y: H - 10 }, '');
+      g.append(n.footEl);
+      const title = el('title'); n.titleEl = title; g.append(title);
+      g.addEventListener('click', () => select(n.id));
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(n.id); } });
+      n.el = g;
+      gNodes.append(g);
+    }
+  }
+
+  function fit() {
+    const stage = $('stage').getBoundingClientRect();
+    const xs = [...nodes.values()].map(n => n.x), ys = [...nodes.values()].map(n => n.y);
+    if (!xs.length || !stage.width) return;
+    const minX = Math.min(...xs) - 40, minY = Math.min(...ys) - 40;
+    const width = Math.max(...xs) + W + 40 - minX, height = Math.max(...ys) + H + 70 - minY;
+    const k = Math.min(1.1, stage.width / width, stage.height / height);
+    view = { k, x: (stage.width - width * k) / 2 - minX * k, y: (stage.height - height * k) / 2 - minY * k };
+    applyView();
+  }
+  function applyView() { $('view').setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`); }
+
+  function drawMarks() {
+    const marks = $('marks');
+    marks.replaceChildren();
+    if (!events.length) return;
+    events.forEach((e, i) => {
+      const color = e.type === 'activity.failed' || e.type === 'token.failed' || e.type === 'run.failed' || e.type === 'activity.compensation_failed' ? 'var(--failed)'
+        : e.type === 'tool.invoked' ? 'var(--done)' : e.level === 'reasoning' ? 'var(--reasoning)' : e.level === 'meta' ? 'var(--meta)' : null;
+      if (!color) return;
+      const mark = document.createElement('i');
+      mark.style.left = ((i + 1) / events.length * 100) + '%';
+      mark.style.background = color;
+      marks.append(mark);
+    });
+  }
+
+  // ------------------------------------------------------- state from journal
+  // The picture at position p is a pure function of events[0..p): scrubbing
+  // backwards recomputes from the start, so replay can never drift.
+  function reduce(upTo) {
+    const state = {
+      nodes: new Map([...nodes.keys()].map(id => [id, { status: 'queue', attempts: 0, visits: 0, ms: 0, note: '', tools: 0 }])),
+      taken: new Map(), tokens: new Map(), run: 'not started',
+    };
+    const at = id => state.nodes.get(id);
+    for (let i = 0; i < upTo; i++) {
+      const e = events[i], n = e.node_id && at(e.node_id), d = e.data || {};
+      switch (e.type) {
+        case 'run.started': state.run = 'running'; break;
+        case 'run.completed': state.run = 'completed'; break;
+        case 'run.failed': state.run = 'failed'; break;
+        case 'run.waiting': state.run = 'waiting'; break;
+        case 'run.resumed': state.run = 'running'; break;
+        case 'token.created': state.tokens.set(e.token_id, { node: e.node_id, status: 'active' }); if (n && n.status === 'queue') n.status = 'running'; break;
+        case 'token.moved':
+          state.taken.set(d.edge_id, (state.taken.get(d.edge_id) || 0) + 1);
+          state.tokens.set(e.token_id, { node: d.to_node_id, status: 'active', edge: d.edge_id });
+          { const target = at(d.to_node_id); if (target && target.status === 'queue') target.status = 'running'; }
+          { const source = at(d.from_node_id); if (source && (source.status === 'running' || source.status === 'queue')) source.status = 'done'; }
+          break;
+        case 'token.completed': { const t = state.tokens.get(e.token_id); if (t) t.status = 'completed'; if (n && n.status !== 'failed') n.status = 'done'; break; }
+        case 'token.failed': { const t = state.tokens.get(e.token_id); if (t) t.status = 'failed'; if (n) { n.status = 'failed'; n.note = d.error && d.error.message; } break; }
+        case 'token.cancelled': { const t = state.tokens.get(e.token_id); if (t) t.status = 'cancelled'; if (n && (n.status === 'running' || n.status === 'waiting')) n.status = 'queue'; break; }
+        case 'token.waiting': { const t = state.tokens.get(e.token_id); if (t) t.status = 'waiting'; if (n) n.status = 'waiting'; break; }
+        case 'token.resumed': { const t = state.tokens.get(e.token_id); if (t) t.status = 'active'; if (n) n.status = 'running'; break; }
+        case 'token.joined':
+          for (const id of d.merged_token_ids || []) { const t = state.tokens.get(id); if (t) t.status = 'joined'; }
+          if (n) n.status = 'running';
+          break;
+        case 'activity.started': if (n) { n.status = 'running'; n.attempts = e.attempt || n.attempts + 1; if ((e.attempt || 1) === 1) n.visits++; } break;
+        case 'activity.completed': if (n) { n.status = 'done'; n.ms = d.duration_ms ?? n.ms; n.note = ''; } break;
+        case 'activity.failed': if (n) { n.status = d.retryable ? 'retrying' : 'failed'; n.note = d.error && d.error.message; } break;
+        case 'decision.evaluated': if (n) n.status = 'done'; break;
+        case 'tool.invoked': if (n) n.tools++; break;
+        case 'timer.started': if (n) n.status = 'waiting'; break;
+        case 'timer.fired': if (n) n.status = 'done'; break;
+        case 'contract.escalated': if (n) n.status = 'waiting'; break;
+        case 'activity.compensated': {
+          if (n) n.status = 'done';
+          const undone = at(d.compensates_activity_id); if (undone) undone.status = 'compensated';
+          state.taken.set('comp:' + d.compensates_activity_id, 1);
+          break;
+        }
+        case 'activity.compensation_failed': if (n) { n.status = 'failed'; n.note = d.error && d.error.message; } break;
+      }
+    }
+    // Tokens parked at a join 'all' node show as joining
+    for (const t of state.tokens.values()) {
+      const node = nodes.get(t.node);
+      if (t.status === 'active' && node && node.def.join === 'all' && at(t.node).status === 'queue') t.status = 'joining';
+    }
+    return state;
+  }
+
+  function sentence(e) {
+    const d = e.data || {}, name = e.node_name || (e.node_id && nodes.get(e.node_id) && nodes.get(e.node_id).name) || '';
+    const nameOf = id => (nodes.get(id) || {}).name || id;
+    switch (e.type) {
+      case 'run.started': return tl('rp.e.run_started', { workflow: d.workflow_name || workflow.name });
+      case 'run.completed': return tl('rp.e.run_completed', { span: dur(d.duration_ms) });
+      case 'run.failed': return tl('rp.e.run_failed', { span: dur(d.duration_ms) }) + (d.compensation && d.compensation.attempted ? tl('rp.e.run_failed.comp', { ok: d.compensation.succeeded, n: d.compensation.attempted }) : '');
+      case 'run.waiting': return tl('rp.e.run_waiting');
+      case 'run.resumed': return tl('rp.e.run_resumed');
+      case 'token.created': return tl(d.parent_token_id ? 'rp.e.split' : 'rp.e.token_created', { name });
+      case 'token.moved': return tl('rp.e.token_moved', { from: nameOf(d.from_node_id), to: nameOf(d.to_node_id), why: d.reason === 'condition' ? tl('rp.e.condition', { condition: d.condition }) : String(d.reason).replace('_', ' ') });
+      case 'token.completed': return tl('rp.e.token_completed', { name });
+      case 'token.failed': return tl('rp.e.token_failed', { name, error: d.error && d.error.message });
+      case 'token.cancelled': return tl('rp.e.token_cancelled', { name });
+      case 'token.waiting': return tl('rp.e.token_waiting', { name });
+      case 'token.resumed': return tl('rp.e.token_resumed', { name }) + (d.waited_ms != null ? tl('rp.e.after', { span: dur(d.waited_ms) }) : '');
+      case 'token.joined': return tl('rp.e.joined', { name, n: (d.merged_token_ids || []).length + 1 });
+      case 'activity.started': return tl('rp.e.started', { name, n: e.attempt || 1, feedback: d.feedback ? 'yes' : 'no' });
+      case 'activity.completed': return tl('rp.e.accepted', { name }) + (d.duration_ms != null ? ` (${dur(d.duration_ms)})` : '');
+      case 'activity.failed': return tl('rp.e.failed', { name, n: e.attempt || '', retry: d.retryable ? 'yes' : 'no', error: d.error && d.error.message });
+      case 'activity.retry_scheduled': return tl('rp.e.retry', { name, span: dur(d.delay_ms) });
+      case 'activity.dead_lettered': return tl('rp.e.dead', { name });
+      case 'activity.compensated': return tl('rp.e.undone', { undone: d.compensates_activity_name, name });
+      case 'activity.compensation_failed': return tl('rp.e.not_undone', { undone: d.compensates_activity_name, name });
+      case 'decision.evaluated': return d.conflict ? tl('rp.e.conflict', { name, conflict: d.conflict }) : d.method === 'engine'
+        ? tl('rp.e.engine', { name, engine: d.engine && d.engine.name, option: d.engine && d.engine.option })
+        : d.method === 'model'
+        ? tl('rp.e.model', { name, option: d.model && d.model.option }) + (d.model && d.model.confidence != null ? tl('rp.e.confidence', { n: TL.fixed(Number(d.model.confidence), 2) }) : '')
+        : `${name}: ${d.matched ? tl('rp.e.rule', { rules: (d.matched_rules || []).map(r => r.index + 1).join(', ') }) : tl('rp.e.no_rule')}${d.model && d.model.no_decision_reason ? tl('rp.e.no_decision') : ''}${d.used_default ? tl('rp.e.default') : ''}`;
+      case 'tool.invoked': return tl('rp.e.tool_called', { name, tool: d.tool, link: d.link }) + (d.simulated ? tl('rp.e.simulated') : '');
+      case 'tool.completed': return tl('rp.e.tool_returned', { name, tool: d.tool, status: d.status != null ? ` ${d.status}` : '', span: dur(d.duration_ms) });
+      case 'tool.failed': return tl('rp.e.tool_failed', { name, tool: d.tool, run: d.invoked === false ? 'no' : 'yes', error: d.error && d.error.message });
+      case 'verification.completed': return tl('rp.e.verification', { name, verdict: d.verdict, pct: TL.percent(Math.round((d.score || 0) * 100)) });
+      case 'contract.checked': return tl('rp.e.contract', { name, passed: d.passed ? 'yes' : 'no' }) + (d.decided_by ? tl('rp.e.decided_by', { by: d.decided_by }) : '');
+      case 'contract.escalated': return tl('rp.e.escalated', { name });
+      case 'timer.started': return tl('rp.e.timer_started', { name, duration: d.duration });
+      case 'timer.fired': return tl('rp.e.timer_fired', { name });
+      case 'reasoning.recorded': return tl('rp.e.reasoning', { name });
+      case 'meta.recorded': return tl('rp.e.meta', { name, subject: String(d.subject).replace('_', ' '), decision: d.decision });
+      case 'knowledge.retrieved': return tl('rp.e.knowledge', { name, n: (d.entries || []).length });
+      default: return e.type;
+    }
+  }
+
+  // ---------------------------------------------------------------- rendering
+  function render(animateFrom) {
+    if (!workflow) return;
+    const state = reduce(pos);
+
+    for (const n of nodes.values()) {
+      const s = state.nodes.get(n.id);
+      const parked = [...state.tokens.values()].some(t => t.node === n.id && t.status === 'joining');
+      const status = parked && s.status === 'queue' ? 'joining' : s.status;
+      n.el.setAttribute('class', `node s-${status === 'joining' ? 'waiting' : status}${selected === n.id ? ' selected' : ''}`);
+      n.stateEl.textContent = STATE[status];
+      const bits = [];
+      if (s.ms) bits.push('⏱ ' + dur(s.ms));
+      if (s.attempts > 1) bits.push(s.attempts + ' attempts');
+      if (s.tools) bits.push('🔧 ' + s.tools);
+      if (s.visits > 1) bits.push(s.visits + ' visits');
+      if (n.kind === 'event' && n.def.event_type === 'timer') bits.push('⏲ ' + (n.def.event_definition || {}).duration);
+      if (n.def.join === 'all') bits.push('join all');
+      n.footEl.textContent = bits.join(' · ');
+      n.titleEl.textContent = `${n.name}: ${STATE[status]}${s.note ? '. ' + s.note : ''}`;
+    }
+
+    for (const e of edges) {
+      const on = state.taken.has(e.id);
+      e.el.setAttribute('class', 'edge' + (e.comp ? ' comp' : '') + (on ? ' taken' : ''));
+      e.path.setAttribute('marker-end', on ? 'url(#arrow-on)' : 'url(#arrow)');
+    }
+
+    drawTokens(state, animateFrom);
+
+    const current = events[pos - 1];
+    $('status').hidden = false;
+    $('status').textContent = live && state.run === 'running' ? tl('rp.live') : (['running', 'completed', 'failed', 'waiting', 'not started'].includes(state.run) ? tl(`rp.run.${state.run.replace(' ', '_')}`) : state.run);
+    $('status').style.color = { completed: 'var(--done-text)', failed: 'var(--failed-text)', running: 'var(--running-text)', waiting: 'var(--waiting-text)' }[state.run] || 'var(--muted)';
+    $('now').textContent = current ? sentence(current) : tl(events.length ? 'rp.before' : 'rp.no_journal');
+    $('count').textContent = `${pos} / ${events.length}`;
+    $('scrub').value = pos;
+    $('scrub').setAttribute('aria-valuetext', current ? tl('rp.event_of', { n: pos, of: events.length, text: sentence(current) }) : tl('rp.start'));
+    $('play').textContent = timer ? `⏸ ${tl('player.pause')}` : `▶ ${tl('player.play')}`;
+    $('play').setAttribute('aria-label', tl(timer ? 'player.pause' : 'player.play'));
+
+    renderStep(current);
+    renderNode(state);
+    renderLog();
+  }
+
+  function drawTokens(state, animateFrom) {
+    const layer = $('tokens');
+    layer.replaceChildren();
+    const here = new Map();
+    for (const [id, t] of state.tokens) {
+      if (!['active', 'waiting', 'joining'].includes(t.status)) continue;
+      const n = nodes.get(t.node);
+      if (!n) continue;
+      const index = here.get(t.node) || 0;
+      here.set(t.node, index + 1);
+      const rest = { x: n.x + W - 16 - index * 16, y: n.y + H - 14 };
+      const dot = el('circle', { class: 'token' + (t.status === 'joining' ? ' joining' : ''), r: 6, cx: rest.x, cy: rest.y });
+      dot.append(el('title', {}, `Token ${id.slice(0, 8)} (${t.status})`));
+      layer.append(dot);
+
+      // Animate the token along the edge it has just taken
+      const moved = animateFrom && animateFrom.type === 'token.moved' && animateFrom.token_id === id;
+      const edge = moved && edges.find(e => e.id === animateFrom.data.edge_id);
+      if (edge && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const length = edge.path.getTotalLength(), started = performance.now();
+        const travel = Math.min(650, stepDelay(pos - 1) * 0.9);
+        const frame = now => {
+          const p = Math.min(1, (now - started) / travel);
+          const eased = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const point = p < 1 ? edge.path.getPointAtLength(length * eased) : rest;
+          dot.setAttribute('cx', point.x); dot.setAttribute('cy', point.y);
+          if (p < 1 && dot.isConnected) requestAnimationFrame(frame);
+        };
+        const begin = edge.path.getPointAtLength(0);
+        dot.setAttribute('cx', begin.x); dot.setAttribute('cy', begin.y);
+        requestAnimationFrame(frame);
+      }
+    }
+  }
+
+  function facts(pairs) {
+    return '<dl>' + pairs.filter(p => p[1] !== undefined && p[1] !== null && p[1] !== '' && p[1] !== false).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('') + '</dl>';
+  }
+
+  function eventBody(e) {
+    const d = e.data || {};
+    let body = '';
+    if (e.type === 'reasoning.recorded') {
+      if (Array.isArray(d.plan) && d.plan.length) body += `<h3>${esc(tl('rp.d.plan'))}</h3><ol>` + d.plan.map(p => `<li>${esc(p)}</li>`).join('') + '</ol>';
+      if (d.rationale) body += `<h3>${esc(tl('rp.d.rationale'))}</h3><p>${esc(d.rationale)}</p>`;
+      if (Array.isArray(d.alternatives_considered) && d.alternatives_considered.length) body += `<h3>${esc(tl('rp.d.alternatives'))}</h3><ul>` + d.alternatives_considered.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
+      if (d.confidence !== undefined) body += `<h3>${esc(tl('rp.d.confidence_reported'))}</h3><p>${esc(d.confidence)}</p>`;
+      body += `<p class="muted">${esc(tl('rp.d.own_account'))}</p>`;
+    } else if (e.type === 'meta.recorded') {
+      body += `<h3>${esc(tl('rp.d.decision'))}</h3><p>${esc(d.decision)}</p><h3>${esc(tl('rp.d.why'))}</h3><p>${esc(d.rationale)}</p>`;
+    } else if (e.type === 'verification.completed') {
+      body += facts([[tl('rp.d.mode'), esc(d.mode)], [tl('rp.d.verdict'), esc(d.verdict)], [tl('rp.d.score'), esc(tl('rp.d.score.value', { score: TL.percent(Math.round((d.score || 0) * 100)), pass: TL.percent(Math.round((d.pass_threshold || 0) * 100)) }))]]);
+      body += `<h3>${esc(tl('rp.d.criteria'))}</h3><ul>` + (d.criteria || []).map(c => `<li>${c.passed ? '✅' : '❌'} <b>${esc(c.criterion_name)}</b>: ${esc(c.evidence)}</li>`).join('') + '</ul>';
+    } else if (e.type === 'contract.checked') {
+      body += d.passed ? `<p>${esc(tl('rp.d.contract_holds'))}</p>` : `<h3>${esc(tl('rp.d.violations'))}</h3><ul>` + (d.violations || []).map(v => `<li><b>${esc(v.kind)}</b>: ${esc(v.message)}</li>`).join('') + '</ul>';
+    } else if (e.type === 'tool.invoked' || e.type === 'tool.completed' || e.type === 'tool.failed') {
+      const b = d.binding || {};
+      const isUrl = /^https?:/.test(d.link || '');
+      body += facts([
+        [tl('rp.d.tool'), `<code>${esc(d.tool)}</code>`],
+        [tl('rp.d.runs'), d.link && (isUrl ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.link)}</a>` : `<code>${esc(d.link)}</code>`)],
+        [tl('rp.d.kind'), b.kind && esc(b.kind + (b.method ? ' ' + b.method : ''))],
+        [tl('rp.d.command_line'), b.kind === 'command' && `<code>${esc([b.command].concat(b.args || []).join(' '))}</code>`],
+        [tl('rp.d.documentation'), d.documentation && `<a href="${esc(d.documentation)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.documentation)}</a>`],
+        [tl('rp.d.when'), esc(new Date(e.time).toISOString())],
+        [tl('rp.d.status'), d.status != null && esc(d.status)],
+        [tl('rp.d.took'), d.duration_ms != null && dur(d.duration_ms)],
+        [tl('rp.d.call_id'), d.call_id && `<code>${esc(d.call_id)}</code>`],
+        [tl('rp.d.error'), d.error && esc(d.error.message + (d.error.code ? ' (' + d.error.code + ')' : ''))],
+      ]);
+      if (d.arguments !== undefined) body += `<h3>${esc(tl('rp.d.arguments'))}</h3><pre>${json(d.arguments)}</pre>`;
+      if (d.result !== undefined) body += `<h3>${esc(tl('rp.d.result'))}</h3><pre>${json(d.result)}</pre>`;
+    } else if (e.type === 'decision.evaluated') {
+      if (d.model) body += facts([[tl('rp.d.decided_by'), esc(d.method)], [tl('rp.d.model_chose'), d.model.option && `<code>${esc(d.model.option)}</code>`], [tl('rp.d.confidence'), d.model.confidence != null && esc(TL.fixed(Number(d.model.confidence), 2)) + (d.model.min_confidence ? esc(tl('rp.d.needs', { n: TL.plain(d.model.min_confidence) })) : '')], [tl('rp.d.votes'), (d.model.votes || []).length > 1 && esc(d.model.votes.map(v => v.option || tl('rp.d.invalid')).join(', '))], [tl('rp.d.no_decision_because'), d.model.no_decision_reason && esc(d.model.no_decision_reason)]]);
+      body += facts([[tl('rp.d.inputs'), `<code>${esc(JSON.stringify(d.inputs))}</code>`], [tl('rp.d.matched'), esc((d.matched_rules || []).length ? tl('rp.d.rule', { rules: d.matched_rules.map(r => r.index + 1).join(', ') }) : tl('rp.d.no_rule'))], [tl('rp.d.outputs'), `<code>${esc(JSON.stringify(d.outputs))}</code>`], [tl('rp.d.default_used'), tl(d.used_default ? 'ui.yes' : 'ui.no')]]);
+    } else if (d.error) {
+      body += facts([[tl('rp.d.error'), esc(d.error.message)], [tl('rp.d.code'), esc(d.error.code)], [tl('rp.d.will_retry'), d.retryable === undefined ? undefined : tl(d.retryable ? 'ui.yes' : 'ui.no')]]);
+    }
+    if (d.feedback && e.type === 'activity.started') body += `<h3>${esc(tl('rp.d.feedback'))}</h3><pre>${esc(d.feedback)}</pre>`;
+    if (d.input !== undefined) body += `<h3>${esc(tl('rp.d.input'))}</h3><pre>${json(d.input)}</pre>`;
+    if (d.output !== undefined) body += `<h3>${esc(tl('rp.d.output'))}</h3><pre>${json(d.output)}</pre>`;
+    return body;
+  }
+
+  function renderStep(e) {
+    const pane = $('pane-step');
+    if (!e) { pane.innerHTML = `<p class="muted">${esc(tl('rp.press'))}</p>`; return; }
+    pane.innerHTML = html`<h2>${esc(sentence(e))}</h2>
+      <p><span class="tag ${esc(e.level)}">${esc(e.level)}</span><span class="muted">${esc(e.type)} · #${e.seq} · ${esc(LANG === 'en' ? new Date(e.time).toLocaleTimeString() : TL.date(e.time, 'time'))}</span></p>
+      ${eventBody(e)}
+      <h3>${esc(tl('rp.d.raw'))}</h3><pre>${json(e)}</pre>`;
+  }
+
+  function renderNode(state) {
+    const pane = $('pane-node');
+    const n = selected && nodes.get(selected);
+    if (!n) { pane.innerHTML = `<p class="muted">${esc(tl('rp.select.long'))}</p>`; return; }
+    const def = n.def, s = state.nodes.get(n.id);
+    let out = `<h2>${esc(n.name)}</h2>`;
+    out += facts([
+      [tl('rp.d.kind'), esc(n.kind === 'activity' ? tl('rp.d.kind.activity', { type: def.actor_type }) : n.kind === 'event' ? tl('rp.d.kind.event', { type: def.event_type }) : tl('rp.d.kind.decision'))],
+      [tl('rp.d.status'), STATE[s.status]],
+      [tl('rp.d.purpose'), def.description && esc(def.description)],
+      [tl('rp.d.procedure'), def.procedure && esc(def.procedure)],
+      [tl('rp.d.join'), def.join === 'all' ? esc(tl('rp.d.join.all')) : undefined],
+      [tl('rp.d.retry'), def.retry && esc(tl('rp.d.retry.value', { n: def.retry.max_attempts || 1 }))],
+      [tl('rp.d.undone_by'), def.compensation && esc((nodes.get(def.compensation.activity_id) || {}).name)],
+      [tl('rp.d.timer'), n.kind === 'event' && def.event_definition && esc(def.event_definition.duration)],
+    ]);
+    const contract = def.outcome_contract;
+    if (contract) {
+      out += `<h3>${esc(tl('rp.d.contract'))}</h3><ul>`;
+      if (contract.output_schema) out += `<li>${esc(tl('rp.d.schema'))} ${(contract.output_schema.required || []).map(r => `<code>${esc(r)}</code>`).join(', ') || esc(tl('rp.d.no_fields'))}</li>`;
+      for (const c of contract.postconditions || []) out += `<li>${esc(c.name)}: <code>${esc(c.expression)}</code></li>`;
+      const b = contract.budgets || {};
+      const limits = [b.max_attempts && tl('rp.d.budget.attempts', { n: b.max_attempts }), b.max_duration && tl('rp.d.budget.duration', { d: b.max_duration }), b.max_tokens && tl('rp.d.budget.tokens', { n: b.max_tokens })].filter(Boolean);
+      if (limits.length) out += `<li>${esc(tl('rp.d.budget', { limits: limits.join(', ') }))}</li>`;
+      out += `<li>${esc(tl('rp.d.still_rejected', { then: contract.on_violation === 'escalate_human' ? 'escalate' : 'fail' }))}</li></ul>`;
+    }
+    if (def.verification && def.verification.enabled !== false) {
+      out += `<h3>${esc(tl('rp.d.acceptance'))}</h3><ul>` + (def.verification.criteria || []).map(c => `<li>${esc(c.name)}: ${esc(c.description)}</li>`).join('') + '</ul>';
+    }
+    if (def.tools && def.tools.length) {
+      out += `<h3>${esc(tl('rp.d.tools'))}</h3><ul>` + def.tools.map(t => { const b = t.binding; const runs = b.kind === 'http' ? (b.method || 'GET') + ' ' + b.url : b.kind === 'command' ? 'command ' + b.command : b.kind === 'jsonrpc' ? b.endpoint + '#' + b.method : b.kind === 'grpc' ? 'gRPC ' + b.service + '/' + b.method : b.kind === 'mcp' ? 'MCP ' + b.server + '/' + b.tool : 'function ' + b.name; return `<li><code>${esc(t.name)}</code>: ${esc(t.description || '')} <span class="muted">(${esc(runs)})</span></li>`; }).join('') + '</ul>';
+    }
+    if (n.kind === 'decision' && def.decision_model) {
+      const m = def.decision_model;
+      out += `<h3>${esc(tl('rp.d.by_model', { table: def.decision_table ? 'yes' : 'no' }))}</h3>` + facts([[tl('rp.d.model'), esc(m.model || tl('rp.d.engine_default'))], [tl('rp.d.instructions'), esc(m.instructions)], [tl('rp.d.votes'), m.votes > 1 && esc(m.votes)], [tl('rp.d.min_confidence'), m.min_confidence > 0 && esc(TL.plain(m.min_confidence))]]);
+      out += '<ul>' + m.options.map(o => `<li><code>${esc(o.id)}</code>: ${esc(o.description)}</li>`).join('') + '</ul>';
+    }
+    if (n.kind === 'decision' && def.decision_table) {
+      const t = def.decision_table;
+      out += `<h3>${esc(tl('rp.d.rules', { policy: t.hit_policy }))}</h3><ol>` + t.rules.map(r => `<li>${t.inputs.map((c, i) => `${esc(c.name)} <code>${esc(r.input_entries[i] || '-')}</code>`).join(` ${esc(tl('ui.and'))} `)} → ${esc(JSON.stringify(r.output_entries))}</li>`).join('') + '</ol>';
+    }
+
+    // What happened here, up to the current position
+    const here = events.slice(0, pos).filter(e => e.node_id === n.id);
+    const attempts = [];
+    for (const e of here) {
+      if (e.type === 'activity.started') attempts.push({ n: e.attempt || attempts.length + 1, events: [e] });
+      else if (e.attempt && attempts.length) attempts[attempts.length - 1].events.push(e);
+    }
+    if (attempts.length) {
+      out += `<h3>${esc(tl('rp.d.attempts'))}</h3>`;
+      for (const a of attempts) {
+        const end = a.events.find(e => e.type === 'activity.completed' || e.type === 'activity.failed');
+        const cls = !end ? 'live' : end.type === 'activity.completed' ? 'ok' : 'bad';
+        out += `<div class="attempt ${cls}"><div class="head"><span>${esc(tl('rp.d.attempt', { n: a.n }))}</span><span>${esc(tl(!end ? 'rp.d.in_progress' : end.type === 'activity.completed' ? 'rp.d.accepted' : 'rp.d.rejected'))}</span></div>`;
+        for (const e of a.events) {
+          if (e.type === 'activity.started') continue;
+          out += `<p style="margin:6px 0 0"><span class="tag ${esc(e.level)}">${esc(e.level)}</span><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e).replace(n.name + ': ', ''))}</a></p>`;
+        }
+        out += '</div>';
+      }
+    }
+    const other = here.filter(e => !e.attempt);
+    if (other.length) {
+      out += `<h3>${esc(tl('rp.d.other'))}</h3><ul>` + other.map(e => `<li><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e))}</a></li>`).join('') + '</ul>';
+    }
+    if (!here.length) out += `<p class="muted" style="margin-top:10px">${esc(tl('rp.nothing'))}</p>`;
+    pane.innerHTML = out;
+  }
+
+  function renderLog() {
+    const list = $('log');
+    const items = events.map((e, i) => levels[e.level] === false ? '' :
+      `<li data-seq="${e.seq}" class="${i + 1 === pos ? 'current' : i + 1 > pos ? 'future' : ''}"><span class="seq">${e.seq}</span><span><span class="tag ${esc(e.level)}">${esc(e.level)}</span>${esc(sentence(e))}</span></li>`);
+    list.innerHTML = items.join('') || `<li class="muted" style="cursor:default">${esc(tl('rp.no_log'))}</li>`;
+    if ($('pane-log').classList.contains('active')) {
+      const current = list.querySelector('.current');
+      if (current) current.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  // ----------------------------------------------------------------- playback
+  function stepDelay(index) {
+    // Pace playback by the real gaps between events, clamped so that nothing
+    // flashes past and long waits do not stall the replay.
+    const a = events[index], b = events[index + 1];
+    const gap = a && b ? new Date(b.time) - new Date(a.time) : 400;
+    return Math.max(160, Math.min(1100, gap)) / Number($('speed').value);
+  }
+
+  function seek(next, animate) {
+    const before = pos;
+    pos = Math.max(0, Math.min(events.length, next));
+    render(animate && pos === before + 1 ? events[pos - 1] : null);
+  }
+
+  function play() {
+    if (!events.length) return;
+    if (pos >= events.length) pos = 0;
+    const tick = () => {
+      if (pos >= events.length) { stop(); render(); return; }
+      seek(pos + 1, true);
+      timer = setTimeout(tick, stepDelay(pos - 1));
+    };
+    timer = setTimeout(tick, 0);
+    render();
+  }
+  function stop() { clearTimeout(timer); timer = null; }
+  function toggle() { if (timer) { stop(); render(); } else play(); }
+
+  function select(id) {
+    selected = id;
+    showTab('node');
+    render();
+  }
+
+  function showTab(name) {
+    for (const tab of ['step', 'node', 'log']) {
+      $('tab-' + tab).setAttribute('aria-selected', String(tab === name));
+      $('pane-' + tab).classList.toggle('active', tab === name);
+    }
+    if (name === 'log') renderLog();
+  }
+
+  // ------------------------------------------------------------------- wiring
+  $('play').onclick = toggle;
+  $('prev').onclick = () => { stop(); seek(pos - 1); };
+  $('next').onclick = () => { stop(); seek(pos + 1, true); };
+  $('first').onclick = () => { stop(); seek(0); };
+  $('last').onclick = () => { stop(); seek(events.length); };
+  $('scrub').oninput = ev => { stop(); seek(Number(ev.target.value)); };
+  for (const tab of ['step', 'node', 'log']) $('tab-' + tab).onclick = () => showTab(tab);
+  $('open').onclick = $('open2').onclick = () => $('files').click();
+  $('files').onchange = ev => loadFiles([...ev.target.files]);
+  document.querySelectorAll('.filters input').forEach(box => box.onchange = () => { levels[box.dataset.level] = box.checked; renderLog(); });
+
+  const jump = ev => {
+    const target = ev.target.closest('[data-seq]');
+    if (!target) return;
+    ev.preventDefault();
+    stop();
+    seek(events.findIndex(e => e.seq === Number(target.dataset.seq)) + 1);
+    if (target.tagName === 'A') showTab('step');
+  };
+  $('log').addEventListener('click', jump);
+  $('pane-node').addEventListener('click', jump);
+
+  document.addEventListener('keydown', ev => {
+    if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(ev.target.tagName) && ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    if (ev.target.id === 'scrub') return;
+    if (ev.key === ' ') { ev.preventDefault(); toggle(); }
+    else if (ev.key === 'ArrowRight') { stop(); seek(pos + 1, true); }
+    else if (ev.key === 'ArrowLeft') { stop(); seek(pos - 1); }
+    else if (ev.key === 'Home') { stop(); seek(0); }
+    else if (ev.key === 'End') { stop(); seek(events.length); }
+  });
+
+  const stage = $('stage'), drop = $('drop');
+  ['dragenter', 'dragover'].forEach(type => stage.addEventListener(type, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(type => stage.addEventListener(type, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+  stage.addEventListener('drop', ev => loadFiles([...ev.dataTransfer.files]));
+
+  // pan and zoom
+  const svg = $('svg');
+  let drag = null;
+  svg.addEventListener('pointerdown', ev => { if (ev.target.closest('.node')) return; drag = { x: ev.clientX - view.x, y: ev.clientY - view.y }; svg.classList.add('dragging'); svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener('pointermove', ev => { if (!drag) return; view.x = ev.clientX - drag.x; view.y = ev.clientY - drag.y; applyView(); });
+  svg.addEventListener('pointerup', () => { drag = null; svg.classList.remove('dragging'); });
+  svg.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    const box = svg.getBoundingClientRect(), mx = ev.clientX - box.left, my = ev.clientY - box.top;
+    const k = Math.max(0.25, Math.min(2.5, view.k * (ev.deltaY < 0 ? 1.1 : 1 / 1.1)));
+    view.x = mx - (mx - view.x) * (k / view.k); view.y = my - (my - view.y) * (k / view.k); view.k = k;
+    applyView();
+  }, { passive: false });
+  svg.addEventListener('dblclick', fit);
+  let resizing;
+  addEventListener('resize', () => {
+    clearTimeout(resizing);
+    resizing = setTimeout(() => { if (workflow) { buildGraph(); drawGraph(); fit(); render(); } }, 120);
+  });
+
+  // samples
+  const samples = window.AWA_SAMPLES || [];
+  const loadSample = index => { closeLive(); const s = samples[index]; load(s.workflow, s.events, s.name); };
+  if (samples.length) {
+    $('sample').hidden = false;
+    $('sample').onclick = () => { loadSample(0); $('samples').value = '0'; };
+    const picker = $('samples');
+    picker.hidden = false;
+    picker.innerHTML = `<option value="">${esc(tl('rp.samples'))}…</option>` + samples.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+    picker.onchange = () => { if (picker.value !== '') loadSample(Number(picker.value)); };
+  }
+
+  // The language: the switcher in the header, and the page said again in the language chosen
+  let langSwitch = null;
+  function setLang(lang, { address = true } = {}) {
+    LANG = I18N.choose(lang); TL = I18N.translator(LANG);
+    I18N.setPage(LANG, { address });
+    I18N.translateDom(document.body, tl);
+    if (langSwitch) langSwitch.update({ lang: LANG, label: tl('ui.language') });
+    if (workflow) { $('title').textContent = workflow.name; render(); }
+  }
+  try { langSwitch = I18N.switcher({ lang: LANG, label: tl('ui.language'), onChange: l => setLang(l) }); $('lang-slot').appendChild(langSwitch); } catch (error) { console.warn(`The language switcher could not be shown: ${error.message}`); }
+  setLang(LANG, { address: I18N.named() });
+  window.AWA_set_lang = (lang, opts) => setLang(lang, { address: false, ...(opts || {}) });
+  window.AWA_lang = () => LANG;
+
+  loadFromQuery();
+
+  // For tests and for embedding
+  window.AWAReplay = { load, seek: n => { stop(); seek(n); }, play, stop, get position() { return pos; }, get length() { return events.length; }, state: () => reduce(pos) };
+})();
+</script>
+</body>
+</html>

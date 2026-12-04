@@ -10,7 +10,7 @@
   map.html?data=<url>               a map (awa-map.js says how it is written), or a portfolio exported with "awa journey export"
   map.html?data=<url>&journey=<n>   the portfolio's journey number n, from 0
   &brand=<url>                      a company's colours, fonts and logo: a DESIGN.md or a brand.json (awa-brand.js)
-  window.AWA_map_show(map)          for a page that embeds this one
+  window.AWA_map_show(map, words)   for a page that embeds this one; words: the frame's words in another language (awa-map.js, WORDS)
 -->
 <style>
 :root{color-scheme:light dark}
@@ -29,7 +29,7 @@ body{margin:0;height:var(--awa-height,100vh);display:flex;flex-direction:column;
 <script src="awa-map.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-window.AWA_map_show = map => { $('map').hidden = false; $('none').hidden = true; window.AWA_MAP.mount($('map'), map); };
+window.AWA_map_show = (map, words) => { $('map').hidden = false; $('none').hidden = true; window.AWA_MAP.mount($('map'), map, words); };
 window.AWA_set_brand = (source, { data_only = false, network = true } = {}) => {
     const brand = source.colors && source.colors.top ? source : window.AWA_brand.read_brand(source, { data_only });
     if (brand.invalid) return;

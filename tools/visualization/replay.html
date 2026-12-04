@@ -122,16 +122,17 @@
 <body>
 <header>
   <h1 id="brandmark">AWA Replay</h1>
-  <span class="title" id="title">No run loaded</span>
+  <span class="title" id="title" data-i18n="rp.no_run">No run loaded</span>
   <span class="pill" id="status" hidden></span>
-  <select id="samples" aria-label="Sample runs" hidden></select>
-  <button class="btn" id="open">Open files…</button>
+  <select id="samples" aria-label="Sample runs" data-i18n-label="rp.samples" hidden></select>
+  <button class="btn" id="open" data-i18n="rp.open">Open files…</button>
+  <span id="lang-slot" style="display:contents"></span>
   <input type="file" id="files" multiple accept=".json,.jsonl,application/json" hidden>
 </header>
 
 <main>
-  <section id="stage" aria-label="Workflow diagram">
-    <svg id="svg" role="img" aria-label="Workflow graph">
+  <section id="stage" aria-label="Workflow diagram" data-i18n-label="rp.stage">
+    <svg id="svg" role="img" aria-label="Workflow graph" data-i18n-label="rp.graph">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--wire)"/></marker>
         <marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--done)"/></marker>
@@ -139,31 +140,31 @@
       <g id="view"><g id="edges"></g><g id="nodes"></g><g id="tokens"></g></g>
     </svg>
     <div id="legend" hidden>
-      <span style="--c:var(--queue)">not reached</span><span style="--c:var(--running)">running</span>
-      <span style="--c:var(--waiting)">waiting or retrying</span><span style="--c:var(--done)">done</span>
-      <span style="--c:var(--failed)">failed</span><span style="--c:var(--meta)">compensated</span>
+      <span style="--c:var(--queue)" data-i18n="rp.state.idle">not reached</span><span style="--c:var(--running)" data-i18n="rp.state.running">running</span>
+      <span style="--c:var(--waiting)" data-i18n="rp.state.waiting">waiting or retrying</span><span style="--c:var(--done)" data-i18n="jv.run.done">done</span>
+      <span style="--c:var(--failed)" data-i18n="jv.run.failed">failed</span><span style="--c:var(--meta)" data-i18n="rp.state.compensated">compensated</span>
     </div>
     <div id="drop">
       <div class="box">
-        <h2>Replay a run</h2>
-        <p class="muted">Drop a workflow definition (<code>.awa.json</code>) and the journal of one of its runs (<code>.journal.jsonl</code>) here.</p>
+        <h2 data-i18n="rp.drop.h">Replay a run</h2>
+        <p class="muted" data-i18n-html="rp.drop.text">Drop a workflow definition (<code>.awa.json</code>) and the journal of one of its runs (<code>.journal.jsonl</code>) here.</p>
         <div class="row">
-          <button class="btn" id="open2">Choose files…</button>
-          <button class="btn" id="sample" hidden>Load the sample run</button>
+          <button class="btn" id="open2" data-i18n="rp.choose">Choose files…</button>
+          <button class="btn" id="sample" hidden data-i18n="rp.sample">Load the sample run</button>
         </div>
         <p id="error" role="alert"></p>
       </div>
     </div>
   </section>
 
-  <aside aria-label="Details">
+  <aside aria-label="Details" data-i18n-label="rp.details">
     <div class="tabs" role="tablist">
-      <button role="tab" id="tab-step" aria-selected="true" aria-controls="pane-step">This step</button>
-      <button role="tab" id="tab-node" aria-selected="false" aria-controls="pane-node">Node</button>
-      <button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log">Journal</button>
+      <button role="tab" id="tab-step" aria-selected="true" aria-controls="pane-step" data-i18n="rp.tab.step">This step</button>
+      <button role="tab" id="tab-node" aria-selected="false" aria-controls="pane-node" data-i18n="rp.tab.node">Node</button>
+      <button role="tab" id="tab-log" aria-selected="false" aria-controls="pane-log" data-i18n="rp.tab.log">Journal</button>
     </div>
-    <div class="pane active" id="pane-step" role="tabpanel" aria-labelledby="tab-step"><p class="muted">Load a run to begin.</p></div>
-    <div class="pane" id="pane-node" role="tabpanel" aria-labelledby="tab-node"><p class="muted">Select a node in the diagram.</p></div>
+    <div class="pane active" id="pane-step" role="tabpanel" aria-labelledby="tab-step"><p class="muted" data-i18n="rp.load">Load a run to begin.</p></div>
+    <div class="pane" id="pane-node" role="tabpanel" aria-labelledby="tab-node"><p class="muted" data-i18n="rp.select">Select a node in the diagram.</p></div>
     <div class="pane" id="pane-log" role="tabpanel" aria-labelledby="tab-log">
       <div class="filters">
         <label><input type="checkbox" data-level="execution" checked> <span class="tag execution">execution</span></label>
@@ -177,20 +178,25 @@
 
 <footer>
   <div class="controls">
-    <button class="btn" id="first" title="Go to start (Home)" aria-label="Go to start">⏮</button>
-    <button class="btn" id="prev" title="Step back (←)" aria-label="Step back">◀</button>
-    <button class="btn" id="play" title="Play or pause (Space)" aria-label="Play">▶ Play</button>
-    <button class="btn" id="next" title="Step forward (→)" aria-label="Step forward">▶|</button>
-    <button class="btn" id="last" title="Go to end (End)" aria-label="Go to end">⏭</button>
-    <select id="speed" aria-label="Playback speed">
+    <button class="btn" id="first" title="Go to start (Home)" aria-label="Go to start" data-i18n-title="rp.first.title" data-i18n-label="rp.first">⏮</button>
+    <button class="btn" id="prev" title="Step back (←)" aria-label="Step back" data-i18n-title="rp.prev.title" data-i18n-label="rp.prev">◀</button>
+    <button class="btn" id="play" title="Play or pause (Space)" aria-label="Play" data-i18n-title="rp.play.title">▶ Play</button>
+    <button class="btn" id="next" title="Step forward (→)" aria-label="Step forward" data-i18n-title="rp.next.title" data-i18n-label="rp.next">▶|</button>
+    <button class="btn" id="last" title="Go to end (End)" aria-label="Go to end" data-i18n-title="rp.last.title" data-i18n-label="rp.last">⏭</button>
+    <select id="speed" aria-label="Playback speed" data-i18n-label="rp.speed">
       <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
     </select>
     <span class="now" id="now" aria-live="polite"></span>
     <span class="count" id="count"></span>
   </div>
-  <div id="track"><div id="marks"></div><input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="Position in the journal"></div>
+  <div id="track"><div id="marks"></div><input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="Position in the journal" data-i18n-label="rp.scrub"></div>
 </footer>
 
+<script src="awa-i18n.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/de.js"></script>
+<script src="i18n/lb.js"></script>
 <script src="awa-brand.js"></script>
 <script src="replay-sample.js"></script>
 <script>
@@ -198,6 +204,10 @@
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
   const $ = id => document.getElementById(id);
+  // the language of the page (awa-i18n.js): ?lang=, the browser's, English; a host may set it (AWA_set_lang)
+  const I18N = window.AWA_I18N;
+  let LANG = I18N.forPage({}), TL = I18N.translator(LANG);
+  const tl = (key, params) => TL(key, params);
   const el = (tag, attrs = {}, text) => {
     const node = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -211,7 +221,9 @@
 
   const W = 210, H = 85, GAP_X = 90, GAP_Y = 34;
   const ICON = { human: '👤 HUMAN', ai_agent: '🤖 AI AGENT', robot: '🦾 ROBOT', application: '💻 SYSTEM', decision: '◆ DECISION', event: '● EVENT' };
-  const STATE = { queue: 'QUEUED', running: '⚡ RUNNING', waiting: '⏸ WAITING', retrying: '↻ RETRYING', done: '✅ DONE', failed: '✖ FAILED', compensated: '↩ UNDONE', joining: '⏳ JOINING' };
+  const STATE_ICON = { queue: '', running: '⚡ ', waiting: '⏸ ', retrying: '↻ ', done: '✅ ', failed: '✖ ', compensated: '↩ ', joining: '⏳ ' };
+  /** A node's state on its card, in capitals, in the page's language */
+  const STATE = new Proxy({}, { get: (_, k) => (k in STATE_ICON ? STATE_ICON[k] + tl(`rp.s.${k}`).toLocaleUpperCase(TL.locale) : undefined) });
 
   let workflow = null, events = [], nodes = new Map(), edges = [], pos = 0, timer = null, selected = null, live = null;
   let view = { x: 0, y: 0, k: 1 };
@@ -571,42 +583,42 @@
     const d = e.data || {}, name = e.node_name || (e.node_id && nodes.get(e.node_id) && nodes.get(e.node_id).name) || '';
     const nameOf = id => (nodes.get(id) || {}).name || id;
     switch (e.type) {
-      case 'run.started': return `Run started: ${d.workflow_name || workflow.name}`;
-      case 'run.completed': return `Run completed in ${dur(d.duration_ms)}`;
-      case 'run.failed': return `Run failed after ${dur(d.duration_ms)}` + (d.compensation && d.compensation.attempted ? `; ${d.compensation.succeeded} of ${d.compensation.attempted} compensations succeeded` : '');
-      case 'run.waiting': return 'Run is waiting for a human';
-      case 'run.resumed': return 'Run resumed from a checkpoint';
-      case 'token.created': return d.parent_token_id ? `Parallel split at ${name}: a new token was created` : `Token created at ${name}`;
-      case 'token.moved': return `Token moved ${nameOf(d.from_node_id)} → ${nameOf(d.to_node_id)} (${d.reason === 'condition' ? 'condition ' + d.condition : String(d.reason).replace('_', ' ')})`;
-      case 'token.completed': return `Token completed at ${name}`;
-      case 'token.failed': return `Token failed at ${name}: ${d.error && d.error.message}`;
-      case 'token.cancelled': return `Token at ${name} cancelled because the run failed`;
-      case 'token.waiting': return `Token is waiting at ${name}`;
-      case 'token.resumed': return `Token resumed at ${name}` + (d.waited_ms != null ? ` after ${dur(d.waited_ms)}` : '');
-      case 'token.joined': return `Branches joined at ${name}: ${(d.merged_token_ids || []).length + 1} tokens merged into one`;
-      case 'activity.started': return `${name}: attempt ${e.attempt || 1} started` + (d.feedback ? ' with corrective feedback' : '');
-      case 'activity.completed': return `${name}: outcome accepted` + (d.duration_ms != null ? ` (${dur(d.duration_ms)})` : '');
-      case 'activity.failed': return `${name}: attempt ${e.attempt || ''} ${d.retryable ? 'rejected, will retry' : 'failed'}: ${d.error && d.error.message}`;
-      case 'activity.retry_scheduled': return `${name}: retry in ${dur(d.delay_ms)}`;
-      case 'activity.dead_lettered': return `${name}: retries exhausted, sent to the dead-letter queue`;
-      case 'activity.compensated': return `${d.compensates_activity_name} undone by ${name}`;
-      case 'activity.compensation_failed': return `${d.compensates_activity_name} could NOT be undone: ${name} failed`;
-      case 'decision.evaluated': return d.conflict ? `${name}: the rules conflict: ${d.conflict}` : d.method === 'engine'
-        ? `${name}: engine ${d.engine && d.engine.name} decided "${d.engine && d.engine.option}"`
+      case 'run.started': return tl('rp.e.run_started', { workflow: d.workflow_name || workflow.name });
+      case 'run.completed': return tl('rp.e.run_completed', { span: dur(d.duration_ms) });
+      case 'run.failed': return tl('rp.e.run_failed', { span: dur(d.duration_ms) }) + (d.compensation && d.compensation.attempted ? tl('rp.e.run_failed.comp', { ok: d.compensation.succeeded, n: d.compensation.attempted }) : '');
+      case 'run.waiting': return tl('rp.e.run_waiting');
+      case 'run.resumed': return tl('rp.e.run_resumed');
+      case 'token.created': return tl(d.parent_token_id ? 'rp.e.split' : 'rp.e.token_created', { name });
+      case 'token.moved': return tl('rp.e.token_moved', { from: nameOf(d.from_node_id), to: nameOf(d.to_node_id), why: d.reason === 'condition' ? tl('rp.e.condition', { condition: d.condition }) : String(d.reason).replace('_', ' ') });
+      case 'token.completed': return tl('rp.e.token_completed', { name });
+      case 'token.failed': return tl('rp.e.token_failed', { name, error: d.error && d.error.message });
+      case 'token.cancelled': return tl('rp.e.token_cancelled', { name });
+      case 'token.waiting': return tl('rp.e.token_waiting', { name });
+      case 'token.resumed': return tl('rp.e.token_resumed', { name }) + (d.waited_ms != null ? tl('rp.e.after', { span: dur(d.waited_ms) }) : '');
+      case 'token.joined': return tl('rp.e.joined', { name, n: (d.merged_token_ids || []).length + 1 });
+      case 'activity.started': return tl('rp.e.started', { name, n: e.attempt || 1, feedback: d.feedback ? 'yes' : 'no' });
+      case 'activity.completed': return tl('rp.e.accepted', { name }) + (d.duration_ms != null ? ` (${dur(d.duration_ms)})` : '');
+      case 'activity.failed': return tl('rp.e.failed', { name, n: e.attempt || '', retry: d.retryable ? 'yes' : 'no', error: d.error && d.error.message });
+      case 'activity.retry_scheduled': return tl('rp.e.retry', { name, span: dur(d.delay_ms) });
+      case 'activity.dead_lettered': return tl('rp.e.dead', { name });
+      case 'activity.compensated': return tl('rp.e.undone', { undone: d.compensates_activity_name, name });
+      case 'activity.compensation_failed': return tl('rp.e.not_undone', { undone: d.compensates_activity_name, name });
+      case 'decision.evaluated': return d.conflict ? tl('rp.e.conflict', { name, conflict: d.conflict }) : d.method === 'engine'
+        ? tl('rp.e.engine', { name, engine: d.engine && d.engine.name, option: d.engine && d.engine.option })
         : d.method === 'model'
-        ? `${name}: the model chose "${d.model && d.model.option}"` + (d.model && d.model.confidence != null ? ` (confidence ${Number(d.model.confidence).toFixed(2)})` : '')
-        : `${name}: ${d.matched ? 'rule ' + (d.matched_rules || []).map(r => r.index + 1).join(', ') + ' matched' : 'no rule matched'}${d.model && d.model.no_decision_reason ? ', the model gave no decision' : ''}${d.used_default ? ', default route' : ''}`;
-      case 'tool.invoked': return `${name}: called tool ${d.tool} → ${d.link}` + (d.simulated ? ' (simulated)' : '');
-      case 'tool.completed': return `${name}: tool ${d.tool} returned` + (d.status != null ? ` ${d.status}` : '') + ` in ${dur(d.duration_ms)}`;
-      case 'tool.failed': return `${name}: tool ${d.tool} ${d.invoked === false ? 'was not run' : 'failed'}: ${d.error && d.error.message}`;
-      case 'verification.completed': return `${name}: verification ${d.verdict} (${Math.round((d.score || 0) * 100)}%)`;
-      case 'contract.checked': return `${name}: outcome contract ${d.passed ? 'holds' : 'violated'}` + (d.decided_by ? ` (${d.decided_by} decision)` : '');
-      case 'contract.escalated': return `${name}: escalated to a human`;
-      case 'timer.started': return `${name}: timer started (${d.duration})`;
-      case 'timer.fired': return `${name}: timer fired`;
-      case 'reasoning.recorded': return `${name}: the actor explained its reasoning`;
-      case 'meta.recorded': return `${name}: engine decision (${String(d.subject).replace('_', ' ')}): ${d.decision}`;
-      case 'knowledge.retrieved': return `${name}: ${(d.entries || []).length} knowledge entr${(d.entries || []).length === 1 ? 'y' : 'ies'} supplied`;
+        ? tl('rp.e.model', { name, option: d.model && d.model.option }) + (d.model && d.model.confidence != null ? tl('rp.e.confidence', { n: TL.fixed(Number(d.model.confidence), 2) }) : '')
+        : `${name}: ${d.matched ? tl('rp.e.rule', { rules: (d.matched_rules || []).map(r => r.index + 1).join(', ') }) : tl('rp.e.no_rule')}${d.model && d.model.no_decision_reason ? tl('rp.e.no_decision') : ''}${d.used_default ? tl('rp.e.default') : ''}`;
+      case 'tool.invoked': return tl('rp.e.tool_called', { name, tool: d.tool, link: d.link }) + (d.simulated ? tl('rp.e.simulated') : '');
+      case 'tool.completed': return tl('rp.e.tool_returned', { name, tool: d.tool, status: d.status != null ? ` ${d.status}` : '', span: dur(d.duration_ms) });
+      case 'tool.failed': return tl('rp.e.tool_failed', { name, tool: d.tool, run: d.invoked === false ? 'no' : 'yes', error: d.error && d.error.message });
+      case 'verification.completed': return tl('rp.e.verification', { name, verdict: d.verdict, pct: TL.percent(Math.round((d.score || 0) * 100)) });
+      case 'contract.checked': return tl('rp.e.contract', { name, passed: d.passed ? 'yes' : 'no' }) + (d.decided_by ? tl('rp.e.decided_by', { by: d.decided_by }) : '');
+      case 'contract.escalated': return tl('rp.e.escalated', { name });
+      case 'timer.started': return tl('rp.e.timer_started', { name, duration: d.duration });
+      case 'timer.fired': return tl('rp.e.timer_fired', { name });
+      case 'reasoning.recorded': return tl('rp.e.reasoning', { name });
+      case 'meta.recorded': return tl('rp.e.meta', { name, subject: String(d.subject).replace('_', ' '), decision: d.decision });
+      case 'knowledge.retrieved': return tl('rp.e.knowledge', { name, n: (d.entries || []).length });
       default: return e.type;
     }
   }
@@ -643,14 +655,14 @@
 
     const current = events[pos - 1];
     $('status').hidden = false;
-    $('status').textContent = live && state.run === 'running' ? 'live' : state.run;
+    $('status').textContent = live && state.run === 'running' ? tl('rp.live') : (['running', 'completed', 'failed', 'waiting', 'not started'].includes(state.run) ? tl(`rp.run.${state.run.replace(' ', '_')}`) : state.run);
     $('status').style.color = { completed: 'var(--done-text)', failed: 'var(--failed-text)', running: 'var(--running-text)', waiting: 'var(--waiting-text)' }[state.run] || 'var(--muted)';
-    $('now').textContent = current ? sentence(current) : (events.length ? 'Before the run started' : 'No journal loaded: showing the definition only');
+    $('now').textContent = current ? sentence(current) : tl(events.length ? 'rp.before' : 'rp.no_journal');
     $('count').textContent = `${pos} / ${events.length}`;
     $('scrub').value = pos;
-    $('scrub').setAttribute('aria-valuetext', current ? `Event ${pos} of ${events.length}: ${sentence(current)}` : 'Start');
-    $('play').textContent = timer ? '⏸ Pause' : '▶ Play';
-    $('play').setAttribute('aria-label', timer ? 'Pause' : 'Play');
+    $('scrub').setAttribute('aria-valuetext', current ? tl('rp.event_of', { n: pos, of: events.length, text: sentence(current) }) : tl('rp.start'));
+    $('play').textContent = timer ? `⏸ ${tl('player.pause')}` : `▶ ${tl('player.play')}`;
+    $('play').setAttribute('aria-label', tl(timer ? 'player.pause' : 'player.play'));
 
     renderStep(current);
     renderNode(state);
@@ -700,96 +712,96 @@
     const d = e.data || {};
     let body = '';
     if (e.type === 'reasoning.recorded') {
-      if (Array.isArray(d.plan) && d.plan.length) body += '<h3>Plan</h3><ol>' + d.plan.map(p => `<li>${esc(p)}</li>`).join('') + '</ol>';
-      if (d.rationale) body += `<h3>Rationale</h3><p>${esc(d.rationale)}</p>`;
-      if (Array.isArray(d.alternatives_considered) && d.alternatives_considered.length) body += '<h3>Alternatives rejected</h3><ul>' + d.alternatives_considered.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
-      if (d.confidence !== undefined) body += `<h3>Confidence reported</h3><p>${esc(d.confidence)}</p>`;
-      body += '<p class="muted">This is the actor\'s own account of its work, recorded alongside its output.</p>';
+      if (Array.isArray(d.plan) && d.plan.length) body += `<h3>${esc(tl('rp.d.plan'))}</h3><ol>` + d.plan.map(p => `<li>${esc(p)}</li>`).join('') + '</ol>';
+      if (d.rationale) body += `<h3>${esc(tl('rp.d.rationale'))}</h3><p>${esc(d.rationale)}</p>`;
+      if (Array.isArray(d.alternatives_considered) && d.alternatives_considered.length) body += `<h3>${esc(tl('rp.d.alternatives'))}</h3><ul>` + d.alternatives_considered.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
+      if (d.confidence !== undefined) body += `<h3>${esc(tl('rp.d.confidence_reported'))}</h3><p>${esc(d.confidence)}</p>`;
+      body += `<p class="muted">${esc(tl('rp.d.own_account'))}</p>`;
     } else if (e.type === 'meta.recorded') {
-      body += `<h3>Decision</h3><p>${esc(d.decision)}</p><h3>Why</h3><p>${esc(d.rationale)}</p>`;
+      body += `<h3>${esc(tl('rp.d.decision'))}</h3><p>${esc(d.decision)}</p><h3>${esc(tl('rp.d.why'))}</h3><p>${esc(d.rationale)}</p>`;
     } else if (e.type === 'verification.completed') {
-      body += facts([['Mode', esc(d.mode)], ['Verdict', esc(d.verdict)], ['Score', Math.round((d.score || 0) * 100) + '% (pass at ' + Math.round((d.pass_threshold || 0) * 100) + '%)']]);
-      body += '<h3>Criteria</h3><ul>' + (d.criteria || []).map(c => `<li>${c.passed ? '✅' : '❌'} <b>${esc(c.criterion_name)}</b>: ${esc(c.evidence)}</li>`).join('') + '</ul>';
+      body += facts([[tl('rp.d.mode'), esc(d.mode)], [tl('rp.d.verdict'), esc(d.verdict)], [tl('rp.d.score'), esc(tl('rp.d.score.value', { score: TL.percent(Math.round((d.score || 0) * 100)), pass: TL.percent(Math.round((d.pass_threshold || 0) * 100)) }))]]);
+      body += `<h3>${esc(tl('rp.d.criteria'))}</h3><ul>` + (d.criteria || []).map(c => `<li>${c.passed ? '✅' : '❌'} <b>${esc(c.criterion_name)}</b>: ${esc(c.evidence)}</li>`).join('') + '</ul>';
     } else if (e.type === 'contract.checked') {
-      body += d.passed ? '<p>Every term of the outcome contract holds.</p>' : '<h3>Violations</h3><ul>' + (d.violations || []).map(v => `<li><b>${esc(v.kind)}</b>: ${esc(v.message)}</li>`).join('') + '</ul>';
+      body += d.passed ? `<p>${esc(tl('rp.d.contract_holds'))}</p>` : `<h3>${esc(tl('rp.d.violations'))}</h3><ul>` + (d.violations || []).map(v => `<li><b>${esc(v.kind)}</b>: ${esc(v.message)}</li>`).join('') + '</ul>';
     } else if (e.type === 'tool.invoked' || e.type === 'tool.completed' || e.type === 'tool.failed') {
       const b = d.binding || {};
       const isUrl = /^https?:/.test(d.link || '');
       body += facts([
-        ['Tool', `<code>${esc(d.tool)}</code>`],
-        ['Runs', d.link && (isUrl ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.link)}</a>` : `<code>${esc(d.link)}</code>`)],
-        ['Kind', b.kind && esc(b.kind + (b.method ? ' ' + b.method : ''))],
-        ['Command line', b.kind === 'command' && `<code>${esc([b.command].concat(b.args || []).join(' '))}</code>`],
-        ['Documentation', d.documentation && `<a href="${esc(d.documentation)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.documentation)}</a>`],
-        ['When', esc(new Date(e.time).toISOString())],
-        ['Status', d.status != null && esc(d.status)],
-        ['Took', d.duration_ms != null && dur(d.duration_ms)],
-        ['Call id', d.call_id && `<code>${esc(d.call_id)}</code>`],
-        ['Error', d.error && esc(d.error.message + (d.error.code ? ' (' + d.error.code + ')' : ''))],
+        [tl('rp.d.tool'), `<code>${esc(d.tool)}</code>`],
+        [tl('rp.d.runs'), d.link && (isUrl ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.link)}</a>` : `<code>${esc(d.link)}</code>`)],
+        [tl('rp.d.kind'), b.kind && esc(b.kind + (b.method ? ' ' + b.method : ''))],
+        [tl('rp.d.command_line'), b.kind === 'command' && `<code>${esc([b.command].concat(b.args || []).join(' '))}</code>`],
+        [tl('rp.d.documentation'), d.documentation && `<a href="${esc(d.documentation)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.documentation)}</a>`],
+        [tl('rp.d.when'), esc(new Date(e.time).toISOString())],
+        [tl('rp.d.status'), d.status != null && esc(d.status)],
+        [tl('rp.d.took'), d.duration_ms != null && dur(d.duration_ms)],
+        [tl('rp.d.call_id'), d.call_id && `<code>${esc(d.call_id)}</code>`],
+        [tl('rp.d.error'), d.error && esc(d.error.message + (d.error.code ? ' (' + d.error.code + ')' : ''))],
       ]);
-      if (d.arguments !== undefined) body += `<h3>Arguments</h3><pre>${json(d.arguments)}</pre>`;
-      if (d.result !== undefined) body += `<h3>Result</h3><pre>${json(d.result)}</pre>`;
+      if (d.arguments !== undefined) body += `<h3>${esc(tl('rp.d.arguments'))}</h3><pre>${json(d.arguments)}</pre>`;
+      if (d.result !== undefined) body += `<h3>${esc(tl('rp.d.result'))}</h3><pre>${json(d.result)}</pre>`;
     } else if (e.type === 'decision.evaluated') {
-      if (d.model) body += facts([['Decided by', esc(d.method)], ['Model chose', d.model.option && `<code>${esc(d.model.option)}</code>`], ['Confidence', d.model.confidence != null && esc(Number(d.model.confidence).toFixed(2)) + (d.model.min_confidence ? ' (needs ' + esc(d.model.min_confidence) + ')' : '')], ['Votes', (d.model.votes || []).length > 1 && esc(d.model.votes.map(v => v.option || 'invalid').join(', '))], ['No decision because', d.model.no_decision_reason && esc(d.model.no_decision_reason)]]);
-      body += facts([['Inputs', `<code>${esc(JSON.stringify(d.inputs))}</code>`], ['Matched', (d.matched_rules || []).length ? 'rule ' + d.matched_rules.map(r => r.index + 1).join(', ') : 'no rule'], ['Outputs', `<code>${esc(JSON.stringify(d.outputs))}</code>`], ['Default used', d.used_default ? 'yes' : 'no']]);
+      if (d.model) body += facts([[tl('rp.d.decided_by'), esc(d.method)], [tl('rp.d.model_chose'), d.model.option && `<code>${esc(d.model.option)}</code>`], [tl('rp.d.confidence'), d.model.confidence != null && esc(TL.fixed(Number(d.model.confidence), 2)) + (d.model.min_confidence ? esc(tl('rp.d.needs', { n: TL.plain(d.model.min_confidence) })) : '')], [tl('rp.d.votes'), (d.model.votes || []).length > 1 && esc(d.model.votes.map(v => v.option || tl('rp.d.invalid')).join(', '))], [tl('rp.d.no_decision_because'), d.model.no_decision_reason && esc(d.model.no_decision_reason)]]);
+      body += facts([[tl('rp.d.inputs'), `<code>${esc(JSON.stringify(d.inputs))}</code>`], [tl('rp.d.matched'), esc((d.matched_rules || []).length ? tl('rp.d.rule', { rules: d.matched_rules.map(r => r.index + 1).join(', ') }) : tl('rp.d.no_rule'))], [tl('rp.d.outputs'), `<code>${esc(JSON.stringify(d.outputs))}</code>`], [tl('rp.d.default_used'), tl(d.used_default ? 'ui.yes' : 'ui.no')]]);
     } else if (d.error) {
-      body += facts([['Error', esc(d.error.message)], ['Code', esc(d.error.code)], ['Will retry', d.retryable === undefined ? undefined : d.retryable ? 'yes' : 'no']]);
+      body += facts([[tl('rp.d.error'), esc(d.error.message)], [tl('rp.d.code'), esc(d.error.code)], [tl('rp.d.will_retry'), d.retryable === undefined ? undefined : tl(d.retryable ? 'ui.yes' : 'ui.no')]]);
     }
-    if (d.feedback && e.type === 'activity.started') body += `<h3>Feedback given to the actor</h3><pre>${esc(d.feedback)}</pre>`;
-    if (d.input !== undefined) body += `<h3>Input</h3><pre>${json(d.input)}</pre>`;
-    if (d.output !== undefined) body += `<h3>Output</h3><pre>${json(d.output)}</pre>`;
+    if (d.feedback && e.type === 'activity.started') body += `<h3>${esc(tl('rp.d.feedback'))}</h3><pre>${esc(d.feedback)}</pre>`;
+    if (d.input !== undefined) body += `<h3>${esc(tl('rp.d.input'))}</h3><pre>${json(d.input)}</pre>`;
+    if (d.output !== undefined) body += `<h3>${esc(tl('rp.d.output'))}</h3><pre>${json(d.output)}</pre>`;
     return body;
   }
 
   function renderStep(e) {
     const pane = $('pane-step');
-    if (!e) { pane.innerHTML = '<p class="muted">Press play, or step forward, to walk through the run one journal event at a time.</p>'; return; }
+    if (!e) { pane.innerHTML = `<p class="muted">${esc(tl('rp.press'))}</p>`; return; }
     pane.innerHTML = html`<h2>${esc(sentence(e))}</h2>
-      <p><span class="tag ${esc(e.level)}">${esc(e.level)}</span><span class="muted">${esc(e.type)} · #${e.seq} · ${esc(new Date(e.time).toLocaleTimeString())}</span></p>
+      <p><span class="tag ${esc(e.level)}">${esc(e.level)}</span><span class="muted">${esc(e.type)} · #${e.seq} · ${esc(LANG === 'en' ? new Date(e.time).toLocaleTimeString() : TL.date(e.time, 'time'))}</span></p>
       ${eventBody(e)}
-      <h3>Raw event</h3><pre>${json(e)}</pre>`;
+      <h3>${esc(tl('rp.d.raw'))}</h3><pre>${json(e)}</pre>`;
   }
 
   function renderNode(state) {
     const pane = $('pane-node');
     const n = selected && nodes.get(selected);
-    if (!n) { pane.innerHTML = '<p class="muted">Select a node in the diagram to see what it is and what happened there.</p>'; return; }
+    if (!n) { pane.innerHTML = `<p class="muted">${esc(tl('rp.select.long'))}</p>`; return; }
     const def = n.def, s = state.nodes.get(n.id);
     let out = `<h2>${esc(n.name)}</h2>`;
     out += facts([
-      ['Kind', n.kind === 'activity' ? esc(def.actor_type) + ' activity' : n.kind === 'event' ? esc(def.event_type) + ' event' : 'decision table'],
-      ['Status', STATE[s.status]],
-      ['Purpose', def.description && esc(def.description)],
-      ['Procedure', def.procedure && esc(def.procedure)],
-      ['Join', def.join === 'all' ? 'waits for every incoming branch' : undefined],
-      ['Retry', def.retry && esc(`up to ${def.retry.max_attempts || 1} attempts`)],
-      ['Undone by', def.compensation && esc((nodes.get(def.compensation.activity_id) || {}).name)],
-      ['Timer', n.kind === 'event' && def.event_definition && esc(def.event_definition.duration)],
+      [tl('rp.d.kind'), esc(n.kind === 'activity' ? tl('rp.d.kind.activity', { type: def.actor_type }) : n.kind === 'event' ? tl('rp.d.kind.event', { type: def.event_type }) : tl('rp.d.kind.decision'))],
+      [tl('rp.d.status'), STATE[s.status]],
+      [tl('rp.d.purpose'), def.description && esc(def.description)],
+      [tl('rp.d.procedure'), def.procedure && esc(def.procedure)],
+      [tl('rp.d.join'), def.join === 'all' ? esc(tl('rp.d.join.all')) : undefined],
+      [tl('rp.d.retry'), def.retry && esc(tl('rp.d.retry.value', { n: def.retry.max_attempts || 1 }))],
+      [tl('rp.d.undone_by'), def.compensation && esc((nodes.get(def.compensation.activity_id) || {}).name)],
+      [tl('rp.d.timer'), n.kind === 'event' && def.event_definition && esc(def.event_definition.duration)],
     ]);
     const contract = def.outcome_contract;
     if (contract) {
-      out += '<h3>Outcome contract</h3><ul>';
-      if (contract.output_schema) out += `<li>Matches a schema requiring ${(contract.output_schema.required || []).map(r => `<code>${esc(r)}</code>`).join(', ') || 'no fields'}</li>`;
+      out += `<h3>${esc(tl('rp.d.contract'))}</h3><ul>`;
+      if (contract.output_schema) out += `<li>${esc(tl('rp.d.schema'))} ${(contract.output_schema.required || []).map(r => `<code>${esc(r)}</code>`).join(', ') || esc(tl('rp.d.no_fields'))}</li>`;
       for (const c of contract.postconditions || []) out += `<li>${esc(c.name)}: <code>${esc(c.expression)}</code></li>`;
       const b = contract.budgets || {};
-      const limits = [b.max_attempts && `${b.max_attempts} attempts`, b.max_duration && `${b.max_duration} per attempt`, b.max_tokens && `${b.max_tokens} tokens`].filter(Boolean);
-      if (limits.length) out += `<li>Budget: ${esc(limits.join(', '))}</li>`;
-      out += `<li>If still rejected: ${contract.on_violation === 'escalate_human' ? 'escalate to a human' : 'fail'}</li></ul>`;
+      const limits = [b.max_attempts && tl('rp.d.budget.attempts', { n: b.max_attempts }), b.max_duration && tl('rp.d.budget.duration', { d: b.max_duration }), b.max_tokens && tl('rp.d.budget.tokens', { n: b.max_tokens })].filter(Boolean);
+      if (limits.length) out += `<li>${esc(tl('rp.d.budget', { limits: limits.join(', ') }))}</li>`;
+      out += `<li>${esc(tl('rp.d.still_rejected', { then: contract.on_violation === 'escalate_human' ? 'escalate' : 'fail' }))}</li></ul>`;
     }
     if (def.verification && def.verification.enabled !== false) {
-      out += '<h3>Acceptance criteria</h3><ul>' + (def.verification.criteria || []).map(c => `<li>${esc(c.name)}: ${esc(c.description)}</li>`).join('') + '</ul>';
+      out += `<h3>${esc(tl('rp.d.acceptance'))}</h3><ul>` + (def.verification.criteria || []).map(c => `<li>${esc(c.name)}: ${esc(c.description)}</li>`).join('') + '</ul>';
     }
     if (def.tools && def.tools.length) {
-      out += '<h3>Tools it may call</h3><ul>' + def.tools.map(t => { const b = t.binding; const runs = b.kind === 'http' ? (b.method || 'GET') + ' ' + b.url : b.kind === 'command' ? 'command ' + b.command : b.kind === 'jsonrpc' ? b.endpoint + '#' + b.method : b.kind === 'grpc' ? 'gRPC ' + b.service + '/' + b.method : b.kind === 'mcp' ? 'MCP ' + b.server + '/' + b.tool : 'function ' + b.name; return `<li><code>${esc(t.name)}</code>: ${esc(t.description || '')} <span class="muted">(${esc(runs)})</span></li>`; }).join('') + '</ul>';
+      out += `<h3>${esc(tl('rp.d.tools'))}</h3><ul>` + def.tools.map(t => { const b = t.binding; const runs = b.kind === 'http' ? (b.method || 'GET') + ' ' + b.url : b.kind === 'command' ? 'command ' + b.command : b.kind === 'jsonrpc' ? b.endpoint + '#' + b.method : b.kind === 'grpc' ? 'gRPC ' + b.service + '/' + b.method : b.kind === 'mcp' ? 'MCP ' + b.server + '/' + b.tool : 'function ' + b.name; return `<li><code>${esc(t.name)}</code>: ${esc(t.description || '')} <span class="muted">(${esc(runs)})</span></li>`; }).join('') + '</ul>';
     }
     if (n.kind === 'decision' && def.decision_model) {
       const m = def.decision_model;
-      out += '<h3>Decided by a model' + (def.decision_table ? ' when no rule matches' : '') + '</h3>' + facts([['Model', esc(m.model || 'engine default')], ['Instructions', esc(m.instructions)], ['Votes', m.votes > 1 && esc(m.votes)], ['Min. confidence', m.min_confidence > 0 && esc(m.min_confidence)]]);
+      out += `<h3>${esc(tl('rp.d.by_model', { table: def.decision_table ? 'yes' : 'no' }))}</h3>` + facts([[tl('rp.d.model'), esc(m.model || tl('rp.d.engine_default'))], [tl('rp.d.instructions'), esc(m.instructions)], [tl('rp.d.votes'), m.votes > 1 && esc(m.votes)], [tl('rp.d.min_confidence'), m.min_confidence > 0 && esc(TL.plain(m.min_confidence))]]);
       out += '<ul>' + m.options.map(o => `<li><code>${esc(o.id)}</code>: ${esc(o.description)}</li>`).join('') + '</ul>';
     }
     if (n.kind === 'decision' && def.decision_table) {
       const t = def.decision_table;
-      out += '<h3>Rules (' + esc(t.hit_policy) + ')</h3><ol>' + t.rules.map(r => `<li>${t.inputs.map((c, i) => `${esc(c.name)} <code>${esc(r.input_entries[i] || '-')}</code>`).join(' and ')} → ${esc(JSON.stringify(r.output_entries))}</li>`).join('') + '</ol>';
+      out += `<h3>${esc(tl('rp.d.rules', { policy: t.hit_policy }))}</h3><ol>` + t.rules.map(r => `<li>${t.inputs.map((c, i) => `${esc(c.name)} <code>${esc(r.input_entries[i] || '-')}</code>`).join(` ${esc(tl('ui.and'))} `)} → ${esc(JSON.stringify(r.output_entries))}</li>`).join('') + '</ol>';
     }
 
     // What happened here, up to the current position
@@ -800,11 +812,11 @@
       else if (e.attempt && attempts.length) attempts[attempts.length - 1].events.push(e);
     }
     if (attempts.length) {
-      out += '<h3>Attempts so far</h3>';
+      out += `<h3>${esc(tl('rp.d.attempts'))}</h3>`;
       for (const a of attempts) {
         const end = a.events.find(e => e.type === 'activity.completed' || e.type === 'activity.failed');
         const cls = !end ? 'live' : end.type === 'activity.completed' ? 'ok' : 'bad';
-        out += `<div class="attempt ${cls}"><div class="head"><span>Attempt ${a.n}</span><span>${!end ? 'in progress' : end.type === 'activity.completed' ? 'accepted' : 'rejected'}</span></div>`;
+        out += `<div class="attempt ${cls}"><div class="head"><span>${esc(tl('rp.d.attempt', { n: a.n }))}</span><span>${esc(tl(!end ? 'rp.d.in_progress' : end.type === 'activity.completed' ? 'rp.d.accepted' : 'rp.d.rejected'))}</span></div>`;
         for (const e of a.events) {
           if (e.type === 'activity.started') continue;
           out += `<p style="margin:6px 0 0"><span class="tag ${esc(e.level)}">${esc(e.level)}</span><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e).replace(n.name + ': ', ''))}</a></p>`;
@@ -814,9 +826,9 @@
     }
     const other = here.filter(e => !e.attempt);
     if (other.length) {
-      out += '<h3>Other events here</h3><ul>' + other.map(e => `<li><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e))}</a></li>`).join('') + '</ul>';
+      out += `<h3>${esc(tl('rp.d.other'))}</h3><ul>` + other.map(e => `<li><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e))}</a></li>`).join('') + '</ul>';
     }
-    if (!here.length) out += '<p class="muted" style="margin-top:10px">Nothing has happened here yet at this point in the run.</p>';
+    if (!here.length) out += `<p class="muted" style="margin-top:10px">${esc(tl('rp.nothing'))}</p>`;
     pane.innerHTML = out;
   }
 
@@ -824,7 +836,7 @@
     const list = $('log');
     const items = events.map((e, i) => levels[e.level] === false ? '' :
       `<li data-seq="${e.seq}" class="${i + 1 === pos ? 'current' : i + 1 > pos ? 'future' : ''}"><span class="seq">${e.seq}</span><span><span class="tag ${esc(e.level)}">${esc(e.level)}</span>${esc(sentence(e))}</span></li>`);
-    list.innerHTML = items.join('') || '<li class="muted" style="cursor:default">No journal loaded.</li>';
+    list.innerHTML = items.join('') || `<li class="muted" style="cursor:default">${esc(tl('rp.no_log'))}</li>`;
     if ($('pane-log').classList.contains('active')) {
       const current = list.querySelector('.current');
       if (current) current.scrollIntoView({ block: 'nearest' });
@@ -940,9 +952,23 @@
     $('sample').onclick = () => { loadSample(0); $('samples').value = '0'; };
     const picker = $('samples');
     picker.hidden = false;
-    picker.innerHTML = '<option value="">Sample runs…</option>' + samples.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+    picker.innerHTML = `<option value="">${esc(tl('rp.samples'))}…</option>` + samples.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
     picker.onchange = () => { if (picker.value !== '') loadSample(Number(picker.value)); };
   }
+
+  // The language: the switcher in the header, and the page said again in the language chosen
+  let langSwitch = null;
+  function setLang(lang, { address = true } = {}) {
+    LANG = I18N.choose(lang); TL = I18N.translator(LANG);
+    I18N.setPage(LANG, { address });
+    I18N.translateDom(document.body, tl);
+    if (langSwitch) langSwitch.update({ lang: LANG, label: tl('ui.language') });
+    if (workflow) { $('title').textContent = workflow.name; render(); }
+  }
+  try { langSwitch = I18N.switcher({ lang: LANG, label: tl('ui.language'), onChange: l => setLang(l) }); $('lang-slot').appendChild(langSwitch); } catch (error) { console.warn(`The language switcher could not be shown: ${error.message}`); }
+  setLang(LANG, { address: I18N.named() });
+  window.AWA_set_lang = (lang, opts) => setLang(lang, { address: false, ...(opts || {}) });
+  window.AWA_lang = () => LANG;
 
   loadFromQuery();
 
