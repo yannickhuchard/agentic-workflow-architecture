@@ -46,7 +46,7 @@
 <p>Déi meescht al Prozesser existéieren a Siloen. AWA bitt eng vereenegend deklarativ Interface (iwwer JSON a SDKen fir TypeScript a Python zougänglech), déi de Routing vum Prozess standardiséiert, egal wien – oder wat – d&#39;Aufgab ausféiert.</p>
 <p>De Motor stäipt sech op eng standardiséiert <strong>Multi-Akteur</strong>-Fäegkeet mat véier nativen Typen:</p>
 <ul>
-<li><code>application</code>: fir Mainframes an Opruffer vun REST/SOAP-APIen aus der Legacy.</li>
+<li><code>application</code>: fir Mainframes an Opriff vun REST/SOAP-APIen aus der Legacy.</li>
 <li><code>human</code>: fir manuell Validatiounen a Fräigaben.</li>
 <li><code>robot</code>: fir physesch robotesch Ausféierungen (RPA/Hardware).</li>
 <li><code>ai_agent</code>: fir Aufgaben, déi vu grousse Sproochmodeller gedriwwe ginn (z. B. mat Gemini 2.5).</li>
@@ -68,12 +68,12 @@
 <li><code>wait_time</code> (Zäit, an där näischt geschitt, z. B. an enger Waardeschlaang fir eng Persoun)</li>
 <li><code>lead_time</code> (gesamt Liwwerzäit vun Ufank bis Enn)</li>
 </ul>
-<p>Virun allem klasséiert AWA nativ d&#39;<strong>Verschwendungskategorien no DOWNTIME</strong>. Wann en Node <code>application</code> feelschléit an e neie Versuch erzwéngt, protokolléiert de Motor dat als <code>defect</code>. Wann en Token op en Input vun enger Persoun waart a pauséiert ass, gëtt e als <code>waiting</code> markéiert. D&#39;Architektur gëtt dës räich JSON-Logs eraus, mat deenen Lean-Praktiker genee gesinn, wéi eng Schrëtt keen <code>value_added</code> bréngen.</p>
+<p>Virun allem klasséiert AWA nativ d&#39;<strong>Verschwendungskategorien no DOWNTIME</strong>. Wann e Knuet <code>application</code> feelschléit an en Neiversuch erzwéngt, protokolléiert de Motor dat als <code>defect</code>. Wann en Token op en Input vun enger Persoun waart a pauséiert ass, gëtt e als <code>waiting</code> markéiert. D&#39;Architektur gëtt dës räich JSON-Logs eraus, mat deenen Lean-Praktiker genee gesinn, wéi eng Schrëtt keen <code>value_added</code> bréngen.</p>
 <h2 id="4-the-transformation-strategy-from-legacy-to-agentic"><a class="anchor" href="#4-the-transformation-strategy-from-legacy-to-agentic" aria-hidden="true" tabindex="-1">#</a>4. D&#39;Transformatiounsstrategie: vun der Legacy bei d&#39;Agentescht</h2>
 <p>Déi lescht a wichtegst Fäegkeet vun AWA ass, den Iwwergank vu steiwer Applikatiounslogik oder luese mënschleche Workflows op agentesch Weeër z&#39;erméiglechen.</p>
 <p>D&#39;Virgoensweis ass einfach:</p>
 <ol>
-<li><strong>Den Ist-Zoustand als Basis huelen:</strong> Stellt déi al Endpunkten als Aufgaben <code>application</code> an déi manuell Kontaktpunkten als Aufgaben <code>human</code> duer. Loosst de Prozess lafen, sammelt Donnéeën aus der Realitéit an identifizéiert d&#39;Noden mat der gréisster Verschwendung <code>waiting</code> an dem gréissten Opwand bei der <code>lead_time</code>.</li>
+<li><strong>Den Ist-Zoustand als Basis huelen:</strong> Stellt déi al Endpunkten als Aufgaben <code>application</code> an déi manuell Kontaktpunkten als Aufgaben <code>human</code> duer. Loosst de Prozess lafen, sammelt Donnéeën aus der Realitéit an identifizéiert d&#39;Kniet mat der gréisster Verschwendung <code>waiting</code> an dem gréissten Opwand bei der <code>lead_time</code>.</li>
 <li><strong>De KI-Agent asetzen:</strong> Fir de Block, deen den Engpass ass, wiesselt den Akteurtyp op <code>ai_agent</code>.</li>
 <li><strong>Mat Skills ausrüsten:</strong> Eng KI ass nëmme sou gutt wéi hir Fäegkeeten. Hänkt mat AWA e Skill <code>ai_context</code> (fir fachlech Reegelen a SOP-Richtlinnen) an e Skill <code>tool_proficiency</code> drun (dee se bestoend al Validéierungsendpunkte sécher ausféiere léisst).</li>
 <li><strong>Simuléieren a validéieren:</strong> Test den neie agentesche Floss an der Simulatiounsëmgéigend vun AWA. Vergläicht déi nei simuléiert VSM-Analysen mat der aler Basis, a beweist d&#39;Reduktioun vun der Verschwendung, éier Dir komplett migréiert.</li>

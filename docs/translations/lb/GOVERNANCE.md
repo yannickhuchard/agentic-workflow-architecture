@@ -11,10 +11,10 @@ Dëst Dokument beschreift, wéi de Projet Agentic Workflow Architecture (AWA) En
 De Projet hält sech u fënnef Prinzipien.
 
 1. **D'Spezifikatioun ass d'Autoritéit.** `docs/specification.md` an d'JSON-Schemaen an `spec/json-schema` sinn normativ. Wann en SDK an d'Spezifikatioun sech widderspriechen, gëtt den SDK korrigéiert.
-2. **All normativ Regel ass testbar.** Eng Regel kënnt zesumme mat de Konformitéitstestfäll, déi se testen, an d'Spezifikatioun, iwwerall do, wou d'Regel sech ouni eng bestëmmt Implementatioun formuléiere léisst.
-3. **Zwou Implementatiounen beweisen eng Regel.** Eng Regel gëtt Deel vun enger publizéierter Versioun vun der Spezifikatioun, soubal zwou onofhängeg Implementatiounen hir Testfäll bestinn. Haut iwwerhuelen de TypeScript-Referenz-SDK an de Python-SDK dës Roll.
+2. **All normativ Reegel ass testbar.** Eng Reegel kënnt zesumme mat de Konformitéitstestfäll, déi se testen, an d'Spezifikatioun, iwwerall do, wou d'Reegel sech ouni eng bestëmmt Implementatioun formuléiere léisst.
+3. **Zwou Implementatiounen beweisen eng Reegel.** Eng Reegel gëtt Deel vun enger publizéierter Versioun vun der Spezifikatioun, soubal zwou onofhängeg Implementatiounen hir Testfäll bestinn. Haut iwwerhuelen de TypeScript-Referenz-SDK an de Python-SDK dës Roll.
 4. **Entscheedunge falen am Ëffentlechen.** Virschléi, Diskussiounen an Entscheedunge ginn am Repository, an Issuen an a Pull Requests festgehalen.
-5. **Neutralitéit géigeniwwer Fournisseuren.** D'Spezifikatioun nennt Fäegkeeten a Protokoller. Modellubidder, Produkter a Fournisseure kommen nëmmen als Beispiller fir eng oppen Interface vir.
+5. **Neutralitéit géigeniwwer Fournisseuren.** D'Spezifikatioun nennt Fäegkeeten a Protokoller. Modellprovider, Produkter a Fournisseure kommen nëmmen als Beispiller fir eng oppen Interface vir.
 
 ## Rollen
 
@@ -47,7 +47,7 @@ Soulaang de Projet manner wéi dräi Maintainer huet, gëtt de Proprietär vum P
 All normativ Ännerung leeft duerch de Prozess vun den AWA Enhancement Proposals (AEP), deen an [`docs/proposals/README.md`](docs/proposals/README.md) beschriwwen ass.
 
 1. **Virschlag.** Den Auteur mécht e Pull Request op, deen e Virschlag ënner `docs/proposals` derbäisetzt, mat der Virlag. De Virschlag nennt de Problem, den normativen Text, d'Konformitéitstestfäll an d'Wierkung op bestoend Dokumenter.
-2. **Iwwerpréiwung.** De Virschlag bleift während der Iwwerpréiwungsperiod op. Den Editeur vun der Spezifikatioun préift, ob all Regel testbar ass a mam Rescht vun der Spezifikatioun zesummepasst.
+2. **Iwwerpréiwung.** De Virschlag bleift während der Iwwerpréiwungsperiod op. Den Editeur vun der Spezifikatioun préift, ob all Reegel testbar ass a mam Rescht vun der Spezifikatioun zesummepasst.
 3. **Unnahm.** Soubal en approuvéiert ass, gëtt de Status vum Virschlag `accepted`.
 4. **Implementatioun.** Den normativen Text, d'JSON-Schemaen an d'Konformitéitstestfäll kommen an engem eenzege Pull Request, zesumme mat der Referenzimplementatioun. De Status gëtt `implemented`.
 5. **Publikatioun.** D'Ännerung kënnt an déi nächst Versioun vun der Spezifikatioun, soubal eng zweet Implementatioun hir Testfäll besteet. De Status gëtt `final`.

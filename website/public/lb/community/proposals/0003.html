@@ -48,11 +48,11 @@
 <tr><td>Konformitéitsstuf</td><td><code>subworkflows</code>, <code>authorization</code></td></tr></tbody></table></div>
 <h2 id="decision"><a class="anchor" href="#decision" aria-hidden="true" tabindex="-1">#</a>Decisioun</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col"></th><th scope="col"></th></tr></thead><tbody><tr><td><strong>Decisioun</strong></td><td>Ënnert enger Richtlinn ass de Start vun engem Ënnerduerchlaf Deel vun der Ausféierung vu senger Opruff-Aktivitéit. Iwwer d&#39;Opruff-Aktivitéit gëtt als <code>perform_activity</code> entscheet; iwwer den Ënnerduerchlaf gëtt net als <code>start_run</code> entscheet. Iwwer all Aktivitéit am Ënnerduerchlaf gëtt entscheet wéi an all anere Duerchlaf.</td></tr>
-<tr><td><strong>Gewielt, well</strong></td><td>Eng Entscheedung regéiert ee Schrëtt. Den Auteur vun enger Richtlinn erlaabt all Workflow eemol, an en Opruff vun engem Sub-Workflow funktionéiert weider, wann d&#39;Richtlinn d&#39;Opruff-Aktivitéit erlaabt.</td></tr>
+<tr><td><strong>Gewielt, well</strong></td><td>Eng Entscheedung regéiert ee Schrëtt. Den Auteur vun enger Richtlinn erlaabt all Workflow eemol, an en Opruff vun engem Ënnerworkflow funktionéiert weider, wann d&#39;Richtlinn d&#39;Opruff-Aktivitéit erlaabt.</td></tr>
 <tr><td><strong>Käschten</strong></td><td>Eng Richtlinn ka net verbidden, datt ee Workflow iwwer en Opruff gestart gëtt, a gläichzäiteg d&#39;Opruff-Aktivitéit erlaben. Den Abschnitt „Evolutioun“ hei ënnendrënner weist de Wee, fir dës Kontroll méi spéit derbäizesetzen.</td></tr>
 <tr><td><strong>Alternativen</strong></td><td>Fir all Ënnerduerchlaf iwwer <code>start_run</code> entscheeden, als de Principal, deen d&#39;Wuerzel gestart huet, oder als den Host.</td></tr></tbody></table></div>
 <h2 id="problem"><a class="anchor" href="#problem" aria-hidden="true" tabindex="-1">#</a>Problem</h2>
-<p>Wann de Workflow „Claim“ de Workflow „Approval“ opruff, start de Motor en Ënnerduerchlaf. Den Abschnitt 30 entscheet, wien en Duerchlaf starte kann (<code>start_run</code>) a wien eng Aktivitéit ausféiere kann (<code>perform_activity</code>). En Ënnerduerchlaf läit op béidem: Et ass en Duerchlaf, an et ass dee Wee, wéi den Eltereduerchlaf eng vu sengen Aktivitéiten ausféiert. D&#39;Spezifikatioun muss soen, wéi eng Entscheedung gëllt.</p>
+<p>Wann de Workflow „Claim“ de Workflow „Approval“ opruff, start de Motor en Ënnerduerchlaf. Den Abschnitt 30 entscheet, wien en Duerchlaf starte kann (<code>start_run</code>) a wien eng Aktivitéit ausféiere kann (<code>perform_activity</code>). En Ënnerduerchlaf läit op béidem: Et ass en Duerchlaf, an et ass dee Wee, wéi den Elterenduerchlaf eng vu sengen Aktivitéiten ausféiert. D&#39;Spezifikatioun muss soen, wéi eng Entscheedung gëllt.</p>
 <p>D&#39;Integratiounsiwwerpréiwung vun der Versioun 1.1 huet d&#39;Käschte vun der zweeter Lieswies fonnt. Déi éischt Implementatioun huet fir all Ënnerduerchlaf iwwer <code>start_run</code> entscheet: Eng Richtlinn, déi Leit erlaabt huet, „Claim“ ze starten, huet all Ënnerduerchlaf „Approval“ mat <code>FORBIDDEN</code> refuséiert, an all Schuedmeldung ass feelgeschloen.</p>
 <h2 id="proposal"><a class="anchor" href="#proposal" aria-hidden="true" tabindex="-1">#</a>Virschlag</h2>
 <div class="code-block"><pre tabindex="0"><code class="lang-mermaid">flowchart LR
@@ -67,11 +67,11 @@
     end
     Rec --&gt; Out[&quot;The outcome returns to Approve&quot;]</code></pre><button type="button" class="copy-code" data-copy-from-pre aria-label="Copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
 <ul>
-<li>Iwwer d&#39;Opruff-Aktivitéit vum Eltereduerchlaf gëtt als <code>perform_activity</code> entscheet, wéi iwwer all Aktivitéit.</li>
+<li>Iwwer d&#39;Opruff-Aktivitéit vum Elterenduerchlaf gëtt als <code>perform_activity</code> entscheet, wéi iwwer all Aktivitéit.</li>
 <li>Den Ënnerduerchlaf start ouni eng Entscheedung <code>start_run</code>.</li>
 <li>Den <code>run.started</code> vum Ënnerduerchlaf nennt als <code>principal</code> deen, deen den Duerchlaf vun der Déift 0 gestart huet, sou datt d&#39;Opzeechnung seet, an wiessen Optrag den Ënnerduerchlaf leeft.</li>
 <li>Iwwer all Aktivitéit vum Ënnerduerchlaf gëtt entscheet wéi an all Duerchlaf, an iwwer d&#39;Äntwert vun enger Persoun op eng Aufgab vum Ënnerduerchlaf gëtt am Ënnerduerchlaf entscheet, fir dës Persoun.</li>
-<li>D&#39;Reegele vun der Funktiounstrennung an dem Véier-Aen-Prinzip behandelen den Duerchlaf vun der Déift 0 an all seng Ënnerduerchleef als eng eenzeg Opzeechnung (30.6): Déi Persoun, déi am Eltereduerchlaf agereecht huet, kann am Ënnerduerchlaf net approuvéieren.</li>
+<li>D&#39;Funktiounstrennung an d&#39;Véier-Aen-Reegele behandelen den Duerchlaf vun der Déift 0 an all seng Ënnerduerchleef als eng eenzeg Opzeechnung (30.6): Déi Persoun, déi am Elterenduerchlaf agereecht huet, kann am Ënnerduerchlaf net approuvéieren.</li>
 </ul>
 <p>D&#39;Figur 24-1 vun der Spezifikatioun weist déi selwecht Sequenz.</p>
 <h2 id="why-this-is-safe"><a class="anchor" href="#why-this-is-safe" aria-hidden="true" tabindex="-1">#</a>Firwat dat sécher ass</h2>
@@ -79,20 +79,20 @@
 <ol>
 <li>Iergendeen muss den Duerchlaf vun der Wuerzel starten dierfen (<code>start_run</code>).</li>
 <li>D&#39;Opruff-Aktivitéit muss erlaabt sinn (<code>perform_activity</code>).</li>
-<li>Iwwer all Aktivitéit am Ënnerduerchlaf gëtt entscheet, mat deene selwechte Principalen an deene selwechte Reegelen.</li>
-<li>D&#39;Funktiounstrennung erstreckt sech iwwer den Eltereduerchlaf an den Ënnerduerchlaf, sou datt een hir net entgeet, wann een eng Entscheedung an e Sub-Workflow ausgliddert.</li>
+<li>Iwwer all Aktivitéit am Ënnerduerchlaf gëtt entscheet, mat deene selwechte Principals an deene selwechte Reegelen.</li>
+<li>D&#39;Funktiounstrennung erstreckt sech iwwer den Elterenduerchlaf an den Ënnerduerchlaf, sou datt een hir net entgeet, wann een eng Entscheedung an en Ënnerworkflow ausgliddert.</li>
 </ol>
 <h2 id="effect-on-existing-documents"><a class="anchor" href="#effect-on-existing-documents" aria-hidden="true" tabindex="-1">#</a>Wierkung op bestoend Dokumenter</h2>
-<p>All bestoend Dokument behält seng Bedeitung. Eng Richtlinn, déi fir d&#39;Versioun 1.1 geschriwwe gouf, brauch keng Regel fir d&#39;Workflows, déi nëmmen opgeruff ginn.</p>
+<p>All bestoend Dokument behält seng Bedeitung. Eng Richtlinn, déi fir d&#39;Versioun 1.1 geschriwwe gouf, brauch keng Reegel fir d&#39;Workflows, déi nëmmen opgeruff ginn.</p>
 <h2 id="alternatives-considered"><a class="anchor" href="#alternatives-considered" aria-hidden="true" tabindex="-1">#</a>Erwunn Alternativen</h2>
 <ul>
 <li><strong>Fir all Ënnerduerchlaf iwwer <code>start_run</code> entscheeden, als deen, deen d&#39;Wuerzel gestart huet.</strong> All Richtlinn muss dann all opgeruffe Workflow opzielen, an eng Richtlinn, déi ee vergësst, mécht all Duerchlaf futti, deen en opruff. D&#39;Kontroll, déi dat bäibréngt, gëtt selte gebraucht, well iwwer d&#39;Opruff-Aktivitéit schonn entscheet gëtt.</li>
 <li><strong>Fir all Ënnerduerchlaf iwwer <code>start_run</code> entscheeden, als den Host.</strong> Den Host géif sech fir d&#39;Persoun ausginn, wat verstoppt, wien gehandelt huet. D&#39;Integratiounsiwwerpréiwung huet dës Lieswies aus deem Grond verworf.</li>
 </ul>
 <h2 id="evolution"><a class="anchor" href="#evolution" aria-hidden="true" tabindex="-1">#</a>Evolutioun</h2>
-<p>En Asaz, dee kontrolléiere muss, wéi eng Workflows opgeruff dierfe ginn, kann an enger spéiderer Versioun eng Astellung op fräiwëlleger Basis kréien, zum Beispill <code>authorization.decide_child_starts: true</code>, ënnert där iwwer all Ënnerduerchlaf als <code>start_run</code> fir deen entscheet gëtt, deen d&#39;Wuerzel gestart huet. Dës Ännerung kéim als eegene Virschlag, mat hiren eegene Konformitéitstestfäll, an de Standard bliff esou, wéi dëse Virschlag e festleet.</p>
+<p>En Deployment, dee kontrolléiere muss, wéi eng Workflows opgeruff dierfe ginn, kann an enger spéiderer Versioun eng Astellung op fräiwëlleger Basis kréien, zum Beispill <code>authorization.decide_child_starts: true</code>, ënnert där iwwer all Ënnerduerchlaf als <code>start_run</code> fir deen entscheet gëtt, deen d&#39;Wuerzel gestart huet. Dës Ännerung kéim als eegene Virschlag, mat hiren eegene Konformitéitstestfäll, an de Standard bliff esou, wéi dëse Virschlag e festleet.</p>
 <h2 id="implementation-notes"><a class="anchor" href="#implementation-notes" aria-hidden="true" tabindex="-1">#</a>Notizen zur Implementatioun</h2>
-<p>Béid SDKen halen sech un dës Regel (<code>sdk/typescript/src/runtime/workflow_engine.ts</code>, <code>sdk/python/awa/runtime/workflow_engine.py</code>), an <code>tests/seams.test.ts</code> an <code>tests/test_seams.py</code> enthalen d&#39;Tester, déi se fixéiert hunn.</p>
+<p>Béid SDKen halen sech un dës Reegel (<code>sdk/typescript/src/runtime/workflow_engine.ts</code>, <code>sdk/python/awa/runtime/workflow_engine.py</code>), an <code>tests/seams.test.ts</code> an <code>tests/test_seams.py</code> enthalen d&#39;Tester, déi se fixéiert hunn.</p>
 </article>
 <div class="doc-foot"><a class="btn s" href="https://github.com/yannickhuchard/agentic-workflow-architecture/blob/main/docs/translations/lb/docs/proposals/0003-child-run-start-authorization.md" rel="noopener"><span>Op GitHub änneren</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><a class="btn g" href="#top"><span>No uewen</span></a></div></div></div>
 </main>

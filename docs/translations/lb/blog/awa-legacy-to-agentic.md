@@ -14,7 +14,7 @@ Hei e grëndleche Bléck dorop, wéi AWA de ganze Liewenszyklus vun der Verbesse
 Déi meescht al Prozesser existéieren a Siloen. AWA bitt eng vereenegend deklarativ Interface (iwwer JSON a SDKen fir TypeScript a Python zougänglech), déi de Routing vum Prozess standardiséiert, egal wien – oder wat – d'Aufgab ausféiert.
 
 De Motor stäipt sech op eng standardiséiert **Multi-Akteur**-Fäegkeet mat véier nativen Typen:
-- `application`: fir Mainframes an Opruffer vun REST/SOAP-APIen aus der Legacy.
+- `application`: fir Mainframes an Opriff vun REST/SOAP-APIen aus der Legacy.
 - `human`: fir manuell Validatiounen a Fräigaben.
 - `robot`: fir physesch robotesch Ausféierungen (RPA/Hardware).
 - `ai_agent`: fir Aufgaben, déi vu grousse Sproochmodeller gedriwwe ginn (z. B. mat Gemini 2.5).
@@ -39,14 +39,14 @@ Während en Token duerch de Graf fléisst, erfaasst a protokolléiert AWA automa
 - `wait_time` (Zäit, an där näischt geschitt, z. B. an enger Waardeschlaang fir eng Persoun)
 - `lead_time` (gesamt Liwwerzäit vun Ufank bis Enn)
 
-Virun allem klasséiert AWA nativ d'**Verschwendungskategorien no DOWNTIME**. Wann en Node `application` feelschléit an e neie Versuch erzwéngt, protokolléiert de Motor dat als `defect`. Wann en Token op en Input vun enger Persoun waart a pauséiert ass, gëtt e als `waiting` markéiert. D'Architektur gëtt dës räich JSON-Logs eraus, mat deenen Lean-Praktiker genee gesinn, wéi eng Schrëtt keen `value_added` bréngen.
+Virun allem klasséiert AWA nativ d'**Verschwendungskategorien no DOWNTIME**. Wann e Knuet `application` feelschléit an en Neiversuch erzwéngt, protokolléiert de Motor dat als `defect`. Wann en Token op en Input vun enger Persoun waart a pauséiert ass, gëtt e als `waiting` markéiert. D'Architektur gëtt dës räich JSON-Logs eraus, mat deenen Lean-Praktiker genee gesinn, wéi eng Schrëtt keen `value_added` bréngen.
 
 ## 4. D'Transformatiounsstrategie: vun der Legacy bei d'Agentescht
 
 Déi lescht a wichtegst Fäegkeet vun AWA ass, den Iwwergank vu steiwer Applikatiounslogik oder luese mënschleche Workflows op agentesch Weeër z'erméiglechen.
 
 D'Virgoensweis ass einfach:
-1. **Den Ist-Zoustand als Basis huelen:** Stellt déi al Endpunkten als Aufgaben `application` an déi manuell Kontaktpunkten als Aufgaben `human` duer. Loosst de Prozess lafen, sammelt Donnéeën aus der Realitéit an identifizéiert d'Noden mat der gréisster Verschwendung `waiting` an dem gréissten Opwand bei der `lead_time`.
+1. **Den Ist-Zoustand als Basis huelen:** Stellt déi al Endpunkten als Aufgaben `application` an déi manuell Kontaktpunkten als Aufgaben `human` duer. Loosst de Prozess lafen, sammelt Donnéeën aus der Realitéit an identifizéiert d'Kniet mat der gréisster Verschwendung `waiting` an dem gréissten Opwand bei der `lead_time`.
 2. **De KI-Agent asetzen:** Fir de Block, deen den Engpass ass, wiesselt den Akteurtyp op `ai_agent`.
 3. **Mat Skills ausrüsten:** Eng KI ass nëmme sou gutt wéi hir Fäegkeeten. Hänkt mat AWA e Skill `ai_context` (fir fachlech Reegelen a SOP-Richtlinnen) an e Skill `tool_proficiency` drun (dee se bestoend al Validéierungsendpunkte sécher ausféiere léisst).
 4. **Simuléieren a validéieren:** Test den neie agentesche Floss an der Simulatiounsëmgéigend vun AWA. Vergläicht déi nei simuléiert VSM-Analysen mat der aler Basis, a beweist d'Reduktioun vun der Verschwendung, éier Dir komplett migréiert.

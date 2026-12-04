@@ -4,17 +4,17 @@ source_sha256: 57efce8766ff2fcb8a9babdf700f1adc6c00e55dd7a52b09b5a97aac62fb768e
 ---
 # AWA Enhancement Proposals
 
-En AWA Enhancement Proposal (AEP) beschreift eng Ännerung un der Spezifikatioun, un de JSON-Schemaen oder un der Konformitéitssuite. En hält de Problem, d'Entscheedung an d'Grënn fest, fir datt Implementateuren a Gutachter all Regel och laang no hirer Redaktioun verstinn. D'Entscheedunge ginn no [`GOVERNANCE.md`](../../GOVERNANCE.md) geholl.
+En AWA Enhancement Proposal (AEP) beschreift eng Ännerung un der Spezifikatioun, un de JSON-Schemaen oder un der Konformitéitssuite. En hält de Problem, d'Entscheedung an d'Grënn fest, fir datt Implementateuren a Gutachter all Reegel och laang no hirer Redaktioun verstinn. D'Entscheedunge ginn no [`GOVERNANCE.md`](../../GOVERNANCE.md) geholl.
 
 ## Wéini e Virschlag schreiwen
 
 Schreift e Virschlag fir all Ännerung un engem normativen Artefakt:
 
-- en neien Abschnitt, eng nei Regel oder eng geännert Regel an `docs/specification.md`;
+- en neien Abschnitt, eng nei Reegel oder eng geännert Reegel an `docs/specification.md`;
 - eng nei oder geännert Eegenschaft an `spec/json-schema`;
 - eng nei Konformitéitsstuf oder eng Ännerung um erwaarte Resultat vun engem Testfall.
 
-Korrekturen un der Formuléierung, déi d'Bedeitung vun enger Regel behalen, SDK-Funktiounen, déi d'Spezifikatioun scho ofdeckt, Dokumentatioun a Beispiller ginn direkt an e Pull Request.
+Korrekturen un der Formuléierung, déi d'Bedeitung vun enger Reegel behalen, SDK-Funktiounen, déi d'Spezifikatioun scho ofdeckt, Dokumentatioun a Beispiller ginn direkt an e Pull Request.
 
 ## Liewenszyklus
 
