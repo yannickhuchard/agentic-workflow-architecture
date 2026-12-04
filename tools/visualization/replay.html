@@ -712,44 +712,44 @@
     const d = e.data || {};
     let body = '';
     if (e.type === 'reasoning.recorded') {
-      if (Array.isArray(d.plan) && d.plan.length) body += '<h3>Plan</h3><ol>' + d.plan.map(p => `<li>${esc(p)}</li>`).join('') + '</ol>';
-      if (d.rationale) body += `<h3>Rationale</h3><p>${esc(d.rationale)}</p>`;
-      if (Array.isArray(d.alternatives_considered) && d.alternatives_considered.length) body += '<h3>Alternatives rejected</h3><ul>' + d.alternatives_considered.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
-      if (d.confidence !== undefined) body += `<h3>Confidence reported</h3><p>${esc(d.confidence)}</p>`;
-      body += '<p class="muted">This is the actor\'s own account of its work, recorded alongside its output.</p>';
+      if (Array.isArray(d.plan) && d.plan.length) body += `<h3>${esc(tl('rp.d.plan'))}</h3><ol>` + d.plan.map(p => `<li>${esc(p)}</li>`).join('') + '</ol>';
+      if (d.rationale) body += `<h3>${esc(tl('rp.d.rationale'))}</h3><p>${esc(d.rationale)}</p>`;
+      if (Array.isArray(d.alternatives_considered) && d.alternatives_considered.length) body += `<h3>${esc(tl('rp.d.alternatives'))}</h3><ul>` + d.alternatives_considered.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
+      if (d.confidence !== undefined) body += `<h3>${esc(tl('rp.d.confidence_reported'))}</h3><p>${esc(d.confidence)}</p>`;
+      body += `<p class="muted">${esc(tl('rp.d.own_account'))}</p>`;
     } else if (e.type === 'meta.recorded') {
-      body += `<h3>Decision</h3><p>${esc(d.decision)}</p><h3>Why</h3><p>${esc(d.rationale)}</p>`;
+      body += `<h3>${esc(tl('rp.d.decision'))}</h3><p>${esc(d.decision)}</p><h3>${esc(tl('rp.d.why'))}</h3><p>${esc(d.rationale)}</p>`;
     } else if (e.type === 'verification.completed') {
-      body += facts([['Mode', esc(d.mode)], ['Verdict', esc(d.verdict)], ['Score', Math.round((d.score || 0) * 100) + '% (pass at ' + Math.round((d.pass_threshold || 0) * 100) + '%)']]);
-      body += '<h3>Criteria</h3><ul>' + (d.criteria || []).map(c => `<li>${c.passed ? '✅' : '❌'} <b>${esc(c.criterion_name)}</b>: ${esc(c.evidence)}</li>`).join('') + '</ul>';
+      body += facts([[tl('rp.d.mode'), esc(d.mode)], [tl('rp.d.verdict'), esc(d.verdict)], [tl('rp.d.score'), esc(tl('rp.d.score.value', { score: TL.percent(Math.round((d.score || 0) * 100)), pass: TL.percent(Math.round((d.pass_threshold || 0) * 100)) }))]]);
+      body += `<h3>${esc(tl('rp.d.criteria'))}</h3><ul>` + (d.criteria || []).map(c => `<li>${c.passed ? '✅' : '❌'} <b>${esc(c.criterion_name)}</b>: ${esc(c.evidence)}</li>`).join('') + '</ul>';
     } else if (e.type === 'contract.checked') {
-      body += d.passed ? '<p>Every term of the outcome contract holds.</p>' : '<h3>Violations</h3><ul>' + (d.violations || []).map(v => `<li><b>${esc(v.kind)}</b>: ${esc(v.message)}</li>`).join('') + '</ul>';
+      body += d.passed ? `<p>${esc(tl('rp.d.contract_holds'))}</p>` : `<h3>${esc(tl('rp.d.violations'))}</h3><ul>` + (d.violations || []).map(v => `<li><b>${esc(v.kind)}</b>: ${esc(v.message)}</li>`).join('') + '</ul>';
     } else if (e.type === 'tool.invoked' || e.type === 'tool.completed' || e.type === 'tool.failed') {
       const b = d.binding || {};
       const isUrl = /^https?:/.test(d.link || '');
       body += facts([
-        ['Tool', `<code>${esc(d.tool)}</code>`],
-        ['Runs', d.link && (isUrl ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.link)}</a>` : `<code>${esc(d.link)}</code>`)],
-        ['Kind', b.kind && esc(b.kind + (b.method ? ' ' + b.method : ''))],
-        ['Command line', b.kind === 'command' && `<code>${esc([b.command].concat(b.args || []).join(' '))}</code>`],
-        ['Documentation', d.documentation && `<a href="${esc(d.documentation)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.documentation)}</a>`],
-        ['When', esc(new Date(e.time).toISOString())],
-        ['Status', d.status != null && esc(d.status)],
-        ['Took', d.duration_ms != null && dur(d.duration_ms)],
-        ['Call id', d.call_id && `<code>${esc(d.call_id)}</code>`],
-        ['Error', d.error && esc(d.error.message + (d.error.code ? ' (' + d.error.code + ')' : ''))],
+        [tl('rp.d.tool'), `<code>${esc(d.tool)}</code>`],
+        [tl('rp.d.runs'), d.link && (isUrl ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.link)}</a>` : `<code>${esc(d.link)}</code>`)],
+        [tl('rp.d.kind'), b.kind && esc(b.kind + (b.method ? ' ' + b.method : ''))],
+        [tl('rp.d.command_line'), b.kind === 'command' && `<code>${esc([b.command].concat(b.args || []).join(' '))}</code>`],
+        [tl('rp.d.documentation'), d.documentation && `<a href="${esc(d.documentation)}" target="_blank" rel="noopener noreferrer" style="color:var(--reasoning)">${esc(d.documentation)}</a>`],
+        [tl('rp.d.when'), esc(new Date(e.time).toISOString())],
+        [tl('rp.d.status'), d.status != null && esc(d.status)],
+        [tl('rp.d.took'), d.duration_ms != null && dur(d.duration_ms)],
+        [tl('rp.d.call_id'), d.call_id && `<code>${esc(d.call_id)}</code>`],
+        [tl('rp.d.error'), d.error && esc(d.error.message + (d.error.code ? ' (' + d.error.code + ')' : ''))],
       ]);
-      if (d.arguments !== undefined) body += `<h3>Arguments</h3><pre>${json(d.arguments)}</pre>`;
-      if (d.result !== undefined) body += `<h3>Result</h3><pre>${json(d.result)}</pre>`;
+      if (d.arguments !== undefined) body += `<h3>${esc(tl('rp.d.arguments'))}</h3><pre>${json(d.arguments)}</pre>`;
+      if (d.result !== undefined) body += `<h3>${esc(tl('rp.d.result'))}</h3><pre>${json(d.result)}</pre>`;
     } else if (e.type === 'decision.evaluated') {
-      if (d.model) body += facts([['Decided by', esc(d.method)], ['Model chose', d.model.option && `<code>${esc(d.model.option)}</code>`], ['Confidence', d.model.confidence != null && esc(Number(d.model.confidence).toFixed(2)) + (d.model.min_confidence ? ' (needs ' + esc(d.model.min_confidence) + ')' : '')], ['Votes', (d.model.votes || []).length > 1 && esc(d.model.votes.map(v => v.option || 'invalid').join(', '))], ['No decision because', d.model.no_decision_reason && esc(d.model.no_decision_reason)]]);
-      body += facts([['Inputs', `<code>${esc(JSON.stringify(d.inputs))}</code>`], ['Matched', (d.matched_rules || []).length ? 'rule ' + d.matched_rules.map(r => r.index + 1).join(', ') : 'no rule'], ['Outputs', `<code>${esc(JSON.stringify(d.outputs))}</code>`], ['Default used', d.used_default ? 'yes' : 'no']]);
+      if (d.model) body += facts([[tl('rp.d.decided_by'), esc(d.method)], [tl('rp.d.model_chose'), d.model.option && `<code>${esc(d.model.option)}</code>`], [tl('rp.d.confidence'), d.model.confidence != null && esc(TL.fixed(Number(d.model.confidence), 2)) + (d.model.min_confidence ? esc(tl('rp.d.needs', { n: TL.plain(d.model.min_confidence) })) : '')], [tl('rp.d.votes'), (d.model.votes || []).length > 1 && esc(d.model.votes.map(v => v.option || tl('rp.d.invalid')).join(', '))], [tl('rp.d.no_decision_because'), d.model.no_decision_reason && esc(d.model.no_decision_reason)]]);
+      body += facts([[tl('rp.d.inputs'), `<code>${esc(JSON.stringify(d.inputs))}</code>`], [tl('rp.d.matched'), esc((d.matched_rules || []).length ? tl('rp.d.rule', { rules: d.matched_rules.map(r => r.index + 1).join(', ') }) : tl('rp.d.no_rule'))], [tl('rp.d.outputs'), `<code>${esc(JSON.stringify(d.outputs))}</code>`], [tl('rp.d.default_used'), tl(d.used_default ? 'ui.yes' : 'ui.no')]]);
     } else if (d.error) {
-      body += facts([['Error', esc(d.error.message)], ['Code', esc(d.error.code)], ['Will retry', d.retryable === undefined ? undefined : d.retryable ? 'yes' : 'no']]);
+      body += facts([[tl('rp.d.error'), esc(d.error.message)], [tl('rp.d.code'), esc(d.error.code)], [tl('rp.d.will_retry'), d.retryable === undefined ? undefined : tl(d.retryable ? 'ui.yes' : 'ui.no')]]);
     }
-    if (d.feedback && e.type === 'activity.started') body += `<h3>Feedback given to the actor</h3><pre>${esc(d.feedback)}</pre>`;
-    if (d.input !== undefined) body += `<h3>Input</h3><pre>${json(d.input)}</pre>`;
-    if (d.output !== undefined) body += `<h3>Output</h3><pre>${json(d.output)}</pre>`;
+    if (d.feedback && e.type === 'activity.started') body += `<h3>${esc(tl('rp.d.feedback'))}</h3><pre>${esc(d.feedback)}</pre>`;
+    if (d.input !== undefined) body += `<h3>${esc(tl('rp.d.input'))}</h3><pre>${json(d.input)}</pre>`;
+    if (d.output !== undefined) body += `<h3>${esc(tl('rp.d.output'))}</h3><pre>${json(d.output)}</pre>`;
     return body;
   }
 
@@ -757,9 +757,9 @@
     const pane = $('pane-step');
     if (!e) { pane.innerHTML = `<p class="muted">${esc(tl('rp.press'))}</p>`; return; }
     pane.innerHTML = html`<h2>${esc(sentence(e))}</h2>
-      <p><span class="tag ${esc(e.level)}">${esc(e.level)}</span><span class="muted">${esc(e.type)} · #${e.seq} · ${esc(new Date(e.time).toLocaleTimeString())}</span></p>
+      <p><span class="tag ${esc(e.level)}">${esc(e.level)}</span><span class="muted">${esc(e.type)} · #${e.seq} · ${esc(LANG === 'en' ? new Date(e.time).toLocaleTimeString() : TL.date(e.time, 'time'))}</span></p>
       ${eventBody(e)}
-      <h3>Raw event</h3><pre>${json(e)}</pre>`;
+      <h3>${esc(tl('rp.d.raw'))}</h3><pre>${json(e)}</pre>`;
   }
 
   function renderNode(state) {
@@ -769,39 +769,39 @@
     const def = n.def, s = state.nodes.get(n.id);
     let out = `<h2>${esc(n.name)}</h2>`;
     out += facts([
-      ['Kind', n.kind === 'activity' ? esc(def.actor_type) + ' activity' : n.kind === 'event' ? esc(def.event_type) + ' event' : 'decision table'],
-      ['Status', STATE[s.status]],
-      ['Purpose', def.description && esc(def.description)],
-      ['Procedure', def.procedure && esc(def.procedure)],
-      ['Join', def.join === 'all' ? 'waits for every incoming branch' : undefined],
-      ['Retry', def.retry && esc(`up to ${def.retry.max_attempts || 1} attempts`)],
-      ['Undone by', def.compensation && esc((nodes.get(def.compensation.activity_id) || {}).name)],
-      ['Timer', n.kind === 'event' && def.event_definition && esc(def.event_definition.duration)],
+      [tl('rp.d.kind'), esc(n.kind === 'activity' ? tl('rp.d.kind.activity', { type: def.actor_type }) : n.kind === 'event' ? tl('rp.d.kind.event', { type: def.event_type }) : tl('rp.d.kind.decision'))],
+      [tl('rp.d.status'), STATE[s.status]],
+      [tl('rp.d.purpose'), def.description && esc(def.description)],
+      [tl('rp.d.procedure'), def.procedure && esc(def.procedure)],
+      [tl('rp.d.join'), def.join === 'all' ? esc(tl('rp.d.join.all')) : undefined],
+      [tl('rp.d.retry'), def.retry && esc(tl('rp.d.retry.value', { n: def.retry.max_attempts || 1 }))],
+      [tl('rp.d.undone_by'), def.compensation && esc((nodes.get(def.compensation.activity_id) || {}).name)],
+      [tl('rp.d.timer'), n.kind === 'event' && def.event_definition && esc(def.event_definition.duration)],
     ]);
     const contract = def.outcome_contract;
     if (contract) {
-      out += '<h3>Outcome contract</h3><ul>';
-      if (contract.output_schema) out += `<li>Matches a schema requiring ${(contract.output_schema.required || []).map(r => `<code>${esc(r)}</code>`).join(', ') || 'no fields'}</li>`;
+      out += `<h3>${esc(tl('rp.d.contract'))}</h3><ul>`;
+      if (contract.output_schema) out += `<li>${esc(tl('rp.d.schema'))} ${(contract.output_schema.required || []).map(r => `<code>${esc(r)}</code>`).join(', ') || esc(tl('rp.d.no_fields'))}</li>`;
       for (const c of contract.postconditions || []) out += `<li>${esc(c.name)}: <code>${esc(c.expression)}</code></li>`;
       const b = contract.budgets || {};
-      const limits = [b.max_attempts && `${b.max_attempts} attempts`, b.max_duration && `${b.max_duration} per attempt`, b.max_tokens && `${b.max_tokens} tokens`].filter(Boolean);
-      if (limits.length) out += `<li>Budget: ${esc(limits.join(', '))}</li>`;
-      out += `<li>If still rejected: ${contract.on_violation === 'escalate_human' ? 'escalate to a human' : 'fail'}</li></ul>`;
+      const limits = [b.max_attempts && tl('rp.d.budget.attempts', { n: b.max_attempts }), b.max_duration && tl('rp.d.budget.duration', { d: b.max_duration }), b.max_tokens && tl('rp.d.budget.tokens', { n: b.max_tokens })].filter(Boolean);
+      if (limits.length) out += `<li>${esc(tl('rp.d.budget', { limits: limits.join(', ') }))}</li>`;
+      out += `<li>${esc(tl('rp.d.still_rejected', { then: contract.on_violation === 'escalate_human' ? 'escalate' : 'fail' }))}</li></ul>`;
     }
     if (def.verification && def.verification.enabled !== false) {
-      out += '<h3>Acceptance criteria</h3><ul>' + (def.verification.criteria || []).map(c => `<li>${esc(c.name)}: ${esc(c.description)}</li>`).join('') + '</ul>';
+      out += `<h3>${esc(tl('rp.d.acceptance'))}</h3><ul>` + (def.verification.criteria || []).map(c => `<li>${esc(c.name)}: ${esc(c.description)}</li>`).join('') + '</ul>';
     }
     if (def.tools && def.tools.length) {
-      out += '<h3>Tools it may call</h3><ul>' + def.tools.map(t => { const b = t.binding; const runs = b.kind === 'http' ? (b.method || 'GET') + ' ' + b.url : b.kind === 'command' ? 'command ' + b.command : b.kind === 'jsonrpc' ? b.endpoint + '#' + b.method : b.kind === 'grpc' ? 'gRPC ' + b.service + '/' + b.method : b.kind === 'mcp' ? 'MCP ' + b.server + '/' + b.tool : 'function ' + b.name; return `<li><code>${esc(t.name)}</code>: ${esc(t.description || '')} <span class="muted">(${esc(runs)})</span></li>`; }).join('') + '</ul>';
+      out += `<h3>${esc(tl('rp.d.tools'))}</h3><ul>` + def.tools.map(t => { const b = t.binding; const runs = b.kind === 'http' ? (b.method || 'GET') + ' ' + b.url : b.kind === 'command' ? 'command ' + b.command : b.kind === 'jsonrpc' ? b.endpoint + '#' + b.method : b.kind === 'grpc' ? 'gRPC ' + b.service + '/' + b.method : b.kind === 'mcp' ? 'MCP ' + b.server + '/' + b.tool : 'function ' + b.name; return `<li><code>${esc(t.name)}</code>: ${esc(t.description || '')} <span class="muted">(${esc(runs)})</span></li>`; }).join('') + '</ul>';
     }
     if (n.kind === 'decision' && def.decision_model) {
       const m = def.decision_model;
-      out += '<h3>Decided by a model' + (def.decision_table ? ' when no rule matches' : '') + '</h3>' + facts([['Model', esc(m.model || 'engine default')], ['Instructions', esc(m.instructions)], ['Votes', m.votes > 1 && esc(m.votes)], ['Min. confidence', m.min_confidence > 0 && esc(m.min_confidence)]]);
+      out += `<h3>${esc(tl('rp.d.by_model', { table: def.decision_table ? 'yes' : 'no' }))}</h3>` + facts([[tl('rp.d.model'), esc(m.model || tl('rp.d.engine_default'))], [tl('rp.d.instructions'), esc(m.instructions)], [tl('rp.d.votes'), m.votes > 1 && esc(m.votes)], [tl('rp.d.min_confidence'), m.min_confidence > 0 && esc(TL.plain(m.min_confidence))]]);
       out += '<ul>' + m.options.map(o => `<li><code>${esc(o.id)}</code>: ${esc(o.description)}</li>`).join('') + '</ul>';
     }
     if (n.kind === 'decision' && def.decision_table) {
       const t = def.decision_table;
-      out += '<h3>Rules (' + esc(t.hit_policy) + ')</h3><ol>' + t.rules.map(r => `<li>${t.inputs.map((c, i) => `${esc(c.name)} <code>${esc(r.input_entries[i] || '-')}</code>`).join(' and ')} → ${esc(JSON.stringify(r.output_entries))}</li>`).join('') + '</ol>';
+      out += `<h3>${esc(tl('rp.d.rules', { policy: t.hit_policy }))}</h3><ol>` + t.rules.map(r => `<li>${t.inputs.map((c, i) => `${esc(c.name)} <code>${esc(r.input_entries[i] || '-')}</code>`).join(` ${esc(tl('ui.and'))} `)} → ${esc(JSON.stringify(r.output_entries))}</li>`).join('') + '</ol>';
     }
 
     // What happened here, up to the current position
@@ -812,11 +812,11 @@
       else if (e.attempt && attempts.length) attempts[attempts.length - 1].events.push(e);
     }
     if (attempts.length) {
-      out += '<h3>Attempts so far</h3>';
+      out += `<h3>${esc(tl('rp.d.attempts'))}</h3>`;
       for (const a of attempts) {
         const end = a.events.find(e => e.type === 'activity.completed' || e.type === 'activity.failed');
         const cls = !end ? 'live' : end.type === 'activity.completed' ? 'ok' : 'bad';
-        out += `<div class="attempt ${cls}"><div class="head"><span>Attempt ${a.n}</span><span>${!end ? 'in progress' : end.type === 'activity.completed' ? 'accepted' : 'rejected'}</span></div>`;
+        out += `<div class="attempt ${cls}"><div class="head"><span>${esc(tl('rp.d.attempt', { n: a.n }))}</span><span>${esc(tl(!end ? 'rp.d.in_progress' : end.type === 'activity.completed' ? 'rp.d.accepted' : 'rp.d.rejected'))}</span></div>`;
         for (const e of a.events) {
           if (e.type === 'activity.started') continue;
           out += `<p style="margin:6px 0 0"><span class="tag ${esc(e.level)}">${esc(e.level)}</span><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e).replace(n.name + ': ', ''))}</a></p>`;
@@ -826,7 +826,7 @@
     }
     const other = here.filter(e => !e.attempt);
     if (other.length) {
-      out += '<h3>Other events here</h3><ul>' + other.map(e => `<li><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e))}</a></li>`).join('') + '</ul>';
+      out += `<h3>${esc(tl('rp.d.other'))}</h3><ul>` + other.map(e => `<li><a href="#" data-seq="${e.seq}" style="color:inherit">${esc(sentence(e))}</a></li>`).join('') + '</ul>';
     }
     if (!here.length) out += `<p class="muted" style="margin-top:10px">${esc(tl('rp.nothing'))}</p>`;
     pane.innerHTML = out;
