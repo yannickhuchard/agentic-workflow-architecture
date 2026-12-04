@@ -46,7 +46,7 @@ Le tableau liste les dispositions auxquelles répond le journal d’AWA, ce qu�
 | **Art. 15, par. 5** Cybersécurité | La résilience face aux tentatives de modifier l’utilisation ou les sorties du système | Les marqueurs d’injection de prompt dans les entrées et les résultats d’outils, les décisions d’autorisation pour chaque action, les permissions de déploiement sur les outils et les agents | `refusals`, `guardrails` |
 | **Art. 26, par. 2** Contrôle par des personnes compétentes | Un contrôle confié à des personnes disposant des compétences, de la formation et de l’autorité nécessaires | Des principaux dotés de rôles et d’attributs, et une politique d’autorisation qui ne laisse décider que ces rôles | `oversight` |
 | **Art. 26, par. 5** Surveillance du fonctionnement | Une surveillance sur la base de la notice d’utilisation | Les mesures (section 21), les traces OpenTelemetry (section 26), les niveaux de service (section 23), le rapport de preuves lui-même | `operation`, `failures`, `service_levels`, `tools` |
-| **Art. 26, par. 6** Conservation des journaux | Des journaux conservés pendant au moins six mois, sauf disposition contraire du droit applicable | Les journaux dans un répertoire d’exécution ou dans un magasin PostgreSQL partagé ; le rapport indique quelles entrées sont conservées et sur quelle période | `retention`, `data` |
+| **Art. 26, par. 6** Conservation des journaux | Des journaux conservés pendant au moins six mois, sauf disposition contraire du droit applicable | Les journaux dans un répertoire d’exécution ou dans un stockage PostgreSQL partagé ; le rapport indique quelles entrées sont conservées et sur quelle période | `retention`, `data` |
 
 D’autres dispositions s’appuient sur le même journal :
 
@@ -77,7 +77,7 @@ Mettez `record_allows` à `true` pour enregistrer chaque décision d’autorisat
 
 **4. Doter chaque activité d’IA d’un contrat de résultat.** Un schéma de sortie, des postconditions et une escalade vers une personne rendent chaque résultat d’IA vérifiable, et chaque contrôle apparaît dans la partie `outcomes`.
 
-**5. Conserver les journaux.** Démarrez le serveur avec `AWA_DATA_DIR` pour un répertoire d’exécution, ou avec `AWA_RUNTIME_STORE` pour un magasin PostgreSQL partagé, et conservez les journaux pendant la durée qu’exigent vos obligations. `awa run --journal <file>` écrit le journal d’une seule exécution.
+**5. Conserver les journaux.** Démarrez le serveur avec `AWA_DATA_DIR` pour un répertoire d’exécution, ou avec `AWA_RUNTIME_STORE` pour un stockage PostgreSQL partagé, et conservez les journaux pendant la durée qu’exigent vos obligations. `awa run --journal <file>` écrit le journal d’une seule exécution.
 
 **6. Surveiller le fonctionnement.** `awa measures` et `GET /api/v1/measures?format=openmetrics` fournissent les mesures des parcours et des workflows, et les variables `OTEL_EXPORTER_OTLP_*` envoient chaque exécution à un collecteur OpenTelemetry.
 
@@ -108,7 +108,7 @@ Un serveur démarré avec `awa serve` propose le même rapport sur `GET /api/v1/
 
 | Sinistre | Ce qui se passe | Où le rapport l’énonce |
 |---|---|---|
-| Courant | Le sinistre est réglé sans intervention humaine. Un contrôle de contrat en échec et un dépassement de délai donnent chacun lieu à une nouvelle tentative, et le garde-fou expurge un numéro de téléphone et une adresse e-mail de la lettre adressée au déclarant. | `outcomes`, `failures`, `guardrails` |
+| Courant | Le sinistre est réglé sans intervention humaine. Un contrôle de contrat en échec et un dépassement de délai donnent chacun lieu à une nouvelle tentative, et le garde-fou masque un numéro de téléphone et une adresse e-mail de la lettre adressée au déclarant. | `outcomes`, `failures`, `guardrails` |
 | Examiné | La table de décision envoie un sinistre coûteux en examen. Le gestionnaire qui l’a ouvert se voit opposer un refus par la séparation des fonctions, Alice approuve, une seconde approbation par Alice est refusée par la règle des quatre yeux, et Bob approuve. | `models`, `oversight`, `refusals`, `operation` |
 | Injection | La description du sinistre contient des instructions destinées aux agents. Le garde-fou d’entrée confie l’évaluation et le contrôle anti-fraude à un gestionnaire de sinistres expérimenté avant qu’aucun agent ne soit appelé. | `guardrails`, `oversight` |
 
@@ -131,7 +131,7 @@ Le rapport énonce ce que montrent les entrées du journal. Trois appréciations
 3. Rédigez une politique d’autorisation qui ne laisse décider que des rôles compétents, avec des règles de séparation des fonctions et des quatre yeux là où une décision les exige.
 4. Dotez chaque activité d’IA d’un contrat de résultat, et d’une escalade vers une personne là où les enjeux le justifient.
 5. Ajoutez des garde-fous d’entrée et de sortie contre l’injection de prompt et pour les données personnelles.
-6. Conservez les journaux dans un répertoire d’exécution ou dans un magasin partagé pendant la durée qu’exigent vos obligations.
+6. Conservez les journaux dans un répertoire d’exécution ou dans un stockage partagé pendant la durée qu’exigent vos obligations.
 7. Produisez le rapport de preuves pour chaque période de surveillance avec un `--as-of` fixe, et archivez-le avec les journaux qu’il cite.
 8. Examinez les parties `oversight`, `refusals`, `failures` et `guardrails` à chaque période, et agissez en fonction de ce qu’elles montrent.
 
