@@ -3,12 +3,17 @@
   "private": true,
   "description": "The AWA website: a small static site generator, its content in four languages, and its checks",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "serve": "node test/serve.mjs",
-    "test:browser": "node test/site.check.mjs"
+    "test:browser": "node test/site.check.mjs",
+    "perf": "node test/perf.mjs",
+    "review": "node test/review.mjs",
+    "images": "node scripts/capture-images.mjs",
+    "serve": "node test/serve.mjs"
   },
   "devDependencies": {
     "axe-core": "4.10.3",

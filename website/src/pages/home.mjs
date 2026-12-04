@@ -100,8 +100,9 @@ ${tabs.map((id, k) => `<div role="tabpanel" id="panel-${id}" aria-labelledby="ta
   const use = `<section class="s" id="use" aria-labelledby="use-h"><div class="wrap">${sectionHead(c, { eyebrow: t(`${H}.use.eyebrow`), h2: t(`${H}.use.h2`), p: t(`${H}.use.sub`), id: 'use-h' })}
 <div class="use"><div class="card mcp rv"><div class="mcp-title">${logoTile()}<h3>${esc(t('use.mcp.title'))}</h3><span class="chip ok">${esc(t('use.mcp.hosted'))}</span></div>
 ${copyField(c)}
-<div class="tabs" role="tablist" aria-label="${esc(t('use.mcp.tabs'))}">${assistants.map((a, k) => `<button type="button" role="tab" id="htab-${a}" aria-controls="hpanel-${a}" aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}" data-assistant="${a}">${esc(t(`use.assistants.${a}.name`))}</button>`).join('')}<a class="btn sm g" href="${c.url('/use')}#mcp">${esc(t(`${H}.use.more`))}</a></div>
+<div class="tabs" role="tablist" aria-label="${esc(t('use.mcp.tabs'))}">${assistants.map((a, k) => `<button type="button" role="tab" id="htab-${a}" aria-controls="hpanel-${a}" aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}" data-assistant="${a}">${esc(t(`use.assistants.${a}.name`))}</button>`).join('')}</div>
 ${assistants.map((a, k) => `<div role="tabpanel" id="hpanel-${a}" aria-labelledby="htab-${a}"${k ? ' hidden' : ''}><ol class="steps">${t(`use.assistants.${a}.steps`).map((s) => `<li><span>${inline(s)}</span></li>`).join('')}</ol></div>`).join('')}
+<a class="btn sm g more-assistants" href="${c.url('/use')}#mcp"><span>${esc(t(`${H}.use.more`))}</span>${ic('arrow', 15)}</a>
 <div class="toolgrid" aria-label="${esc(t('use.mcp.toolsTitle'))}">${D.tools.map((x) => `<code>${x.name}</code>`).join('')}</div>
 <p class="hint">${ic('shield', 14)} ${inline(c.fill(t('use.mcp.sim'), { privacy: c.url('/privacy') }))}</p></div>
 <div class="side"><div class="card rv"><div class="t"><h3>${ic('plug', 18)}${esc(t('use.plugin.title'))}</h3><small>${esc(t('use.plugin.where'))}</small></div>${codeCopy(c, '/plugin marketplace add yannickhuchard/agentic-workflow-architecture\n/plugin install awa@agentic-workflow-architecture')}</div>

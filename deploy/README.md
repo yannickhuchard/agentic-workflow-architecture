@@ -79,6 +79,16 @@ npx firebase-tools@15.35.0 deploy --only hosting --project "$PROJECT_ID" --non-i
 
 `--update-env-vars` changes only the variables it names: the limits and keys you set on the service (below) stay as they are, whichever way you deploy.
 
+## The website
+
+Firebase Hosting serves `website/public`, the site built by [`website/build.mjs`](../website/README.md) in English, French, German and Luxembourgish, with the views at `/views/`, the examples' records at `/data/` and their dossiers and evidence reports at `/downloads/`. The built site is committed, so deploying it needs no build:
+
+```bash
+npx firebase-tools@15.35.0 deploy --only hosting --project agentic-workflow-architecture
+```
+
+Run it from the root of the repository. It deploys the site and the two rewrites to the server (`/mcp`, `/health`) together; the server itself is deployed as above. The build writes the Hosting headers into `firebase.json` (the content security policy of the pages, the views and the downloads, the other security headers, and caching: hashed assets for a year, pages for five minutes), and CI fails when `website/public` or those headers differ from what the build makes. To change the site, edit `website/src`, run `npm run build` in `website/` and commit both.
+
 ## After the first deployment
 
 Point every plugin package at the hosted address, in one step, from `apps/mcp-server`:
