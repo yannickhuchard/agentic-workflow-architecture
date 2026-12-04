@@ -77,6 +77,10 @@ It checks, for every page: no console error and no content security policy viola
 
 The German and Luxembourgish copy is a complete draft that waits for a native speaker's review (Luxembourgish especially); each file says so in its `_status`.
 
+## Translated documents
+
+The pages that render the repository's Markdown documents (the specification, the EU AI Act guide, the interchange note, governance, the roadmap, the proposals, the blog) show their translation where `docs/translations/<lang>/` has one ([`docs/translations/README.md`](../docs/translations/README.md)); otherwise the English, with a note. A translation keeps the English structure, and its headings take the English anchors, so `#9-execution-journal` is the same place in every language. The build refuses a translation whose structure differs (`node website/scripts/check-translation.mjs` says how), and a translated page says when the English has changed since it was made.
+
 ## Images
 
 `node scripts/capture-images.mjs` remakes `src/img/` from the real views loaded with the records: the example cards, the film posters, the blueprints, the recommendations, the dossier spreads and the social card. It needs a build of the site and `ffmpeg` with AV1. Run it when the views or the records change in a way that shows, then build again.
