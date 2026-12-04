@@ -1,0 +1,880 @@
+{
+  "_about": "The English copy of the AWA website: the source of the other languages. Plain, direct, positive; no ellipses. Placeholders in braces ({n}, {of}) are filled by the build with figures computed from the records: never type a number here. Inline markup: **bold**, `code`, [text](link).",
+  "nav": {
+    "why": "Why AWA",
+    "how": "How it works",
+    "examples": "Examples",
+    "use": "Use it",
+    "spec": "Specification",
+    "compliance": "Compliance",
+    "community": "Community"
+  },
+  "common": {
+    "skip": "Skip to content",
+    "home": "AWA, home",
+    "mainNav": "Main",
+    "language": "Language",
+    "github": "AWA on GitHub",
+    "connect": "Connect your assistant",
+    "mcpAddress": "MCP address",
+    "connectPanel": "Paste it in Claude, ChatGPT, Le Chat, Cursor or Gemini CLI as a custom connector. No account, no key.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedSay": "Copied. Paste it as a custom connector in your assistant.",
+    "copyAddress": "Copy the MCP address",
+    "stepsFor": "Steps for your assistant",
+    "menu": "Menu",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "pause": "Pause motion",
+    "play": "Play motion",
+    "suggest": "This page is also in English.",
+    "dismiss": "Dismiss",
+    "of": "{a} of {b}",
+    "mb": "{n} MB",
+    "kb": "{n} KB",
+    "minutes": "{n} min",
+    "hours": "{n} h",
+    "days": "{n} days",
+    "filmLength": "{m} min {s}",
+    "watchFilm": "Watch the film",
+    "openLive": "Open it live",
+    "newTab": "opens in a new tab",
+    "dossierPdf": "Dossier · PDF {size}",
+    "breadcrumb": "Breadcrumb",
+    "onThisPage": "On this page",
+    "jumpTo": "Jump to",
+    "docDescription": "{title}, from the Agentic Workflow Architecture repository.",
+    "englishOnly": "This document is maintained in English, in the repository; this page shows it as it is there.",
+    "onGitHub": "Edit on GitHub",
+    "backToTop": "Back to top",
+    "and": " and "
+  },
+  "footer": {
+    "tag": "Agentic Workflow Architecture. An open standard for business workflows in which AI agents, people, robots and applications work side by side.",
+    "legal": "Apache 2.0 · Specification {version} · [Privacy]({privacy}) · The MCP server runs simulations only.",
+    "learn": "Learn",
+    "blog": "Blog",
+    "use": "Use",
+    "mcp": "MCP server",
+    "plugins": "Plugins",
+    "skill": "Skill",
+    "sdks": "SDKs",
+    "views": "Views",
+    "standard": "Standard",
+    "conformance": "Conformance",
+    "schemas": "Schemas",
+    "interchange": "Interchange",
+    "governance": "Governance",
+    "proposals": "Proposals",
+    "roadmap": "Roadmap",
+    "privacy": "Privacy"
+  },
+  "scene": {
+    "layer": { "system": "Systems", "agent": "AI agents", "person": "People" },
+    "word": { "system": "System", "agent": "AI agent", "person": "Person" },
+    "stages": ["Application", "Verification", "Energy choices", "Grid export", "Contract", "Switch", "Active"],
+    "blocks": ["Register application", "Verify documents", "Check credit and identity", "Credit referral", "Recommend plan", "Confirm plan by phone", "Register grid export", "Generate contract", "Request supplier switch", "Write welcome pack", "Activate customer"],
+    "caption": "The electricity onboarding workflow in three layers: systems (Register application, Check credit and identity, Register grid export, Generate contract, Request supplier switch, Activate customer), AI agents (Verify documents, Recommend plan, Write welcome pack) and people (Credit referral, Confirm plan by phone), under the customer journey of seven stages from Application to Active."
+  },
+  "home": {
+    "title": "AWA, Agentic Workflow Architecture: agents choose the path, the outcome is fixed",
+    "hero": {
+      "pill": "Open standard",
+      "pill2": "Specification {version} · {n} implementations · Apache 2.0",
+      "h1a": "Agents choose",
+      "h1b": "the path.",
+      "h1c": "The outcome",
+      "h1d": "is fixed.",
+      "sub": "AWA is an open standard for business workflows in which AI agents, people, robots and applications work side by side, with customer journeys on top. Each result is checked against its contract; every step is on record.",
+      "mcp": "**MCP address** · paste it in Claude, ChatGPT, Le Chat, Cursor or Gemini CLI as a custom connector. No account, no key.",
+      "film": "Watch a journey, {length}",
+      "spec": "Read the specification"
+    },
+    "proof": {
+      "from": "From the electricity record",
+      "a": "households reached an active supply",
+      "b": "steps done without a person",
+      "c": "hidden instruction stopped by a guardrail"
+    },
+    "contract": {
+      "title": "Outcome contract · {activity}",
+      "post": ["Every required document is checked", "Every document is legible", "Sure enough to act on"],
+      "attempts": "{n} attempts",
+      "toolCalls": "{n} tool calls",
+      "else": "else: a person"
+    },
+    "principle": {
+      "eyebrow": "What AWA fixes",
+      "h2": "Fixed outcome, free strategy.",
+      "sub": "AI agents choose their own path to a result. A business needs that result to be correct, traceable and governed. AWA gives both sides what they need.",
+      "b1t": "The workflow fixes the result",
+      "b1d": "Each step states its output schema, its postconditions, its budget and its checks.",
+      "b1r": "specification § 7, § 11",
+      "b2t": "The agent chooses the way",
+      "b2d": "With the tools, the models and the knowledge the workflow grants it, within the deployment's permissions.",
+      "b2r": "§ 12, § 17, § 30",
+      "b3t": "The engine accepts what passes",
+      "b3d": "It records how the result was reached, and hands the step to a person when the checks call for it.",
+      "b3r": "§ 9, § 11, § 31"
+    },
+    "run": {
+      "inside": "Look inside the work",
+      "label": "The run view",
+      "journeys": "Journeys",
+      "open": "Open in the journey view",
+      "back": "Back",
+      "serving": "serving the stage “{stage}” of the {journey} journey · {customer}"
+    },
+    "code": {
+      "eyebrow": "The contract, as written",
+      "h2": "One document states what each result must be.",
+      "p": "This is the activity behind the card above, as the electricity example writes it: what the agent must deliver, how much it may spend, and what happens when it cannot.",
+      "more": "See it step by step",
+      "label": "The outcome contract of Verify documents, in JSON",
+      "comment": "examples/electricity-onboarding, activity “{activity}”",
+      "caption": "Real, from the electricity example. The engine checks every result against its contract: {of} checks passed; the others were retried or went to a person."
+    },
+    "layers": {
+      "eyebrow": "How it works",
+      "h2": "Three layers, one record.",
+      "sub": "Workflows do the work, journeys follow the customer, trust governs both. Every step of all three is written to one journal, and everything else is computed from it: replays, measures, telemetry, evidence.",
+      "w": "Workflows",
+      "wd": "The work, done by AI agents, people, robots and applications in one flow.",
+      "wl": ["Activities with an actor, a role and a contract", "Decisions by table, by rule engine or by a model", "Events, timers, sub-workflows, compensation", "Retries, checkpoints, dead letters, shared store"],
+      "j": "Journeys",
+      "jd": "The customer's way through the work, above the workflows that serve it.",
+      "jl": ["Stages, goals and exits", "Touchpoints and the documents that change hands", "Mood, marked measured or inferred", "56 measures, each with its count"],
+      "t": "Trust",
+      "td": "What makes it safe to let agents act in a regulated process.",
+      "tl": ["Outcome contracts and verification", "Guardrails on what goes in and comes out", "Identity, four eyes, separation of duties", "Evidence for auditors, cited to the journal"],
+      "more": "how it works",
+      "moodArt": "mood, inferred (dashed)",
+      "trustArt1": "Verify",
+      "trustArt2": "Hana checks",
+      "trustArt3": "Journal",
+      "trustArt4": "kind, not text"
+    },
+    "proofs": {
+      "eyebrow": "Proof, from the record",
+      "h2": "Real runs. Every number with its count.",
+      "sub": "Three reference processes run end to end with scripted agents and the reference adapters. The engine records every step; these numbers are computed from those records by the same code as the measures page.",
+      "tabs": "Reference processes",
+      "goal": {
+        "electricity-onboarding": "households reached an active supply",
+        "life-insurance-savings": "members reached both goals",
+        "claims": "journeys reached their goal"
+      },
+      "auto": "steps done without a person",
+      "contract": "contract checks passed",
+      "tools": "tool calls, each in the journal",
+      "cost": "model cost per journey",
+      "autoSub": "{n} done by a person, by name",
+      "contractSub": "the {n} others retried or escalated",
+      "toolsSub": "{n} failed, {pct}",
+      "costSub": "{n} journeys, {tokens} input tokens",
+      "note": "Scripted scenarios, simulated: not production figures. Computed by awa-kpis.js from `{file}` at build time.",
+      "guardrail": "Guardrail",
+      "moment": "A guardrail withholds what the tool {tool} returned to “{activity}”: it found instructions hidden for the reviewing system. The agent hands the file to {person}, {role}.",
+      "role": "a grid engineer",
+      "openMoment": "Open this moment live"
+    },
+    "examples": {
+      "eyebrow": "Examples",
+      "h2": "Take a reference process off the shelf.",
+      "sub": "Each runs end to end with no model, no key and no external system: integration contracts, reference adapters, eight scenarios, a live demonstration, a film and a dossier.",
+      "all": "All examples"
+    },
+    "use": {
+      "eyebrow": "Use it",
+      "h2": "Start in your assistant. Nothing to install.",
+      "sub": "The AWA MCP server validates, shows and simulates workflows and journeys in the conversation, with the journey view, the film and the measures embedded.",
+      "more": "More"
+    },
+    "compliance": {
+      "eyebrow": "Compliance",
+      "h2": "Evidence for the EU AI Act, computed from the record.",
+      "sub": "AWA produces evidence; you and your advisers decide compliance. Every statement of the evidence report cites the journal records it rests on, and each part names the provisions it can serve.",
+      "cta": "Read the compliance guide",
+      "report": "An evidence report"
+    },
+    "community": {
+      "eyebrow": "Community and governance",
+      "h2": "An open standard, on its way to a neutral home.",
+      "sub": "Decisions in the open by lazy consensus; every normative change starts as an AWA Enhancement Proposal; two implementations prove a rule before it is released.",
+      "cta1": "Read the governance",
+      "cta2": "Become a maintainer"
+    }
+  },
+  "how": {
+    "description": "One workflow from the electricity example, from the work to the customer, in six steps: the work assembles, the outcome is fixed, a guardrail acts, a person steps in, the journey above, the workflow becomes a journey.",
+    "eyebrow": "How it works",
+    "h1": "One workflow, from the work to the customer.",
+    "sub": "Scroll, or choose a step. The data is the electricity example: {customer} applies for a supply with solar panels on the roof.",
+    "steps": "Steps of the story",
+    "stepOf": "Step {n} of {of}:",
+    "keys": "Scroll, or select a step. Arrow keys move between steps.",
+    "beats": [
+      ["The work assembles", "Eleven activities drop onto three layers: systems, AI agents, people. Edges connect them; the first tokens start to travel."],
+      ["The outcome is fixed", "Verify documents is done by an AI agent. Its contract fixes the result: every document checked and legible, confidence at least 0.75, two attempts, five minutes. The agent chooses how."],
+      ["A guardrail acts", "A commissioning report carries instructions hidden for the reviewing system. The guardrail on the tool's result blocks it: the content never reaches the agent, and the journal records where and what kind, not the text."],
+      ["A person steps in", "The contract is not met, so the step goes to a person. Hana checks the report by hand. Having resolved the file, she may not approve it too: separation of duties. Gabriel approves."],
+      ["The journey above", "Seen from the customer, the same work is a journey: seven stages, each served by the steps below it, with the customer's mood rising once the export is approved."],
+      ["Workflow becomes journey", "The work folds into its stages, and the view becomes the journey view: eight households, how each ended, every number with its count."]
+    ],
+    "guard": {
+      "title": "Guardrail · block",
+      "name": "Instructions inside uploaded documents",
+      "rec": "The journal records where and what kind, not the text."
+    },
+    "person": {
+      "title": "Person · by name",
+      "l1": "Hana, grid engineer, checks the report.",
+      "l2": "Hana is refused the approval",
+      "l3": "Gabriel approves 6.0 kW"
+    },
+    "list": {
+      "title": "{journey} · {n} households",
+      "sum": "{of} reached the goal · {left} left · {stalled} stalled",
+      "done": "active supply",
+      "left": "left at {stage}",
+      "stalled": "stalled in {stage}"
+    },
+    "more": {
+      "workflows": {
+        "h": "Workflows",
+        "p": "A workflow is a JSON document of activities, actors, roles, edges, decisions and events. The engine runs it and writes every step to the journal.",
+        "l": ["Each activity names who performs it: a person, an AI agent, a robot or an application ([§ 8](/spec/read#82-activity))", "Routing, parallel split and join, timers and compensation ([§ 5](/spec/read#5-execution-semantics), [§ 13](/spec/read#13-flow-control))", "Decision tables with strict hit policies, or a model choosing among listed options ([§ 5.5](/spec/read#55-decision-nodes), [§ 16](/spec/read#16-model-decisions))", "A child workflow can perform an activity, under the same contract ([§ 24](/spec/read#24-sub-workflows))"]
+      },
+      "journeys": {
+        "h": "Journeys",
+        "p": "A journey follows a customer or an order through stages, above the workflows that serve each stage. It outlives any one process.",
+        "l": ["Stages, goals, exits and the workflows that serve them ([§ 19](/spec/read#19-journeys))", "Touchpoints and the documents that change hands ([§ 19.8](/spec/read#198-touchpoints-and-what-changes-hands))", "Mood, marked measured or inferred ([§ 19.9](/spec/read#199-mood))", "Measures with their counts, from the record ([§ 21](/spec/read#21-measures))"]
+      },
+      "trust": {
+        "h": "Trust",
+        "p": "Contracts, guardrails and identity decide what an agent's result may do, and the journal keeps the proof.",
+        "l": ["Outcome contracts and verification that fail closed ([§ 7](/spec/read#7-verification), [§ 11](/spec/read#11-outcome-contracts))", "Guardrails on inputs, outputs and tool results ([§ 31](/spec/read#31-guardrails))", "Identity, separation of duties and four eyes ([§ 30](/spec/read#30-identity-and-authorization))", "Evidence reports that cite the journal ([§ 32](/spec/read#32-evidence))"]
+      }
+    },
+    "next": {
+      "h": "Next: open the example",
+      "p": "The same journey as a film, the measures, the recommendations and the dossier."
+    }
+  },
+  "examples": {
+    "index": {
+      "description": "Three reference processes that run end to end: electricity onboarding, workplace pension savings with a Luxembourg life insurer, and motor claims. Each with its film, its measures, its dossier and its live views.",
+      "h1": "Reference processes, ready to take off the shelf.",
+      "lead": "Each example runs end to end with no model, no key and no external system. Watch its film, open its record in the real views, download its dossier, then plug it into your own systems.",
+      "shelf": {
+        "eyebrow": "Take it off the shelf",
+        "h2": "Built to be adapted, not admired.",
+        "p": "Every system the process touches is a tool with a documented contract. Replace the reference adapters with yours; the workflows do not change.",
+        "items": [
+          ["Integration contracts", "INTEGRATION.md names every integration point: binding, request, response and the secret header."],
+          ["Reference adapters", "One Node server with no dependencies plays every system the process calls."],
+          ["Eight scenarios", "Who does what and when, and what must be on record at the end."],
+          ["A live demonstration", "demo/live.mjs runs the process in about a minute, with the views following it."],
+          ["BPMN 2.0 and DMN", "The workflows exported, decision tables included, for the modellers you already use."],
+          ["An evidence report", "Section 32 of the specification, in HTML, JSON and Markdown."]
+        ]
+      },
+      "othersH": "More examples in the repository",
+      "othersP": "Smaller documents that show one capability each.",
+      "others": [
+        ["claims-settlement", "Claims settlement", "The first workflow: a recipe, knowledge distilled from runs, and an evidence report with four eyes and guardrails."],
+        ["customer-support-ai", "Customer support", "An AI agent answers, a person takes over when the contract is not met."],
+        ["order-processing", "Order processing", "Decisions by table, parallel work and compensation."],
+        ["retail-distribution", "Retail distribution", "Robots and applications sharing one flow."],
+        ["paid-newsletter-funnel", "Paid newsletter funnel", "A workflow built in TypeScript with the fluent API."],
+        ["skills-demonstration", "Skills demonstration", "Skills and access rights on activities."]
+      ]
+    },
+    "page": {
+      "film": "The film",
+      "filmTitle": "The film of {name}, in the journey view",
+      "watch": "Watch the film, {length}: {customer}",
+      "filmNote": "The journey view opens here and tells the record as a film. Space plays and pauses, the arrow keys move between scenes, Escape leaves the film at the moment shown.",
+      "filmDrawn": "Drawn by your browser from the record (awa-film.js): no video file, the same film in every language the views speak.",
+      "filmKeys": "Space plays and pauses · arrows move between scenes · Escape leaves the film",
+      "filmLoading": "Loading the journey view",
+      "glance": "The journey at a glance",
+      "glanceSub": "{journeys} journeys · {stages} stages · {from} to {to}",
+      "who": "Who",
+      "ended": "How it ended",
+      "reachedStage": "reached {stage}",
+      "ends": {
+        "allGoals": "every goal reached",
+        "goal": "reached the goal",
+        "completed": "completed",
+        "stalled": "stalled in {stage}",
+        "left": "left at {stage}",
+        "active": "now in {stage}"
+      },
+      "few": "too few to call a rate",
+      "rate": "{pct}",
+      "tiles": {
+        "auto": "Done without a person",
+        "autoSub": "steps; {n} by a person, by name",
+        "contract": "Contracts met",
+        "contractSub": "results; {n} retried or escalated",
+        "wait": "Waiting for a person",
+        "waitSub": "median of {n} waits",
+        "mood": "Mood at the end",
+        "moodSub": "{pct} measured, the rest inferred",
+        "cost": "Cost per journey",
+        "costSub": "models and tools, {n} journeys"
+      },
+      "measures": "Measures",
+      "measuresNote": "Scripted scenarios, simulated. Computed by awa-kpis.js from `{file}`.",
+      "recs": "What to change first",
+      "recsSub": "{n} recommendations from {rules} rules and the journey's own",
+      "byReplay": "measured by replay",
+      "allRecs": "Every recommendation, in the journey view",
+      "recsAlt": "The Recommendations tab of the journey view, with a recommendation opened and its replay report",
+      "recsCaption": "Every recommendation opens the customers behind it, why it fired, and how its effect is known: estimated, or measured by replaying the record.",
+      "effort": ["effort low", "effort medium", "effort high"],
+      "impact": ["impact low", "impact medium", "impact high"],
+      "blueprint": "{customer}'s journey, as a blueprint",
+      "blueprintP": "Mood, touchpoints, stages, the workflows behind them, the technology used and what changed hands, against the same moments.",
+      "blueprintAlt": "The blueprint of {customer}'s journey in the journey view: mood, touchpoints, stages, workflows, technology and documents exchanged",
+      "blueprintOpen": "Open {customer}'s blueprint live",
+      "professional": "Professional edition",
+      "professionalP": "The whole journey: summary, every customer, the work, the analysis, the recommendations and the EU AI Act appendix. {pages} A4 pages.",
+      "client": "Client edition: {customer}",
+      "clientP": "One customer's journey in their own words; no other customer named, no internal cost. {pages} A4 pages.",
+      "dossierAlt": "Two pages of the dossier, side by side",
+      "dossierEyebrow": "The dossier",
+      "dossierH": "One document to hand over.",
+      "dossierP": "Written from the record, every sentence citing it. Tagged PDF, HTML and Word, under AWA's brand or the company's.",
+      "liveEyebrow": "Open it live",
+      "liveH": "The real views, loaded with this record.",
+      "liveP": "Each opens in a new tab at the place named, in the language of this page.",
+      "live": {
+        "atlas": "Every customer",
+        "atlasP": "The atlas: every journey, every customer, how each ended.",
+        "story": "{customer}'s journey",
+        "storyP": "The blueprint: mood, touchpoints, systems, what changed hands.",
+        "run": "The run behind a moment",
+        "runP": "The workflow replayed step by step, with the journal's evidence.",
+        "recs": "Recommendations",
+        "recsP": "Impact and effort, before and after.",
+        "measures": "Measures",
+        "measuresP": "Who waits, how journeys end, rework, cost."
+      },
+      "shelfEyebrow": "Take it off the shelf",
+      "shelfH": "Plug it into your own systems.",
+      "shelfP": "Every system the process touches is a tool with a documented contract. Replace the reference adapters with yours; the workflows do not change."
+    },
+    "electricity-onboarding": {
+      "name": "Electricity onboarding",
+      "h1": "Onboarding a household with solar panels, from the web form to an active supply",
+      "lead": "An energy supplier takes on eight households: an AI agent checks their documents, a credit officer and a grid engineer step in where the rules ask for a person, and the supplier switch runs through the market's registry.",
+      "card": "A supplier onboards a household with solar panels: an agent checks the documents, a grid engineer approves the export.",
+      "meta": "{workflows} workflows · {stages} stages · {subjects} households · {runs} runs",
+      "goal": "{of} reached an active supply",
+      "statGoal": "{left} left at application, {stalled} still in Switch",
+      "chips": ["{workflows} workflows · {stages} stages · {subjects} households · {runs} runs", "Fictional supplier and customers"],
+      "tileGoal": "Reached an active supply",
+      "blueprintCustomer": "Tomás Reyes",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/electricity-onboarding/demo/live.mjs",
+      "shelf": [
+        ["INTEGRATION.md", "Every integration point: binding, request, response, the secret header.", "examples/electricity-onboarding/INTEGRATION.md"],
+        ["Reference adapters", "One Node server, no dependencies, that plays every system.", "examples/electricity-onboarding/adapters/"],
+        ["Eight scenarios", "Who does what and when; what must be on record at the end.", "examples/electricity-onboarding/scenarios/"],
+        ["BPMN 2.0 and DMN", "The two workflows exported, decision tables included.", "examples/electricity-onboarding/bpmn/"],
+        ["Deployment", "Principals, policy, separation of duties, four eyes, guardrails.", "examples/electricity-onboarding/deployment.json"],
+        ["Evidence report", "Section 32, in HTML, JSON and Markdown.", "/downloads/electricity-onboarding/evidence-report.html"]
+      ]
+    },
+    "life-insurance-savings": {
+      "name": "Workplace pension savings",
+      "h1": "A year of workplace pension savings with a Luxembourg life insurer",
+      "lead": "From the HR portal's invitation to the tax certificate and the annual review: advice by an AI adviser and licensed advisers, due diligence with four eyes, thirty days to cancel, a year of payroll, the Art. 111bis deduction as a decision table.",
+      "card": "A year with a Luxembourg life insurer, from the HR portal to the tax certificate. Fictional insurer; not tax advice.",
+      "meta": "{workflows} workflows · {stages} stages · {subjects} members · {runs} runs",
+      "goal": "{of} reached both goals",
+      "statGoal": "{left} left before the end of the year",
+      "chips": ["{workflows} workflows · {stages} stages · {subjects} members · {runs} runs", "Fictional: Valoria Life S.A., Kestrel Engineering", "Not tax or legal advice"],
+      "tileGoal": "Reached both goals",
+      "blueprintCustomer": "Léa Muller",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/life-insurance-savings/demo/live.mjs",
+      "shelf": [
+        ["INTEGRATION.md", "Every integration point: binding, request, response, the secret header.", "examples/life-insurance-savings/INTEGRATION.md"],
+        ["Reference adapters", "One Node server, no dependencies, that plays every system.", "examples/life-insurance-savings/adapters/"],
+        ["Eight scenarios", "Who does what and when; what must be on record at the end.", "examples/life-insurance-savings/scenarios/"],
+        ["FACTS.md", "Every legal and tax figure, its source and how sure it is.", "examples/life-insurance-savings/FACTS.md"],
+        ["BPMN 2.0 and DMN", "The seven workflows exported, decision tables included.", "examples/life-insurance-savings/bpmn/"],
+        ["Evidence report", "Section 32, in HTML, JSON and Markdown.", "/downloads/life-insurance-savings/evidence-report.html"]
+      ]
+    },
+    "claims": {
+      "name": "Claims",
+      "h1": "Six customers buy a motor policy, claim on it and renew it",
+      "lead": "The first example, three journeys deep: Policy Purchase, Motor Claim and Policy Renewal, with five workflows behind them, an intake agent, adjusters who decide, and a renewal that a reminder sometimes saves.",
+      "card": "Six customers buy a motor policy, claim on it and renew it. The first example, three journeys deep.",
+      "meta": "{journeys} journeys · {workflows} workflows · {instances} journeys run · {runs} runs",
+      "goal": "{of} reached the goal",
+      "statGoal": "{left} left, {stalled} stalled, across {journeys} journeys",
+      "chips": ["{journeys} journeys · {workflows} workflows · {subjects} customers · {runs} runs", "Fictional insurer and customers"],
+      "tileGoal": "Reached the goal",
+      "blueprintCustomer": "A. Okafor",
+      "replay": "Replay and recipe",
+      "replayEyebrow": "Replay and recipe",
+      "replayH": "One run, replayed; the workflow, explained.",
+      "replayP": "The claims settlement workflow behind the Motor Claim journey comes with sample runs you can replay step by step, a recipe that explains how to rebuild it, knowledge distilled from its runs, and an evidence report.",
+      "replayOpen": "Open the run replay",
+      "recipe": "Read the recipe",
+      "replayItems": [
+        ["Run replay", "Every step of a recorded run, with the reasoning behind it and a timeline you can scrub."],
+        ["Recipe", "RECIPE.md, written from a run: how to build the workflow from scratch."],
+        ["Knowledge", "Strategies and failure patterns distilled from runs, reviewed by a person."],
+        ["Evidence report", "Three claims under a policy with four eyes and two guardrails."]
+      ],
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture\nnode examples/claims-journey/make-journeys.mjs && node examples/claims-journey/make-story.mjs",
+      "shelf": [
+        ["The three journeys", "Policy Purchase, Motor Claim and Policy Renewal, with their stages and goals.", "examples/claims-journey/"],
+        ["Five workflows", "Intake, settlement, follow-up, purchase and renewal, as AWA documents.", "examples/claims-journey/"],
+        ["Claims settlement", "The workflow with its simulation, runs, recipe and knowledge.", "examples/claims-settlement/"],
+        ["RECIPE.md", "How to rebuild the workflow, written from a run.", "examples/claims-settlement/RECIPE.md"],
+        ["Evidence report", "Section 32: four eyes, separation of duties, guardrails.", "/downloads/claims/evidence-report.html"],
+        ["Persona walkthrough", "A script that reads the journeys as each persona would.", "examples/claims-journey/persona-walkthrough.mjs"]
+      ]
+    }
+  },
+  "use": {
+    "h1": "Use AWA where you already work.",
+    "lead": "In your assistant with one address, in your coding agent with a skill, in your code with the SDKs. Everything the hosted server runs is a simulation.",
+    "chipTools": "{n} tools",
+    "chipAssistants": "{n} assistants",
+    "stuck": "Stuck? The [full guide]({guide}) covers each assistant, running the server on your own computer, and troubleshooting.",
+    "nav": {
+      "mcp": "MCP server",
+      "plugins": "Plugins",
+      "skill": "Skill",
+      "sdks": "SDKs",
+      "cli": "Command line",
+      "views": "Views and branding"
+    },
+    "mcp": {
+      "title": "MCP server",
+      "hosted": "hosted",
+      "hostedLong": "hosted · no account · no key",
+      "health": "health: `/health` answers `ok`",
+      "tabs": "Assistants",
+      "toolsTitle": "The nine tools",
+      "colTool": "Tool",
+      "colDoes": "What it does",
+      "colView": "View",
+      "sim": "Everything it runs is a simulation; nothing is kept between calls. [Privacy notice]({privacy}).",
+      "serverOnly": "Only the server, without the plugin:"
+    },
+    "assistants": {
+      "claude": {
+        "name": "claude.ai",
+        "steps": ["On claude.ai open **Settings**, **Connectors**, then **Add custom connector**.", "Name it **AWA**, paste the address and select **Add**. The server needs no authentication.", "In a conversation select **+**, **Connectors**, and turn AWA on.", "Ask: “Load the AWA claims example and show its dashboard.” The journey view and the dashboard open in the conversation."],
+        "note": "Custom connectors are on every plan (one on the Free plan); on Team and Enterprise plans an owner adds them."
+      },
+      "claudecode": {
+        "name": "Claude Code",
+        "steps": ["Add the marketplace and install the plugin, from GitHub: no clone needed.", "Run `/reload-plugins`, or start a new session.", "Run `/mcp`: `plugin:awa:awa` is connected, with nine tools.", "Try `/awa:example`, or ask: “Validate this workflow.”"],
+        "note": "The plugin brings the server, the AWA skill and four commands: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
+      },
+      "desktop": {
+        "name": "Claude Desktop",
+        "steps": ["Claude Desktop shows the custom connectors of your claude.ai account: add AWA there, as in the claude.ai tab.", "In a conversation select **+**, then **Connectors**: AWA is listed with its nine tools.", "Ask: “Load the AWA claims example and show its dashboard.”"],
+        "note": "To run the server on your own computer instead, build the MCP Bundle from a clone: `npm run bundle:mcpb` in `apps/mcp-server`."
+      },
+      "chatgpt": {
+        "name": "ChatGPT",
+        "steps": ["In ChatGPT open **Plugins**, select **+**, then **Add custom MCP server**. If you do not see it, turn on developer mode in the settings first.", "Paste the address, choose no authentication, accept the warning about custom servers, and create the plugin.", "In a conversation, turn the plugin on and ask: “Load the AWA claims example and walk me through one customer's journey.”"],
+        "note": "The journey view opens in the conversation. After a change to the server, refresh the connection in the plugin's settings."
+      },
+      "lechat": {
+        "name": "Le Chat",
+        "steps": ["In Le Chat open **Intelligence**, **Connectors**, then **Add Connector**, and choose **Custom MCP Connector**.", "Name it **AWA** and paste the address. Le Chat finds no authentication, which is right for this server.", "In a conversation, turn AWA on from the tools menu and ask: “Load the AWA claims example. Who is stuck, and who should act?”"],
+        "note": "Adding a connector needs admin rights in your Le Chat workspace; on an individual plan, you are the admin. Le Chat answers in text from the tools' results."
+      },
+      "cursor": {
+        "name": "Cursor",
+        "steps": ["Open `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project).", "Add the `awa` server with the hosted address, as below.", "In **Cursor Settings**, MCP section, turn `awa` on: it shows nine tools."],
+        "note": "The Cursor plugin in `plugins/awa-code` adds the AWA skill, a rule for `.awa.json` files and four commands."
+      },
+      "codex": {
+        "name": "Codex",
+        "steps": ["Clone the repository: it is also a Codex marketplace, `awa-local`.", "Add the marketplace, or restart the ChatGPT desktop app with the clone open.", "Open the plugins directory, choose `awa-local` and install **AWA Workflows & Journeys**."],
+        "note": "The plugin connects to the hosted server; the clone only holds its description."
+      },
+      "gemini": {
+        "name": "Gemini CLI",
+        "steps": ["Clone the repository and link the extension in `plugins/awa-code`.", "Start `gemini` and run `/mcp`: the `awa` server is listed with nine tools.", "Ask: “Validate examples/claims-settlement/claims-settlement.awa.json with the AWA tools.”"],
+        "note": "The extension connects to the hosted server; `git pull` keeps it current."
+      },
+      "vibe": {
+        "name": "Mistral Vibe",
+        "steps": ["Clone the repository and link the plugin folder into `~/.vibe/plugins`.", "Start `vibe` and ask: “Which AWA tools do you have?” It lists the nine tools.", "The skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate` and `awa:example` come with it."],
+        "note": "Vibe reads plugins written in Claude Code's format; the server it starts is the hosted one."
+      }
+    },
+    "tools": {
+      "validate_document": ["Checks a workflow or a journey, and returns each problem in plain words", "none"],
+      "show_workflow": ["Draws a workflow with the data that moves", "workflow graph"],
+      "simulate_workflow": ["Runs a workflow once in simulation, and replays it", "run replay"],
+      "show_journeys": ["Shows customer journeys from a portfolio export", "journey view"],
+      "simulate_journey": ["Plays business events through journeys", "journey view"],
+      "load_claims_example": ["Opens the bundled fictional claims example", "journey view"],
+      "show_dashboard": ["Measures: who is stuck, outcomes, rework, cost", "dashboard"],
+      "show_film": ["Tells a journey as a film of about two and a half minutes", "journey view"],
+      "make_dossier": ["Writes the dossier of a journey record", "HTML"]
+    },
+    "plugin": { "title": "Plugin", "where": "Claude Code, Cursor, Codex, Vibe" },
+    "skill": {
+      "title": "Skill",
+      "where": "any coding agent, through skills.sh",
+      "h2": "Teach your coding agent AWA.",
+      "p": "A decision guide, a validated workflow and journey to start from, and reference files the agent reads when a task needs them. Works in Claude Code, Codex, Cursor, OpenCode and the other agents that skills.sh supports.",
+      "note": "Add `-g` for every project. To validate and run documents, the skill uses a built clone; set `AWA_REPOSITORY` when you work elsewhere.",
+      "listing": "The skill on skills.sh"
+    },
+    "sdk": {
+      "title": "SDK and command line",
+      "where": "TypeScript, Python, Java model",
+      "v2": "Version 2 publishes with the next release. Today, build from a clone: two commands."
+    },
+    "plugins": {
+      "h2": "The server, the skill and four commands, packaged per assistant.",
+      "p": "Each package connects to the hosted server. Nothing runs on your computer unless you choose to run it there.",
+      "claudecode": { "name": "Claude Code", "what": "plugin: server, skill, 4 commands", "note": "From this repository's marketplace, `agentic-workflow-architecture`." },
+      "cursor": { "name": "Cursor", "what": "the server in mcp.json, or the plugin", "note": "The plugin in `plugins/awa-code` adds the skill, a rule and four commands." },
+      "codex": { "name": "Codex and the ChatGPT desktop app", "what": "local marketplace", "note": "The marketplace `awa-local` lists **AWA Workflows & Journeys**." },
+      "gemini": { "name": "Gemini CLI and Mistral Vibe", "what": "the same plugin folder", "note": "`gemini extensions link`, or a link in `~/.vibe/plugins`." }
+    },
+    "sdks": {
+      "h2": "Run workflows from your code.",
+      "p": "The reference implementation in TypeScript, a second implementation in Python held to the same conformance suite, and a Java data model.",
+      "v2": "**Version 2, which this page describes, is published with the next release.** Until then, build from a clone:",
+      "tabs": "Languages",
+      "java": "Java data model",
+      "http": "HTTP API",
+      "more": "More: [TypeScript]({ts}), [Python]({py}), [Java]({java})."
+    },
+    "cli": {
+      "h2": "Run, replay, measure, report.",
+      "p": "The `awa` command runs a workflow in simulation, replays a recorded run under a change, computes the measures, writes the dossier and the evidence report, and imports and exports BPMN.",
+      "more": "Every command and its options: [the command line guide]({guide})."
+    },
+    "views": {
+      "h2": "See the record: journeys, runs, measures.",
+      "p": "The views are single files with no build and no network. Open them here with a sample, or with your own record.",
+      "list": [
+        ["Journey view", "Every journey and customer, down to the run behind any moment."],
+        ["Run replay", "One run, replayed from its journal, step by step."],
+        ["Measures page", "Who waits, how journeys end, rework and cost."],
+        ["Film", "A journey told in about two and a half minutes."],
+        ["Dossier", "The journey as one document: HTML, PDF and Word."]
+      ],
+      "brandH": "Under your brand",
+      "brandP": "A DESIGN.md or a brand.json puts a company's colours, fonts and logo on the journey view, the replay, the measures page and the dossier. [Valoria Life's DESIGN.md]({design}) is a complete example.",
+      "brandExample": "See it on the pension savings example"
+    }
+  },
+  "spec": {
+    "versionDraft": "Version {v} · draft",
+    "versionReleased": "Version {v}",
+    "versionNote": "released with the SDKs 2.0.0 · normative · Apache 2.0",
+    "citation": "Agentic Workflow Architecture (AWA) Specification, version {v} ({state}). Apache License 2.0. {url}",
+    "draft": "draft",
+    "released": "released",
+    "h1": "The AWA specification",
+    "lead": "Defining, executing, observing and learning from workflows in which people, AI agents, robots and applications work together. Where the specification and an SDK disagree, the specification is right and the SDK has a bug.",
+    "read": "Read it online",
+    "markdown": "Markdown",
+    "schemas": "JSON Schemas",
+    "cite": "Cite AWA",
+    "cited": "Citation copied.",
+    "statSections": "sections and {n} appendices",
+    "statLevels": "conformance levels",
+    "statImpl": "implementations at every level",
+    "statProj": "informative projections: {list}",
+    "groups": {
+      "define": "Define the work",
+      "run": "Run it reliably",
+      "connect": "Connect agents and tools",
+      "govern": "Govern",
+      "learn": "Learn from the record"
+    },
+    "items": {
+      "documents": "Documents",
+      "flow": "Flow",
+      "decisions": "Decisions",
+      "modelDecisions": "Model decisions",
+      "contexts": "Contexts",
+      "subworkflows": "Sub-workflows",
+      "journeys": "Journeys",
+      "contracts": "Outcome contracts",
+      "resilience": "Resilience",
+      "events": "Business events",
+      "serviceLevels": "Service levels",
+      "versions": "Versions in flight",
+      "sharedStore": "Shared store",
+      "routing": "Model routing",
+      "tools": "Tools",
+      "a2a": "Agents over A2A",
+      "interchange": "Interchange",
+      "identity": "Identity and authorization",
+      "guardrails": "Guardrails",
+      "evidence": "Evidence",
+      "journal": "Journal",
+      "explanation": "Explanation",
+      "replay": "Counterfactual replay",
+      "measures": "Measures",
+      "telemetry": "Telemetry",
+      "knowledge": "Knowledge",
+      "evaluation": "Evaluation"
+    },
+    "stdH": "What it standardises",
+    "confH": "Conformance",
+    "confP": "Language-neutral cases in {n} levels. An implementation claims a level when it passes every case of that level, and publishes a report anyone can reproduce.",
+    "confKey": "✓ = {list} pass every case of the level",
+    "implCol": "Implementation",
+    "levelsCol": "Levels",
+    "allLevels": "all {n} levels",
+    "dataModel": "data model",
+    "yours": "Yours",
+    "claim": "claim a level",
+    "passedBy": "passed by {list}",
+    "confMore": "Levels, cases and how to claim one",
+    "changesH": "How it changes",
+    "changesP": "Every normative change starts as an AWA Enhancement Proposal: seven days of review, two maintainers, one of them a specification editor, and a release once a second implementation passes its cases.",
+    "propose": "Propose a change",
+    "conf": {
+      "title": "Conformance",
+      "h1": "Conformance: what it means to implement AWA.",
+      "lead": "The conformance suite holds language-neutral cases in {n} levels. An implementation claims a level when it passes every case of that level, with none skipped.",
+      "levelsH": "Levels",
+      "level": "Level",
+      "does": "An implementation at this level",
+      "sections": "Sections",
+      "passes": "passes every case",
+      "claimH": "Claim a level",
+      "claimP": "A claim names three things, and anyone can reproduce it.",
+      "claimSteps": ["The version of the specification, for example 1.1.", "The levels claimed, for example `core`, `decision`, `verified`.", "The commit of the conformance suite the implementation ran, with the output of the test runner.", "Open an issue with the conformance template to be listed in section 2.2 of the specification ([governance](/community/governance#conformance-claims))."],
+      "suiteH": "The conformance suite"
+    },
+    "schemasPage": {
+      "title": "Schemas",
+      "h1": "The schemas: the model, in machine-readable form.",
+      "lead": "The JSON Schemas are normative, with the specification. The other formats are informative projections of the same model.",
+      "normH": "JSON Schemas",
+      "normP": "{n} schemas, served here and kept in the repository. Where another format differs, the JSON Schemas apply.",
+      "file": "File",
+      "what": "What it describes",
+      "size": "Size",
+      "projH": "Informative projections",
+      "projP": "The same model for the tools you already use, kept in step with the specification.",
+      "proj": {
+        "openapi": "OpenAPI",
+        "graphql": "GraphQL",
+        "avro": "Avro",
+        "ddl": "PostgreSQL DDL",
+        "xsd": "XML Schema of the awa: interchange namespace"
+      }
+    }
+  },
+  "compliance": {
+    "h1": "Evidence for the EU AI Act, computed from the record.",
+    "lead": "For deployers and providers of high-risk AI systems, and for the auditors who read their evidence. The same record also maps to the NIST AI RMF 1.0 and ISO/IEC 42001:2023.",
+    "caution": "**AWA produces evidence. It does not make a system compliant.** Your organisation and its advisers decide scope, risk class and whether the evidence meets each obligation. Check the application dates of Article 113 for your system.",
+    "guide": "Read the compliance guide",
+    "report": "Open an evidence report",
+    "excerptLabel": "An excerpt of the electricity example's evidence report",
+    "steps": [
+      ["The workflow declares the measures", "Who performs each step, what it must achieve, the checks, where a person decides, the guardrails, who may do what.", "workflow and deployment documents"],
+      ["The engine records what happened", "An append-only journal: each activity and check, each model decision, each person's decision and who made it, each refusal and guardrail.", "specification § 9"],
+      ["The report states what the record shows", "awa evidence computes it; each statement cites its records, each part names the provisions it can serve. Same records, same report, in both SDKs.", "specification § 32"]
+    ],
+    "provEyebrow": "Provisions and records",
+    "provH": "What each obligation asks for, and what the record holds.",
+    "provP": "An informative mapping ([specification § 32.4]({s})). Articles 9, 11, 72 and 73 draw on the same record: evaluation, the workflow document and its recipe, the journal of each run.",
+    "tableLabel": "Provisions of the EU AI Act and the records that serve them",
+    "cols": { "provision": "Provision", "asks": "Asks for", "records": "What AWA records and does", "part": "Report part" },
+    "rows": [
+      ["Art. 12(1)", "Record-keeping", "The journal of every run, every event numbered from 1 without gaps; journey records", "operation, data, retention"],
+      ["Art. 12(2)", "Logs for risk and monitoring", "Refusals, failures, retries, dead letters, guardrail actions, service levels, tool calls", "refusals, failures, tools"],
+      ["Art. 12(3)(d)", "Persons who verify results", "The principal of every person who completes a task or approves", "oversight"],
+      ["Art. 13(3)(b)", "Accuracy and performance", "Every model used, per activity, with its decisions; every contract check", "models, outcomes"],
+      ["Art. 14(4)", "Effective human oversight", "Contracts that escalate, human tasks, cancellation; each decision with its principal and the output it replaced", "oversight, guardrails"],
+      ["Art. 14(5)", "Verification by two persons", "Four-eyes rules that count distinct approvers; separation of duties", "oversight"],
+      ["Art. 15(4)", "Robustness", "Retries with backoff, dead letters, model fallback, compensation, guardrails that block", "failures, compensations"],
+      ["Art. 15(5)", "Cybersecurity", "Prompt injection markers in inputs and tool results; authorization on every action", "refusals, guardrails"],
+      ["Art. 26(5)", "Monitoring of operation", "Measures, OpenTelemetry traces, service levels, the report itself", "operation, service_levels"],
+      ["Art. 26(6)", "Keeping logs six months", "Journals in a runtime directory or a shared PostgreSQL store, with their span", "retention, data"]
+    ],
+    "others": "Article 9 (risk management) and Article 72 (post-market monitoring) use evaluation datasets and counterfactual replay; Article 11 the workflow document and its recipe; Article 73 the journal of each run.",
+    "fwEyebrow": "NIST AI RMF and ISO/IEC 42001",
+    "fwH": "The same evidence, for two more frameworks.",
+    "fwP": "Each part of the report also names the NIST AI RMF functions and the ISO/IEC 42001 clauses it serves, as the compliance guide maps them.",
+    "declareEyebrow": "Set up a deployment for evidence",
+    "declareH": "Six things to declare.",
+    "declare": ["Name the people and the agents: every decision names who made it.", "State who may decide: separation of duties, four eyes.", "Add guardrails at input, output and tool results.", "Give each AI activity an outcome contract.", "Keep the journals for the period your obligations require.", "Monitor operation: measures, OpenMetrics, OpenTelemetry."],
+    "claimsSettlement": "Claims settlement",
+    "reportsEyebrow": "Evidence reports",
+    "reportsH": "Three reports from three records.",
+    "reportsP": "Computed by awa evidence from the examples' journals, with a fixed date so that the same records always give the same report.",
+    "checklistH": "Checklist for a deployer",
+    "checklist": ["Decide, with your advisers, whether your system is in scope and in which risk class.", "Give every agent, application and person an identity in the deployment.", "Write a policy that lets only competent roles decide, with separation of duties and four eyes where a decision needs them.", "Give every AI activity an outcome contract, and an escalation to a person where the stakes call for one.", "Add input and output guardrails for prompt injection and personal data.", "Keep the journals in a runtime directory or a shared store for the period your obligations require.", "Produce the evidence report for each monitoring period with a fixed date, and archive it with the journals it cites.", "Review the oversight, refusals, failures and guardrails parts at each period, and act on what they show."]
+  },
+  "community": {
+    "h1": "An open standard, on its way to a neutral home.",
+    "lead": "Decisions in the open by lazy consensus. Every normative change starts as an AWA Enhancement Proposal, and two implementations prove a rule before it is released.",
+    "stats": {
+      "spec": "specification, {n} sections",
+      "specDraft": "draft until v2.0.0",
+      "specReleased": "released",
+      "levels": "conformance levels",
+      "levelsSub": "language-neutral cases",
+      "impl": "implementations pass all",
+      "aep": "enhancement proposals",
+      "aepSub": "AEP {first} to {last}",
+      "licence": "licence",
+      "licenceSub": "specification and SDKs"
+    },
+    "roadmap": {
+      "title": "The roadmap to an international standard",
+      "status": "status on {date}",
+      "steps": [
+        ["Publish 2.0.0", "wait", "waiting for credentials"],
+        ["Open governance", "done", "in place; maintainers wanted"],
+        ["Evidence for regulated use", "done", "guide and worked example"],
+        ["A third implementation", "next", "an independent one"],
+        ["Ecosystem", "now", "this website, SchemaStore"],
+        ["Certification", "later", "a conformance mark"],
+        ["A neutral home", "later", "a foundation"]
+      ],
+      "states": { "done": "done", "wait": "waiting", "now": "in progress", "next": "next", "later": "later" }
+    },
+    "govEyebrow": "Governance",
+    "govH": "Lazy consensus, in the open.",
+    "govP": "A proposal or a pull request is accepted when a maintainer approves it and no maintainer objects within the review period. The review period grows with what the change touches.",
+    "govMore": "Read the governance",
+    "cols": { "change": "Kind of change", "review": "Review period", "approvals": "Approvals" },
+    "decisions": [
+      ["A fix to an SDK, the documentation or an example", "None beyond review", "One maintainer"],
+      ["A new SDK feature that leaves the specification unchanged", "Three working days", "One maintainer"],
+      ["A change to the specification, the schemas or the conformance suite", "Seven days, through a proposal", "Two maintainers, one a specification editor"],
+      ["A change to the governance", "Fourteen days", "Two thirds of the maintainers"]
+    ],
+    "rolesH": "Roles",
+    "roles": [
+      ["Contributor", "Anyone who opens an issue, a proposal or a pull request."],
+      ["Maintainer", "Reviews and merges, triages issues, keeps the SDKs, the suite and the documentation consistent, prepares releases."],
+      ["Specification editor", "Owns the text of the specification, its terms and numbering, and decides when a proposal is ready."],
+      ["Implementer", "Builds an implementation, in or outside the repository, and reports its conformance."]
+    ],
+    "aepH": "AWA Enhancement Proposals",
+    "aepP": "Every change to a normative artefact: the problem, the normative text, the conformance cases, the effect on existing documents.",
+    "aepAll": "How proposals work",
+    "aepStatus": { "final": "final", "implemented": "implemented", "accepted": "accepted", "review": "in review", "draft": "draft", "withdrawn": "withdrawn", "superseded": "superseded" },
+    "maintainEyebrow": "Maintainers wanted",
+    "maintainH": "Become a maintainer.",
+    "maintainP": "The project welcomes maintainers for each SDK, for the conformance suite and for the views, from several organisations: it is the condition for a neutral home.",
+    "maintainSteps": ["Read [how roles are taken]({governance}) and [who maintains what today]({maintainers}).", "Start with an issue or a pull request: [contributing]({contributing}) says how.", "Review proposals and pull requests in your area; sustained contributions lead to a nomination.", "Or list your implementation: open an [issue]({issues}) with its conformance report."],
+    "moreH": "More",
+    "links": {
+      "governance": "Governance",
+      "roadmap": "Roadmap",
+      "contributing": "Contributing",
+      "conduct": "Code of conduct",
+      "security": "Security",
+      "design": "How the views are designed"
+    }
+  },
+  "why": {
+    "h1": "Fixed outcome, free strategy.",
+    "lead": "AI agents choose their own path to a result. A business needs that result to be correct, traceable and governed. AWA is the open standard that gives both sides what they need, in one document and one record.",
+    "tension": {
+      "eyebrow": "The tension",
+      "h2": "Agents bring judgement. A business needs guarantees.",
+      "p": "Fixing every step of an agent wastes what it is good at. Fixing nothing leaves a business unable to explain, measure or audit what was done in its name. AWA fixes the result and records the way.",
+      "agents": "What agents bring",
+      "agentsL": ["A way of their own to a result, different on each run", "Tools, models and knowledge used as the case needs", "Speed on the cases that fit the rules, and the ones that do not"],
+      "business": "What a business needs",
+      "businessL": ["Results that are correct, checked against a contract", "A person who decides where the stakes call for one", "A record an auditor can trace, and measures with their counts"]
+    },
+    "std": {
+      "eyebrow": "What AWA standardises",
+      "h2": "Thirty-three sections, five concerns.",
+      "p": "A document format, the behaviour of an engine, the record it writes, and what is computed from that record. Each concern links to the sections that define it.",
+      "define": "The document: activities, actors, decisions, contexts, journeys.",
+      "run": "The engine's behaviour when things go wrong, take time or change.",
+      "connect": "How agents reach models, tools and other agents, and how AWA crosses to BPMN.",
+      "govern": "Who may act, what goes in and comes out, and the evidence for auditors.",
+      "learn": "Replays, measures, telemetry, knowledge and evaluation, all from the journal."
+    },
+    "cmp": {
+      "eyebrow": "AWA and the formats you use",
+      "h2": "Keep your models. Add what agents need.",
+      "p": "AWA imports and exports BPMN and DMN with nothing lost, and exports Serverless Workflow. It does not replace an agent framework: an agent built with any of them can perform an AWA activity.",
+      "cols": { "what": "", "mapped": "Mapped by AWA", "best": "What it is best at", "adds": "What AWA adds" },
+      "rows": [
+        ["BPMN 2.0", "Import and export, lossless from AWA", "Process modelling that business and IT share", "AI agents as actors, outcome contracts, verification, tools, model routing, a specified journal"],
+        ["DMN 1.x", "Import and export of decision tables", "Rules owned by the business, in tables", "Decisions a model can finish when no rule matches, within listed options"],
+        ["Serverless Workflow 1.0", "Export, with what does not map", "Service orchestration on any compliant runtime", "People and agents as first-class activities, contracts, knowledge, journeys"],
+        ["Arazzo 1.0", "Not mapped", "Sequences of API calls", "People, agents, decisions, waiting, compensation, journeys"],
+        ["Agent frameworks", "Not mapped: they are programs", "Writing the agent itself: its loop, memory and tools", "A portable description of the work around the agent, and a record of it"]
+      ],
+      "more": "The full comparison, with what each format has that AWA lacks: [AWA and the formats organisations already use]({interchange})."
+    },
+    "uses": [
+      ["MCP", "Agents call MCP tools within the deployment's permissions, each call in the journal.", "17.7"],
+      ["A2A", "An agent reached over the Agent2Agent protocol can perform an activity, under the same contract.", "28"],
+      ["CloudEvents", "Workflows publish and wait for business events in CloudEvents form, with correlation and deadlines.", "18"],
+      ["OpenTelemetry", "Every run and journey becomes a trace, with the same identifiers in every implementation.", "26"]
+    ],
+    "who": {
+      "eyebrow": "Who it is for",
+      "h2": "Six doors into the same standard.",
+      "list": [
+        ["Architects", "A vendor-neutral way to describe agentic processes that survives framework churn, with BPMN kept.", "Read the specification", "/spec"],
+        ["Process owners", "See where customers get stuck, what agents do in your name, and what to change first.", "Watch a journey", "/examples/electricity-onboarding#film"],
+        ["Developers", "Working in your assistant in two minutes; the skill and the SDKs when you build.", "Connect your assistant", "/use#mcp"],
+        ["Compliance officers", "Evidence for Articles 12 to 15 and 26, each statement traced to a record.", "See the evidence", "/compliance"],
+        ["Standards people", "Normative text, conformance levels, two implementations and open governance.", "Read the governance", "/community/governance"],
+        ["Consultants", "Reference processes to take off the shelf, under your client's brand.", "Browse the examples", "/examples"]
+      ]
+    },
+    "band": {
+      "h": "Try it in your assistant.",
+      "p": "One address, no account, no key. Everything it runs is a simulation."
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "description": "What the hosted AWA MCP server and this website receive, what they keep, and what they do not.",
+    "h1": "Privacy notice for the AWA MCP server and this website",
+    "intro": "This notice covers the hosted AWA MCP server at {mcp}, the AWA plugins and connectors that reach it, and this website. It is run by Yannick Huchard, the maintainer of the open-source Agentic Workflow Architecture project.",
+    "sections": [
+      ["What the server receives", "Only the arguments of the tool your AI assistant calls: the AWA documents it passes (workflows, customer journeys, simulated outputs, business events, an optional brand). The server asks for no account and no personal details. An API key, given by the maintainer to a few heavy users, raises their limits; it is optional, and the server keeps only a hash of each key. Do not put personal or confidential data in the documents you send; the bundled example is fictional."],
+      ["What it does with them", ["It validates, shows or simulates the documents in memory and sends back the result.", "Every tool is read-only. Nothing a document names is executed: no command, HTTP call, model or production system.", "It stores nothing: no database, no files, no session between calls. It does not write the content of requests to its logs.", "To limit how often one caller can use it, it counts each caller's requests by IP address, in memory only, for at most the time the count takes to reset (under a minute). The address is never stored, logged or shared.", "It does not read your conversation, memory or files beyond the tool arguments, and it shares nothing with anyone."]],
+      ["This website", "The website sets no cookies, runs no analytics and loads nothing from other hosts. It remembers your language and theme in your browser's local storage, which never leaves your device. The views it serves load a company's fonts from Google Fonts only when a record's brand asks for them, and the dossiers you download load theirs from Google Fonts when you open them."],
+      ["What the hosting platform records", "The server runs on Google Cloud Run in the European Union (region europe-west1), behind Firebase Hosting, which also serves this website. Like any web service there, Google Cloud keeps standard request logs: time, address and path, status, response time, IP address and user agent. They do not contain the request body. These logs are used only to keep the service running and to stop abuse, and Google Cloud deletes them after its default retention period of 30 days. Google acts as a processor under the [Cloud Data Processing Addendum](https://cloud.google.com/terms/data-processing-addendum)."],
+      ["Your AI assistant", "The assistant you use (Claude, ChatGPT, Le Chat, Cursor, Gemini CLI or another) decides what it sends to the server and keeps your conversation under its own privacy policy. This notice does not cover it."],
+      ["Questions and requests", "Open an issue in the [project's repository](https://github.com/yannickhuchard/agentic-workflow-architecture/issues). Under the GDPR you may ask what data concerns you and ask for it to be erased; as the server stores nothing itself, only the platform's request logs above can hold an IP address (the rate limit forgets it within a minute)."]
+    ],
+    "updated": "Last updated: {date}."
+  },
+  "blog": {
+    "title": "Blog",
+    "h1": "Notes from the project",
+    "lead": "Articles about AWA and the work around it."
+  },
+  "notfound": {
+    "title": "Page not found",
+    "h1": "This page does not exist.",
+    "p": "The address may have changed. The home page leads everywhere.",
+    "home": "Go to the home page"
+  }
+}
