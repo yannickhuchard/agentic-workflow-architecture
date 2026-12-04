@@ -662,6 +662,9 @@ awa('export', '-o', record);
             if (a.el.contains(c.el) || c.el.contains(a.el)) continue;
             if (a.r.left < c.r.right - 1 && c.r.left < a.r.right - 1 && a.r.top < c.r.bottom - 1 && c.r.top < a.r.bottom - 1) out.push(`${a.name} lies on ${c.name}`);
         }
+        // the words along the axes of the recommendations map, beside each other
+        const ax = [...document.querySelectorAll('.ax')].filter(shown).map(el => ({ el, r: el.getBoundingClientRect() }));
+        for (let i = 0; i < ax.length; i++) for (let k = i + 1; k < ax.length; k++) { const a = ax[i].r, c = ax[k].r; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push(`"${ax[i].el.textContent.slice(0, 20)}" lies on "${ax[k].el.textContent.slice(0, 20)}"`); }
         for (const el of document.querySelectorAll('button, [role="tab"], .chip, .rstat')) {
             if (!shown(el) || el.closest('nav') || el.closest('[hidden]') || el.matches('.mark')) continue;     // a mark of the map is a drawing, not words
             const cs = getComputedStyle(el);
@@ -739,6 +742,8 @@ awa('export', '-o', record);
             const page = await open(at('life-insurance-savings', 'fr').replace(/&lang=fr$/, '') + '&lang=fr#recommendations'); await settle(page);
             const t = await page.evaluate(() => document.getElementById('LR').textContent);
             check(t.includes('Proposer un versement complémentaire avant le 31 décembre') && await page.evaluate(() => document.documentElement.lang) === 'fr', 'Français: the life insurance example\'s own recommendation is in French, from its options\' translations');
+            const fitsFr = await fits(page);
+            check(!fitsFr.length, `Français: the recommendations of the life insurance example fit, the words of the map's axes beside each other ${fitsFr.slice(0, 3).join('; ')}`);
             await page.click('#b-gloss'); await settle(page);
             await page.fill('#gq', 'prévoyance'); await page.waitForTimeout(300);
             check(await page.locator('#g-art-111bis').count() === 1 && (await page.textContent('#g-art-111bis')).includes('prévoyance-vieillesse'), 'Français: the options\' glossary is in French: "prévoyance" finds Art. 111bis LIR');

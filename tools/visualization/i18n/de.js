@@ -1230,7 +1230,7 @@ const messages = {
     'jv.panel.effort': 'Aufwand {n}',
     'jv.panel.accept': 'Annehmen',
     'jv.panel.accepted': 'Angenommen',
-    'jv.panel.dismiss': 'Mit Begründung verwerfen',
+    'jv.panel.dismiss': 'Verwerfen, weil',
     'jv.panel.add': 'Zum Dossier hinzufügen',
     'jv.panel.esc': 'Esc schließt',
     'jv.rep.status': 'Status',

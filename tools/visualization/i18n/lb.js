@@ -1232,7 +1232,7 @@ const messages = {
     'jv.panel.effort': 'Opwand {n}',
     'jv.panel.accept': 'Unhuelen',
     'jv.panel.accepted': 'Ugeholl',
-    'jv.panel.dismiss': 'Mat enger Begrënnung verwerfen',
+    'jv.panel.dismiss': 'Verwerfen, well',
     'jv.panel.add': 'An den Dossier derbäisetzen',
     'jv.panel.esc': 'Esc mécht zou',
     'jv.rep.status': 'Status',
