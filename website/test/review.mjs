@@ -48,9 +48,10 @@ for (const lang of langs) for (const w of widths) {
 // contact sheets: thumbnails of the tops of the pages, in an HTML page rendered to PNG
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 for (const [key, names] of Object.entries(sheets)) {
-  const cells = names.map((n) => `<figure><img src="file://${path.join(out, n)}"><figcaption>${n}</figcaption></figure>`).join('');
-  await page.setContent(`<style>body{margin:0;background:#222;font:12px sans-serif;color:#ddd;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:10px}figure{margin:0;height:420px;overflow:hidden;background:#000}img{width:100%;display:block}figcaption{padding:4px}</style>${cells}`);
-  await page.waitForTimeout(500);
+  const cells = names.map((n) => `<figure><figcaption>${n}</figcaption><img src="${encodeURI(n)}"></figure>`).join('');
+  const html = path.join(out, `sheet-${key}.html`); // a file next to the PNGs: a page set from a string cannot load file:// images
+  fs.writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#222;font:12px sans-serif;color:#ddd;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:10px}figure{margin:0;height:420px;overflow:hidden;background:#000}img{width:100%;display:block}figcaption{padding:4px}</style>${cells}`);
+  await page.goto(`file://${html}`, { waitUntil: 'load' });
   await page.screenshot({ path: path.join(out, `sheet-${key}.png`), fullPage: true });
 }
 await browser.close(); server.close();

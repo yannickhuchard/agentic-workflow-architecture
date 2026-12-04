@@ -100,8 +100,9 @@ addEventListener('pageswap', (e) => { // the 150 ms cross-fade is for a change o
   if (!want || want === S.lang) return;
   const a = $(`#langs a[data-lang="${want}"]`); if (!a) return;
   const bar = document.createElement('div');
-  bar.className = 'langbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', a.textContent.trim()); bar.lang = want;
-  const p = document.createElement('p'); const link = document.createElement('a'); link.href = a.href; link.textContent = a.textContent.trim(); link.lang = want; link.hreflang = want;
+  bar.className = 'langbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', a.childNodes[1]?.textContent.trim() || a.textContent.trim()); bar.lang = want;
+  // the language's name, without the code beside it in the menu
+  const p = document.createElement('p'); const link = document.createElement('a'); link.href = a.href; link.textContent = a.childNodes[1]?.textContent.trim() || a.textContent.trim(); link.lang = want; link.hreflang = want;
   p.append(link);
   const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sm s'; x.textContent = S.dismiss; x.lang = S.lang;
   x.addEventListener('click', () => { store.set('awa.suggested', '1'); bar.remove(); });

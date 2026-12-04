@@ -8,6 +8,8 @@ const params = new URLSearchParams(location.search);
 const LAYER_OF = [0, 1, 0, 2, 1, 2, 0, 0, 0, 1, 0];
 const LAYERS = ['system', 'agent', 'person'];
 const NSTAGES = 7, NB = 11, NLABELS = 3 + NSTAGES + NB;
+/** The order in which stage names claim their place: the outcome (the last), the start, then the rest */
+const stageOrder = [NSTAGES - 1, ...Array.from({ length: NSTAGES - 1 }, (_, i) => i)];
 
 export function canAfford(reduced) {
   if (params.has('nogl')) return false;
@@ -39,9 +41,18 @@ async function loadScene({ canvas, overlay, strings, state, opts, mark }) {
   ];
   let anchors = new Float32Array(NB * 2);
   const shown = new Float32Array(NLABELS).fill(-1);
+  const S0 = LAYERS.length, wid = new Float32Array(NSTAGES), hide = new Uint8Array(NLABELS);
   const apply = (L) => {
+    // stage names that would overlap one already kept are left out (on a narrow screen the arc is short)
+    const kept = [];
+    for (const j of stageOrder) {
+      const i = S0 + j; hide[i] = 0;
+      if (!(L[i * 3 + 2] > 0)) continue;
+      const w = wid[j] || (wid[j] = els[i].offsetWidth), x = L[i * 3], y = L[i * 3 + 1];
+      if (kept.some((k) => Math.abs(k.x - x) < (k.w + w) / 2 + 8 && Math.abs(k.y - y) < 18)) hide[i] = 1; else kept.push({ x, y, w });
+    }
     for (let i = 0; i < NLABELS; i++) {
-      const o = L[i * 3 + 2];
+      const o = hide[i] ? 0 : L[i * 3 + 2];
       if (o !== shown[i]) { els[i].style.opacity = o; shown[i] = o; }
       if (o > 0) els[i].style.transform = `translate(${L[i * 3].toFixed(1)}px, ${L[i * 3 + 1].toFixed(1)}px)`;
     }
@@ -105,10 +116,15 @@ function posterLabels(ov, sceneEl, spec, strings, few) {
   if (!ov || !spec) return;
   const r = sceneEl.getBoundingClientRect(), s = Math.min(r.width / spec.w, r.height / spec.h), ox = (r.width - spec.w * s) / 2, oy = (r.height - spec.h * s) / 2;
   ov.textContent = '';
-  const add = (cls, [x, y], html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; d.style.transform = `translate(${(ox + x * s).toFixed(1)}px, ${(oy + y * s).toFixed(1)}px)`; ov.appendChild(d); };
+  const add = (cls, [x, y], html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; d.style.transform = `translate(${(ox + x * s).toFixed(1)}px, ${(oy + y * s).toFixed(1)}px)`; ov.appendChild(d); return d; };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   for (const [i, p] of Object.entries(spec.layers)) add(`lab layer l-${LAYERS[i]}`, p, `<i></i>${esc(strings[`layer.${LAYERS[i]}`])}`);
-  for (const [i, p] of Object.entries(spec.stages)) if (!few || i === '0' || i === '6') add('lab stg', [p[0], p[1] - 14], esc(strings[`stage.${i}`]));
+  const kept = [];
+  for (const j of stageOrder) {
+    const p = spec.stages[j]; if (!p || (few && j !== 0 && j !== NSTAGES - 1)) continue;
+    const d = add('lab stg', [p[0], p[1] - 14], esc(strings[`stage.${j}`])), x = ox + p[0] * s, y = oy + (p[1] - 14) * s, w = d.offsetWidth;
+    if (kept.some((k) => Math.abs(k.x - x) < (k.w + w) / 2 + 8 && Math.abs(k.y - y) < 18)) d.remove(); else kept.push({ x, y, w });
+  }
   for (const [k, p] of Object.entries(spec.blocks)) if (!few || k === '1') add(`lab block l-${LAYERS[LAYER_OF[k]]}`, [p[0], p[1] - 26], `<b>${esc(strings[`word.${LAYERS[LAYER_OF[k]]}`])}</b>${esc(strings[`block.${k}`])}`);
 }
 

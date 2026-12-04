@@ -595,8 +595,12 @@ body.menu-open { overflow: hidden; }
   .scrim, .rail, .inside, .runview, .card-float { display: none; }
   .principle { position: relative; left: 0; top: 0; width: auto; padding: 56px var(--gutter) 0; opacity: 1; transform: none; pointer-events: auto; }
   .principle h2 { font-size: 34px; } .beat { opacity: 1; }
-  .proof { position: relative; min-height: 0; padding: 16px var(--gutter); background: none; }
-  .proof .pause { margin-left: 0; }
+  .proof { position: relative; min-height: 0; padding: 16px var(--gutter); background: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .proof .from { grid-column: 1 / -1; }
+  .proof > span:not(.from) { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); white-space: normal; }
+  .proof > span:not(.from) b { font-size: 26px; color: #34d399; }
+  .proof > span:nth-of-type(n+3) b { color: var(--text); }
+  .proof .pause { justify-self: start; align-self: center; }
   .grid2, .grid3, .grid4, .use, .split.even, .groups, .kv { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr 1fr; padding: 20px; gap: 20px; } .stat b { font-size: 30px; }
   .tiles { grid-template-columns: 1fr 1fr; } .tile b { font-size: 26px; }
