@@ -48,6 +48,8 @@
     "jumpTo": "Aller à",
     "docDescription": "{title}, tiré du dépôt Agentic Workflow Architecture.",
     "englishOnly": "Ce document est rédigé en anglais, dans le dépôt ; cette page le montre tel qu’il y figure.",
+    "translationNote": "Traduction. Le texte anglais fait foi ; pour la spécification, lui seul est normatif : [le lire en anglais]({english}).",
+    "translationStale": "Traduction d’une version antérieure : le texte anglais a changé depuis, et c’est lui qui fait foi. [Lire la version anglaise à jour]({english}).",
     "onGitHub": "Modifier sur GitHub",
     "backToTop": "Haut de page",
     "and": " et "
