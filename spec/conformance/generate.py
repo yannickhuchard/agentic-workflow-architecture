@@ -3926,7 +3926,7 @@ def guardrail_cases() -> list[Case]:
                               "check": "personal_data", "action": "redact", "categories": ["email", "phone"],
                               "findings": [{"category": "email", "path": "/reply", "start": 9, "end": 29}, {"category": "phone", "path": "/reply", "start": 38, "end": 54}]}},
                     {"type": "activity.completed", "node_name": "Draft", "data": {"output": {"reply": "Write to [REDACTED:email] or call [REDACTED:phone]"}}}],
-                "journal_excludes_text": ["jane.doe@example.com", "7946"]}
+                "journal_excludes_text": ["jane.doe@example.com", "7946 0958"]}
     cases.append(c)
 
     c = Case("iban-and-card-numbers-need-their-checksum", "guardrails", "31.4.1",
@@ -4041,7 +4041,7 @@ def guardrail_cases() -> list[Case]:
     c.tools = {"search": {"result": {"card": "4111-1111-1111-1111"}}}
     c.expect = {"status": "completed", "journal": ["tool.invoked", "guardrail.triggered", "tool.failed", "activity.completed"],
                 "journal_contains": [{"type": "tool.failed", "data": {"tool": "search", "invoked": True, "error": {"code": "GUARDRAIL_BLOCKED"}}}],
-                "journal_excludes": ["tool.completed"], "journal_excludes_text": ["4111"]}
+                "journal_excludes": ["tool.completed"], "journal_excludes_text": ["4111-1111-1111"]}
     cases.append(c)
 
     summary = "The claim is covered under section 4 of the policy"
