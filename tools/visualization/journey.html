@@ -42,6 +42,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-text
 .seg-ctl { display: flex; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: 9px; overflow: hidden; }
 .seg-ctl button { height: 32px; padding: 0 12px; border: 0; border-right: 1px solid color-mix(in srgb, var(--text) 12%, transparent); background: none; cursor: pointer; font-size: 13px; color: var(--soft); white-space: nowrap; }
 .seg-ctl button:last-child { border-right: 0; }
+#switch { min-width: 72px; }
+/* A bar short of room (a language with long words): less padding, the Glossary key hint and the words of "Open a record" give way */
+#top.tight { gap: 8px; }
+#top.tight .crumb, #top.tight .xbtn, #top.tight #levels button { padding: 0 9px; }
+#top.tight #b-gloss .kbd { display: none; }
+#b-open { display: inline-flex; align-items: center; gap: 6px; }
+#b-open .ic { width: 16px; height: 16px; display: none; }
+#top.tighter #b-open .ic { display: block; }
+#top.tighter #b-open span { display: none; }
 .seg-ctl button:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); }
 .seg-ctl button.on { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
 .seg-ctl button:disabled { opacity: .4; cursor: default; }
@@ -565,7 +574,7 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
     <div style="flex:1"></div>
     <button class="crumb gbtn" id="b-gloss" type="button" aria-expanded="false" aria-controls="gloss" title="What the words of this view mean (?)" data-i18n-title="jv.glossary.title"><span data-i18n="jv.glossary">Glossary</span> <span class="kbd" aria-hidden="true">?</span></button>
     <div id="source" style="font-size:12px;color:var(--mute);white-space:nowrap;max-width:260px;min-width:0;flex:0 1000 auto;overflow:hidden;text-overflow:ellipsis"></div>
-    <button class="crumb" id="b-open" style="border-color:color-mix(in srgb, var(--text) 16%, transparent)" title="Open a record: the file written by awa journey export, or by GET /api/v1/journeys/portfolio" data-i18n="jv.open" data-i18n-title="jv.open.title">Open a record</button>
+    <button class="crumb" id="b-open" style="border-color:color-mix(in srgb, var(--text) 16%, transparent)" title="Open a record: the file written by awa journey export, or by GET /api/v1/journeys/portfolio" aria-label="Open a record" data-i18n-label="jv.open" data-i18n-title="jv.open.title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="jv.open">Open a record</span></button>
     <input id="file" type="file" accept=".json,application/json" hidden>
     <div id="switch" class="seg-ctl" role="group" aria-label="Journey" data-i18n-label="jv.switch"></div>
     <button class="xbtn" id="b-export" type="button" aria-haspopup="dialog" aria-controls="xdlg" title="One document of the journeys, the work and what to change: HTML here, PDF and DOCX from the command line" data-i18n="jv.export" data-i18n-title="jv.export.title">Export dossier</button>
@@ -1136,14 +1145,14 @@ function told() {
 const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>', PAUSE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>';
 let lastCap = '', written = '';
 /** When the bar is short of room, the crumbs between the first and the current one give way (the levels still say
- *  where you are), then where the record comes from; the current crumb is shortened last */
+ *  where you are), then where the record comes from, then the bar draws closer; the current crumb is shortened last */
 function fitCrumbs() {
     const nav = $('crumbs'), top = $('top'), all = [...nav.querySelectorAll('.crumb')], last = all[all.length - 1];
     if (!last) return;
     // Start from every crumb shown: a crumb that gave way earlier comes back when there is room again
     nav.querySelectorAll('.crumb-said').forEach(x => x.remove());
     for (const x of nav.children) x.hidden = false;
-    $('source').hidden = false; last.style.maxWidth = '';
+    $('source').hidden = false; last.style.maxWidth = ''; top.classList.remove('tight', 'tighter');
     // How far the bar's last button runs past its edge; the record's source shrinks first on its own, so the bar is
     // short when even with the source nearly gone it would not fit
     const past = () => { const end = ($('lang-slot').lastElementChild || $('b-export')).getBoundingClientRect().right, edge = top.getBoundingClientRect().right - parseFloat(getComputedStyle(top).paddingRight); return Math.ceil(end - edge); };
@@ -1157,6 +1166,9 @@ function fitCrumbs() {
         c.after(said);
     }
     if (over() > 0) $('source').hidden = true;
+    // then the bar draws closer, and "Open a record" keeps its icon and its name for a screen reader
+    if (past() > 0) top.classList.add('tight');
+    if (past() > 0) top.classList.add('tighter');
     const still = past();
     if (still > 0) last.style.maxWidth = `${Math.max(48, last.offsetWidth - still)}px`;
 }
@@ -1168,6 +1180,7 @@ function chrome() {
     if (st.recs) {
         $('crumbs').innerHTML = `<button class="crumb" data-goto="atlas">${esc(tl('jv.level.atlas'))}</button><span class="sep">/</span><button class="crumb on" data-goto="journey">${esc(J().name)}</button>`;
         $('switch').style.visibility = 'hidden';
+        fitCrumbs();
         written = '#recommendations' + (RS.open ? '/' + encodeURIComponent(RS.open) : '') + (gloss.open ? '/glossary' + (gloss.term ? '/' + gloss.term : '') : '');
         if (location.hash !== written) location.replace(written);
         return;

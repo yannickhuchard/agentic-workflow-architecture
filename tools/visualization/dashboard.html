@@ -49,7 +49,8 @@ button { cursor: pointer; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 16px 16px 64px; }
 header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 4px; }
 header.top h1 { font-size: 18px; margin: 0; font-weight: 650; }
-.src { color: var(--mute); font-size: 12px; }
+header.top .grow { display: none; }
+.src { color: var(--mute); font-size: 12px; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* gives way before the controls wrap */
 .grow { flex: 1 1 auto; }
 .ctl { height: 32px; padding: 0 10px; border-radius: var(--radius, 8px); border: 1px solid var(--ring); background: var(--raised); }
 a.ctl { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
@@ -258,7 +259,13 @@ let OPTIONS = {};                    // the journey view's options, given by ?op
 /* ---- words and numbers ---- */
 const dur = ms => ms == null ? null : ms < 1000 ? `${Math.round(ms)} ms` : ms < 90e3 ? `${Math.round(ms / 1e3)} s` : ms < 90 * 60e3 ? tl('unit.min_short', { n: Math.round(ms / 60e3) }) : ms < 48 * 3600e3 ? tl('unit.h_short', { n: TL.fixed(ms / 3600e3, 1) }) : tl('rec.days', { n: TL.fixed(ms / DAY, ms < 20 * DAY ? 1 : 0) });
 const iso_dur = text => { const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(text || ''); return m ? ((+m[1] || 0) * 24 + (+m[2] || 0)) * 3600e3 + (+m[3] || 0) * 60e3 + (+m[4] || 0) * 1e3 : null; };
-const money = v => v == null ? null : `${R.currency || ''} ${v >= 100 ? TL.fixed(v, 0) : v >= 1 ? TL.fixed(v, 2) : TL.plain(Number(v.toPrecision(2)))}`.trim();
+const money = v => {
+    if (v == null) return null;
+    // English as it always was, "EUR 0.18"; another language writes money as its locale does, "0,18 €"
+    const x = v >= 100 ? Math.round(v) : v >= 1 ? Number(v.toFixed(2)) : Number(v.toPrecision(2)), d = v >= 100 ? 0 : v >= 1 ? 2 : (String(x).split('.')[1] || '').length;
+    if (LANG !== 'en' && /^[A-Z]{3}$/.test(R.currency || '')) return TL.money(x, R.currency, d);
+    return `${R.currency || ''} ${v >= 100 ? TL.fixed(v, 0) : v >= 1 ? TL.fixed(v, 2) : TL.plain(Number(v.toPrecision(2)))}`.trim();
+};
 const pct = v => TL.percent(Math.round(v * 100));
 const none = () => `<span class="nov">${esc(tl('dossier.no_value'))}</span>`;
 const day = iso => TL.date(Date.parse(iso), 'date');
@@ -585,7 +592,7 @@ function show(data, from, how, options) {
     fixed = options && (instant(options.from) || instant(options.to)) ? { from: instant(options.from), to: instant(options.to) } : null;
     $('period').hidden = !!fixed;
     document.querySelector('label[for="period"]').hidden = !!fixed;
-    $('source').textContent = source;
+    $('source').textContent = source; $('source').title = source;
     $('tojourney').href = I18N.withLang(`journey.html${link}`, LANG);
     $('tojourney').hidden = alone();
     const keep = st.journey;

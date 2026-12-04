@@ -1,7 +1,8 @@
 // Checks the journey view in a real browser: the sample at every height, a
 // record opened from a file, a host followed live while its journeys move, and the
-// builder's options (names, bands, routes) on the electricity onboarding example, and
-// a long journey of the life insurance savings example.
+// builder's options (names, bands, routes) on the electricity onboarding example,
+// a long journey of the life insurance savings example, and the view in French, German
+// and Luxembourgish.
 //
 //   cd sdk/typescript && npm run build
 //   node tools/visualization/journey.check.mjs        (needs Playwright)
@@ -629,6 +630,128 @@ awa('export', '-o', record);
         const sampleRecs = R.compute(JSON.parse(fs.readFileSync(path.join(root, 'examples/claims-journey/journeys.json'), 'utf-8')), {}).journeys[0].recommendations;
         check(await sample.locator('#LR .rcard').count() === sampleRecs.length, `the sample's first journey shows its ${sampleRecs.length} recommendations`);
         await sample.close();
+    } finally { server.close(); }
+}
+
+// 7. The languages: French, German and Luxembourgish, from ?lang=, the switcher and the options, at every level
+{
+    const server = http.createServer((req, res) => {
+        const file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+        if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+        const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.md': 'text/markdown; charset=utf-8' }[path.extname(file)] || 'application/json';
+        res.writeHead(200, { 'content-type': type }); fs.createReadStream(file).pipe(res);
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const at = (name, lang) => `${base}/tools/visualization/journey.html?data=${encodeURIComponent(`${base}/examples/${name}/journeys.json`)}&options=${encodeURIComponent(`${base}/examples/${name}/views/story-options.json`)}&lang=${lang}`;
+    const I18N = require('./awa-i18n.js'), { terms } = require('./awa-glossary.js');
+    /** What does not fit: the page scrolling sideways, a control of the top bar out of it or on another, a button or tab that cuts its words */
+    const fits = page => page.evaluate(() => {
+        const out = [], top = document.getElementById('top'), T = top.getBoundingClientRect();
+        if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`the page scrolls sideways (${document.documentElement.scrollWidth} > ${innerWidth})`);
+        const shown = el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
+        const controls = [...top.querySelectorAll('button, nav, select, .awa-lang')].filter(el => shown(el) && !el.closest('.awa-lang-m') && !el.closest('nav') && !(el.matches('.awa-lang') ? false : el.closest('.awa-lang') && el !== el.closest('.awa-lang').firstElementChild));
+        // what of an element is drawn: its box, cut by every ancestor that clips
+        const drawn = el => { let r = el.getBoundingClientRect(), x0 = r.left, x1 = r.right, y0 = r.top, y1 = r.bottom;
+            for (let e = el.parentElement; e && e !== top; e = e.parentElement) if (getComputedStyle(e).overflowX !== 'visible') { const q = e.getBoundingClientRect(); x0 = Math.max(x0, q.left); x1 = Math.min(x1, q.right); y0 = Math.max(y0, q.top); y1 = Math.min(y1, q.bottom); }
+            return { left: x0, right: x1, top: y0, bottom: y1 }; };
+        const boxes = controls.map(el => ({ el, r: drawn(el), name: (el.id || el.className || el.tagName).toString().slice(0, 24) })).filter(b => b.r.right - b.r.left >= 1);
+        for (const b of boxes) if (b.r.right > T.right + 1 || b.r.left < T.left - 1) out.push(`${b.name} leaves the top bar`);
+        for (let i = 0; i < boxes.length; i++) for (let k = i + 1; k < boxes.length; k++) {
+            const a = boxes[i], c = boxes[k];
+            if (a.el.contains(c.el) || c.el.contains(a.el)) continue;
+            if (a.r.left < c.r.right - 1 && c.r.left < a.r.right - 1 && a.r.top < c.r.bottom - 1 && c.r.top < a.r.bottom - 1) out.push(`${a.name} lies on ${c.name}`);
+        }
+        for (const el of document.querySelectorAll('button, [role="tab"], .chip, .rstat')) {
+            if (!shown(el) || el.closest('nav') || el.closest('[hidden]') || el.matches('.mark')) continue;     // a mark of the map is a drawing, not words
+            const cs = getComputedStyle(el);
+            if (cs.textOverflow === 'ellipsis' || cs.whiteSpace !== 'nowrap' && el.scrollHeight <= el.clientHeight + 2) continue;
+            if (el.scrollWidth > el.clientWidth + 1 && el.textContent.trim()) out.push(`"${el.textContent.trim().slice(0, 28)}" is cut (${el.scrollWidth} > ${el.clientWidth})`);
+        }
+        return out;
+    });
+    try {
+        for (const lang of ['fr', 'de', 'lb']) {
+            const T = I18N.translator(lang), name = I18N.NAMES[lang];
+            // the sample, in this language from the address
+            const page = await open(page_url + `?lang=${lang}`);
+            const said = await page.evaluate(() => ({ html: document.documentElement.lang, gloss: document.querySelector('#b-gloss [data-i18n]').textContent, button: document.querySelector('.awa-lang-b').getAttribute('aria-label'), lang: window.AWA_lang(), search: location.search }));
+            check(said.html === lang && said.lang === lang && said.gloss === T('jv.glossary') && said.button === `${T('ui.language')}: ${name}` && said.search.includes(`lang=${lang}`), `${name}: ?lang=${lang} says the view in ${name}, <html lang="${said.html}">, the switcher says "${said.button}"`);
+            const where = [];
+            const at_level = async label => { const f = await fits(page); if (f.length) where.push(`${label}: ${f.slice(0, 3).join('; ')}`); };
+            await at_level('atlas');
+            await page.click('[data-open-j="1"]'); await settle(page); await at_level('journey');
+            await page.click('[data-lane="1"]'); await settle(page); await at_level('story');
+            await to_end(page); await page.click('.rbl[data-run="0"]'); await settle(page); await at_level('run');
+            check(!where.length, `${name}: the sample fits at every level, nothing cut or on top of anything ${where.join(' | ')}`);
+            const run = await page.evaluate(() => document.getElementById('evidence').textContent);
+            check(run.includes(T('jv.run.journal_record')), `${name}: the run's evidence is in ${name} ("${T('jv.run.journal_record')}")`);
+            // a deep link keeps the language, and a reload of it too
+            const hash = await page.evaluate(() => location.hash), search = await page.evaluate(() => location.search);
+            check(search.includes(`lang=${lang}`) && /^#run\//.test(hash), `${name}: the address of a run keeps the language (${search}${hash})`);
+            await page.reload(); await page.waitForTimeout(900);
+            check(await page.evaluate(() => window.AWA_lang()) === lang && await page.evaluate(() => window.AWA_VIEW.level) === 'run', `${name}: the same address, opened again, is the same run in ${name}`);
+            // the glossary, searched in this language and in English
+            await page.click('#b-gloss'); await settle(page);
+            const g = terms.find(t => t.id === 'guardrail'), term = T('gloss.guardrail.term');
+            await page.fill('#gq', term.slice(0, 7).toLowerCase()); await page.waitForTimeout(300);
+            const found = await page.$$eval('#glist .ge', els => els.map(e => e.id));
+            await page.fill('#gq', g.term.toLowerCase()); await page.waitForTimeout(300);
+            const english = await page.$$eval('#glist .ge', els => els.map(e => e.id));
+            const shownTerm = await page.textContent('#g-guardrail');
+            check(found.includes('g-guardrail') && english.includes('g-guardrail') && shownTerm.includes(term), `${name}: the glossary finds "${term}" by its own word and by the English one, and says it in ${name}`);
+            await page.keyboard.press('Escape'); await settle(page);
+            // the switcher, by keyboard: down, the next language, Enter; the focus comes back to it
+            await page.focus('.awa-lang-b'); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(100);
+            const menu = await page.evaluate(() => ({ open: !document.querySelector('.awa-lang-m').hidden, focus: document.activeElement.dataset.lang, items: [...document.querySelectorAll('.awa-lang-m [role="menuitemradio"]')].map(b => `${b.lang}:${b.textContent.replace(/[✓A-Z]{2}$/, '').replace('✓', '')}`) }));
+            const langs = I18N.available(), last = langs[langs.length - 1] === lang ? langs[0] : langs[langs.length - 1];
+            await page.keyboard.press(last === langs[0] ? 'Home' : 'End'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+            const after = await page.evaluate(() => ({ lang: window.AWA_lang(), html: document.documentElement.lang, focus: document.activeElement.className, search: location.search, hash: location.hash }));
+            check(menu.open && menu.focus === lang && menu.items.length === 4 && after.lang === last && after.html === last && after.search.includes(`lang=${last}`) && after.hash === hash && after.focus === 'awa-lang-b',
+                `${name}: the switcher opens with the arrow key on ${name}, lists ${menu.items.length} languages in their own names, and ${last === langs[0] ? 'Home' : 'End'} then Enter picks ${I18N.NAMES[last]}, in the address too, keeping the place, the focus back on it`);
+            check(page.errors.length === 0, `${name}: no page errors on the sample ${page.errors.join('; ')}`);
+            await page.close();
+        }
+        // German, the longest words: the electricity example's recommendations, the panel, the export dialog
+        {
+            const page = await open(at('electricity-onboarding', 'de') + '#recommendations'); await settle(page);
+            const T = I18N.translator('de');
+            const where = [];
+            let f = await fits(page); if (f.length) where.push(`map: ${f.join('; ')}`);
+            await page.click('#LR .rcard >> nth=0'); await settle(page);
+            f = await fits(page); if (f.length) where.push(`panel: ${f.join('; ')}`);
+            const panel = await page.textContent('#rpanel');
+            await page.keyboard.press('Escape'); await settle(page);
+            await page.click('#b-export'); await settle(page);
+            f = await fits(page); if (f.length) where.push(`export: ${f.join('; ')}`);
+            const chosen = await page.evaluate(() => ({ lang: document.getElementById('xd-l').value, h: document.querySelector('#xdlg h2, #xdlg h3').textContent }));
+            await page.click('#xd-go'); await page.waitForTimeout(800);
+            const dlg = { ...chosen, ...await page.evaluate(() => ({ cmd: (document.querySelector('#xd-res code') || {}).textContent || '', html: (window.AWA_last_dossier || '').slice(0, 400) })) };
+            check(!where.length, `Deutsch: the recommendations, their panel and the export dialog fit ${where.join(' | ')}`);
+            check(panel.includes(T('jv.panel.why')) && await page.evaluate(() => window.AWA_recommendations.list().some(r => /Kontaktpunkt „Stand des Wechsels“/.test(r.action))), 'Deutsch: the panel and the options\' wording of the recommendations are in German');
+            check(dlg.lang === 'de' && dlg.h === T('jv.x.h') && /--lang de/.test(dlg.cmd) && /<html lang="de/.test(dlg.html), `Deutsch: the export dialog makes the dossier in German, <html lang="de">, and its command says --lang de (${dlg.cmd.replace(/^.*?(--edition)/, '$1').slice(0, 60)})`);
+            await page.keyboard.press('Escape'); await settle(page);
+            check(page.errors.length === 0, `Deutsch: no page errors on the electricity example ${page.errors.join('; ')}`);
+            await page.close();
+        }
+        // the options' own words: Léa's journey in French, and the language the options give when the address gives none
+        {
+            const page = await open(at('life-insurance-savings', 'fr').replace(/&lang=fr$/, '') + '&lang=fr#recommendations'); await settle(page);
+            const t = await page.evaluate(() => document.getElementById('LR').textContent);
+            check(t.includes('Proposer un versement complémentaire avant le 31 décembre') && await page.evaluate(() => document.documentElement.lang) === 'fr', 'Français: the life insurance example\'s own recommendation is in French, from its options\' translations');
+            await page.click('#b-gloss'); await settle(page);
+            await page.fill('#gq', 'prévoyance'); await page.waitForTimeout(300);
+            check(await page.locator('#g-art-111bis').count() === 1 && (await page.textContent('#g-art-111bis')).includes('prévoyance-vieillesse'), 'Français: the options\' glossary is in French: "prévoyance" finds Art. 111bis LIR');
+            check(page.errors.length === 0, `Français: no page errors on the life insurance example ${page.errors.join('; ')}`);
+            await page.close();
+            const opts = JSON.parse(fs.readFileSync(path.join(root, 'examples/electricity-onboarding/views/story-options.json'), 'utf-8')); opts.lang = 'lb';
+            const tmp = path.join(root, 'examples/electricity-onboarding/views/.story-options.lb.check.json'); fs.writeFileSync(tmp, JSON.stringify(opts));
+            try {
+                const lb = await open(`${base}/tools/visualization/journey.html?data=${encodeURIComponent(`${base}/examples/electricity-onboarding/journeys.json`)}&options=${encodeURIComponent(`${base}/examples/electricity-onboarding/views/.story-options.lb.check.json`)}`); await settle(lb);
+                check(await lb.evaluate(() => window.AWA_lang()) === 'lb' && await lb.evaluate(() => document.documentElement.lang) === 'lb', 'Lëtzebuergesch: the options\' "lang" chooses the language when the address names none');
+                await lb.close();
+            } finally { fs.rmSync(tmp, { force: true }); }
+        }
     } finally { server.close(); }
 }
 
