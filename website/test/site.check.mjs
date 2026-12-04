@@ -15,6 +15,10 @@ import { checkLinks } from './links.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+
+// Waits until every transition and animation that has an end has ended: a fixed wait races them on a slow machine,
+// and axe would measure the contrast of text still fading in
+const SETTLED = () => Promise.all(document.getAnimations().filter((a) => a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => null)));
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const langs = opt('langs', LANGS.join(',')).split(','), widths = opt('widths', '1440,390').split(',').map(Number);
@@ -79,7 +83,8 @@ for (const lang of langs) for (const w of widths) {
     await page.goto(base + p.url, { waitUntil: 'load' });
     await page.waitForTimeout(p.path === '/' || p.path === '/how-it-works' ? 1500 : 150);
     await page.evaluate(() => document.querySelectorAll('.rv').forEach((e) => e.classList.add('in')));
-    await page.waitForTimeout(650);
+    await page.waitForTimeout(100);
+    await page.evaluate(SETTLED);
     const layout = await page.evaluate(LAYOUT);
     await page.evaluate(AXE);
     const axe = await page.evaluate(async () => {
@@ -265,7 +270,7 @@ await special('light theme: pages render and pass axe', async () => {
   await page.click('[data-theme-set="light"]');
   const out = {};
   for (const u of ['/spec', '/fr/compliance', '/use', '/de/examples/life-insurance-savings', '/spec/read']) {
-    await page.goto(base + u, { waitUntil: 'load' }); await page.evaluate(() => document.querySelectorAll('.rv').forEach((e) => e.classList.add('in'))); await page.waitForTimeout(700);
+    await page.goto(base + u, { waitUntil: 'load' }); await page.evaluate(() => document.querySelectorAll('.rv').forEach((e) => e.classList.add('in'))); await page.waitForTimeout(100); await page.evaluate(SETTLED);
     assert(await page.evaluate(() => document.documentElement.dataset.theme === 'light'), `${u} is not light`);
     await page.evaluate(AXE);
     const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] })).violations.map((x) => `${x.id}: ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
