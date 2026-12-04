@@ -14,8 +14,10 @@
 
 const DAY = 86400000, HOUR = 3600000, MIN = 60000;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
-const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+/** The words of the film, in the language storyboard() was asked for (awa-i18n.js) */
+let T = null;
+const i18n = () => root.AWA_I18N || (typeof require === 'function' ? require('./awa-i18n.js') : null);
+const Count = n => (Number.isInteger(n) && n >= 0 && n <= 10 ? T.Word(n) : String(n));
 /** A text cut at a word, so that it stays readable in the time a caption has */
 function cut(text, max) {
     const t = String(text ?? '').replace(/\s+/g, ' ').trim();
@@ -25,7 +27,7 @@ function cut(text, max) {
 }
 /** How long a sentence stays on screen: time to see the picture, then to read */
 const reading = text => clamp(1400 + String(text).split(/\s+/).length * 300, 2800, 7500);
-const span = ms => ms >= 2 * DAY ? `${Math.round(ms / DAY)} days` : ms >= HOUR ? plural(Math.round(ms / HOUR), 'hour') : ms >= MIN ? plural(Math.round(ms / MIN), 'minute') : 'under a minute';
+const span = ms => ms >= 2 * DAY ? T('unit.day', { n: Math.round(ms / DAY) }) : ms >= HOUR ? T('unit.hour', { n: Math.round(ms / HOUR) }) : ms >= MIN ? T('unit.minute', { n: Math.round(ms / MIN) }) : T('film.under_a_minute');
 
 function measures_module() {
     if (typeof root.AWA_MEASURES !== 'undefined') return root.AWA_MEASURES;
@@ -45,6 +47,7 @@ const STEP = { guardrail: 8, refused: 8, outcome_failed: 7, tool_failed: 7, reje
 function caption(moment) {
     const text = String(moment.cap || '');
     if (moment.kind !== 'decision') return text;
+    if (typeof moment.short === 'string') return moment.short;
     const rule = /^(.*? is decided by rule “.+?”)(?::|\.|$)/.exec(text);
     return rule ? `${rule[1]}.` : '';
 }
@@ -53,7 +56,7 @@ function caption(moment) {
 function actor_of(moment, is_step) {
     const k = moment.kind;
     if (k === 'guardrail' || k === 'refused') return k;
-    if (k === 'reasoning' || k === 'model_decision' || /^An AI agent /.test(moment.cap)) return 'agent';
+    if (k === 'reasoning' || k === 'model_decision' || moment.actor === 'ai_agent' || /^An AI agent /.test(moment.cap)) return 'agent';
     if (k === 'human_wait' || k === 'human_done') return 'person';
     if (is_step) return 'system';
     if (moment.lane === 'journey') return 'journey';
@@ -78,12 +81,12 @@ function choose(story, { journey, customer }) {
     let js = story.journeys.map((j, k) => k);
     if (journey) {
         js = js.filter(k => fold(story.journeys[k].name) === fold(journey) || story.journeys[k].id === journey);
-        if (!js.length) throw new Error(`There is no journey “${journey}” in this record. Journeys: ${story.journeys.map(j => j.name).join(', ')}.`);
+        if (!js.length) throw new Error(T('film.no_journey', { journey, journeys: story.journeys.map(j => j.name).join(', ') }));
     }
     if (customer) {
         const is = (j, i) => fold(i.name) === fold(customer) || fold(i.id) === fold(customer) || fold(story.customers[i.c]?.id) === fold(customer);
         const found = js.flatMap(j => story.journeys[j].instances.flatMap((inst, i) => (is(j, inst) ? [{ j, i, size: inst.beats.length }] : [])));
-        if (!found.length) throw new Error(`There is no customer “${customer}” in ${journey ? 'that journey' : 'this record'}.`);
+        if (!found.length) throw new Error(T('film.no_customer', { customer, where: journey ? 'journey' : 'record' }));
         return found.sort((a, b) => b.size - a.size)[0];
     }
     const j = js.map(k => ({ k, n: Math.max(0, ...story.journeys[k].instances.map(i => i.beats.length + i.runs.length * 8)) })).sort((a, b) => b.n - a.n)[0].k;
@@ -91,18 +94,19 @@ function choose(story, { journey, customer }) {
 }
 
 /** The measures the film ends on, by the code the measures page uses; a rate over few is shown as a count */
-function measure_tiles(record, journey_id) {
+function measure_tiles(record, journey_id, lang) {
+    if (lang || !T) T = i18n().translator(i18n().choose(lang));
     const M = measures_module(), J = (record?.journeys || []).find(x => x.definition.id === journey_id);
     if (!M || !J) return [];
     const R = M.compute_measures({ ...record, journeys: [J], runs: [] }), t = R.totals, few = 10;
-    const rate = (key, label, of) => { const m = t[key]; return m && m.value !== null && m.n ? [label, m.n < few ? `${Math.round(m.value * m.n)} of ${m.n}` : `${Math.round(m.value * 100)}%`, m.n < few ? of : `${Math.round(m.value * m.n)} of ${m.n} ${of}`] : null; };
-    const money = v => `${R.currency || ''} ${v >= 100 ? v.toFixed(0) : v >= 1 ? v.toFixed(2) : Number(v.toPrecision(2))}`.trim();
+    const rate = (key, label, of) => { const m = t[key]; return m && m.value !== null && m.n ? [T(label), m.n < few ? T('film.of', { count: Math.round(m.value * m.n), of: m.n }) : T.percent(Math.round(m.value * 100)), m.n < few ? T(of, { n: m.n }) : T('film.of_what', { count: Math.round(m.value * m.n), of: m.n, what: T(of, { n: m.n }) })] : null; };
+    const money = v => `${R.currency || ''} ${v >= 100 ? T.fixed(v, 0) : v >= 1 ? T.fixed(v, 2) : T.plain(Number(v.toPrecision(2)))}`.trim();
     const cost = t['journey.cost_per_journey'], long = t['journey.duration_median_ms'], stuck = t['journey.stalled_now'];
     return [
-        rate('journey.completion_rate', 'Reached the end', 'journeys'), rate('journey.goal_attainment', 'Reached the goal', 'journeys'), rate('workflow.automation_rate', 'Done without a person', 'steps'),
-        long && long.value !== null && long.n ? ['Time to the end', span(long.value), `median of ${long.n}`] : null,
-        cost && cost.value ? ['Cost per journey', money(cost.value), `over ${plural(cost.n, 'journey')}`] : null,
-        stuck && stuck.value !== null ? ['Stuck now', String(stuck.value), stuck.value ? 'someone needs to act' : 'nobody is waiting on us'] : null,
+        rate('journey.completion_rate', 'film.tile.reached_end', 'film.tile.journeys'), rate('journey.goal_attainment', 'film.tile.reached_goal', 'film.tile.journeys'), rate('workflow.automation_rate', 'film.tile.without_person', 'film.tile.steps'),
+        long && long.value !== null && long.n ? [T('film.tile.time_to_end'), span(long.value), T('film.tile.median_of', { n: long.n })] : null,
+        cost && cost.value ? [T('film.tile.cost'), money(cost.value), T('film.tile.over', { n: cost.n })] : null,
+        stuck && stuck.value !== null ? [T('film.tile.stuck'), String(stuck.value), T(stuck.value ? 'film.tile.act' : 'film.tile.nobody')] : null,
     ].filter(Boolean);
 }
 
@@ -123,9 +127,12 @@ function measure_tiles(record, journey_id) {
  *   `place` is a place of the journey view (level/journey/customer/run/position); `sweep` moves its last part from 0 to that many.
  */
 function storyboard(story, options = {}) {
-    if (!story?.journeys?.some(j => j.instances.length)) throw new Error('This record holds no journey yet: there is nothing to film.');
+    // The words are in options.lang, else in the story's language, else English
+    const I18N = i18n();
+    T = I18N.translator(I18N.choose(options.lang, story && story.lang));
+    if (!story?.journeys?.some(j => j.instances.length)) throw new Error(T('film.empty'));
     const { j, i } = choose(story, options), J = story.journeys[j], I = J.instances[i];
-    const noun = Array.isArray(options.subject) && options.subject.length === 2 ? options.subject.map(String) : ['customer', 'customers'];
+    const noun = Array.isArray(options.subject) && options.subject.length === 2 ? options.subject.map(String) : [T('film.customer'), T('film.customers')];
     const target = clamp(Number(options.seconds) || 150, 60, 300) * 1000;
     const many = J.instances.length > 1, first = I.name.split(' ')[0].length > 2 ? I.name.split(' ')[0] : I.name;
 
@@ -172,25 +179,25 @@ function storyboard(story, options = {}) {
     /** The journey so far, counted from the record up to a moment */
     const counts = t => {
         const s = steps_before(t), n = k => s.filter(x => x.kind === k).length;
-        return [['Steps done', n('done')], ['Systems called', n('tool')], ['Asked of a person', n('human_wait')], ['Time passed', t > I.start ? span(t - I.start) : 'just started']];
+        return [[T('film.count.steps'), n('done')], [T('film.count.systems'), n('tool')], [T('film.count.person'), n('human_wait')], [T('film.count.time'), t > I.start ? span(t - I.start) : T('film.count.just_started')]];
     };
-    const mood_word = v => v >= 1.5 ? 'delighted' : v >= .5 ? 'pleased' : v > -.5 ? 'neutral' : v > -1.5 ? 'unhappy' : 'upset';
+    const mood_word = v => T(v >= 1.5 ? 'mood.delighted' : v >= .5 ? 'mood.pleased' : v > -.5 ? 'mood.neutral' : v > -1.5 ? 'mood.unhappy' : 'mood.upset');
     const now = m => {
         let mood = I.mood_start, ended = null;
         for (const b of I.beats) { if (b.t > m.t || (m.beat !== undefined && I.beats.indexOf(b) > m.beat)) break; if (typeof b.mood === 'number') mood = b.mood; if (['completed', 'abandoned', 'stalled'].includes(b.kind)) ended = b.kind; }
         const chips = [[J.stages[m.stage]?.name || '', 'acc']];
-        if (ended) chips.push(ended === 'completed' ? ['complete', 'ok'] : ended === 'stalled' ? ['stalled: needs someone', 'wait'] : ['left', 'soft']);
-        if (typeof mood === 'number') chips.push([`mood ${mood_word(mood)}`, mood >= .5 ? 'ok' : mood > -.5 ? 'soft' : 'wait']);
+        if (ended) chips.push(ended === 'completed' ? [T('film.chip.complete'), 'ok'] : ended === 'stalled' ? [T('film.chip.stalled'), 'wait'] : [T('film.chip.left'), 'soft']);
+        if (typeof mood === 'number') chips.push([T('film.chip.mood', { mood: mood_word(mood) }), mood >= .5 ? 'ok' : mood > -.5 ? 'soft' : 'wait']);
         return { who: I.name, what: I.summary ? cut(I.summary, 90) : J.name, chips: chips.filter(c => c[0]) };
     };
 
-    const simulated = options.simulated ? 'Simulated record' : '';
-    const title = cut(options.title || `${I.name}: ${J.name}`, 90);
-    chapter('Opening');
-    push({ ms: 5500, card: { tag: simulated || 'From the record', title, text: cut(options.opening || J.description || `${I.name}'s journey, from the first moment to the last.`, 320),
-        points: ['The journey, moment by moment', ...(I.runs.length ? ['The work behind it'] : []), ...(many ? [`Every ${noun[0]}`] : [])] } });
+    const simulated = options.simulated ? T('film.simulated') : '';
+    const title = cut(options.title || T('film.title', { name: I.name, journey: J.name }), 90);
+    chapter(T('film.chapter.opening'));
+    push({ ms: 5500, card: { tag: simulated || T('film.from_record'), title, text: cut(options.opening || J.description || T('film.opening', { name: I.name }), 320),
+        points: [T('film.point.journey'), ...(I.runs.length ? [T('film.point.work')] : []), ...(many ? [T('film.every', { noun: noun[0], nouns: noun[1] })] : [])] } });
     if (many) {
-        const say = `${WORDS[J.instances.length] || J.instances.length} ${noun[1]} on this journey. We follow ${I.name}.`;
+        const say = T('film.on_journey', { n: J.instances.length, N: Count(J.instances.length), nouns: noun[1], name: I.name });
         push({ ms: reading(say), place: ['journey', j, i, 0, 0].join('/'), say, now: { who: I.name, what: J.name, chips: [] } });
     }
     let last_t = -Infinity;
@@ -207,35 +214,35 @@ function storyboard(story, options = {}) {
     }
     if (I.runs.length) {
         const r = I.runs.reduce((b, run, k) => (run.steps.length > I.runs[b].steps.length ? k : b), 0), run = I.runs[r], total = I.runs.reduce((n, x) => n + x.steps.length, 0);
-        const say = I.runs.length > 1 ? `Behind ${first}'s journey: ${plural(I.runs.length, 'run')} and ${total} recorded steps. This is ${run.name}, whole.` : `Behind ${first}'s journey: ${run.name}, whole, in ${total} recorded steps.`;
+        const say = I.runs.length > 1 ? T('film.behind.runs', { first, n: I.runs.length, total, run: run.name }) : T('film.behind.run', { first, total, run: run.name });
         push({ ms: reading(say), place: ['run', j, i, r, run.steps.length - 1].join('/'), say, now: now(moments[moments.length - 1]), counts: counts(Infinity) });
-        scenes[scenes.length - 1].counts[3] = ['Time passed', span((I.end || last_t) - I.start)];
+        scenes[scenes.length - 1].counts[3] = [T('film.count.time'), span((I.end || last_t) - I.start)];
     }
     const o = J.outcome || {}, under = J.instances.length - (o.completed || 0) - (o.stalled || 0) - (o.left || 0);
-    const endings = [[o.completed, 'reached the end', 'ok'], [o.stalled, 'stuck', 'wait'], [o.left, 'left', 'soft'], [under, 'under way', 'acc']].filter(x => x[0] > 0);
-    const everyone = { who: `${WORDS[J.instances.length] || J.instances.length} ${J.instances.length === 1 ? noun[0] : noun[1]}`, what: J.name, chips: endings.map(([n, w, tone]) => [`${n} ${w}`, tone]) };
+    const endings = [[o.completed, 'film.end.reached', 'ok'], [o.stalled, 'film.end.stuck', 'wait'], [o.left, 'film.end.left', 'soft'], [under, 'film.end.under_way', 'acc']].filter(x => x[0] > 0);
+    const everyone = { who: T('film.everyone', { n: J.instances.length, N: Count(J.instances.length), noun: noun[0], nouns: noun[1] }), what: J.name, chips: endings.map(([n, w, tone]) => [T(w, { n }), tone]) };
     const moments_n = J.instances.reduce((n, x) => n + x.beats.length, 0), steps_n = J.instances.reduce((n, x) => n + x.runs.reduce((m, run) => m + run.steps.length, 0), 0);
-    const all_counts = [['Journeys', J.instances.length], ['Runs', J.instances.reduce((n, x) => n + x.runs.length, 0)], ['Moments', moments_n], ['Recorded steps', steps_n]];
+    const all_counts = [[T('film.count.journeys'), J.instances.length], [T('film.count.runs'), J.instances.reduce((n, x) => n + x.runs.length, 0)], [T('film.count.moments'), moments_n], [T('film.count.recorded'), steps_n]];
     if (many) {
-        chapter(`Every ${noun[0]}`);
-        push({ ms: wide, place: ['journey', j, 0, 0].join('/'), sweep: J.all.length, say: `Every ${noun[0]}, on the same calendar: the journeys fill in as they happened.`, now: { ...everyone, chips: [] }, counts: all_counts });
-        const say = `How it ended: ${endings.map(([n, w]) => `${n} ${w}`).join(', ')}.`;
+        chapter(T('film.every', { noun: noun[0], nouns: noun[1] }));
+        push({ ms: wide, place: ['journey', j, 0, 0].join('/'), sweep: J.all.length, say: T('film.calendar', { noun: noun[0], nouns: noun[1] }), now: { ...everyone, chips: [] }, counts: all_counts });
+        const say = T('film.how_ended', { endings: endings.map(([n, w]) => T(w, { n })).join(', ') });
         push({ ms: reading(say) + 800, place: ['journey', j, 0, 0, J.all.length - 1].join('/'), say, now: everyone, counts: all_counts,
-            lines: J.instances.slice(0, 12).map(x => ({ actor: 'journey', when: '', text: `${x.name}: ${cut(x.ending?.label || 'under way', 90)}` })) });
+            lines: J.instances.slice(0, 12).map(x => ({ actor: 'journey', when: '', text: T('film.line', { name: x.name, label: cut(x.ending?.label || T('film.under_way'), 90) }) })) });
     }
     const tiles = options.record ? measure_tiles(options.record, J.id) : [];
-    if (tiles.length) { chapter('Measures'); push({ ms: 7500, tiles, place: ['journey', j, 0, 0, J.all.length - 1].join('/'), counts: all_counts, say: 'The measures, computed from the same record.', now: everyone }); }
+    if (tiles.length) { chapter(T('film.chapter.measures')); push({ ms: 7500, tiles, place: ['journey', j, 0, 0, J.all.length - 1].join('/'), counts: all_counts, say: T('film.measures'), now: everyone }); }
     const rec = (options.recommendations?.journeys || []).find(x => x.name === J.name)?.recommendations?.[0];
-    if (rec) { chapter('What to change'); const say = `What to change first: ${String(rec.title).charAt(0).toLowerCase()}${cut(rec.title, 140).slice(1)}.`; push({ ms: reading(say) + 1500, place: 'recommendations', from: ['journey', j, 0, 0, J.all.length - 1].join('/'), say, now: everyone }); }
-    chapter('Close');
-    push({ ms: 7000, card: { tag: simulated || J.name, title: cut(options.closing || 'Everything you saw comes from the record', 90),
-        text: options.simulated ? 'The journeys were simulated: no tool, model or production system was called. Open any moment to see the records behind it.' : 'Open any moment to see the records behind it.',
-        points: [plural(moments_n, 'moment'), plural(steps_n, 'recorded step'), plural(J.instances.length, noun[0], noun[1])] } });
+    if (rec) { chapter(T('film.chapter.change')); const say = T('film.change_first', { title_lower: `${String(rec.title).charAt(0).toLowerCase()}${cut(rec.title, 140).slice(1)}`, title: cut(rec.title, 140) }); push({ ms: reading(say) + 1500, place: 'recommendations', from: ['journey', j, 0, 0, J.all.length - 1].join('/'), say, now: everyone }); }
+    chapter(T('film.chapter.close'));
+    push({ ms: 7000, card: { tag: simulated || J.name, title: cut(options.closing || T('film.closing'), 90),
+        text: T(options.simulated ? 'film.closing.simulated' : 'film.closing.text'),
+        points: [T('film.point.moments', { n: moments_n }), T('film.point.steps', { n: steps_n }), T('film.point.customers', { n: J.instances.length, noun: noun[0], nouns: noun[1] })] } });
 
     let at = 0;
     for (const s of scenes) { s.at = at; s.ms = Math.round(s.ms); at += s.ms; }
     chapters.forEach((c, k) => { c.at = scenes.find(s => s.chapter === k)?.at ?? 0; });
-    return { version: 1, title, journey: J.name, customer: I.name, simulated: !!options.simulated, duration_ms: at, chapters, scenes };
+    return { version: 1, lang: T.lang, title, journey: J.name, customer: I.name, simulated: !!options.simulated, duration_ms: at, chapters, scenes };
 }
 
 const api = { storyboard, measure_tiles };

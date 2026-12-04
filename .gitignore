@@ -84,3 +84,8 @@ sdk/python/pytest_output.txt
 
 # Firebase CLI cache
 .firebase/
+
+# The website's generator keeps its modules in lib/ and its output's files to download in downloads/,
+# which the Python rules above would hide
+!website/src/lib/
+!website/public/downloads/
