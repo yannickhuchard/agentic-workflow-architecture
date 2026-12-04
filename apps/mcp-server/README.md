@@ -133,9 +133,9 @@ In public mode ([`src/rate-limit.js`](src/rate-limit.js)) each client has a toke
 | `make_dossier`, `show_journeys` (from a portfolio) | 10 to 50 ms |
 | `show_dashboard`, `show_film` (from a portfolio or the example) | 6 to 70 ms |
 | `simulate_workflow` (a 400-step loop) | 25 ms; 300 ms on a cold instance |
-| `simulate_journey`, and `show_journeys`, `show_dashboard`, `show_film` given events to simulate | 130 to 270 ms |
+| `simulate_journey`, and `show_journeys`, `show_dashboard`, `show_film`, `show_map` given events to simulate | 130 to 270 ms |
 
-So the heavy budget applies to `simulate_workflow`, `simulate_journey`, and to `show_journeys`, `show_dashboard` and `show_film` when they are given journeys, workflows or events to simulate. `make_dossier` is light: it reads a record and runs nothing.
+So the heavy budget applies to `simulate_workflow`, `simulate_journey`, and to `show_journeys`, `show_dashboard`, `show_film` and `show_map` when they are given journeys, workflows or events to simulate (`show_map` with a map written by the caller, or a portfolio, stays light). `make_dossier` is light: it reads a record and runs nothing.
 
 **Who a client is.** A client is known by its address, read from `X-Forwarded-For` only in public mode. Behind Firebase Hosting and Cloud Run the header reads `<entries the client sent>, <client>, <Hosting>`: Hosting writes the address the request came from, then Cloud Run's front end appends the address of Hosting, which reached it. With `AWA_MCP_RATE_TRUSTED_PROXIES=2` the server reads the second entry from the right, the one Hosting wrote; entries further left were written by the client and are never read. A request sent straight to the `run.app` address has one entry fewer, written by Cloud Run's front end, and the server reads that one. A client that calls `run.app` directly and adds a forged entry is read by its forged entry, but the address Cloud Run's front end saw is charged too, with ten times the anonymous budget (`AWA_MCP_RATE_PEER_FACTOR`), so forging buys little. IPv6 addresses count by their /64. The Hosting header shape comes from published reports, not from Google's documentation: [deploy/README.md](../../deploy/README.md#check-the-rate-limits) gives a two-minute check after each change of platform.
 

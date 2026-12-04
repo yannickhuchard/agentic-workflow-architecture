@@ -108,7 +108,7 @@ export function key_index(req, hashes) {
 
 /** Calls that run the simulator: they cost about ten times what the other tools do (README.md, Rate limits) */
 const SIMULATORS = new Set(['simulate_workflow', 'simulate_journey']);
-const PLAYS = new Set(['show_journeys', 'show_dashboard', 'show_film']);
+const PLAYS = new Set(['show_journeys', 'show_dashboard', 'show_film', 'show_map']);
 export function is_heavy(message) {
     if (!message || message.method !== 'tools/call') return false;
     const name = message.params?.name, args = message.params?.arguments;

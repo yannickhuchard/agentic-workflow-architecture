@@ -82,12 +82,13 @@ test('the client address: the entry the outermost trusted proxy wrote, never one
 test('which calls are heavy: those that run the simulator', () => {
     const call = (name, args = {}) => ({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
     for (const name of ['simulate_workflow', 'simulate_journey']) assert.equal(is_heavy(call(name)), true, name);
-    for (const name of ['show_journeys', 'show_dashboard', 'show_film']) {
+    for (const name of ['show_journeys', 'show_dashboard', 'show_film', 'show_map']) {
         assert.equal(is_heavy(call(name, { journeys: [], workflows: [], events: [] })), true, `${name} with events to simulate`);
         assert.equal(is_heavy(call(name, { use_claims_example: true })), false, `${name} on the example`);
         assert.equal(is_heavy(call(name, { portfolio: {} })), false, `${name} on a portfolio`);
     }
     for (const name of ['validate_document', 'show_workflow', 'load_claims_example', 'make_dossier']) assert.equal(is_heavy(call(name)), false, name);
+    assert.equal(is_heavy(call('show_map', { map: { title: 'A', stages: ['B'], lanes: [] } })), false, 'show_map with a map written by the caller');
     assert.equal(is_heavy({ method: 'tools/list' }), false); assert.equal(is_heavy(null), false);
 });
 
