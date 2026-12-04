@@ -84,6 +84,8 @@ for (const lang of others) {
 const sources = [
     ...fs.readdirSync(here).filter(f => /\.(js|html|mjs)$/.test(f) && !/\.check\.mjs$/.test(f)).map(f => path.join(here, f)),
     ...['tools/dossier/dossier.mjs', 'tools/dossier/make-dossiers.mjs'].map(f => path.join(root, f)),
+    // the MCP widgets' bridges say their own words from the same catalogues
+    ...(fs.existsSync(path.join(root, 'apps/mcp-server/src/widgets')) ? fs.readdirSync(path.join(root, 'apps/mcp-server/src/widgets')).filter(f => f.endsWith('.js')).map(f => path.join(root, 'apps/mcp-server/src/widgets', f)) : []),
 ].filter(f => fs.existsSync(f));
 const text = sources.map(f => fs.readFileSync(f, 'utf-8')).join('\n');
 const literal = new Set(), prefixes = new Set();

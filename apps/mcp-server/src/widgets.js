@@ -5,6 +5,7 @@
 // To add a widget, add one entry to WIDGETS (see README.md, "Adding a widget").
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { PACKAGE_ROOT, VIEWS_DIR, RELEASE } from './sdk.js';
 
 const WIDGET_SOURCES = path.join(PACKAGE_ROOT, 'src/widgets');
@@ -26,14 +27,21 @@ const inline_style = css => `<style>${css.replace(/<\/style/gi, '<\\/style')}</s
 export function bundle_widget({ html, drop = [], prelude = [NETWORK_OFF], styles = [], scripts = [], replace = {} }) {
     const directory = path.dirname(html);
     let document = fs.readFileSync(html, 'utf8');
-    // Local scripts are inlined in place, so that load order is unchanged
+    // Local scripts are inlined in place, so that load order is unchanged. The catalogues of the views' languages
+    // (i18n/<lang>.js) are inlined last, with only the messages the widget's own code asks for
+    const catalogues = [];
     document = document.replace(/<script\b([^>]*)\bsrc=(["'])([^"']+)\2([^>]*)>\s*<\/script>/gi, (tag, before, quote, src) => {
         if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(src)) throw new Error(`${path.basename(html)} loads a script from ${src}: a widget must be self-contained`);
         const file = path.resolve(directory, src);
         if (!file.startsWith(directory + path.sep)) throw new Error(`${path.basename(html)} loads a script outside its directory: ${src}`);
         if (drop.includes(path.basename(file))) return '';
+        if (path.basename(path.dirname(file)) === 'i18n') { catalogues.push(file); return `\u0000catalogue:${catalogues.length - 1}\u0000`; }
         return inline_script(fs.readFileSync(file, 'utf8'));
     });
+    if (catalogues.length) {
+        const code = document + scripts.map(file => fs.readFileSync(file, 'utf8')).join('\n');
+        document = document.replace(/\u0000catalogue:(\d+)\u0000/g, (all, i) => inline_script(catalogue_for(catalogues[Number(i)], code)));
+    }
     const fill = text => Object.entries({ __AWA_WIDGET_VERSION__: RELEASE, ...replace }).reduce((out, [token, value]) => out.split(token).join(String(value)), text);
     const added_styles = styles.map(file => inline_style(fs.readFileSync(file, 'utf8'))).join('');
     const added_scripts = scripts.map(file => inline_script(fill(fs.readFileSync(file, 'utf8')))).join('');
@@ -42,6 +50,23 @@ export function bundle_widget({ html, drop = [], prelude = [NETWORK_OFF], styles
     document = document.replace(/<head(\s[^>]*)?>/i, tag => `${tag}${first}`).replace(/<\/head>/i, () => `${added_styles}</head>`).replace(/<\/body>(?![\s\S]*<\/body>)/i, () => `${added_scripts}</body>`);
     assert_self_contained(document, path.basename(html));
     return document;
+}
+
+/**
+ * A catalogue of the views' words (tools/visualization/i18n/<lang>.js) with only the messages the code of a widget asks
+ * for: a key named in quotes, or one a template completes from its prefix (`film.chapter.${k}`, 'rp.s.' + state).
+ */
+export function catalogue_for(file, code) {
+    const keys = new Set(), prefixes = new Set();
+    for (const m of code.matchAll(/['"`]([a-z][a-z0-9_]*(?:\.[A-Za-z0-9_\-]+)+)['"`]/g)) keys.add(m[1]);
+    for (const m of code.matchAll(/`([a-z][a-z0-9_]*(?:\.[A-Za-z0-9_\-]+)*\.)\$\{/g)) prefixes.add(m[1]);
+    for (const m of code.matchAll(/['"]([a-z][a-z0-9_]*(?:\.[A-Za-z0-9_\-]+)*\.)['"]\s*\+/g)) prefixes.add(m[1]);
+    const required = createRequire(import.meta.url);
+    delete required.cache[required.resolve(file)];
+    const catalogue = required(file), messages = {};
+    for (const [key, message] of Object.entries(catalogue.messages)) if (keys.has(key) || [...prefixes].some(p => key.startsWith(p))) messages[key] = message;
+    const kept = { ...catalogue, messages };
+    return `// ${path.basename(file)}: the messages of this widget, from tools/visualization/i18n\n(function (root) { (root.AWA_I18N_CATALOGUES = root.AWA_I18N_CATALOGUES || {})[${JSON.stringify(catalogue.lang)}] = ${JSON.stringify(kept)}; })(typeof window !== 'undefined' ? window : globalThis);`;
 }
 
 /** Refuse markup that would make the browser fetch something */
@@ -65,22 +90,22 @@ const own = file => path.join(WIDGET_SOURCES, file);
  */
 export const WIDGETS = {
     journeys: {
-        uri: 'ui://awa/journeys-v4.html',
+        uri: 'ui://awa/journeys-v5.html',
         description: 'Customer journeys at four heights: all journeys, one journey on calendar time, one customer\'s journey with mood, touchpoints and what changed hands, and the workflow run behind any moment, also told as a film. Shows simulated or exported records; it executes nothing.',
         bundle: { html: view('journey.html'), drop: ['journey-story.js', 'journey-story-builder.js', 'dashboard-sample.js', 'awa-kpis.js', 'awa-recommendations.js', 'awa-dossier.js', 'awa-dossier-html.js'], styles: [own('journey.css')], scripts: [own('host-bridge.js'), own('journey-bridge.js')] },
     },
     workflow: {
-        uri: 'ui://awa/workflow-graph-v2.html',
+        uri: 'ui://awa/workflow-graph-v3.html',
         description: 'An AWA workflow as a graph: activities with their actor type and role, decisions, events and edges, with the data each activity takes in and gives out, the contexts it reads and writes, and the access it needs. A definition view; it executes nothing.',
         bundle: { html: view('replay.html'), drop: ['replay-sample.js'], styles: [own('workflow.css')], scripts: [own('host-bridge.js'), own('workflow-bridge.js')], replace: { __AWA_WIDGET_MODE__: 'workflow' } },
     },
     run: {
-        uri: 'ui://awa/run-replay-v2.html',
+        uri: 'ui://awa/run-replay-v3.html',
         description: 'A simulated run of an AWA workflow replayed over its graph from the execution journal: the path taken, decisions, waits, simulated tool calls and failures, step by step. Simulation only; no tool, model or command was executed.',
         bundle: { html: view('replay.html'), drop: ['replay-sample.js'], styles: [own('workflow.css')], scripts: [own('host-bridge.js'), own('workflow-bridge.js')], replace: { __AWA_WIDGET_MODE__: 'run' } },
     },
     dashboard: {
-        uri: 'ui://awa/dashboard-v2.html',
+        uri: 'ui://awa/dashboard-v3.html',
         description: 'The measures of journeys and workflows (AWA specification section 21): who is stuck and who is to act, what became of the journeys that started, how each workflow\'s runs went, where the time goes, and counts over time. Every rate is shown with its count, and any number opens the customers or runs behind it. Shows simulated or exported records; it executes nothing.',
         bundle: { html: view('dashboard.html'), drop: ['dashboard-sample.js'], scripts: [own('host-bridge.js'), own('dashboard-bridge.js')] },
     },

@@ -48,6 +48,13 @@ export function dossier_modules() {
     return dossier;
 }
 
+let i18n;
+/** tools/visualization/awa-i18n.js: the languages of the views (en, fr, de, lb), their catalogues and how a text is said in each */
+export function i18n_module() {
+    if (!i18n) { globalThis.AWA_I18N_QUIET = true; i18n = createRequire(import.meta.url)(path.join(VIEWS_DIR, 'awa-i18n.js')); }
+    return i18n;
+}
+
 let brand;
 /** tools/visualization/awa-brand.js: reads a DESIGN.md or a brand.json, and checks its colours */
 export function brand_module() {

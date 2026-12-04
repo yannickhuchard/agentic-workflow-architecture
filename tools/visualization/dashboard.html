@@ -619,6 +619,7 @@ function setLang(lang, { address = true } = {}) {
 try { langSwitch = I18N.switcher({ lang: LANG, label: tl('ui.language'), onChange: l => setLang(l) }); $('lang-slot').appendChild(langSwitch); } catch (error) { console.warn(`The language switcher could not be shown: ${error.message}`); }
 setLang(LANG, { address: I18N.named() });
 window.AWA_set_lang = (lang, opts) => setLang(lang, { address: false, ...(opts || {}) });
+window.AWA_lang = () => LANG;
 $('period').addEventListener('change', e => { st.period = e.target.value; render(); });
 $('journey').addEventListener('change', e => { st.journey = e.target.value; render(); });
 $('open').addEventListener('click', () => $('file').click());

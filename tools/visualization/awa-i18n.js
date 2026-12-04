@@ -294,7 +294,10 @@ const named = () => { try { return !!norm(new URLSearchParams(root.location.sear
 /** Write the language into the page: <html lang>, and ?lang= in the address (keeping the place after #), so that a copied link keeps it */
 function setPage(lang, { address = true } = {}) {
     if (typeof document === 'undefined') return;
+    const changed = document.documentElement.lang !== lang;
     document.documentElement.lang = lang;
+    // what is drawn around a view (a host's bridge) hears that the language changed, and says its own words again
+    if (changed) { try { document.dispatchEvent(new CustomEvent('awa:lang', { detail: { lang } })); } catch (error) { /* an old browser: the view still changes */ } }
     if (!address) return;
     try {
         const u = new URL(root.location.href);
