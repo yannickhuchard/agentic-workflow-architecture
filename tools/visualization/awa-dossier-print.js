@@ -135,6 +135,7 @@ table.t td{padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);vertical-al
 table.t .r{text-align:right}
 table.t td b{color:var(--ink);font-weight:600}
 table.t caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+table.t.tight{font-size:11px;line-height:14px}table.t.tight th{font-size:10px;letter-spacing:.03em}table.t.tight tbody th{font-size:11px;line-height:14px;padding:4px 6px 4px 0}table.t.tight td{padding:4px 6px 4px 0}
 .sum{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg text{font-family:${B}}`;
@@ -172,9 +173,14 @@ function render(m, opts = {}) {
     const DOSS = root.AWA_DOSSIER || (typeof require === 'function' ? require('./awa-dossier.js') : {});
     const T = opts.theme || DOSS.AWA_THEME;
     L = DOSS.words(m.lang);
+    const english = L.lang === 'en';   // English is laid out as it always was; the fitting below is for longer words
     const client = m.edition === 'client';
     const head = (left, right) => `<div class="rh" aria-hidden="true"><span>${esc(left)}</span><span>${esc(right === undefined ? t('dossier.title', { journey: m.meta.journey }) : right)}</span></div>`;
     const M = measurer(opts), LIMIT = 1062;
+    /** A page title kept on one line: smaller when a language's words make it wider than its room (English titles fit as they are) */
+    /** A small label kept on one line above what follows it: tighter, then smaller, when its words are wider than its room */
+    const fitLab = (html, w) => { const tight = 'white-space:nowrap;letter-spacing:.04em', nat = M.w(html, { cls: 'lab', size: 11.5 }), w2 = M.w(html, { cls: 'lab', style: tight, size: 11.5 }); if (nat <= w) return ''; return w2 <= w ? tight : `${tight};font-size:${Math.max(8, Math.floor(11.5 * w / w2 * 2) / 2)}px`; };
+    const oneLine = (html, w) => { const nat = M.w(html, { cls: 'h1', size: 32 }); if (nat <= w) return ''; const f = Math.max(20, Math.floor(32 * w / nat * 2) / 2); return `font-size:${f}px;line-height:${Math.round(f * 1.16)}px;white-space:nowrap`; };
     // page numbers are known once every page is laid out: a reference is written as a mark and replaced at the end
     const PAGE_AT = {}, pageOf = id => `\u0001${id}\u0002`, mark = id => { PAGE_AT[id] = PAGE_AT[id] || pages.length + 1; };
     let folioN = 0, lastSide = 'right';
@@ -285,10 +291,13 @@ function render(m, opts = {}) {
             return '';
         };
         // the findings, each as tall as its text or its chart; the first recommendations below, as tall as the longest
-        let fy = 428;
-        const fh = m.summary.findings.map((f, i) => { const y = fy, th = M.h(esc(f.title), { cls: 'h2', width: span(6), size: 20, lh: 26 }), bh = M.h(esc(f.text), { cls: 'body', width: span(6), size: 14, lh: 20 }); fy += Math.max(134, Math.max(th, 26) + 4 + bh + 24, 106); return `<div class="abs" aria-hidden="true" style="left:64px;top:${y - 6}px;font:500 56px/56px '${T.display}';color:var(--accent)">${i + 1}</div>` + P(col(2), y, span(6), 'h2', esc(f.title), '', 'h3') + P(col(2), y + 30, span(6), 'body', esc(f.text), '', 'p') + box(col(9), y + 2, span(4), viz(f)); }).join('');
+        // (a language with longer words: a title on two lines pushes its text down, and the texts get smaller until the
+        // first recommendations fit below them)
+        let fy = 428, fh = '';
+        const findings = ([size, lh, style]) => { fy = 428; fh = m.summary.findings.map((f, i) => { const y = fy, th = M.h(esc(f.title), { cls: 'h2', width: span(6), size: 20, lh: 26 }), bh = M.h(esc(f.text), { cls: 'body', style, width: span(6), size, lh }); fy += Math.max(134, Math.max(th, 26) + 4 + bh + 24, 106); return `<div class="abs" aria-hidden="true" style="left:64px;top:${y - 6}px;font:500 56px/56px '${T.display}';color:var(--accent)">${i + 1}</div>` + P(col(2), y, span(6), 'h2', esc(f.title), '', 'h3') + P(col(2), y + Math.max(30, Math.ceil(th) + 4), span(6), 'body', esc(f.text), style, 'p') + box(col(9), y + 2, span(4), viz(f)); }).join(''); };
         const card = r => `<p style="display:flex;justify-content:space-between;gap:8px"><span class="lab" style="color:var(--accent)">${esc(t('print.no', { n: r.rank }))}</span><span class="cap" style="text-align:right">${esc((r.owner || '').split(' and ')[0])}</span></p><h4 class="h3" style="margin-top:8px;color:var(--ink)">${esc(r.title)}</h4><p class="cap" style="margin-top:8px;color:var(--ink2)">${esc(t('print.card.who', { n: r.customers, rules: r.rules.filter(x => x !== 'domain').join(', ') }))}</p><p class="cap" style="margin-top:2px;color:var(--ink2)">${esc(t('print.card.effect', { method: r.method }))}</p>`;
         const cardH = Math.max(150, ...m.summary.first.map(r => Math.ceil(M.h(card(r), { width: span(4) - 28 })) + 26));
+        for (const size of [[14, 20, ''], [13, 18.5, 'font-size:13px;line-height:18.5px'], [12, 17, 'font-size:12px;line-height:17px']]) { findings(size); if (fy + 22 <= LIMIT - cardH) break; }
         const recY = Math.max(880, fy + 22), recTop = Math.min(recY, LIMIT - cardH);
         const rc = m.summary.first.map((r, i) => `<div class="abs" style="left:${col(1 + i * 4)}px;top:${recTop}px;width:${span(4)}px;height:${cardH}px;background:var(--tint);border-radius:6px;padding:12px 14px">${card(r)}</div>`).join('');
         const inner = head(`01 · ${t('dossier.ch.summary')}`) + P(64, 84, 400, 'ov', esc(`01 ${t('dossier.ch.summary')}`), '', 'p') + P(64, 108, span(11), 'h1', esc(m.summary.headline), '', 'h2')
@@ -343,14 +352,20 @@ function render(m, opts = {}) {
         const alt = rowsAll.map(r => `${r.name}: ${r.cells.map((c, i) => c ? `${st[i].name} ${fmtH(c.ms) || '0'}` : null).filter(Boolean).join(', ')}`).join('. ');
         const legend = [[esc(t('print.mood.good')), T.ok], [esc(t('html.mood.neutral')), T.ink3], [esc(t('print.mood.low')), T.wait], [esc(t('print.mood.very_low')), T.bad]].map(([w, c]) => `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:16px"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:${c}"></span>${w}</span>`).join('');
         const trs = st.map(s => `<tr><th scope="row">${esc(s.name)}</th><td>${esc(s.owner || '')}</td><td class="r">${esc(daysShort(s.max))}</td><td class="r">${s.median_ms === null || s.median_ms === undefined ? '' : fmtH(s.median_ms)}</td><td class="r">${s.entered}</td><td class="r">${s.completed}</td><td class="r">${s.stalled}</td><td class="r">${s.abandoned}</td></tr>`).join('');
-        const tableY = Math.max(690, y0 + rowsAll.length * rh + 60);
+        // the table of the stages: below the rows, pulled up when its words make it taller (a language with long
+        // words), and set tighter when even then it would reach the folio
+        const stageTable = tight => `<table class="t${tight ? ' tight' : ''}"><caption>${esc(t('html.glance.stages'))}</caption><thead><tr><th scope="col">${esc(t('html.col.stage'))}</th><th scope="col">${esc(t('html.col.owner'))}</th><th scope="col" class="r">${esc(t('html.col.given'))}</th><th scope="col" class="r">${esc(t('html.col.median'))}</th><th scope="col" class="r">${esc(t('html.col.entered'))}</th><th scope="col" class="r">${esc(t('html.col.done'))}</th><th scope="col" class="r">${esc(t('html.col.stuck'))}</th><th scope="col" class="r">${esc(t('html.col.left'))}</th></tr></thead><tbody>${trs}</tbody></table>`;
+        const tableH = tight => { const r = M.rows(stageTable(tight), 666); return r.head + r.rows.reduce((a, b) => a + b, 0); };
+        const below = y0 + rowsAll.length * rh + 60;
+        let tight = false, tableY = Math.max(690, below);
+        if (!client && tableY + 24 + tableH(false) > LIMIT) { tableY = Math.max(below - 20, LIMIT - 24 - tableH(false)); if (tableY + 24 + tableH(false) > LIMIT) { tight = true; tableY = Math.max(below - 20, Math.min(tableY, LIMIT - 24 - tableH(true))); } }
         const gname = t(client ? 'dossier.ch.client.glance' : 'dossier.ch.glance');
         const inner = head(`02 · ${gname}`) + P(64, 84, 400, 'ov', esc(`02 ${gname}`), '', 'p')
             + P(64, 108, span(8), 'h1', esc(client ? t('print.glance.h.client', { N: Word(st.length), n: st.length }) : t('print.glance.h', { N: Word(st.length), n: st.length, w: word(N), subjects: S[1] })), '', 'h2')
             + P(col(9), 112, span(4), 'small', esc(client ? t('print.glance.lead.client') : t('print.glance.lead', { subjects: S[1] })), '', 'p')
             + headCells + `<svg class="abs" style="left:0;top:0" width="794" height="1123" role="img" aria-label="${esc(alt)}">${svg}</svg>` + names
             + P(gx, y0 + rowsAll.length * rh + 6, 520, 'cap', legend, '', 'p')
-            + (client ? '' : P(64, tableY, 666, 'lab', esc(t('html.glance.stages')), '', 'h3') + box(64, tableY + 24, 666, `<table class="t"><caption>${esc(t('html.glance.stages'))}</caption><thead><tr><th scope="col">${esc(t('html.col.stage'))}</th><th scope="col">${esc(t('html.col.owner'))}</th><th scope="col" class="r">${esc(t('html.col.given'))}</th><th scope="col" class="r">${esc(t('html.col.median'))}</th><th scope="col" class="r">${esc(t('html.col.entered'))}</th><th scope="col" class="r">${esc(t('html.col.done'))}</th><th scope="col" class="r">${esc(t('html.col.stuck'))}</th><th scope="col" class="r">${esc(t('html.col.left'))}</th></tr></thead><tbody>${trs}</tbody></table>`))
+            + (client ? '' : P(64, tableY, 666, 'lab', esc(t('html.glance.stages')), '', 'h3') + box(64, tableY + 24, 666, stageTable(tight)))
             + (client ? box(64, 640, 666, `<table class="t"><caption>${esc(t('print.glance.yours'))}</caption><thead><tr><th scope="col">${esc(t('html.col.stage'))}</th><th scope="col">${esc(t('html.col.owner'))}</th><th scope="col" class="r">${esc(t('html.col.given'))}</th><th scope="col" class="r">${esc(t('print.col.your_time'))}</th></tr></thead><tbody>${st.map((s, i) => { const c = rowsAll[0].cells[i]; return c ? `<tr><th scope="row">${esc(s.name)}</th><td>${esc(s.owner || '')}</td><td class="r">${esc(daysShort(s.max))}</td><td class="r">${fmtH(c.ms)}</td></tr>` : ''; }).join('')}</tbody></table>`) : '')
             + folio('left');
         return page(inner, false, gname);
@@ -394,6 +409,17 @@ function render(m, opts = {}) {
         // the record: a blueprint top to bottom, the moments that mattered, the numbers
         const bp = p.blueprint.rows;
         const X_T = 64, X_C = 124, X_S = 292, X_B = 312, W_C = 150, W_B = 250;
+        // the heads of the columns (English as it always was): the mood's word ends at the line of the moods, and what the
+        // customer sees gives it room
+        const bpHeads = p => {
+            if (L.lang === 'en') return P(X_C, 198, W_C, 'lab', esc(t('print.bp.sees', { first: p.first })), '', 'p') + P(X_B, 198, W_B, 'lab', esc(t('print.bp.behind')), '', 'p') + P(X_S - 40, 198, 40, 'lab', esc(t('print.bp.mood')), `text-align:right;color:${T.ok}`, 'p');
+            const moodW = Math.ceil(M.w(esc(t('print.bp.mood')), { cls: 'lab', size: 11.5 }) + 2), moodX = Math.min(X_S - 40, X_S - moodW);
+            const seesW = Math.max(60, moodX - 8 - X_C), sees = esc(t('print.bp.sees', { first: p.first }));
+            const small = 'white-space:nowrap;letter-spacing:.06em;font-size:10px', seesNat = M.w(sees, { cls: 'lab', size: 11.5 }), seesSmall = M.w(sees, { cls: 'lab', style: small, size: 10 });   // both asked of the ruler, always
+            const f = Math.min(10, Math.floor(10 * seesW / seesSmall * 2) / 2);
+            const seesSize = seesNat <= seesW ? '' : f >= 8.5 ? `white-space:nowrap;letter-spacing:.06em;font-size:${f}px` : 'letter-spacing:.04em;font-size:9.5px;line-height:11px';   // two short lines, above the first moment
+            return P(X_C, 198, seesNat <= seesW ? W_C : seesW, 'lab', sees, seesSize, 'p') + P(X_B, 198, W_B, 'lab', esc(t('print.bp.behind')), '', 'p') + P(moodX, 198, Math.max(40, moodW), 'lab', esc(t('print.bp.mood')), `text-align:right;color:${T.ok}`, 'p');
+        };
         const dateOf = r => (r.t ? L.fmtDay(r.t) : '');
         const seesHtml = r => r.sees ? `<span style="color:var(--ink)">${esc(r.stage ? t('story.fact', { field: r.stage, value: '' }) : '')}${esc(r.sees)}</span>` : `<span class="cap" style="font-style:italic">${esc(t('print.bp.not_seen', { first: p.first }))}</span>`;
         const behindHtml = r => `${esc(r.behind || '')}<span style="display:block;margin-top:3px">${refs(r.refs)}</span>`;
@@ -444,7 +470,7 @@ function render(m, opts = {}) {
         const moodY = Math.max(940, Math.ceil(numsY + 22 + numsH + 14));
         const record = head(`${client ? '01' : '03'} · ${t('print.bp.head', { name: p.name })}`) + P(64, 84, 400, 'ov', esc(t('print.bp.ov')), '', 'p')
             + P(64, 108, span(9), 'h1', esc(recordTitle(p)), '', 'h2')
-            + P(X_C, 198, W_C, 'lab', esc(t('print.bp.sees', { first: p.first })), '', 'p') + P(X_B, 198, W_B, 'lab', esc(t('print.bp.behind')), '', 'p') + P(X_S - 40, 198, 40, 'lab', esc(t('print.bp.mood')), `text-align:right;color:${T.ok}`, 'p')
+            + bpHeads(p)
             + spineSvg + `<div class="abs" style="left:0;top:0"><h3 class="vh">${esc(t('print.bp.moments', { first: p.first }))}</h3>${out}</div>`
             + P(col(10), 108, span(3), 'lab', esc(t('print.bp.mattered')), '', 'h3') + `<ul class="abs" style="left:${col(10)}px;top:130px;width:${span(3)}px;margin:0;padding:0">${allMoments.slice(0, nMom).map(momentLi).join('')}</ul>`
             + P(col(10), numsY, span(3), 'lab', esc(t('print.bp.numbers')), '', 'h3') + `<dl class="abs" style="left:${col(10)}px;top:${numsY + 22}px;width:${span(3)}px;margin:0">${nn}</dl>`
@@ -461,7 +487,8 @@ function render(m, opts = {}) {
         const groups = m.work.workflows.map(w => ({ name: w.name, acts: w.activities }));
         const KIND = k => (['application', 'ai_agent', 'human', 'robot', 'undo'].includes(k) ? t(`story.tag.${k}`) : t('print.step'));
         const title = m.work.workflows.length > 2 ? t('print.work.title', { N: Word(m.work.workflows.length), n: m.work.workflows.length }) : (w0 ? w0.name : m.meta.journey);
-        const titleStyle = `color:${T.on};${title.length > 30 ? 'font-size:38px;line-height:42px' : ''}`;
+        const titleWide = M.w(esc(title), { cls: 'd2', size: 48 }) > span(10);   // asked of the ruler in every language
+        const titleStyle = `color:${T.on};${title.length > 30 || (L.lang !== 'en' && titleWide) ? 'font-size:38px;line-height:42px' : ''}`;
         const summary = esc(`${m.work.workflows.map(w => t('print.work.workflow', { name: w.name, activities: w.activities.length, bands: w.bands.length, w: word(w.bands.length), runs: w.runs })).join('. ')}.`);
         const sumY = Math.max(226, Math.ceil(116 + M.h(esc(title), { cls: 'd2', style: titleStyle, width: span(10), size: 48, lh: 50 }) + 10));
         const band = Math.max(276, Math.ceil(sumY + M.h(summary, { cls: 'small', width: span(10), size: 12, lh: 16 }) + 18));
@@ -503,10 +530,12 @@ function render(m, opts = {}) {
             const capsFor = L => groups.map(g => { let c = g.acts.length; while (c > 1 && listH(g, c) > line * L + 2) c--; return c; });
             let L = 4, caps = capsFor(L);
             while (L > 1 && groups.reduce((a, g, i) => a + 22 + listH(g, caps[i]) + 8, 0) > stepsBudget - 20) caps = capsFor(--L);
+            // one line each and still too tall (longer words in the title above): the workflows draw closer
+            const gap = !english && stepsTop + 20 + groups.reduce((a, g, i) => a + 22 + Math.ceil(listH(g, caps[i])) + 8, 0) + 4 + 148 + controlsH > LIMIT ? 2 : 8;
             groups.forEach((g, gi) => {
                 out += `<div class="abs" aria-hidden="true" style="left:64px;top:${y - 2}px;font:500 20px/20px '${T.display}';color:var(--accent)">${gi + 1}</div>` + P(96, y, 600, 'h3', `${esc(g.name)} <span class="cap" style="font-weight:400">· ${esc(t('print.steps', { n: g.acts.length }))}</span>`, '', 'h3');
                 out += box(96, y + 22, 634, tagList(g, caps[gi]));
-                y += 22 + Math.ceil(listH(g, caps[gi])) + 8;
+                y += 22 + Math.ceil(listH(g, caps[gi])) + gap;
             });
             y += 4;
         }
@@ -606,7 +635,9 @@ function render(m, opts = {}) {
         // F · right first time: a workflow's name on one or two lines; the marks closer together when there are many runs
         {
             const rows = A.right_first_time, most = Math.max(1, ...rows.map(r => Math.min(12, r.runs.length)));
-            const stepX = Math.min(27, Math.floor((w - 112 - 46) / most)), rad = Math.min(10, (stepX - 2) / 2);
+            // room for the count at the end of a row: 46 px as English needs it, more for longer words ("6 von 8")
+            const countW = Math.max(46, ...rows.map(r => Math.ceil(M.w(esc(t('dossier.of', { count: r.runs.filter(x => x.ok).length, of: r.runs.length })), { style: `font:600 14px '${T.display}'`, size: 14 }) + 8)));
+            const stepX = Math.min(27, Math.floor((w - 112 - (L.lang === 'en' ? 46 : countW)) / most)), rad = Math.min(10, (stepX - 2) / 2);
             let yy = 0;
             const rft = rows.map(row => {
                 const good = row.runs.filter(r => r.ok).length, nameL = axisLines(row.workflow, 102, 12, 500), y = yy, rowH = nameL.length > 1 ? 44 : 40; yy += rowH;
@@ -650,7 +681,7 @@ function render(m, opts = {}) {
         }
         const titleOf = list => { let ph = [...new Set(list.map(([b]) => b.phrase))]; if (ph.includes('days')) ph = ph.filter(x => x !== 'people'); return cap2(L.list(ph.map(x => t(`print.an.phrase.${x}`)))); };
         laid.forEach((list, k) => {
-            const inner = head(`05 · ${t('dossier.ch.analysis')}`) + P(64, 84, 400, 'ov', esc(`05 ${t('dossier.ch.analysis')} · ${t('dossier.of', { count: k + 1, of: laid.length })}`), '', 'p') + P(64, 108, 666, 'h1', esc(titleOf(list)), '', 'h2')
+            const inner = head(`05 · ${t('dossier.ch.analysis')}`) + P(64, 84, 400, 'ov', esc(`05 ${t('dossier.ch.analysis')} · ${t('dossier.of', { count: k + 1, of: laid.length })}`), '', 'p') + P(64, 108, 666, 'h1', esc(titleOf(list)), oneLine(esc(titleOf(list)), 666), 'h2')
                 + list.map(([b, y]) => b.html(y)).join('') + folio(k === 0 ? 'left' : nextSide());
             mark('analysis'); pages.push(page(inner, false, t('print.an.page', { title: titleOf(list), title_lower: titleOf(list).toLowerCase() })));
         });
@@ -689,14 +720,14 @@ function render(m, opts = {}) {
         const tr = rest.length ? M.rows(table(rest), 666) : { head: 0, rows: [] };
         const parts = rest.length ? splitRows(tr.rows, tabLab + 24, 166, tr.head, tail ? M.h(tail, { width: 666, size: 11.5, lh: 15 }) + 4 : 0) : [[]];
         const title = esc(client ? t('dossier.ch.client.recommendations.sub') : t('html.rec.h')), rname = client ? `03 ${t('dossier.ch.client.recommendations')}` : `06 ${t('dossier.ch.recommendations')}`, rname2 = client ? `03 · ${t('dossier.ch.client.recommendations')}` : `06 · ${t('dossier.ch.recommendations')}`;
-        const inner = head(rname2) + P(64, 84, 400, 'ov', esc(rname), '', 'p') + P(64, 108, 666, 'h1', title, '', 'h2')
+        const inner = head(rname2) + P(64, 84, 400, 'ov', esc(rname), '', 'p') + P(64, 108, 666, 'h1', title, oneLine(title, 666), 'h2')
             + box(64, 162, mw, `<svg width="${mw}" height="${mh + 20}" role="img" aria-label="${esc(alt)}">${svg}</svg>`) + P(64, 490, mw, 'cap', legend, '', 'p')
             + (client ? '' : P(64, noteY, mw, 'cap', impactNote, '', 'p'))
             + box(col(7), 160, span(6), feat)
-            + (rest.length ? P(64, tabLab, 400, 'lab', esc(t('print.rec.then')), '', 'h3') + box(64, tabLab + 24, 666, `${table(parts[0].map(i => rest[i]))}${parts.length === 1 ? tail : ''}`) : '') + folio(nextSide());
+            + (rest.length ? P(64, tabLab, 400, 'lab', esc(t('print.rec.then')), fitLab(esc(t('print.rec.then')), 400), 'h3') + box(64, tabLab + 24, 666, `${table(parts[0].map(i => rest[i]))}${parts.length === 1 ? tail : ''}`) : '') + folio(nextSide());
         mark('recommendations'); pages.push(page(inner, false, t(client ? 'dossier.ch.client.recommendations' : 'dossier.ch.recommendations')));
         parts.slice(1).forEach((part, k) => {
-            const more = head(rname2) + P(64, 84, 400, 'ov', esc(t('print.continued', { title: rname })), '', 'p') + P(64, 108, 666, 'h1', esc(t('print.continued.h', { title: client ? t('dossier.ch.client.recommendations.sub') : t('html.rec.h') })), '', 'h2')
+            const more = head(rname2) + P(64, 84, 400, 'ov', esc(t('print.continued', { title: rname })), '', 'p') + P(64, 108, 666, 'h1', esc(t('print.continued.h', { title: client ? t('dossier.ch.client.recommendations.sub') : t('html.rec.h') })), oneLine(esc(t('print.continued.h', { title: client ? t('dossier.ch.client.recommendations.sub') : t('html.rec.h') })), 666), 'h2')
                 + box(64, 166, 666, `${table(part.map(i => rest[i]), true)}${k === parts.length - 2 ? tail : ''}`) + folio(nextSide());
             pages.push(page(more, false, t('print.continued.h', { title: t(client ? 'dossier.ch.client.recommendations' : 'dossier.ch.recommendations') })));
         });
@@ -712,13 +743,13 @@ function render(m, opts = {}) {
         const introY = Math.max(290, Math.ceil(164 + M.h(notice, { width: 666 - 35, size: 12, lh: 16 }) + 27 + 12)), tabY = Math.max(346, Math.ceil(introY + M.h(intro, { cls: 'small', width: span(11), size: 12, lh: 16 }) + 10));
         const tr = M.rows(table(C.rows), 666), parts = splitRows(tr.rows, tabY, 166, tr.head, 0);
         const apx = `07 · ${t('dossier.ch.appendix')}`;
-        const inner = head(apx) + P(64, 84, 500, 'ov', esc(t('print.ap.ov')), '', 'p') + P(64, 108, 666, 'h1', esc(t('html.ap.ai_act')), '', 'h2')
+        const inner = head(apx) + P(64, 84, 500, 'ov', esc(t('print.ap.ov')), '', 'p') + P(64, 108, 666, 'h1', esc(t('html.ap.ai_act')), oneLine(esc(t('html.ap.ai_act')), 666), 'h2')
             + `<div class="abs" style="left:64px;top:164px;width:666px;padding:12px 16px;border:1.5px solid var(--ink);border-radius:4px">${notice}</div>`
             + P(64, introY, span(11), 'small', intro, '', 'p')
             + box(64, tabY, 666, table(parts[0].map(i => C.rows[i]))) + folio(nextSide());
         mark('appendix'); pages.push(page(inner, false, t('print.ap.page')));
         parts.slice(1).forEach(part => {
-            const more = head(apx) + P(64, 84, 500, 'ov', esc(t('print.continued.h', { title: t('print.ap.ov') })), '', 'p') + P(64, 108, 666, 'h1', esc(t('print.continued.h', { title: t('html.ap.ai_act') })), '', 'h2')
+            const more = head(apx) + P(64, 84, 500, 'ov', esc(t('print.continued.h', { title: t('print.ap.ov') })), '', 'p') + P(64, 108, 666, 'h1', esc(t('print.continued.h', { title: t('html.ap.ai_act') })), oneLine(esc(t('print.continued.h', { title: t('html.ap.ai_act') })), 666), 'h2')
                 + box(64, 166, 666, table(part.map(i => C.rows[i]), true)) + folio(nextSide());
             pages.push(page(more, false, t('print.continued.h', { title: t('print.ap.page') })));
         });
@@ -735,20 +766,27 @@ function render(m, opts = {}) {
         const stTable = `<table class="t" style="font-size:11px"><caption>${esc(t('print.ap.st.caption'))}</caption><thead><tr><th scope="col">${esc(t('html.col.stage'))}</th><th scope="col" class="r">${esc(t('html.col.given'))}</th><th scope="col" class="r">${esc(t('html.col.median'))}</th></tr></thead><tbody>${stt}</tbody></table>`;
         const yourRecord = `<p class="small" style="color:var(--ink)"><b style="font-weight:600">${esc(t('print.ap.your_record'))}</b> ${esc(t('print.ap.your_record.text', { evidence: m.compliance ? 'yes' : 'no' }))}</p>`;
         const colophon = esc(t('print.ap.colophon', { display: T.display, body: T.body, fictional: m.meta.fictional }));
-        const colY = Math.min(1040, Math.floor(LIMIT - M.h(colophon, { cls: 'cap', width: 666, size: 11.5, lh: 15 })));
+        const colY0 = Math.min(1040, Math.floor(LIMIT - M.h(colophon, { cls: 'cap', width: 666, size: 11.5, lh: 15 })));
         const method = esc(m.method.join(' ')), sources = esc(t('print.ap.sources', { sources: m.sources.join('; '), as_of: m.meta.as_of_text }));
         let ry;
         if (client) ry = Math.ceil(Math.max(660, rulesY + 204) + M.h(yourRecord, { width: span(6) - 31, size: 12, lh: 16 }) + 27 + 20);
         else { const st = M.rows(stTable, span(6)); ry = Math.ceil(rulesY + 22 + st.head + st.rows.reduce((a, b) => a + b, 0) + 24); }
-        const methodY = Math.max(client ? 760 : 790, ry), methodH = M.h(method, { cls: 'cap', width: span(6), size: 11.5, lh: 15 }), sourcesY = Math.max(client ? 900 : 950, Math.ceil(methodY + 22 + methodH + 8));
-        const inner = head(client ? `04 · ${t('dossier.ch.client.appendix')}` : `07 · ${t('dossier.ch.appendix')}`) + P(64, 84, 500, 'ov', esc(client ? `04 ${t('dossier.ch.client.appendix')}` : t('print.ap.ov2')), '', 'p') + P(64, 108, 666, 'h1', esc(t('print.ap.h')), '', 'h2')
+        let methodY = Math.max(client ? 760 : 790, ry), colW = 666, colY = colY0;
+        const methodH = M.h(method, { cls: 'cap', width: span(6), size: 11.5, lh: 15 }), sourcesH = M.h(sources, { cls: 'cap', width: span(6), size: 11.5, lh: 15 });
+        let sourcesY = Math.max(client ? 900 : 950, Math.ceil(methodY + 22 + methodH + 8));
+        // longer words (another language): the right column moves up as far as what is above it allows, then the colophon
+        // keeps to the left column and the right one runs down to the folio
+        const over = sourcesY + sourcesH - colY;
+        if (over > 0) { methodY = Math.max(ry, methodY - over); sourcesY = Math.max(Math.ceil(methodY + 22 + methodH + 8), sourcesY - over); }
+        if (sourcesY + sourcesH > colY) { colW = span(6); colY = Math.min(1040, Math.floor(LIMIT - M.h(colophon, { cls: 'cap', width: colW, size: 11.5, lh: 15 }))); }
+        const inner = head(client ? `04 · ${t('dossier.ch.client.appendix')}` : `07 · ${t('dossier.ch.appendix')}`) + P(64, 84, 500, 'ov', esc(client ? `04 ${t('dossier.ch.client.appendix')}` : t('print.ap.ov2')), '', 'p') + P(64, 108, 666, 'h1', esc(t('print.ap.h')), oneLine(esc(t('print.ap.h')), 666), 'h2')
             + P(64, 166, 300, 'lab', esc(t('html.ap.glossary')), '', 'h3') + `<dl class="abs" style="left:64px;top:188px;width:666px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 18px;margin:0">${tg}</dl>`
-            + (m.recommendations.rules.length ? P(64, rulesY, 330, 'lab', esc(t(client ? 'print.ap.rules.client' : 'print.ap.rules')), '', 'h3') + box(64, rulesY + 22, span(6), `<table class="t" style="font-size:11px"><caption>${esc(t(client ? 'print.ap.rules.caption.client' : 'print.ap.rules.caption'))}</caption><thead><tr><th scope="col">${esc(t('story.det.rule'))}</th><th scope="col">${esc(t('print.col.fires'))}</th><th scope="col" class="r">${esc(t('print.col.threshold'))}</th></tr></thead><tbody>${rules}</tbody></table>`) : '')
+            + (m.recommendations.rules.length ? P(64, rulesY, 330, 'lab', esc(t(client ? 'print.ap.rules.client' : 'print.ap.rules')), fitLab(esc(t(client ? 'print.ap.rules.client' : 'print.ap.rules')), 330), 'h3') + box(64, rulesY + 22, span(6), `<table class="t" style="font-size:11px"><caption>${esc(t(client ? 'print.ap.rules.caption.client' : 'print.ap.rules.caption'))}</caption><thead><tr><th scope="col">${esc(t('story.det.rule'))}</th><th scope="col">${esc(t('print.col.fires'))}</th><th scope="col" class="r">${esc(t('print.col.threshold'))}</th></tr></thead><tbody>${rules}</tbody></table>`) : '')
             + (client ? '' : P(col(7), rulesY, 300, 'lab', esc(t('print.ap.stage_times')), '', 'h3') + box(col(7), rulesY + 22, span(6), stTable))
             + P(col(7), sourcesY, span(6), 'cap', sources, 'color:var(--ink2)', 'p')
             + P(col(7), methodY, span(6), 'lab', esc(t('html.ap.method')), '', 'h3') + P(col(7), methodY + 22, span(6), 'cap', method, 'color:var(--ink2)', 'p')
             + (client ? `<div class="abs" style="left:${col(7)}px;top:${Math.max(660, rulesY + 204)}px;width:${span(6)}px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:4px">${yourRecord}</div>` : '')
-            + P(64, colY, 666, 'cap', colophon, '', 'p') + folio(nextSide());
+            + P(64, colY, colW, 'cap', colophon, '', 'p') + folio(nextSide());
         mark('appendix'); mark('stagetimes'); pages.push(page(inner, false, t('print.ap.page2')));
     }
     const done = pages.map(p => p.replace(/\u0001(\w+)\u0002/g, (x, id) => String(PAGE_AT[id] || '').padStart(2, '0')));
