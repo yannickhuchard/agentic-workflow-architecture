@@ -13,7 +13,8 @@
 //
 // Messages are ICU-like: {name}, {n, plural, =0 {…} one {# …} other {# …}} (categories from Intl.PluralRules, # the
 // number), {k, select, a {…} other {…}} and {n, number}. A key missing in a language falls back to English and is
-// noted (I18N.missing()); a key missing everywhere gives an empty text, never the key. tools/visualization/i18n.check.mjs
+// noted (I18N.missing()); a key missing everywhere gives an empty text, never the key. In a select, a value that is
+// missing or empty chooses the option __none. tools/visualization/i18n.check.mjs
 // checks the catalogues.
 (function (root) {
 'use strict';
@@ -188,7 +189,7 @@ function render(lang, parts, params, n) {
         else if (!p.type) out += value(lang, params[p.arg]);
         else if (p.type === 'number') out += typeof params[p.arg] === 'number' ? number(lang, params[p.arg], p.style === 'integer' ? { maximumFractionDigits: 0 } : {}) : value(lang, params[p.arg]);
         else if (p.type === 'plural') { const x = Number(params[p.arg]); out += render(lang, p.options[`=${x}`] || p.options[plural(lang, x)] || p.options.other, params, x); }
-        else { const v = String(params[p.arg]); out += render(lang, Object.prototype.hasOwnProperty.call(p.options, v) ? p.options[v] : p.options.other, params, n); }
+        else { const raw = params[p.arg], v = raw === undefined || raw === null || raw === '' ? '__none' : String(raw); out += render(lang, Object.prototype.hasOwnProperty.call(p.options, v) ? p.options[v] : p.options.other, params, n); }
     }
     return out;
 }

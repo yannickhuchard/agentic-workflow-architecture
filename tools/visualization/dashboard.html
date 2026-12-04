@@ -175,13 +175,14 @@ footer { margin-top: 28px; color: var(--mute); font-size: 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <span id="brandmark" hidden></span><h1>Measures</h1><span class="src" id="source"></span><span class="grow"></span>
-    <label class="note" for="journey">Journey</label>
+    <span id="brandmark" hidden></span><h1 data-i18n="db.h">Measures</h1><span class="src" id="source"></span><span class="grow"></span>
+    <label class="note" for="journey" data-i18n="jv.fact.journey">Journey</label>
     <select class="ctl" id="journey"></select>
-    <label class="note" for="period">Started</label>
+    <label class="note" for="period" data-i18n="db.started">Started</label>
     <select class="ctl" id="period"></select>
-    <button class="ctl" id="open" type="button">Open a record</button>
-    <a class="ctl" id="tojourney" href="journey.html">Journey view</a>
+    <button class="ctl" id="open" type="button" data-i18n="jv.open">Open a record</button>
+    <a class="ctl" id="tojourney" href="journey.html" data-i18n="db.journey_view">Journey view</a>
+    <span id="lang-slot" style="display:contents"></span>
     <input id="file" type="file" accept=".json,application/json" hidden>
   </header>
   <p class="asof" id="asof"></p>
@@ -190,26 +191,26 @@ footer { margin-top: 28px; color: var(--mute); font-size: 12px; }
     <div class="tiles" id="tiles"></div>
 
     <section aria-labelledby="h-att">
-      <h2 id="h-att">Who needs someone now</h2>
-      <p class="sub">Customers whose journey is stuck, longest first, and who is to act.</p>
+      <h2 id="h-att" data-i18n="db.att.h">Who needs someone now</h2>
+      <p class="sub" data-i18n="db.att.sub">Customers whose journey is stuck, longest first, and who is to act.</p>
       <div class="card att" id="attention"></div>
     </section>
 
     <section aria-labelledby="h-j">
-      <h2 id="h-j">Do customers get what they came for?</h2>
-      <p class="sub">What became of the journeys that started. Any number opens the customers behind it.</p>
-      <div class="legend"><span><i class="c-done"></i>reached the end</span><span><i class="c-left"></i>left</span><span><i class="c-idle"></i>in progress</span><span><i class="c-stuck"></i>stuck</span></div>
+      <h2 id="h-j" data-i18n="db.j.h">Do customers get what they came for?</h2>
+      <p class="sub" data-i18n="db.j.sub">What became of the journeys that started. Any number opens the customers behind it.</p>
+      <div class="legend"><span><i class="c-done"></i><span data-i18n="db.reached">reached the end</span></span><span><i class="c-left"></i><span data-i18n="jv.count.left">left</span></span><span><i class="c-idle"></i><span data-i18n="db.progress">in progress</span></span><span><i class="c-stuck"></i><span data-i18n="html.glance.stuck">stuck</span></span></div>
       <div class="card rows j" id="journeys"></div>
     </section>
 
     <section aria-labelledby="h-w">
-      <h2 id="h-w">Does the work go right?</h2>
-      <p class="sub">The runs of each workflow. A run can complete and the customer still be lost: this is about the work, the section above is about the outcome.</p>
+      <h2 id="h-w" data-i18n="db.w.h">Does the work go right?</h2>
+      <p class="sub" data-i18n="db.w.sub">The runs of each workflow. A run can complete and the customer still be lost: this is about the work, the section above is about the outcome.</p>
       <div class="card rows w" id="workflows"></div>
     </section>
 
     <section aria-labelledby="h-t">
-      <h2 id="h-t">Over time</h2>
+      <h2 id="h-t" data-i18n="db.t.h">Over time</h2>
       <p class="sub" id="t-sub"></p>
       <div class="charts" id="charts"></div>
     </section>
@@ -218,11 +219,16 @@ footer { margin-top: 28px; color: var(--mute); font-size: 12px; }
   </main>
 </div>
 <aside id="ev" hidden aria-labelledby="ev-title">
-  <header><h2 id="ev-title"></h2><p class="rule" id="ev-rule"></p><button class="x" id="ev-x" type="button" aria-label="Close">&#x2715;</button></header>
+  <header><h2 id="ev-title"></h2><p class="rule" id="ev-rule"></p><button class="x" id="ev-x" type="button" aria-label="Close" data-i18n-label="jv.close">&#x2715;</button></header>
   <ol id="ev-list"></ol>
 </aside>
 <div id="tip" hidden></div>
 
+<script src="awa-i18n.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/de.js"></script>
+<script src="i18n/lb.js"></script>
 <script src="awa-brand.js"></script>
 <script src="awa-kpis.js"></script>
 <script src="dashboard-sample.js"></script>
@@ -230,6 +236,10 @@ footer { margin-top: 28px; color: var(--mute); font-size: 12px; }
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+// the language of the page (awa-i18n.js): ?lang=, the options' "lang", the browser's, English
+const I18N = window.AWA_I18N;
+let LANG = I18N.forPage({}), TL = I18N.translator(LANG);
+const tl = (key, params) => TL(key, params);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const K = window.AWA_MEASURES;
 const RULE = new Map((K ? K.MEASURES : []).map(m => [m.id, m]));
@@ -246,22 +256,23 @@ const query = new URLSearchParams(location.search);
 let OPTIONS = {};                    // the journey view's options, given by ?options=<url>
 
 /* ---- words and numbers ---- */
-const dur = ms => ms == null ? null : ms < 1000 ? `${Math.round(ms)} ms` : ms < 90e3 ? `${Math.round(ms / 1e3)} s` : ms < 90 * 60e3 ? `${Math.round(ms / 60e3)} min` : ms < 48 * 3600e3 ? `${(ms / 3600e3).toFixed(1)} h` : `${(ms / DAY).toFixed(ms < 20 * DAY ? 1 : 0)} days`;
+const dur = ms => ms == null ? null : ms < 1000 ? `${Math.round(ms)} ms` : ms < 90e3 ? `${Math.round(ms / 1e3)} s` : ms < 90 * 60e3 ? tl('unit.min_short', { n: Math.round(ms / 60e3) }) : ms < 48 * 3600e3 ? tl('unit.h_short', { n: TL.fixed(ms / 3600e3, 1) }) : tl('rec.days', { n: TL.fixed(ms / DAY, ms < 20 * DAY ? 1 : 0) });
 const iso_dur = text => { const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(text || ''); return m ? ((+m[1] || 0) * 24 + (+m[2] || 0)) * 3600e3 + (+m[3] || 0) * 60e3 + (+m[4] || 0) * 1e3 : null; };
-const money = v => v == null ? null : `${R.currency || ''} ${v >= 100 ? v.toFixed(0) : v >= 1 ? v.toFixed(2) : Number(v.toPrecision(2))}`.trim();
-const pct = v => `${Math.round(v * 100)}%`;
-const none = '<span class="nov">no value</span>';
-const day = iso => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const money = v => v == null ? null : `${R.currency || ''} ${v >= 100 ? TL.fixed(v, 0) : v >= 1 ? TL.fixed(v, 2) : TL.plain(Number(v.toPrecision(2)))}`.trim();
+const pct = v => TL.percent(Math.round(v * 100));
+const none = () => `<span class="nov">${esc(tl('dossier.no_value'))}</span>`;
+const day = iso => TL.date(Date.parse(iso), 'date');
+/** A measure's rule, in the page's language where the catalogue has it */
+const ruleOf = id => (RULE.get(id) ? (TL.has(`kpi.${id}`) ? tl(`kpi.${id}`) : RULE.get(id).definition) : '');
 
 /** A rate with what it is of. Below FEW the count leads. `ev` makes it open the things counted. */
 function rate(m, ev, word) {
-    if (!m || m.value === null) return none;
-    const k = Math.round(m.value * m.n);
-    const body = m.n < FEW ? `<span class="few"><span class="of">${k} of ${m.n}</span></span> <span class="of">${pct(m.value)}</span>` : `${pct(m.value)} <span class="of">${k} of ${m.n}</span>`;
-    return ev ? `<button class="n" type="button" data-ev="${esc(ev)}" title="${esc(word || 'Show them')}">${body}</button>` : body;
+    if (!m || m.value === null) return none();
+    const k = Math.round(m.value * m.n), of = esc(tl('dossier.of', { count: k, of: m.n }));
+    const body = m.n < FEW ? `<span class="few"><span class="of">${of}</span></span> <span class="of">${pct(m.value)}</span>` : `${pct(m.value)} <span class="of">${of}</span>`;
+    return ev ? `<button class="n" type="button" data-ev="${esc(ev)}" title="${esc(word || tl('db.show'))}">${body}</button>` : body;
 }
-const num = (m, f) => (!m || m.value === null ? none : esc(f ? f(m.value) : Number.isInteger(m.value) ? m.value : m.value.toFixed(2)));
+const num = (m, f) => (!m || m.value === null ? none() : esc(f ? f(m.value) : Number.isInteger(m.value) ? m.value : TL.fixed(m.value, 2)));
 const btn = (html, ev, title) => `<button class="n" type="button" data-ev="${esc(ev)}"${title ? ` title="${esc(title)}"` : ''}>${html}</button>`;
 
 /* ---- what a number was computed over ---- */
@@ -293,23 +304,23 @@ const RUNS = {
 const alone = () => !!(window.AWA_SOURCE || window.AWA_EMBEDDED);
 function journey_link(j, row) {
     const ji = (P.journeys || []).indexOf(j), ii = j.instances.indexOf(row);
-    if (typeof window.AWA_open_journey === 'function') return `<button class="n" type="button" data-go="${ji}/${ii}">Open the journey</button>`;
-    return alone() ? '' : `<a href="${esc(`journey.html${link}#story/${ji}/${ii}`)}">Open the journey</a>`;
+    if (typeof window.AWA_open_journey === 'function') return `<button class="n" type="button" data-go="${ji}/${ii}">${esc(tl('db.open_journey'))}</button>`;
+    return alone() ? '' : `<a href="${esc(I18N.withLang(`journey.html${link}#story/${ji}/${ii}`, LANG))}">${esc(tl('db.open_journey'))}</a>`;
 }
 function person(j, row, note) {
     const i = row.instance;
     const stage = j.definition.stages.find(s => s.id === i.stage_id);
-    const state = i.status === 'completed' ? 'reached the end' : i.status === 'abandoned' ? `left in “${stage ? stage.name : i.stage_id}”` : i.stalled ? `stuck in “${stage ? stage.name : i.stage_id}”` : `in “${stage ? stage.name : i.stage_id}”`;
-    return `<li><span class="t">${esc(row.subject_name || i.subject_key)}</span><span class="s">${esc(j.definition.name)} · started ${esc(day(i.started_at))} · ${esc(state)}${note ? ` · ${esc(note)}` : ''}</span>${journey_link(j, row)}</li>`;
+    const state = tl('db.person.state', { status: i.status === 'completed' ? 'completed' : i.status === 'abandoned' ? 'abandoned' : i.stalled ? 'stuck' : 'active', stage: stage ? stage.name : i.stage_id });
+    return `<li><span class="t">${esc(row.subject_name || i.subject_key)}</span><span class="s">${esc(j.definition.name)} · ${esc(tl('db.started_on', { date: day(i.started_at) }))} · ${esc(state)}${note ? ` · ${esc(note)}` : ''}</span>${journey_link(j, row)}</li>`;
 }
 function evidence(key) {
     const [kind, id, what, extra] = key.split('|');
     let title = '', rule = '', items = [];
     if (kind === 'j') {
         const js = journeys().filter(j => !id || j.definition.id === id);
-        const label = { started: 'Journeys started', completed: 'Reached the end', left: 'Left', progress: 'In progress', stuck: 'Stuck now', stalled: 'Stuck at least once', goal: 'Reached the goal', stage_left: 'Left here', stage_stuck: 'Stuck here', stage_in: 'Entered the stage', mood: 'Ended with this mood' }[what] || what;
+        const label = ['started', 'completed', 'left', 'progress', 'stuck', 'stalled', 'goal', 'stage_left', 'stage_stuck', 'stage_in', 'mood'].includes(what) ? tl(`db.ev.j.${what}`) : what;
         title = `${label}${js.length === 1 ? ` · ${js[0].definition.name}` : ''}`;
-        rule = (RULE.get({ started: 'journey.started', completed: 'journey.completion_rate', left: 'journey.abandonment_rate', stuck: 'journey.stalled_now', stalled: 'journey.stall_rate', goal: 'journey.goal_attainment', stage_left: 'stage.abandoned', stage_stuck: 'stage.stalled_now', stage_in: 'stage.entered', mood: 'journey.mood_end' }[what]) || {}).definition || '';
+        rule = ruleOf({ started: 'journey.started', completed: 'journey.completion_rate', left: 'journey.abandonment_rate', stuck: 'journey.stalled_now', stalled: 'journey.stall_rate', goal: 'journey.goal_attainment', stage_left: 'stage.abandoned', stage_stuck: 'stage.stalled_now', stage_in: 'stage.entered', mood: 'journey.mood_end' }[what]);
         for (const j of js) for (const row of rows_of(j)) {
             const i = row.instance;
             const ok = what === 'goal' ? (extra ? (i.goals_reached || []).includes(extra) : (j.definition.goals || []).length > 0 && j.definition.goals.every(g => (i.goals_reached || []).includes(g.id)))
@@ -318,24 +329,24 @@ function evidence(key) {
                 : what === 'stage_in' ? (i.stage_history || []).some(h => h.stage_id === extra)
                 : what === 'mood' ? (i.status === 'completed' || i.status === 'abandoned') && String(i.sentiment) === extra
                 : (WHO[what] || WHO.started)(i);
-            if (ok) items.push(person(j, row, what === 'mood' ? `mood ${i.sentiment > 0 ? '+' : ''}${i.sentiment}, ${last_basis(i) === 'measured' ? 'said by the customer' : 'inferred by rule'}` : ''));
+            if (ok) items.push(person(j, row, what === 'mood' ? tl('db.ev.mood', { value: `${i.sentiment > 0 ? '+' : ''}${TL.plain(i.sentiment)}`, said: last_basis(i) === 'measured' ? 'yes' : 'no' }) : ''));
         }
     } else if (kind === 'w') {
-        const label = { all: 'Runs', completed: 'Runs that completed', failed: 'Runs that failed', cancelled: 'Runs cancelled', clean: 'Right first time', rough: 'Not right first time' }[what] || what;
+        const label = ['all', 'completed', 'failed', 'cancelled', 'clean', 'rough'].includes(what) ? tl(`db.ev.w.${what}`) : what;
         const name = (R.workflows.find(w => w.workflow_id === id) || {}).name;
         title = `${label}${name ? ` · ${name}` : ''}`;
-        rule = (RULE.get({ all: 'workflow.runs', completed: 'workflow.success_rate', failed: 'workflow.failure_rate', cancelled: 'workflow.cancel_rate', clean: 'workflow.first_pass_yield', rough: 'workflow.first_pass_yield' }[what]) || {}).definition || '';
+        rule = ruleOf({ all: 'workflow.runs', completed: 'workflow.success_rate', failed: 'workflow.failure_rate', cancelled: 'workflow.cancel_rate', clean: 'workflow.first_pass_yield', rough: 'workflow.first_pass_yield' }[what]);
         for (const { run, row, j } of runs()) {
             if (id && run.workflow_id !== id) continue;
             if (!(RUNS[what] || RUNS.all)(run)) continue;
             const first = run.events[0], last = ended(run);
-            const errors = run.events.filter(e => e.type === 'activity.failed').map(e => `${e.node_name || 'a step'} failed (${(e.data && e.data.error && e.data.error.code) || 'error'})`);
-            items.push(`<li><span class="t">${esc(row.subject_name || row.instance.subject_key)} · ${esc(run_status(run))}</span><span class="s">${esc(day(first.time))}${last ? ` · lasted ${esc(dur(Date.parse(last.time) - Date.parse(first.time)))}` : ''}${errors.length ? ` · ${esc(errors.join('; '))}` : ''} · run ${esc(run.run_id.slice(0, 8))}</span>${journey_link(j, row)}</li>`);
+            const errors = run.events.filter(e => e.type === 'activity.failed').map(e => tl('db.ev.step_failed', { step: e.node_name || tl('db.ev.a_step'), code: (e.data && e.data.error && e.data.error.code) || 'error' }));
+            items.push(`<li><span class="t">${esc(row.subject_name || row.instance.subject_key)} · ${esc(tl(`db.run.${run_status(run).replace(' ', '_')}`))}</span><span class="s">${esc(day(first.time))}${last ? ` · ${esc(tl('db.ev.lasted', { span: dur(Date.parse(last.time) - Date.parse(first.time)) }))}` : ''}${errors.length ? ` · ${esc(errors.join('; '))}` : ''} · ${esc(tl('jv.panel.run', { run: run.run_id.slice(0, 8) }))}</span>${journey_link(j, row)}</li>`);
         }
     }
     $('ev-title').textContent = `${title} (${items.length})`;
     $('ev-rule').textContent = rule;
-    $('ev-list').innerHTML = items.join('') || '<li><span class="s">Nothing in the period chosen.</span></li>';
+    $('ev-list').innerHTML = items.join('') || `<li><span class="s">${esc(tl('db.ev.nothing'))}</span></li>`;
     $('ev').hidden = false;
     $('ev-x').focus();
 }
@@ -348,63 +359,64 @@ function tiles() {
     const lead = t['workflow.lead_time_median_ms'], work = t['workflow.process_time_median_ms'];
     const goal = t['journey.goal_attainment'], auto = t['workflow.automation_rate'], cost = t['journey.cost_per_journey'];
     const active = t['journey.active'] ? t['journey.active'].value : 0, stuck = t['journey.stalled_now'] ? t['journey.stalled_now'].value : 0;
-    const tile = (lab, val, ctx, ev, id) => `<${ev ? `button type="button" data-ev="${esc(ev)}"` : 'div'} class="card tile"${id && RULE.get(id) ? ` title="${esc(RULE.get(id).definition)}"` : ''}><span class="lab">${esc(lab)}</span><span class="val">${val}</span><span class="ctx">${ctx}</span></${ev ? 'button' : 'div'}>`;
+    const tile = (lab, val, ctx, ev, id) => `<${ev ? `button type="button" data-ev="${esc(ev)}"` : 'div'} class="card tile"${id && RULE.get(id) ? ` title="${esc(ruleOf(id))}"` : ''}><span class="lab">${esc(lab)}</span><span class="val">${val}</span><span class="ctx">${ctx}</span></${ev ? 'button' : 'div'}>`;
     $('tiles').innerHTML = [
-        tile('Journeys started', num(t['journey.started']), `${esc(String(active))} in progress, ${esc(String(stuck))} of them stuck`, 'j||started', 'journey.started'),
-        tile('Reached the goal', goal && goal.value !== null ? (goal.n < FEW ? `${Math.round(goal.value * goal.n)} <small>of ${goal.n}</small>` : pct(goal.value)) : none, goal && goal.value !== null ? (goal.n < FEW ? `${pct(goal.value)}, of too few to call a rate` : `${Math.round(goal.value * goal.n)} of ${goal.n} journeys`) : 'no journey has goals', 'j||goal', 'journey.goal_attainment'),
-        tile('A run takes', lead && lead.value !== null ? esc(dur(lead.value)) : none, work && work.value !== null && lead && lead.value !== null ? `of which ${esc(dur(work.value))} is work; the rest is waiting` : 'median over ended runs', '', 'workflow.lead_time_median_ms'),
-        tile('Done without a person', auto && auto.value !== null ? pct(auto.value) : none, auto && auto.value !== null ? `${Math.round(auto.value * auto.n)} of ${auto.n} steps completed` : 'no step completed', '', 'workflow.automation_rate'),
-        tile('Cost per journey', cost && cost.value !== null ? esc(money(cost.value)) : none, t['workflow.cost'] && t['workflow.cost'].value !== null ? `${esc(money(t['workflow.cost'].value))} over ${plural(t['workflow.cost'].n, 'ended run')}` : 'no cost recorded', '', 'journey.cost_per_journey'),
+        tile(tl('db.ev.j.started'), num(t['journey.started']), esc(tl('db.tile.started', { active, stuck })), 'j||started', 'journey.started'),
+        tile(tl('db.ev.j.goal'), goal && goal.value !== null ? (goal.n < FEW ? `${Math.round(goal.value * goal.n)} <small>${esc(tl('db.tile.of', { n: goal.n }))}</small>` : pct(goal.value)) : none(), esc(goal && goal.value !== null ? (goal.n < FEW ? tl('db.tile.few', { pct: pct(goal.value) }) : tl('db.tile.journeys', { count: Math.round(goal.value * goal.n), of: goal.n })) : tl('db.tile.no_goals')), 'j||goal', 'journey.goal_attainment'),
+        tile(tl('db.tile.run_takes'), lead && lead.value !== null ? esc(dur(lead.value)) : none(), esc(work && work.value !== null && lead && lead.value !== null ? tl('db.tile.work', { span: dur(work.value) }) : tl('db.tile.median_runs')), '', 'workflow.lead_time_median_ms'),
+        tile(tl('film.tile.without_person'), auto && auto.value !== null ? pct(auto.value) : none(), esc(auto && auto.value !== null ? tl('db.tile.steps', { count: Math.round(auto.value * auto.n), of: auto.n }) : tl('db.tile.no_step')), '', 'workflow.automation_rate'),
+        tile(tl('film.tile.cost'), cost && cost.value !== null ? esc(money(cost.value)) : none(), esc(t['workflow.cost'] && t['workflow.cost'].value !== null ? tl('db.tile.cost', { cost: money(t['workflow.cost'].value), n: t['workflow.cost'].n }) : tl('db.tile.no_cost')), '', 'journey.cost_per_journey'),
     ].join('');
 }
 
 function attention() {
     const list = R.attention;
-    if (!list.length) { $('attention').innerHTML = '<div class="empty">Nobody is stuck.</div>'; return; }
+    if (!list.length) { $('attention').innerHTML = `<div class="empty">${esc(tl('db.att.nobody'))}</div>`; return; }
     $('attention').innerHTML = list.map(a => {
         const j = (P.journeys || []).find(x => x.definition.id === a.journey_id);
         const row = j && j.instances.find(r => r.instance.id === a.instance_id);
         return `<div class="row"><span class="mark" aria-hidden="true"></span>
             <span><span class="who">${esc(a.subject_name || a.subject_key)}</span><br><span class="note">${esc(a.journey_name)}</span></span>
-            <span>Stuck in “${esc(a.stage_name)}” for <b>${esc(dur(a.waiting_ms))}</b><br><span class="note">${esc(a.reason)}</span></span>
-            <span class="own${a.owner ? '' : ' none'}">${a.owner ? esc(a.owner) : 'No owner named for this stage'}</span>
+            <span>${tl('db.att.stuck', { stage: '\u0001', span: '\u0002' }).split(/(\u0001|\u0002)/).map(x => x === '\u0001' ? esc(a.stage_name) : x === '\u0002' ? `<b>${esc(dur(a.waiting_ms))}</b>` : esc(x)).join('')}<br><span class="note">${esc(a.reason)}</span></span>
+            <span class="own${a.owner ? '' : ' none'}">${esc(a.owner || tl('db.att.no_owner'))}</span>
             <span class="open">${row ? `${journey_link(j, row)}` : ''}</span></div>`;
     }).join('');
 }
 
 function mood_strip(j) {
     const m = j.mood;
-    if (!m) return '<span class="note">mood not followed</span>';
+    if (!m) return `<span class="note">${esc(tl('db.mood.not_followed'))}</span>`;
     const total = m.ended.reduce((a, e) => a + e.count, 0);
-    if (!total) return '<span class="note">no journey has ended</span>';
+    if (!total) return `<span class="note">${esc(tl('db.mood.none_ended'))}</span>`;
     const x = v => `${((v - m.min) / ((m.max - m.min) || 1)) * 100}%`;
     const def = (P.journeys || []).find(q => q.definition.id === j.journey_id);
     const said = new Set(def ? rows_of(def).map(r => r.instance).filter(i => last_basis(i) === 'measured').map(i => i.sentiment) : []);
-    const dots = m.ended.map(e => `<button type="button" class="d${said.has(e.value) ? ' said' : ''}" style="left:${x(e.value)}" data-ev="j|${esc(j.journey_id)}|mood|${esc(e.value)}" data-tip="${esc(`${plural(e.count, 'journey')} ended at ${e.value > 0 ? '+' : ''}${e.value}`)}" aria-label="${esc(`${plural(e.count, 'journey')} ended at mood ${e.value}`)}"></button>`).join('');
+    const dots = m.ended.map(e => `<button type="button" class="d${said.has(e.value) ? ' said' : ''}" style="left:${x(e.value)}" data-ev="j|${esc(j.journey_id)}|mood|${esc(e.value)}" data-tip="${esc(tl('db.mood.dot', { n: e.count, value: `${e.value > 0 ? '+' : ''}${TL.plain(e.value)}` }))}" aria-label="${esc(tl('db.mood.dot.label', { n: e.count, value: TL.plain(e.value) }))}"></button>`).join('');
     const mean = j.measures['journey.mood_end'].value;
     const all = m.measured_changes + m.inferred_changes;
-    return `<div class="mood" role="img" aria-label="Mood of ended journeys, from ${m.min} to ${m.max}"><span class="ax"></span><span class="zero" style="left:${x(0)}"></span>${mean === null ? '' : `<span class="mean" style="left:${x(mean)}" data-tip="${esc(`mean ${mean > 0 ? '+' : ''}${mean.toFixed(2)} over ${total}`)}"></span>`}${dots}</div>
-        <div class="moodl"><span>${esc(m.min)}</span><span>+${esc(m.max)}</span></div><div class="moodc">${m.measured_changes ? `${m.measured_changes} of ${all} changes said by the customer, the rest inferred` : all ? 'all inferred by rule, none said' : ''}</div>`;
+    return `<div class="mood" role="img" aria-label="${esc(tl('db.mood.label', { min: m.min, max: m.max }))}"><span class="ax"></span><span class="zero" style="left:${x(0)}"></span>${mean === null ? '' : `<span class="mean" style="left:${x(mean)}" data-tip="${esc(tl('db.mood.mean', { mean: `${mean > 0 ? '+' : ''}${TL.fixed(mean, 2)}`, n: total }))}"></span>`}${dots}</div>
+        <div class="moodl"><span>${esc(m.min)}</span><span>+${esc(m.max)}</span></div><div class="moodc">${esc(m.measured_changes ? tl('db.mood.said', { n: m.measured_changes, of: all }) : all ? tl('db.mood.inferred') : '')}</div>`;
 }
 
 function journey_rows() {
-    if (!R.journeys.length) { $('journeys').innerHTML = '<div class="empty">No journey in this record. The workflows below were run on their own.</div>'; return; }
-    const head = '<div class="head"><span></span><span>Journey</span><span>What became of them</span><span>Reached the goal</span><span>Time to the end</span><span>Mood at the end</span></div>';
+    if (!R.journeys.length) { $('journeys').innerHTML = `<div class="empty">${esc(tl('db.j.none'))}</div>`; return; }
+    const H = ['jv.fact.journey', 'db.j.became', 'db.ev.j.goal', 'film.tile.time_to_end', 'db.j.mood'].map(k => esc(tl(k)));
+    const head = `<div class="head"><span></span><span>${H[0]}</span><span>${H[1]}</span><span>${H[2]}</span><span>${H[3]}</span><span>${H[4]}</span></div>`;
     $('journeys').innerHTML = head + R.journeys.map(j => {
         const m = j.measures, n = m['journey.started'].value;
         const def = (P.journeys || []).find(q => q.definition.id === j.journey_id);
         const inst = def ? rows_of(def).map(r => r.instance) : [];
-        const parts = [['completed', 'c-done', 'reached the end'], ['left', 'c-left', 'left'], ['progress', 'c-idle', 'in progress'], ['stuck', 'c-stuck', 'stuck']].map(([key, cls, word]) => ({ key, cls, word, k: inst.filter(WHO[key]).length })).filter(p => p.k);
-        const bar = n ? `<div class="seg">${parts.map(p => `<button type="button" class="${p.cls}" style="flex:${p.k}" data-ev="j|${esc(j.journey_id)}|${p.key}" data-tip="${esc(`${p.k} of ${n} ${p.word}`)}" aria-label="${esc(`${p.k} of ${n} ${p.word}`)}"></button>`).join('')}</div><div class="segl">${parts.map(p => `<span>${p.k} ${esc(p.word)}</span>`).join('')}</div>` : '<span class="note">none started in the period</span>';
+        const parts = [['completed', 'c-done', 'db.reached'], ['left', 'c-left', 'jv.count.left'], ['progress', 'c-idle', 'db.progress'], ['stuck', 'c-stuck', 'html.glance.stuck']].map(([key, cls, word]) => ({ key, cls, word: tl(word), k: inst.filter(WHO[key]).length })).filter(p => p.k);
+        const bar = n ? `<div class="seg">${parts.map(p => `<button type="button" class="${p.cls}" style="flex:${p.k}" data-ev="j|${esc(j.journey_id)}|${p.key}" data-tip="${esc(tl('db.part', { count: p.k, of: n, word: p.word }))}" aria-label="${esc(tl('db.part', { count: p.k, of: n, word: p.word }))}"></button>`).join('')}</div><div class="segl">${parts.map(p => `<span>${p.k} ${esc(p.word)}</span>`).join('')}</div>` : `<span class="note">${esc(tl('db.j.none_started'))}</span>`;
         const id = `j:${j.journey_id}`, is_open = open.has(id);
         const med = m['journey.duration_median_ms'];
         return `<div class="item"><div class="row">
-            <button class="tog" type="button" data-open="${esc(id)}" aria-expanded="${is_open}" aria-label="${esc(`${is_open ? 'Close' : 'Open'} ${j.name}`)}">${is_open ? '−' : '+'}</button>
-            <span class="cell name">${esc(j.name)}<br>${btn(`<span class="of">${esc(String(n))} started</span>`, `j|${j.journey_id}|started`)}</span>
-            <span class="cell"><span class="k">What became of them</span>${bar}</span>
-            <span class="cell"><span class="k">Reached the goal</span>${rate(m['journey.goal_attainment'], `j|${j.journey_id}|goal`)}</span>
-            <span class="cell"><span class="k">Time to the end</span>${med.value === null ? none : `${esc(dur(med.value))} <span class="of">median of ${med.n}</span>`}</span>
-            <span class="cell"><span class="k">Mood at the end</span>${mood_strip(j)}</span>
+            <button class="tog" type="button" data-open="${esc(id)}" aria-expanded="${is_open}" aria-label="${esc(tl(is_open ? 'db.close_row' : 'db.open_row', { name: j.name }))}">${is_open ? '−' : '+'}</button>
+            <span class="cell name">${esc(j.name)}<br>${btn(`<span class="of">${esc(tl('db.j.started', { n }))}</span>`, `j|${j.journey_id}|started`)}</span>
+            <span class="cell"><span class="k">${H[1]}</span>${bar}</span>
+            <span class="cell"><span class="k">${H[2]}</span>${rate(m['journey.goal_attainment'], `j|${j.journey_id}|goal`)}</span>
+            <span class="cell"><span class="k">${H[3]}</span>${med.value === null ? none() : `${esc(dur(med.value))} <span class="of">${esc(tl('film.tile.median_of', { n: med.n }))}</span>`}</span>
+            <span class="cell"><span class="k">${H[4]}</span>${mood_strip(j)}</span>
         </div>${is_open ? journey_detail(j) : ''}</div>`;
     }).join('');
 }
@@ -419,52 +431,53 @@ function journey_detail(j) {
         const breach = m['stage.breach_rate'];
         const late = breach.value ? Math.round(breach.value * breach.n) : 0;
         const key = `j|${j.journey_id}|`;
-        return `<tr><td><b>${esc(s.name)}</b>${s.owner ? `<br><span class="note">owner: ${esc(s.owner)}</span>` : ''}</td>
-            <td><div class="fun" style="width:${(entered / most) * 100}%" role="img" aria-label="${esc(`${entered} entered: ${on} moved on, ${left} left here, ${stuck} stuck here, ${here} here now`)}">
+        return `<tr><td><b>${esc(s.name)}</b>${s.owner ? `<br><span class="note">${esc(tl('db.owner', { owner: s.owner }))}</span>` : ''}</td>
+            <td><div class="fun" style="width:${(entered / most) * 100}%" role="img" aria-label="${esc(tl('db.stage.label', { entered, on, left, stuck, here }))}">
                 ${on ? `<span class="c-done" style="flex:${on}"></span>` : ''}${left ? `<span class="c-left" style="flex:${left}"></span>` : ''}${here > 0 ? `<span class="c-idle" style="flex:${here}"></span>` : ''}${stuck ? `<span class="c-stuck" style="flex:${stuck}"></span>` : ''}</div></td>
             <td class="num">${btn(esc(String(entered)), `${key}stage_in|${s.stage_id}`)}</td>
-            <td class="num">${conv.value === null ? none : `${on} <span class="of">of ${conv.n}</span>`}</td>
+            <td class="num">${conv.value === null ? none() : `${on} <span class="of">${esc(tl('db.tile.of', { n: conv.n }))}</span>`}</td>
             <td class="num">${left ? btn(esc(String(left)), `${key}stage_left|${s.stage_id}`) : '0'}</td>
             <td class="num">${stuck ? btn(`<span class="late">${esc(String(stuck))}</span>`, `${key}stage_stuck|${s.stage_id}`) : '0'}</td>
-            <td class="num">${med === null ? none : esc(dur(med))}${allowed ? `<br><span class="of">${esc(dur(allowed))} allowed</span>` : ''}</td>
-            <td class="num">${late ? `<span class="late">${late}</span> <span class="of">of ${breach.n}</span>` : allowed ? '0' : '<span class="of">no limit set</span>'}</td></tr>`;
+            <td class="num">${med === null ? none() : esc(dur(med))}${allowed ? `<br><span class="of">${esc(tl('db.allowed', { span: dur(allowed) }))}</span>` : ''}</td>
+            <td class="num">${late ? `<span class="late">${late}</span> <span class="of">${esc(tl('db.tile.of', { n: breach.n }))}</span>` : allowed ? '0' : `<span class="of">${esc(tl('db.no_limit'))}</span>`}</td></tr>`;
     }).join('');
     const most_c = Math.max(1, ...j.channels.map(c => c.touchpoints));
-    const channels = j.channels.map(c => `<span>${esc(c.channel)}</span><span class="b" style="width:${(c.touchpoints / most_c) * 100}%"></span><span class="of">${c.touchpoints} · ${c.inbound} in, ${c.outbound} out</span>`).join('');
+    const channels = j.channels.map(c => `<span>${esc(c.channel)}</span><span class="b" style="width:${(c.touchpoints / most_c) * 100}%"></span><span class="of">${esc(tl('db.channel', { n: c.touchpoints, in: c.inbound, out: c.outbound }))}</span>`).join('');
     const m = j.measures;
     return `<div class="detail">
-        <div class="scroll"><h3>Stage by stage</h3><table><thead><tr><th>Stage</th><th style="width:26%">Of those who entered</th><th class="num">Entered</th><th class="num">Moved on</th><th class="num">Left here</th><th class="num">Stuck here</th><th class="num">Time, median</th><th class="num">Outlasted its time</th></tr></thead><tbody>${stages}</tbody></table></div>
+        <div class="scroll"><h3>${esc(tl('db.stages.h'))}</h3><table><thead><tr>${[['html.col.stage', ''], ['db.stages.of', ' style="width:26%"'], ['html.col.entered', ' class="num"'], ['jv.count.moved_on', ' class="num"'], ['db.ev.j.stage_left', ' class="num"'], ['db.ev.j.stage_stuck', ' class="num"'], ['db.stages.median', ' class="num"'], ['db.stages.outlasted', ' class="num"']].map(([k, a]) => `<th${a}>${esc(tl(k))}</th>`).join('')}</tr></thead><tbody>${stages}</tbody></table></div>
         <div>
-            ${j.goals.length ? `<h3>Goals</h3><dl class="kv">${j.goals.map(g => `<dt>${esc(g.name)}</dt><dd>${btn(`${g.reached} <span class="of">of ${m['journey.started'].value}</span>`, `j|${j.journey_id}|goal|${g.goal_id}`)}</dd>`).join('')}</dl><br>` : ''}
-            <h3>In numbers</h3><dl class="kv">
-                <dt>Stuck at least once</dt><dd>${rate(m['journey.stall_rate'], `j|${j.journey_id}|stalled`)}</dd>
-                <dt>Touchpoints per journey</dt><dd>${num(m['journey.touchpoints_per_journey'], v => v.toFixed(1))}</dd>
-                <dt>Runs per journey</dt><dd>${num(m['journey.runs_per_journey'], v => v.toFixed(1))}</dd>
-                <dt>Cost per journey</dt><dd>${num(m['journey.cost_per_journey'], money)}</dd>
-                <dt>Change of mood, mean</dt><dd>${num(m['journey.mood_change'], v => (v > 0 ? '+' : '') + v.toFixed(2))}</dd>
-                ${j.leads_to.map(t => `<dt>Went on to ${esc(t.name)}</dt><dd>${esc(String(t.count))}</dd>`).join('')}
+            ${j.goals.length ? `<h3>${esc(tl('db.goals'))}</h3><dl class="kv">${j.goals.map(g => `<dt>${esc(g.name)}</dt><dd>${btn(`${g.reached} <span class="of">${esc(tl('db.tile.of', { n: m['journey.started'].value }))}</span>`, `j|${j.journey_id}|goal|${g.goal_id}`)}</dd>`).join('')}</dl><br>` : ''}
+            <h3>${esc(tl('print.bp.numbers'))}</h3><dl class="kv">
+                <dt>${esc(tl('db.ev.j.stalled'))}</dt><dd>${rate(m['journey.stall_rate'], `j|${j.journey_id}|stalled`)}</dd>
+                <dt>${esc(tl('db.kv.touchpoints'))}</dt><dd>${num(m['journey.touchpoints_per_journey'], v => TL.fixed(v, 1))}</dd>
+                <dt>${esc(tl('db.kv.runs'))}</dt><dd>${num(m['journey.runs_per_journey'], v => TL.fixed(v, 1))}</dd>
+                <dt>${esc(tl('film.tile.cost'))}</dt><dd>${num(m['journey.cost_per_journey'], money)}</dd>
+                <dt>${esc(tl('db.kv.mood_change'))}</dt><dd>${num(m['journey.mood_change'], v => (v > 0 ? '+' : '') + TL.fixed(v, 2))}</dd>
+                ${j.leads_to.map(t => `<dt>${esc(tl('db.kv.went_on', { name: t.name }))}</dt><dd>${esc(String(t.count))}</dd>`).join('')}
             </dl>
-            ${channels ? `<br><h3>Touchpoints by channel</h3><div class="bars">${channels}</div>` : ''}
-            ${j.artefacts.length ? `<br><h3>What changed hands</h3><div>${j.artefacts.map(a => `<span class="pill">${esc(a.kind)} · ${a.count}</span>`).join(' ')}</div>` : ''}
+            ${channels ? `<br><h3>${esc(tl('db.channels'))}</h3><div class="bars">${channels}</div>` : ''}
+            ${j.artefacts.length ? `<br><h3>${esc(tl('db.artefacts'))}</h3><div>${j.artefacts.map(a => `<span class="pill">${esc(a.kind)} · ${a.count}</span>`).join(' ')}</div>` : ''}
         </div></div>`;
 }
 
 function workflow_rows() {
-    if (!R.workflows.length) { $('workflows').innerHTML = '<div class="empty">No run in the period chosen.</div>'; return; }
-    const head = '<div class="head"><span></span><span>Workflow</span><span>Completed</span><span>Right first time</span><span>Time: work against waiting</span><span>Without a person</span><span>Cost per run</span></div>';
+    if (!R.workflows.length) { $('workflows').innerHTML = `<div class="empty">${esc(tl('db.w.none'))}</div>`; return; }
+    const H = ['jv.fact.workflow', 'db.w.completed', 'db.ev.w.clean', 'db.w.time', 'db.w.without', 'db.w.cost'].map(k => esc(tl(k)));
+    const head = `<div class="head"><span></span>${H.map(h => `<span>${h}</span>`).join('')}</div>`;
     $('workflows').innerHTML = head + R.workflows.map(w => {
         const m = w.measures, id = `w:${w.workflow_id}`, is_open = open.has(id);
         const lead = m['workflow.lead_time_median_ms'].value, work = m['workflow.process_time_median_ms'].value;
         const eff = m['workflow.flow_efficiency'].value;
-        const time = lead === null ? none : `<div class="seg" role="img" aria-label="${esc(`work ${dur(work)} of ${dur(lead)}`)}"><button type="button" tabindex="-1" class="c-work" style="flex:${Math.max(eff || 0, .012)}" data-tip="${esc(`work: ${dur(work)} (median)`)}"></button><button type="button" tabindex="-1" class="c-wait" style="flex:${Math.max(1 - (eff || 0), .012)}" data-tip="${esc(`waiting: the rest of ${dur(lead)}`)}"></button></div><div class="segl"><span>${eff === null ? '' : `work is ${eff < .01 ? 'under 1%' : pct(eff)} of the time · `}a run takes ${esc(dur(lead))}</span></div>`;
+        const time = lead === null ? none() : `<div class="seg" role="img" aria-label="${esc(tl('db.w.time.label', { work: dur(work), lead: dur(lead) }))}"><button type="button" tabindex="-1" class="c-work" style="flex:${Math.max(eff || 0, .012)}" data-tip="${esc(tl('db.w.time.work', { span: dur(work) }))}"></button><button type="button" tabindex="-1" class="c-wait" style="flex:${Math.max(1 - (eff || 0), .012)}" data-tip="${esc(tl('db.w.time.wait', { span: dur(lead) }))}"></button></div><div class="segl"><span>${eff === null ? '' : esc(tl('db.w.time.share', { pct: eff < .01 ? tl('db.w.under', { pct: TL.percent(1) }) : pct(eff) })) + ' · '}${esc(tl('db.w.time.takes', { span: dur(lead) }))}</span></div>`;
         return `<div class="item"><div class="row">
-            <button class="tog" type="button" data-open="${esc(id)}" aria-expanded="${is_open}" aria-label="${esc(`${is_open ? 'Close' : 'Open'} ${w.name}`)}">${is_open ? '−' : '+'}</button>
-            <span class="cell name">${esc(w.name)}<br>${btn(`<span class="of">${plural(m['workflow.runs'].value, 'run')}${m['workflow.in_progress'].value ? `, ${m['workflow.in_progress'].value} in progress` : ''}</span>`, `w|${w.workflow_id}|all`)}</span>
-            <span class="cell"><span class="k">Completed</span>${rate(m['workflow.success_rate'], `w|${w.workflow_id}|completed`)}</span>
-            <span class="cell"><span class="k">Right first time</span>${rate(m['workflow.first_pass_yield'], `w|${w.workflow_id}|rough`, 'Show the runs that were not')}</span>
-            <span class="cell"><span class="k">Time: work against waiting</span>${time}</span>
-            <span class="cell"><span class="k">Without a person</span>${m['workflow.automation_rate'].value === null ? none : pct(m['workflow.automation_rate'].value)}</span>
-            <span class="cell"><span class="k">Cost per run</span>${num(m['workflow.cost_per_run'], money)}</span>
+            <button class="tog" type="button" data-open="${esc(id)}" aria-expanded="${is_open}" aria-label="${esc(tl(is_open ? 'db.close_row' : 'db.open_row', { name: w.name }))}">${is_open ? '−' : '+'}</button>
+            <span class="cell name">${esc(w.name)}<br>${btn(`<span class="of">${esc(tl('db.w.runs', { n: m['workflow.runs'].value, progress: m['workflow.in_progress'].value || 0 }))}</span>`, `w|${w.workflow_id}|all`)}</span>
+            <span class="cell"><span class="k">${H[1]}</span>${rate(m['workflow.success_rate'], `w|${w.workflow_id}|completed`)}</span>
+            <span class="cell"><span class="k">${H[2]}</span>${rate(m['workflow.first_pass_yield'], `w|${w.workflow_id}|rough`, tl('db.w.show_not'))}</span>
+            <span class="cell"><span class="k">${H[3]}</span>${time}</span>
+            <span class="cell"><span class="k">${H[4]}</span>${m['workflow.automation_rate'].value === null ? none() : pct(m['workflow.automation_rate'].value)}</span>
+            <span class="cell"><span class="k">${H[5]}</span>${num(m['workflow.cost_per_run'], money)}</span>
         </div>${is_open ? workflow_detail(w) : ''}</div>`;
     }).join('');
 }
@@ -474,34 +487,34 @@ function workflow_detail(w) {
     const steps = [...w.activities].sort((a, b) => (b.measures['activity.failure_rate'].value || 0) - (a.measures['activity.failure_rate'].value || 0)).map(a => {
         const f = a.measures['activity.failure_rate'];
         const failed = f.value ? Math.round(f.value * f.n) : 0;
-        return `<tr><td><b>${esc(a.name)}</b></td><td>${esc((a.actor_type || '').replace('_', ' '))}</td><td class="num">${esc(String(a.measures['activity.attempts'].value))}</td><td class="num">${failed ? `<span class="late">${failed}</span> <span class="of">of ${f.n}</span>` : '0'}</td><td class="num">${num(a.measures['activity.duration_median_ms'], dur)}</td><td class="num">${num(a.measures['activity.tokens'], v => v.toLocaleString())}</td></tr>`;
+        return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(['ai_agent', 'human', 'application', 'robot'].includes(a.actor_type) ? tl(`story.tag.${a.actor_type}`) : (a.actor_type || '').replace('_', ' '))}</td><td class="num">${esc(String(a.measures['activity.attempts'].value))}</td><td class="num">${failed ? `<span class="late">${failed}</span> <span class="of">${esc(tl('db.tile.of', { n: f.n }))}</span>` : '0'}</td><td class="num">${num(a.measures['activity.duration_median_ms'], dur)}</td><td class="num">${num(a.measures['activity.tokens'], v => TL.number(v))}</td></tr>`;
     }).join('');
-    const decided = w.decisions.map(d => `<dt>${esc(d.name)}</dt><dd>${[['table', 'by rule'], ['model', 'by a model'], ['engine', 'by an engine'], ['default', 'fell to the default'], ['none', 'no decision']].filter(([k]) => d[k]).map(([k, word]) => `${d[k]} ${word}`).join(', ')}</dd>`).join('');
+    const decided = w.decisions.map(d => `<dt>${esc(d.name)}</dt><dd>${esc(['table', 'model', 'engine', 'default', 'none'].filter(k => d[k]).map(k => tl(`db.decided.${k}`, { n: d[k] })).join(', '))}</dd>`).join('');
     const failed = m['workflow.failure_rate'], cancelled = m['workflow.cancel_rate'];
     return `<div class="detail">
-        <div class="scroll"><h3>Step by step, most failures first</h3><table><thead><tr><th>Step</th><th>Done by</th><th class="num">Attempts</th><th class="num">Failed</th><th class="num">Duration, median</th><th class="num">Tokens</th></tr></thead><tbody>${steps}</tbody></table>
-            ${w.tools.length ? `<br><h3>Tools</h3><table><thead><tr><th>Tool</th><th class="num">Calls</th><th class="num">Failed</th><th class="num">Duration, median</th></tr></thead><tbody>${w.tools.map(t => `<tr><td><b>${esc(t.tool)}</b></td><td class="num">${t.calls}</td><td class="num">${t.failures ? `<span class="late">${t.failures}</span>` : '0'}</td><td class="num">${t.duration_median_ms === null ? none : esc(dur(t.duration_median_ms))}</td></tr>`).join('')}</tbody></table>` : ''}</div>
+        <div class="scroll"><h3>${esc(tl('db.steps.h'))}</h3><table><thead><tr><th>${esc(tl('html.col.step'))}</th><th>${esc(tl('db.steps.by'))}</th><th class="num">${esc(tl('db.steps.attempts'))}</th><th class="num">${esc(tl('jv.run.failed'))}</th><th class="num">${esc(tl('db.steps.duration'))}</th><th class="num">${esc(tl('html.col.tokens'))}</th></tr></thead><tbody>${steps}</tbody></table>
+            ${w.tools.length ? `<br><h3>${esc(tl('db.tools'))}</h3><table><thead><tr><th>${esc(tl('db.tool'))}</th><th class="num">${esc(tl('db.calls'))}</th><th class="num">${esc(tl('jv.run.failed'))}</th><th class="num">${esc(tl('db.steps.duration'))}</th></tr></thead><tbody>${w.tools.map(t => `<tr><td><b>${esc(t.tool)}</b></td><td class="num">${t.calls}</td><td class="num">${t.failures ? `<span class="late">${t.failures}</span>` : '0'}</td><td class="num">${t.duration_median_ms === null ? none() : esc(dur(t.duration_median_ms))}</td></tr>`).join('')}</tbody></table>` : ''}</div>
         <div>
-            <h3>How runs ended</h3><dl class="kv">
-                <dt>Failed</dt><dd>${rate(failed, `w|${w.workflow_id}|failed`)}</dd>
-                <dt>Cancelled</dt><dd>${rate(cancelled, `w|${w.workflow_id}|cancelled`)}</dd>
-                <dt>Retries</dt><dd>${num(m['workflow.retries'])}</dd>
-                <dt>Given up on (dead letters)</dt><dd>${num(m['workflow.dead_letters'])}</dd>
-                <dt>Steps undone</dt><dd>${num(m['workflow.compensations'])}</dd>
-                ${m['workflow.sla_breaches'] && (m['workflow.sla_breaches'].value || m['workflow.sla_warnings'].value) ? `<dt>Service levels breached</dt><dd><span class="late">${num(m['workflow.sla_breaches'])}</span></dd><dt>Service level warnings</dt><dd>${num(m['workflow.sla_warnings'])}</dd>` : ''}
+            <h3>${esc(tl('db.ended.h'))}</h3><dl class="kv">
+                <dt>${esc(tl('db.ended.failed'))}</dt><dd>${rate(failed, `w|${w.workflow_id}|failed`)}</dd>
+                <dt>${esc(tl('db.ended.cancelled'))}</dt><dd>${rate(cancelled, `w|${w.workflow_id}|cancelled`)}</dd>
+                <dt>${esc(tl('db.ended.retries'))}</dt><dd>${num(m['workflow.retries'])}</dd>
+                <dt>${esc(tl('db.ended.dead'))}</dt><dd>${num(m['workflow.dead_letters'])}</dd>
+                <dt>${esc(tl('db.ended.undone'))}</dt><dd>${num(m['workflow.compensations'])}</dd>
+                ${m['workflow.sla_breaches'] && (m['workflow.sla_breaches'].value || m['workflow.sla_warnings'].value) ? `<dt>${esc(tl('db.ended.breaches'))}</dt><dd><span class="late">${num(m['workflow.sla_breaches'])}</span></dd><dt>${esc(tl('db.ended.warnings'))}</dt><dd>${num(m['workflow.sla_warnings'])}</dd>` : ''}
                 ${w.errors.map(e => `<dt><span class="pill">${esc(e.code)}</span></dt><dd>${e.count}</dd>`).join('')}
             </dl><br>
-            <h3>Where the time goes</h3><dl class="kv">
-                <dt>From start to end, median</dt><dd>${num(m['workflow.lead_time_median_ms'], dur)}</dd>
-                <dt>9 in 10 within</dt><dd>${num(m['workflow.lead_time_p90_ms'], dur)}</dd>
-                <dt>Waiting for the customer, median</dt><dd>${num(m['workflow.event_wait_median_ms'], dur)}</dd>
-                <dt>They never answered</dt><dd>${rate(m['workflow.event_timeout_rate'])}</dd>
-                <dt>Waiting for a person, median</dt><dd>${num(m['workflow.human_wait_median_ms'], dur)}</dd>
+            <h3>${esc(tl('db.time.h'))}</h3><dl class="kv">
+                <dt>${esc(tl('db.time.lead'))}</dt><dd>${num(m['workflow.lead_time_median_ms'], dur)}</dd>
+                <dt>${esc(tl('db.time.p90'))}</dt><dd>${num(m['workflow.lead_time_p90_ms'], dur)}</dd>
+                <dt>${esc(tl('db.time.customer'))}</dt><dd>${num(m['workflow.event_wait_median_ms'], dur)}</dd>
+                <dt>${esc(tl('db.time.never'))}</dt><dd>${rate(m['workflow.event_timeout_rate'])}</dd>
+                <dt>${esc(tl('db.time.person'))}</dt><dd>${num(m['workflow.human_wait_median_ms'], dur)}</dd>
             </dl><br>
-            <h3>Checks and decisions</h3><dl class="kv">
-                <dt>Outcome contracts met</dt><dd>${rate(m['workflow.contract_pass_rate'])}</dd>
-                <dt>Verifications passed</dt><dd>${rate(m['workflow.verification_pass_rate'])}</dd>
-                <dt>Tool calls that failed</dt><dd>${rate(m['workflow.tool_failure_rate'])}</dd>
+            <h3>${esc(tl('db.checks.h'))}</h3><dl class="kv">
+                <dt>${esc(tl('db.checks.contracts'))}</dt><dd>${rate(m['workflow.contract_pass_rate'])}</dd>
+                <dt>${esc(tl('db.checks.verifications'))}</dt><dd>${rate(m['workflow.verification_pass_rate'])}</dd>
+                <dt>${esc(tl('db.checks.tools'))}</dt><dd>${rate(m['workflow.tool_failure_rate'])}</dd>
                 ${decided}
             </dl>
         </div></div>`;
@@ -509,14 +522,14 @@ function workflow_detail(w) {
 
 function charts() {
     const pts = R.series.points, unit = R.series.bucket;
-    $('t-sub').textContent = pts.length ? `Counts per ${unit}, in UTC. Counts, not rates: a rate over one week's handful would mislead. Journeys started recently have had less time to finish.` : '';
-    if (pts.length < 2) { $('charts').innerHTML = '<div class="card empty">Everything in this record happened within one ' + esc(unit) + '.</div>'; return; }
+    $('t-sub').textContent = pts.length ? tl('db.t.sub', { unit }) : '';
+    if (pts.length < 2) { $('charts').innerHTML = `<div class="card empty">${esc(tl('db.t.one', { unit }))}</div>`; return; }
     const W = 560, H = 120, top = 8, bottom = 18, plot = H - top - bottom;
     const slot = W / pts.length, bw = Math.max(1, Math.min(24, slot - 2));
-    const label = p => new Date(p.start).toLocaleDateString(undefined, { day: unit === 'month' ? undefined : 'numeric', month: 'short', year: unit === 'month' ? '2-digit' : undefined, timeZone: 'UTC' });
+    const label = p => TL.date(Date.parse(p.start), unit === 'month' ? 'month_year' : 'day_month');
     const draw = (title, series, format) => {
         const max = Math.max(...pts.map(p => series.reduce((a, s) => a + (p[s.key] || 0), 0)));
-        if (!max) return `<div class="card chart"><h3>${esc(title)}</h3><p class="note">Nothing recorded.</p></div>`;
+        if (!max) return `<div class="card chart"><h3>${esc(title)}</h3><p class="note">${esc(tl('db.t.nothing'))}</p></div>`;
         let bars = '';
         pts.forEach((p, i) => {
             let y = H - bottom;
@@ -527,18 +540,18 @@ function charts() {
                 y -= h + (k ? 2 : 0);
                 bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="${Math.min(3, bw / 2)}" fill="var(${s.color})"/>`;
             });
-            const tip = `${unit} of ${label(p)}: ${series.map(s => `${format ? format(p[s.key] || 0) : p[s.key] || 0} ${s.word}`).join(', ')}`;
+            const tip = tl('db.t.tip', { unit, label: label(p), values: series.map(s => `${format ? format(p[s.key] || 0) : p[s.key] || 0} ${s.word}`).join(', ') });
             bars += `<rect class="hit" x="${(i * slot).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H - bottom}" data-tip="${esc(tip)}"><title>${esc(tip)}</title></rect>`;
         });
         const ticks = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `<text x="${(i * slot + slot / 2).toFixed(1)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}">${esc(label(pts[i]))}</text>`).join('');
         return `<div class="card chart"><h3>${esc(title)}</h3>${series.length > 1 ? `<div class="legend">${series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.word)}</span>`).join('')}</div>` : ''}
-            <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${title}, per ${unit}`)}"><line x1="0" x2="${W}" y1="${H - bottom}" y2="${H - bottom}" stroke="var(--axis)"/><text x="0" y="8">most: ${esc(format ? format(max) : max)}</text>${bars}${ticks}</svg></div>`;
+            <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(tl('db.t.label', { title, unit }))}"><line x1="0" x2="${W}" y1="${H - bottom}" y2="${H - bottom}" stroke="var(--axis)"/><text x="0" y="8">${esc(tl('db.t.most', { n: format ? format(max) : max }))}</text>${bars}${ticks}</svg></div>`;
     };
     $('charts').innerHTML = [
-        draw('Journeys started', [{ key: 'journeys_started', color: '--done', word: 'started' }]),
-        draw('Journeys ended', [{ key: 'journeys_completed', color: '--done', word: 'reached the end' }, { key: 'journeys_abandoned', color: '--left', word: 'left' }]),
-        draw('Runs ended', [{ key: 'runs_ok', color: '--done', word: 'completed or cancelled' }, { key: 'runs_failed', color: '--bad', word: 'failed' }]),
-        draw('Cost of runs ended', [{ key: 'cost', color: '--done', word: R.currency || 'cost' }], v => Number(v.toPrecision(2))),
+        draw(tl('db.ev.j.started'), [{ key: 'journeys_started', color: '--done', word: tl('db.t.started') }]),
+        draw(tl('db.t.ended'), [{ key: 'journeys_completed', color: '--done', word: tl('db.reached') }, { key: 'journeys_abandoned', color: '--left', word: tl('jv.count.left') }]),
+        draw(tl('db.t.runs'), [{ key: 'runs_ok', color: '--done', word: tl('db.t.ok') }, { key: 'runs_failed', color: '--bad', word: tl('jv.run.failed') }]),
+        draw(tl('db.t.cost'), [{ key: 'cost', color: '--done', word: R.currency || tl('kind.cost') }], v => TL.plain(Number(v.toPrecision(2)))),
     ].join('');
 }
 
@@ -546,9 +559,9 @@ function render() {
     const [from, to] = bounds();
     R = K.compute_measures(P, { journey_id: st.journey || undefined, from: Number.isFinite(from) ? new Date(from).toISOString() : undefined, to: Number.isFinite(to) ? new Date(to).toISOString() : undefined });
     for (const p of R.series.points) p.runs_ok = p.runs_ended - p.runs_failed;
-    $('asof').textContent = `As of ${day(R.as_of)}. ${R.period.from ? `What started between ${day(R.period.from)} and ${day(R.period.to)}.` : 'Nothing started in the period chosen.'} Computed from the record by the rules of specification section 21; hover a number for its rule.`;
+    $('asof').textContent = tl('db.as_of', { date: day(R.as_of), period: R.period.from ? tl('db.as_of.period', { from: day(R.period.from), to: day(R.period.to) }) : tl('db.as_of.none') });
     tiles(); attention(); journey_rows(); workflow_rows(); charts();
-    $('foot').textContent = `Not answered here: why a number moved, and what a lost customer was worth. ${K.MEASURES.length} measures are defined; "awa measures --list" prints their rules, and GET /api/v1/measures?format=openmetrics gives them to a metrics system.`;
+    $('foot').textContent = tl('db.foot', { n: K.MEASURES.length });
     $('main').hidden = false; $('msg').hidden = true;
 }
 
@@ -556,8 +569,8 @@ function message(text) { $('msg').textContent = text; $('msg').hidden = false; $
 
 /** Show a portfolio: what "awa journey export" writes and GET /api/v1/journeys/portfolio returns */
 function show(data, from, how, options) {
-    if (!K) return message('awa-kpis.js is missing: run "npm run build:measures" in sdk/typescript.');
-    if (!data || typeof data !== 'object' || !(Array.isArray(data.journeys) || Array.isArray(data.runs))) return message(`${from || 'This'} is not a record of journeys: it has no "journeys". Export one with "awa journey export".`);
+    if (!K) return message(tl('db.msg.kpis'));
+    if (!data || typeof data !== 'object' || !(Array.isArray(data.journeys) || Array.isArray(data.runs))) return message(tl('db.msg.not_record', { from: from || tl('db.msg.this') }));
     // The journey view is told to load the same record, with the same options and brand
     const passed = [how ? how.replace(/^\?/, '') : '', ...['options', 'brand'].filter(k => how || k === 'brand').filter(k => query.get(k)).map(k => `${k}=${encodeURIComponent(query.get(k))}`)].filter(Boolean);
     P = data; source = from || ''; link = passed.length ? '?' + passed.join('&') : '';
@@ -573,10 +586,10 @@ function show(data, from, how, options) {
     $('period').hidden = !!fixed;
     document.querySelector('label[for="period"]').hidden = !!fixed;
     $('source').textContent = source;
-    $('tojourney').href = `journey.html${link}`;
+    $('tojourney').href = I18N.withLang(`journey.html${link}`, LANG);
     $('tojourney').hidden = alone();
     const keep = st.journey;
-    $('journey').innerHTML = '<option value="">All journeys</option>' + (P.journeys || []).map(j => `<option value="${esc(j.definition.id)}">${esc(j.definition.name)}</option>`).join('');
+    $('journey').innerHTML = `<option value="">${esc(tl('db.all_journeys'))}</option>` + (P.journeys || []).map(j => `<option value="${esc(j.definition.id)}">${esc(j.definition.name)}</option>`).join('');
     st.journey = (P.journeys || []).some(j => j.definition.id === keep) ? keep : '';
     $('journey').value = st.journey;
     $('ev').hidden = true;
@@ -584,13 +597,27 @@ function show(data, from, how, options) {
 }
 window.AWA_dashboard_show = show;
 
-$('period').innerHTML = [['all', 'at any time'], ['30', 'in the last 30 days'], ['90', 'in the last 90 days'], ['365', 'in the last year']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+const periods = () => { $('period').innerHTML = ['all', '30', '90', '365'].map(v => `<option value="${v}"${st.period === v ? ' selected' : ''}>${esc(tl(`db.period.${v}`))}</option>`).join(''); };
+periods();
+/** Say the page again in another language: its fixed words, the switcher, and what it shows */
+let langSwitch = null;
+function setLang(lang, { address = true } = {}) {
+    LANG = I18N.choose(lang); TL = I18N.translator(LANG);
+    I18N.setPage(LANG, { address });
+    I18N.translateDom(document.body, tl);
+    if (langSwitch) langSwitch.update({ lang: LANG, label: tl('ui.language') });
+    periods();
+    if (P) { const first = $('journey').options[0]; if (first) first.textContent = tl('db.all_journeys'); $('tojourney').href = I18N.withLang(`journey.html${link}`, LANG); render(); }
+}
+try { langSwitch = I18N.switcher({ lang: LANG, label: tl('ui.language'), onChange: l => setLang(l) }); $('lang-slot').appendChild(langSwitch); } catch (error) { console.warn(`The language switcher could not be shown: ${error.message}`); }
+setLang(LANG, { address: I18N.named() });
+window.AWA_set_lang = (lang, opts) => setLang(lang, { address: false, ...(opts || {}) });
 $('period').addEventListener('change', e => { st.period = e.target.value; render(); });
 $('journey').addEventListener('change', e => { st.journey = e.target.value; render(); });
 $('open').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
-    try { show(JSON.parse(await file.text()), file.name, ''); } catch (error) { message(`${file.name} could not be read: ${error.message}`); }
+    try { show(JSON.parse(await file.text()), file.name, ''); } catch (error) { message(tl('db.msg.unreadable', { file: file.name, error: error.message })); }
     e.target.value = '';
 });
 document.addEventListener('click', e => {
@@ -623,7 +650,7 @@ function setBrand(source, { data_only = false, network = true } = {}) {
 }
 window.AWA_set_brand = setBrand;
 const get = async url => { const r = await fetch(url, { headers: { accept: 'application/json' } }); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r.json(); };
-(query.get('options') ? get(query.get('options')).then(o => { OPTIONS = o || {}; }, error => console.warn(`Cannot load the options: ${error.message}`)) : Promise.resolve())
+(query.get('options') ? get(query.get('options')).then(o => { OPTIONS = o || {}; if (!I18N.named() && OPTIONS.lang && I18N.norm(OPTIONS.lang)) setLang(OPTIONS.lang, { address: false }); }, error => console.warn(`Cannot load the options: ${error.message}`)) : Promise.resolve())
 .then(() => window.AWA_brand && window.AWA_brand.from_page({ options: OPTIONS, options_url: query.get('options') ? new URL(query.get('options'), location.href).href : undefined }))
 .then(brand => { if (brand) setBrand(brand); }, error => console.warn(`Brand: ${error.message}`))
 .then(() => {
@@ -631,14 +658,14 @@ if (query.get('live')) {
     const host = query.get('live').replace(/\/$/, ''), url = `${host}/api/v1/journeys/portfolio`;
     let last = '';
     const poll = async () => {
-        try { const text = JSON.stringify(await get(url)); if (text !== last) { last = text; show(JSON.parse(text), `live · ${new Date().toLocaleTimeString()}`, `?live=${encodeURIComponent(host)}`); } }
-        catch (error) { if (!last) message(`Cannot reach ${url}: ${error.message}`); else $('source').textContent = 'live · connection lost'; }
+        try { const text = JSON.stringify(await get(url)); if (text !== last) { last = text; show(JSON.parse(text), tl('jv.source.live', { time: new Date().toLocaleTimeString(TL.locale) }), `?live=${encodeURIComponent(host)}`); } }
+        catch (error) { if (!last) message(tl('jv.msg.unreachable', { url, error: error.message })); else $('source').textContent = tl('jv.source.lost'); }
     };
     poll(); setInterval(poll, 5000);
 } else if (query.get('data')) {
-    get(query.get('data')).then(d => show(d, query.get('data'), `?data=${encodeURIComponent(query.get('data'))}`)).catch(error => message(`Cannot load ${query.get('data')}: ${error.message}`));
-} else if (window.AWA_PORTFOLIO) show(window.AWA_PORTFOLIO, window.AWA_SOURCE || 'sample: six customers, three journeys', '');
-else if (!window.AWA_EMBEDDED) message('No record loaded. Use "Open a record", or add ?data=<url> or ?live=<server>.');
+    get(query.get('data')).then(d => show(d, query.get('data'), `?data=${encodeURIComponent(query.get('data'))}`)).catch(error => message(tl('jv.msg.cannot_load', { url: query.get('data'), error: error.message })));
+} else if (window.AWA_PORTFOLIO) show(window.AWA_PORTFOLIO, window.AWA_SOURCE || tl('jv.source.sample'), '');
+else if (!window.AWA_EMBEDDED) message(tl('db.msg.none'));
 });
 })();
 </script>
