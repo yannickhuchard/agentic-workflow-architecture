@@ -143,7 +143,8 @@ test('over HTTP: calls that run the simulator draw on a stricter budget', async 
 
 test('over HTTP: a forwarding address gets a wider budget of its own, so forged entries buy little', async t => {
     // Straight to run.app, with a different forged entry each time: each looks like a new client, but the address Cloud Run saw is charged too
-    const server = await start(t, { ...PUBLIC, AWA_MCP_RATE_BURST: '2', AWA_MCP_RATE_PEER_FACTOR: '2', AWA_MCP_RATE_TRUSTED_PROXIES: '2' });
+    // One request a minute: no token comes back while the test runs, however slow the machine
+    const server = await start(t, { ...PUBLIC, AWA_MCP_RATE_BURST: '2', AWA_MCP_RATE_PER_MINUTE: '1', AWA_MCP_RATE_PEER_FACTOR: '2', AWA_MCP_RATE_TRUSTED_PROXIES: '2' });
     const statuses = [];
     for (let i = 0; i < 6; i++) statuses.push((await post(server, list, from(`10.9.9.${i}, 203.0.113.7`))).status);
     assert.deepEqual(statuses, [200, 200, 200, 200, 429, 429]);
@@ -163,7 +164,8 @@ test('API keys: a key whose hash is configured lifts the budget; a wrong key or 
     for (const name of ['log', 'error', 'warn', 'info']) console[name] = (...args) => { written.push(args.join(' ')); };
     t.after(() => { process.stdout.write = originals.out; process.stderr.write = originals.err; for (const name of ['log', 'error', 'warn', 'info']) console[name] = originals[name]; });
 
-    const server = await start(t, { ...PUBLIC, AWA_MCP_RATE_BURST: '2', AWA_MCP_RATE_KEY_FACTOR: '5', AWA_MCP_RATE_PEER_FACTOR: '0', AWA_MCP_RATE_TRUSTED_PROXIES: '2', AWA_MCP_API_KEYS: `${key_hash('someone else')},${hash}` });
+    // One request a minute (five with the key): no token comes back while the test runs, however slow the machine
+    const server = await start(t, { ...PUBLIC, AWA_MCP_RATE_BURST: '2', AWA_MCP_RATE_PER_MINUTE: '1', AWA_MCP_RATE_KEY_FACTOR: '5', AWA_MCP_RATE_PEER_FACTOR: '0', AWA_MCP_RATE_TRUSTED_PROXIES: '2', AWA_MCP_API_KEYS: `${key_hash('someone else')},${hash}` });
     const answers = async headers => { const statuses = []; for (let i = 0; i < 12; i++) statuses.push((await post(server, list, headers)).status); return statuses; };
     const keyed = await answers(from('203.0.113.7, 66.249.1.2', { authorization: `Bearer ${key}` }));
     assert.deepEqual(keyed, [...Array(10).fill(200), 429, 429], 'five times the burst of 2');
