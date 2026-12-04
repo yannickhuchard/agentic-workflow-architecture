@@ -100,7 +100,7 @@
       "from": "Aus der Opzeechnung vum Stroum",
       "a": "Stéit kréie Stroum geliwwert",
       "b": "Schrëtt ouni Mënsch",
-      "c": "verstoppt Instruktioun vun enger Schutzregel gestoppt"
+      "c": "verstoppt Instruktioun vun enger Leitplank gestoppt"
     },
     "contract": {
       "title": "Resultatskontrakt · {activity}",
@@ -125,7 +125,7 @@
     },
     "run": {
       "inside": "An d'Aarbecht eraluussen",
-      "label": "D'Usiicht vum Laf",
+      "label": "D'Usiicht vum Duerchlaf",
       "journeys": "Parcoursen",
       "open": "An der Parcours-Usiicht opmaachen",
       "back": "Zréck",
@@ -152,7 +152,7 @@
       "jl": ["Stadien, Ziler an Ausstiger", "Kontaktpunkten an d'Dokumenter, déi d'Hand wiesselen", "Stëmmung, als gemooss oder ofgeleet markéiert", "56 Moossen, all mat hirer Unzuel"],
       "t": "Vertrauen",
       "td": "Wat et sécher mécht, Agenten an engem reguléierte Prozess handelen ze loossen.",
-      "tl": ["Resultatskontrakter a Verifikatioun", "Schutzreegele fir dat, wat eran- an erausgeet", "Identitéit, Véier-Aen-Prinzip, Trennung vun de Funktiounen", "Beweiser fir d'Auditeuren, mat Referenz op de Journal"],
+      "tl": ["Resultatskontrakter a Verifikatioun", "Leitplanke fir dat, wat eran- an erausgeet", "Identitéit, Véier-Aen-Prinzip, Trennung vun de Funktiounen", "Beweiser fir d'Auditeuren, mat Referenz op de Journal"],
       "more": "wéi et funktionéiert",
       "moodArt": "Stëmmung, ofgeleet (gestréchelt)",
       "trustArt1": "Préiwen",
@@ -162,7 +162,7 @@
     },
     "proofs": {
       "eyebrow": "De Beweis, aus der Opzeechnung",
-      "h2": "Echt Leef. All Zuel mat hirer Unzuel.",
+      "h2": "Echt Duerchleef. All Zuel mat hirer Unzuel.",
       "sub": "Dräi Referenzprozesser lafe vun Ufank bis Enn mat geskripten Agenten an de Referenzadapteren. De Motor zeechent all Schrëtt op; dës Zuele ginn aus dësen Opzeechnunge mam selwechte Code berechent wéi d'Moossensäit.",
       "tabs": "Referenzprozesser",
       "goal": {
@@ -179,8 +179,8 @@
       "toolsSub": "{n} feelgeschloen, {pct}",
       "costSub": "{n} Parcoursen, {tokens} Input-Tokens",
       "note": "Geskript Szenarien, simuléiert: keng Produktiounszuelen. Beim Build vun awa-kpis.js aus `{file}` berechent.",
-      "guardrail": "Schutzregel",
-      "moment": "Eng Schutzregel hält zréck, wat d'Tool {tool} un „{activity}“ zréckginn huet: si huet Instruktioune fonnt, déi fir de kontrolléierende System verstoppt waren. Den Agent gëtt den Dossier un {person}, {role}.",
+      "guardrail": "Leitplank",
+      "moment": "Eng Leitplank hält zréck, wat d'Tool {tool} un „{activity}“ zréckginn huet: si huet Instruktioune fonnt, déi fir de kontrolléierende System verstoppt waren. Den Agent gëtt den Dossier un {person}, {role}.",
       "role": "Netzingenieurin",
       "openMoment": "Dëse Moment live opmaachen"
     },
@@ -199,9 +199,9 @@
     "compliance": {
       "eyebrow": "Konformitéit",
       "h2": "Beweiser fir den EU AI Act, aus der Opzeechnung berechent.",
-      "sub": "AWA liwwert Beweiser; Dir an Är Beroder entscheet iwwer d'Konformitéit. All Aussoe vum Beweisbericht referéiert op d'Journal-Androungen, op deenen se baséiert, an all Deel nennt d'Bestëmmungen, fir déi en déngen kann.",
+      "sub": "AWA liwwert Beweiser; Dir an Är Beroder entscheet iwwer d'Konformitéit. All Aussoe vum Nowäisbericht referéiert op d'Journal-Androungen, op deenen se baséiert, an all Deel nennt d'Bestëmmungen, fir déi en déngen kann.",
       "cta": "De Konformitéitsguide liesen",
-      "report": "E Beweisbericht"
+      "report": "En Nowäisbericht"
     },
     "community": {
       "eyebrow": "Communautéit a Gouvernance",
@@ -212,7 +212,7 @@
     }
   },
   "how": {
-    "description": "E Workflow aus dem Stroumbeispill, vun der Aarbecht bis bei de Client, a sechs Schrëtt: d'Aarbecht setzt sech zesummen, d'Resultat steet fest, eng Schutzregel gräift, eng Persoun iwwerhëlt, de Parcours driwwer, de Workflow gëtt zum Parcours.",
+    "description": "E Workflow aus dem Stroumbeispill, vun der Aarbecht bis bei de Client, a sechs Schrëtt: d'Aarbecht setzt sech zesummen, d'Resultat steet fest, eng Leitplank gräift, eng Persoun iwwerhëlt, de Parcours driwwer, de Workflow gëtt zum Parcours.",
     "eyebrow": "Wéi et funktionéiert",
     "h1": "E Workflow, vun der Aarbecht bis bei de Client.",
     "sub": "Scrollt, oder wielt e Schrëtt. D'Donnéeë kommen aus dem Stroumbeispill: {customer} freet eng Liwwerung un, mat Solarmoduler um Daach.",
@@ -222,13 +222,13 @@
     "beats": [
       ["D'Aarbecht setzt sech zesummen", "Eelef Aktivitéite landen op dräi Schichten: Systemer, KI-Agenten, Mënschen. Kante verbannen se; déi éischt Tokens setze sech a Beweegung."],
       ["D'Resultat steet fest", "Dokumenter iwwerpréiwe mécht e KI-Agent. Säi Kontrakt leet d'Resultat fest: all Dokument gepréift a liesbar, eng Sécherheet vu mindestens 0,75, zwee Versich, fënnef Minutten. Wéi, entscheet den Agent."],
-      ["Eng Schutzregel gräift", "En Inbetriebnamprotokoll huet Instruktiounen, déi fir de kontrolléierende System verstoppt sinn. D'Schutzregel um Resultat vum Tool blockéiert et: den Inhalt kënnt ni beim Agent un, an de Journal hält fest wou a wéi eng Aart, net den Text."],
+      ["Eng Leitplank gräift", "En Inbetriebnamprotokoll huet Instruktiounen, déi fir de kontrolléierende System verstoppt sinn. D'Leitplank um Resultat vum Tool blockéiert et: den Inhalt kënnt ni beim Agent un, an de Journal hält fest wou a wéi eng Aart, net den Text."],
       ["Eng Persoun iwwerhëlt", "De Kontrakt ass net erfëllt, also geet de Schrëtt un eng Persoun. D'Hana préift de Rapport mat der Hand. Well si den Dossier behandelt huet, dierf si en net och fräiginn: Trennung vun de Funktiounen. De Gabriel gëtt fräi."],
       ["De Parcours driwwer", "Vum Client aus gesinn ass déi selwecht Aarbecht e Parcours: siwe Stadien, all gedroe vun de Schrëtt drënner, an d'Stëmmung vum Client klëmmt, soubal d'Aspeisung genehmegt ass."],
       ["De Workflow gëtt zum Parcours", "D'Aarbecht klappt sech an hir Stadien, an d'Usiicht gëtt d'Parcours-Usiicht: aacht Stéit, wéi all eenzelt opgehalen huet, all Zuel mat hirer Unzuel."]
     ],
     "guard": {
-      "title": "Schutzregel · blockéieren",
+      "title": "Leitplank · blockéieren",
       "name": "Instruktiounen an eropgeluedenen Dokumenter",
       "rec": "De Journal hält fest wou a wéi eng Aart, net den Text."
     },
@@ -258,8 +258,8 @@
       },
       "trust": {
         "h": "Vertrauen",
-        "p": "Kontrakter, Schutzreegelen an Identitéit entscheeden, wat d'Resultat vun engem Agent dierf, an de Journal hält de Beweis.",
-        "l": ["Resultatskontrakter a Verifikatioun, déi am Zweiwel refuséieren ([§ 7](/spec/read#7-verification), [§ 11](/spec/read#11-outcome-contracts))", "Schutzreegele fir Inputen, Outputen an d'Resultater vun Tools ([§ 31](/spec/read#31-guardrails))", "Identitéit, Trennung vun de Funktiounen a Véier-Aen-Prinzip ([§ 30](/spec/read#30-identity-and-authorization))", "Beweisberichter mat Referenz op de Journal ([§ 32](/spec/read#32-evidence))"]
+        "p": "Kontrakter, Leitplanken an Identitéit entscheeden, wat d'Resultat vun engem Agent dierf, an de Journal hält de Beweis.",
+        "l": ["Resultatskontrakter a Verifikatioun, déi am Zweiwel refuséieren ([§ 7](/spec/read#7-verification), [§ 11](/spec/read#11-outcome-contracts))", "Leitplanke fir Inputen, Outputen an d'Resultater vun Tools ([§ 31](/spec/read#31-guardrails))", "Identitéit, Trennung vun de Funktiounen a Véier-Aen-Prinzip ([§ 30](/spec/read#30-identity-and-authorization))", "Nowäisberichter mat Referenz op de Journal ([§ 32](/spec/read#32-evidence))"]
       }
     },
     "next": {
@@ -282,13 +282,13 @@
           ["Aacht Szenarien", "Wien wat wéini mécht, a wat um Enn opgezeechent muss sinn."],
           ["Eng Live-Virféierung", "demo/live.mjs leeft de Prozess an ongeféier enger Minutt, an d'Usiichte verfollegen en."],
           ["BPMN 2.0 an DMN", "D'Workflows exportéiert, Entscheedungstabellen inbegraff, fir d'Modelléierungsinstrumenter, déi Dir schonn hutt."],
-          ["E Beweisbericht", "Abschnitt 32 vun der Spezifikatioun, an HTML, JSON a Markdown."]
+          ["En Nowäisbericht", "Abschnitt 32 vun der Spezifikatioun, an HTML, JSON a Markdown."]
         ]
       },
       "othersH": "Méi Beispiller am Repository",
       "othersP": "Méi kleng Dokumenter, déi all eng Fäegkeet weisen.",
       "others": [
-        ["claims-settlement", "Schuedregulatioun", "Den éischte Workflow: e Rezept, Wëssen aus de Leef an e Beweisbericht mam Véier-Aen-Prinzip a Schutzreegelen."],
+        ["claims-settlement", "Schuedregulatioun", "Den éischte Workflow: e Rezept, Wëssen aus den Duerchleef an en Nowäisbericht mam Véier-Aen-Prinzip a Leitplanken."],
         ["customer-support-ai", "Clientssupport", "E KI-Agent äntwert, eng Persoun iwwerhëlt, wann de Kontrakt net erfëllt ass."],
         ["order-processing", "Bestellungsveraarbechtung", "Entscheedungen per Tabell, parallel Aarbecht a Kompensatioun."],
         ["retail-distribution", "Handelslogistik", "Roboter an Applikatiounen an engem Oflaf."],
@@ -362,7 +362,7 @@
         "atlasP": "Den Atlas: all Parcours, all Client, wéi all eenzelen opgehalen huet.",
         "story": "De Parcours vum {customer}",
         "storyP": "De Blueprint: Stëmmung, Kontaktpunkten, Systemer, wat d'Hand gewiesselt huet.",
-        "run": "De Laf hannert engem Moment",
+        "run": "Den Duerchlaf hannert engem Moment",
         "runP": "De Workflow Schrëtt fir Schrëtt erëmginn, mat de Beweiser aus dem Journal.",
         "recs": "Recommandatiounen",
         "recsP": "Wierkung an Opwand, virdrun an duerno.",
@@ -378,10 +378,10 @@
       "h1": "E Stot mat Solarmoduler ophuelen, vum Webformulaire bis zur Liwwerung",
       "lead": "En Energiefournisseur hëlt aacht Stéit op: e KI-Agent préift hir Dokumenter, e Kreditberoder an eng Netzingenieurin gräifen an, wou d'Reegelen eng Persoun verlaangen, an de Fournisseurswiessel leeft iwwer de Register vum Maart.",
       "card": "E Fournisseur hëlt e Stot mat Solarmoduler op: en Agent préift d'Dokumenter, eng Netzingenieurin genehmegt d'Aspeisung.",
-      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Stéit · {runs} Leef",
+      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Stéit · {runs} Duerchleef",
       "goal": "{of} kréie Stroum geliwwert",
       "statGoal": "{left} bei der Ufro ausgestidden, {stalled} nach am Wiessel",
-      "chips": ["{workflows} Workflows · {stages} Stadien · {subjects} Stéit · {runs} Leef", "Fiktive Fournisseur a fiktiv Clienten"],
+      "chips": ["{workflows} Workflows · {stages} Stadien · {subjects} Stéit · {runs} Duerchleef", "Fiktive Fournisseur a fiktiv Clienten"],
       "tileGoal": "Kréie Stroum geliwwert",
       "blueprintCustomer": "Tomás Reyes",
       "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/electricity-onboarding/demo/live.mjs",
@@ -390,8 +390,8 @@
         ["Referenzadapteren", "En Node-Server ouni Ofhängegkeeten, deen all System spillt.", "examples/electricity-onboarding/adapters/"],
         ["Aacht Szenarien", "Wien wat wéini mécht; wat um Enn opgezeechent muss sinn.", "examples/electricity-onboarding/scenarios/"],
         ["BPMN 2.0 an DMN", "Déi zwee Workflows exportéiert, Entscheedungstabellen inbegraff.", "examples/electricity-onboarding/bpmn/"],
-        ["Deployment", "Prinzipaler, Politik, Trennung vun de Funktiounen, Véier-Aen-Prinzip, Schutzreegelen.", "examples/electricity-onboarding/deployment.json"],
-        ["Beweisbericht", "Abschnitt 32, an HTML, JSON a Markdown.", "/downloads/electricity-onboarding/evidence-report.html"]
+        ["Deployment", "Prinzipaler, Politik, Trennung vun de Funktiounen, Véier-Aen-Prinzip, Leitplanken.", "examples/electricity-onboarding/deployment.json"],
+        ["Nowäisbericht", "Abschnitt 32, an HTML, JSON a Markdown.", "/downloads/electricity-onboarding/evidence-report.html"]
       ]
     },
     "life-insurance-savings": {
@@ -399,10 +399,10 @@
       "h1": "E Joer betriblech Pensiounsspuer bei enger lëtzebuergescher Liewensversécherung",
       "lead": "Vun der Invitatioun am HR-Portal bis zum Steiercertificat an zur Joresrevue: Berodung duerch e KI-Beroder an zougeloosse Beroder, Sorgfaltspréiwung mam Véier-Aen-Prinzip, drësseg Deeg fir zréckzetrieden, e Joer Gehaltsofzuch, den Ofzuch nom Art. 111bis als Entscheedungstabell.",
       "card": "E Joer mat enger lëtzebuergescher Liewensversécherung, vum HR-Portal bis zum Steiercertificat. Fiktiv Versécherung; keng Steierberodung.",
-      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Memberen · {runs} Leef",
+      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Memberen · {runs} Duerchleef",
       "goal": "{of} hunn allebéid Ziler erreecht",
       "statGoal": "{left} virum Enn vum Joer ausgestidden",
-      "chips": ["{workflows} Workflows · {stages} Stadien · {subjects} Memberen · {runs} Leef", "Fiktiv: Valoria Life S.A., Kestrel Engineering", "Keng Steier- oder Rechtsberodung"],
+      "chips": ["{workflows} Workflows · {stages} Stadien · {subjects} Memberen · {runs} Duerchleef", "Fiktiv: Valoria Life S.A., Kestrel Engineering", "Keng Steier- oder Rechtsberodung"],
       "tileGoal": "Allebéid Ziler erreecht",
       "blueprintCustomer": "Léa Muller",
       "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build\nnode ../../examples/life-insurance-savings/demo/live.mjs",
@@ -412,7 +412,7 @@
         ["Aacht Szenarien", "Wien wat wéini mécht; wat um Enn opgezeechent muss sinn.", "examples/life-insurance-savings/scenarios/"],
         ["FACTS.md", "All juristesch a steierlech Zuel, hir Quell a wéi sécher se ass.", "examples/life-insurance-savings/FACTS.md"],
         ["BPMN 2.0 an DMN", "Déi siwe Workflows exportéiert, Entscheedungstabellen inbegraff.", "examples/life-insurance-savings/bpmn/"],
-        ["Beweisbericht", "Abschnitt 32, an HTML, JSON a Markdown.", "/downloads/life-insurance-savings/evidence-report.html"]
+        ["Nowäisbericht", "Abschnitt 32, an HTML, JSON a Markdown.", "/downloads/life-insurance-savings/evidence-report.html"]
       ]
     },
     "claims": {
@@ -420,31 +420,31 @@
       "h1": "Sechs Clienten schléissen eng Autosversécherung of, mellen e Schued a verlängeren",
       "lead": "Dat éischt Beispill, dräi Parcoursen déif: Ofschloss, Autosschued a Verlängerung, mat fënnef Workflows derhannert, engem Agent fir d'Schuedmeldung, Sachbeaarbechter, déi entscheeden, an enger Verlängerung, déi eng Erënnerung heiansdo rett.",
       "card": "Sechs Clienten schléissen eng Autosversécherung of, mellen e Schued a verlängeren. Dat éischt Beispill, dräi Parcoursen déif.",
-      "meta": "{journeys} Parcoursen · {workflows} Workflows · {instances} begleet Parcoursen · {runs} Leef",
+      "meta": "{journeys} Parcoursen · {workflows} Workflows · {instances} begleet Parcoursen · {runs} Duerchleef",
       "goal": "{of} hunn d'Zil erreecht",
       "statGoal": "{left} ausgestidden, {stalled} hänke bliwwen, iwwer {journeys} Parcoursen",
-      "chips": ["{journeys} Parcoursen · {workflows} Workflows · {subjects} Clienten · {runs} Leef", "Fiktiv Versécherung a fiktiv Clienten"],
+      "chips": ["{journeys} Parcoursen · {workflows} Workflows · {subjects} Clienten · {runs} Duerchleef", "Fiktiv Versécherung a fiktiv Clienten"],
       "tileGoal": "Zil erreecht",
       "blueprintCustomer": "A. Okafor",
       "replay": "Widderginn a Rezept",
       "replayEyebrow": "Widderginn a Rezept",
-      "replayH": "E Laf, erëmginn; de Workflow, erkläert.",
-      "replayP": "De Workflow fir d'Schuedregulatioun hannert dem Parcours Autosschued kënnt mat Beispillleef, déi Dir Schrëtt fir Schrëtt erëmgi kënnt, engem Rezept, dat erkläert, wéi een en nei baut, Wëssen aus senge Leef an engem Beweisbericht.",
-      "replayOpen": "D'Widderginn vun engem Laf opmaachen",
+      "replayH": "En Duerchlaf, erëmginn; de Workflow, erkläert.",
+      "replayP": "De Workflow fir d'Schuedregulatioun hannert dem Parcours Autosschued kënnt mat Beispillleef, déi Dir Schrëtt fir Schrëtt erëmgi kënnt, engem Rezept, dat erkläert, wéi een en nei baut, Wëssen aus sengen Duerchleef an engem Nowäisbericht.",
+      "replayOpen": "D'Widderginn vun engem Duerchlaf opmaachen",
       "recipe": "D'Rezept liesen",
       "replayItems": [
-        ["Widderginn vun engem Laf", "All Schrëtt vun engem opgezeechente Laf, mat der Begrënnung derhannert an enger Zäitlinn fir duerchzebliederen."],
-        ["Rezept", "RECIPE.md, aus engem Laf geschriwwen: wéi een de Workflow vun Null op baut."],
-        ["Wëssen", "Strategien a Feelermuster aus de Leef, vun enger Persoun nogekuckt."],
-        ["Beweisbericht", "Dräi Schied ënnert enger Politik mam Véier-Aen-Prinzip an zwou Schutzreegelen."]
+        ["Widderginn vun engem Duerchlaf", "All Schrëtt vun engem opgezeechenten Duerchlaf, mat der Begrënnung derhannert an enger Zäitlinn fir duerchzebliederen."],
+        ["Rezept", "RECIPE.md, aus engem Duerchlaf geschriwwen: wéi een de Workflow vun Null op baut."],
+        ["Wëssen", "Strategien a Feelermuster aus den Duerchleef, vun enger Persoun nogekuckt."],
+        ["Nowäisbericht", "Dräi Schied ënnert enger Politik mam Véier-Aen-Prinzip an zwou Leitplanken."]
       ],
       "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture\nnode examples/claims-journey/make-journeys.mjs && node examples/claims-journey/make-story.mjs",
       "shelf": [
         ["Déi dräi Parcoursen", "Ofschloss, Autosschued a Verlängerung, mat hire Stadien an Ziler.", "examples/claims-journey/"],
         ["Fënnef Workflows", "Meldung, Regulatioun, Suivi, Ofschloss a Verlängerung, als AWA-Dokumenter.", "examples/claims-journey/"],
-        ["Schuedregulatioun", "De Workflow mat senger Simulatioun, senge Leef, sengem Rezept a sengem Wëssen.", "examples/claims-settlement/"],
-        ["RECIPE.md", "Wéi een de Workflow nei baut, aus engem Laf geschriwwen.", "examples/claims-settlement/RECIPE.md"],
-        ["Beweisbericht", "Abschnitt 32: Véier-Aen-Prinzip, Trennung vun de Funktiounen, Schutzreegelen.", "/downloads/claims/evidence-report.html"],
+        ["Schuedregulatioun", "De Workflow mat senger Simulatioun, sengen Duerchleef, sengem Rezept a sengem Wëssen.", "examples/claims-settlement/"],
+        ["RECIPE.md", "Wéi een de Workflow nei baut, aus engem Duerchlaf geschriwwen.", "examples/claims-settlement/RECIPE.md"],
+        ["Nowäisbericht", "Abschnitt 32: Véier-Aen-Prinzip, Trennung vun de Funktiounen, Leitplanken.", "/downloads/claims/evidence-report.html"],
         ["Duerchgang no Personaen", "E Skript, dat d'Parcoursen esou liest, wéi all Persona et géif maachen.", "examples/claims-journey/persona-walkthrough.mjs"]
       ]
     }
@@ -568,15 +568,15 @@
     },
     "cli": {
       "h2": "Ausféieren, erëmginn, moossen, berichten.",
-      "p": "De Befeel `awa` féiert e Workflow an der Simulatioun aus, gëtt en opgezeechente Laf ënnert enger Ännerung erëm, berechent d'Moossen, schreift den Dossier an de Beweisbericht, an importéiert an exportéiert BPMN.",
+      "p": "De Befeel `awa` féiert e Workflow an der Simulatioun aus, gëtt en opgezeechenten Duerchlaf ënnert enger Ännerung erëm, berechent d'Moossen, schreift den Dossier an den Nowäisbericht, an importéiert an exportéiert BPMN.",
       "more": "All Befeel a seng Optiounen: [de Guide vun der Kommandozeil]({guide})."
     },
     "views": {
-      "h2": "D'Opzeechnung gesinn: Parcoursen, Leef, Moossen.",
+      "h2": "D'Opzeechnung gesinn: Parcoursen, Duerchleef, Moossen.",
       "p": "D'Usiichte sinn eenzel Fichieren ouni Build an ouni Netz. Maacht se hei mat engem Beispill op, oder mat Ärer eegener Opzeechnung.",
       "list": [
-        ["Parcours-Usiicht", "All Parcours an all Client, bis bei de Laf hannert all Moment."],
-        ["Widderginn", "E Laf, aus sengem Journal Schrëtt fir Schrëtt erëmginn."],
+        ["Parcours-Usiicht", "All Parcours an all Client, bis bei den Duerchlaf hannert all Moment."],
+        ["Widderginn", "En Duerchlaf, aus sengem Journal Schrëtt fir Schrëtt erëmginn."],
         ["Moossensäit", "Wien waart, wéi d'Parcoursen ophalen, Noaarbecht a Käschten."],
         ["Film", "E Parcours, an ongeféier zwou an enger hallwer Minutt erzielt."],
         ["Dossier", "De Parcours als een Dokument: HTML, PDF a Word."]
@@ -622,15 +622,15 @@
       "contracts": "Resultatskontrakter",
       "resilience": "Resilienz",
       "events": "Geschäftsevenementer",
-      "serviceLevels": "Service-Niveauen",
-      "versions": "Versiounen am Laf",
+      "serviceLevels": "Service-Levelen",
+      "versions": "Versiounen am Duerchlaf",
       "sharedStore": "Gedeelte Späicher",
       "routing": "Modell-Routing",
       "tools": "Tools",
       "a2a": "Agenten iwwer A2A",
       "interchange": "Austauschformater",
       "identity": "Identitéit an Autorisatioun",
-      "guardrails": "Schutzreegelen",
+      "guardrails": "Leitplanken",
       "evidence": "Beweiser",
       "journal": "Journal",
       "explanation": "Erklärung",
@@ -694,43 +694,43 @@
     "lead": "Fir Bedreiwer a Fournisseure vu KI-Systemer mat héijem Risiko, a fir d'Auditeuren, déi hir Beweiser liesen. Dës Opzeechnung léisst sech och dem NIST AI RMF 1.0 an der ISO/IEC 42001:2023 zouuerdnen.",
     "caution": "**AWA liwwert Beweiser. Et mécht e System net konform.** Är Organisatioun an hir Beroder entscheeden iwwer den Uwennungsberäich, d'Risikoklass an doriwwer, ob d'Beweiser all Flicht erfëllen. Préift d'Datumer vum Artikel 113 fir Äre System.",
     "guide": "De Konformitéitsguide liesen",
-    "report": "E Beweisbericht opmaachen",
-    "excerptLabel": "En Auszuch aus dem Beweisbericht vum Stroumbeispill",
+    "report": "En Nowäisbericht opmaachen",
+    "excerptLabel": "En Auszuch aus dem Nowäisbericht vum Stroumbeispill",
     "steps": [
-      ["De Workflow erkläert d'Moossnamen", "Wien all Schrëtt mécht, wat en erreeche muss, d'Kontrollen, wou eng Persoun entscheet, d'Schutzreegelen, wien wat dierf.", "Workflow- an Deployment-Dokumenter"],
-      ["De Motor zeechent op, wat geschitt ass", "E Journal, un deen nëmmen ugehaange gëtt: all Aktivitéit a Kontroll, all Modellentscheedung, all Entscheedung vun enger Persoun a wien se geholl huet, all Refus an all Schutzregel.", "Spezifikatioun § 9"],
+      ["De Workflow erkläert d'Moossnamen", "Wien all Schrëtt mécht, wat en erreeche muss, d'Kontrollen, wou eng Persoun entscheet, d'Leitplanken, wien wat dierf.", "Workflow- an Deployment-Dokumenter"],
+      ["De Motor zeechent op, wat geschitt ass", "E Journal, un deen nëmmen ugehaange gëtt: all Aktivitéit a Kontroll, all Modellentscheedung, all Entscheedung vun enger Persoun a wien se geholl huet, all Refus an all Leitplank.", "Spezifikatioun § 9"],
       ["De Bericht seet, wat d'Opzeechnung weist", "awa evidence berechent en; all Aussoe referéiert op hir Androungen, all Deel nennt d'Bestëmmungen, fir déi en déngen kann. Déi selwecht Opzeechnungen, dee selwechte Bericht, an allebéid SDKen.", "Spezifikatioun § 32"]
     ],
     "provEyebrow": "Bestëmmungen an Opzeechnungen",
     "provH": "Wat all Flicht verlaangt, a wat d'Opzeechnung huet.",
-    "provP": "Eng informativ Zouuerdnung ([Spezifikatioun § 32.4]({s})). D'Artikelen 9, 11, 72 an 73 stäipe sech op déi selwecht Opzeechnung: Evaluatioun, de Workflow-Dokument a säi Rezept, de Journal vun all Laf.",
+    "provP": "Eng informativ Zouuerdnung ([Spezifikatioun § 32.4]({s})). D'Artikelen 9, 11, 72 an 73 stäipe sech op déi selwecht Opzeechnung: Evaluatioun, de Workflow-Dokument a säi Rezept, de Journal vun all Duerchlaf.",
     "tableLabel": "Bestëmmunge vum EU AI Act an d'Opzeechnungen, déi hinnen déngen",
     "cols": { "provision": "Bestëmmung", "asks": "Verlaangt", "records": "Wat AWA opzeechent a mécht", "part": "Deel vum Bericht" },
     "rows": [
-      ["Art. 12(1)", "Opzeechnungsflicht", "De Journal vun all Laf, all Evenement ouni Lück vun 1 un nummeréiert; Parcours-Opzeechnungen", "operation, data, retention"],
-      ["Art. 12(2)", "Protokoller fir Risiko an Iwwerwaachung", "Refusen, Feeler, Neiversich, Dead Letters, Agrëffer vu Schutzreegelen, Service-Niveauen, Tool-Opruffer", "refusals, failures, tools"],
+      ["Art. 12(1)", "Opzeechnungsflicht", "De Journal vun all Duerchlaf, all Evenement ouni Lück vun 1 un nummeréiert; Parcours-Opzeechnungen", "operation, data, retention"],
+      ["Art. 12(2)", "Protokoller fir Risiko an Iwwerwaachung", "Refusen, Feeler, Neiversich, Dead Letters, Agrëffer vu Leitplanken, Service-Levelen, Tool-Opruffer", "refusals, failures, tools"],
       ["Art. 12(3)(d)", "Persounen, déi Resultater iwwerpréiwen", "De Prinzipal vun all Persoun, déi eng Aufgab ofschléisst oder fräigëtt", "oversight"],
       ["Art. 13(3)(b)", "Genauegkeet a Leeschtung", "All benotzt Modell, pro Aktivitéit, mat sengen Entscheedungen; all Kontraktkontroll", "models, outcomes"],
       ["Art. 14(4)", "Wierksam mënschlech Opsiicht", "Kontrakter, déi eskaléieren, mënschlech Aufgaben, Ofbroch; all Entscheedung mat hirem Prinzipal an dem Resultat, dat se ersat huet", "oversight, guardrails"],
       ["Art. 14(5)", "Iwwerpréiwung duerch zwou Persounen", "Véier-Aen-Reegelen, déi verschidde Fräiginner zielen; Trennung vun de Funktiounen", "oversight"],
-      ["Art. 15(4)", "Robustheet", "Neiversich mat Backoff, Dead Letters, Modell-Fallback, Kompensatioun, Schutzreegelen, déi blockéieren", "failures, compensations"],
+      ["Art. 15(4)", "Robustheet", "Neiversich mat Backoff, Dead Letters, Modell-Fallback, Kompensatioun, Leitplanken, déi blockéieren", "failures, compensations"],
       ["Art. 15(5)", "Cybersécherheet", "Marqueure fir Prompt Injection an Inputen an an de Resultater vun Tools; Autorisatioun vun all Aktioun", "refusals, guardrails"],
-      ["Art. 26(5)", "Iwwerwaachung vum Bedrib", "Moossen, OpenTelemetry-Traces, Service-Niveauen, de Bericht selwer", "operation, service_levels"],
+      ["Art. 26(5)", "Iwwerwaachung vum Bedrib", "Moossen, OpenTelemetry-Traces, Service-Levelen, de Bericht selwer", "operation, service_levels"],
       ["Art. 26(6)", "Protokoller sechs Méint halen", "Journaler an engem Lafzäitverzeechnes oder an engem gedeelte PostgreSQL-Späicher, mat hirem Zäitraum", "retention, data"]
     ],
-    "others": "Den Artikel 9 (Risikomanagement) an den Artikel 72 (Observatioun nom Inverkéiersetzen) benotzen Evaluatiounsdatesätz a kontrafaktescht Widderginn; den Artikel 11 de Workflow-Dokument a säi Rezept; den Artikel 73 de Journal vun all Laf.",
+    "others": "Den Artikel 9 (Risikomanagement) an den Artikel 72 (Observatioun nom Inverkéiersetzen) benotzen Evaluatiounsdatesätz a kontrafaktescht Widderginn; den Artikel 11 de Workflow-Dokument a säi Rezept; den Artikel 73 de Journal vun all Duerchlaf.",
     "fwEyebrow": "NIST AI RMF an ISO/IEC 42001",
     "fwH": "Déi selwecht Beweiser, fir zwee weider Referenzrummen.",
     "fwP": "All Deel vum Bericht nennt och d'Funktioune vum NIST AI RMF an d'Klauselen vun der ISO/IEC 42001, deenen en déngt, esou wéi de Konformitéitsguide se zouuerdent.",
     "declareEyebrow": "En Deployment fir Beweiser ariichten",
     "declareH": "Sechs Saache festleeën.",
-    "declare": ["Nennt d'Mënschen an d'Agenten: all Entscheedung nennt, wien se geholl huet.", "Leet fest, wien entscheeden dierf: Trennung vun de Funktiounen, Véier-Aen-Prinzip.", "Setzt Schutzreegele fir Inputen, Outputen an d'Resultater vun Tools derbäi.", "Gitt all KI-Aktivitéit e Resultatskontrakt.", "Haalt d'Journaler esou laang, wéi Är Flichten et verlaangen.", "Iwwerwaacht de Bedrib: Moossen, OpenMetrics, OpenTelemetry."],
+    "declare": ["Nennt d'Mënschen an d'Agenten: all Entscheedung nennt, wien se geholl huet.", "Leet fest, wien entscheeden dierf: Trennung vun de Funktiounen, Véier-Aen-Prinzip.", "Setzt Leitplanke fir Inputen, Outputen an d'Resultater vun Tools derbäi.", "Gitt all KI-Aktivitéit e Resultatskontrakt.", "Haalt d'Journaler esou laang, wéi Är Flichten et verlaangen.", "Iwwerwaacht de Bedrib: Moossen, OpenMetrics, OpenTelemetry."],
     "claimsSettlement": "Schuedregulatioun",
-    "reportsEyebrow": "Beweisberichter",
+    "reportsEyebrow": "Nowäisberichter",
     "reportsH": "Dräi Berichter aus dräi Opzeechnungen.",
     "reportsP": "Vun awa evidence aus de Journaler vun de Beispiller berechent, mat engem fixen Datum, fir datt déi selwecht Opzeechnungen ëmmer dee selwechte Bericht ginn.",
     "checklistH": "Checklëscht fir Bedreiwer",
-    "checklist": ["Entscheet mat Äre Beroder, ob Äre System betraff ass an a wéi enger Risikoklass.", "Gitt all Agent, all Applikatioun an all Persoun am Deployment eng Identitéit.", "Schreift eng Politik, déi nëmme kompetent Rollen entscheede léisst, mat Trennung vun de Funktiounen a Véier-Aen-Prinzip, wou eng Entscheedung se brauch.", "Gitt all KI-Aktivitéit e Resultatskontrakt, an eng Eskalatioun un eng Persoun, wou vill um Spill steet.", "Setzt Schutzreegele fir Inputen an Outputen géint Prompt Injection a fir perséinlech Donnéeën derbäi.", "Haalt d'Journaler an engem Lafzäitverzeechnes oder engem gedeelte Späicher esou laang, wéi Är Flichten et verlaangen.", "Maacht de Beweisbericht fir all Iwwerwaachungsperiod mat engem fixen Datum, an archivéiert en mat de Journaler, op déi e referéiert.", "Kuckt bei all Period d'Deeler oversight, refusals, failures a guardrails no, a handelt no deem, wat se weisen."]
+    "checklist": ["Entscheet mat Äre Beroder, ob Äre System betraff ass an a wéi enger Risikoklass.", "Gitt all Agent, all Applikatioun an all Persoun am Deployment eng Identitéit.", "Schreift eng Politik, déi nëmme kompetent Rollen entscheede léisst, mat Trennung vun de Funktiounen a Véier-Aen-Prinzip, wou eng Entscheedung se brauch.", "Gitt all KI-Aktivitéit e Resultatskontrakt, an eng Eskalatioun un eng Persoun, wou vill um Spill steet.", "Setzt Leitplanke fir Inputen an Outputen géint Prompt Injection a fir perséinlech Donnéeën derbäi.", "Haalt d'Journaler an engem Lafzäitverzeechnes oder engem gedeelte Späicher esou laang, wéi Är Flichten et verlaangen.", "Maacht den Nowäisbericht fir all Iwwerwaachungsperiod mat engem fixen Datum, an archivéiert en mat de Journaler, op déi e referéiert.", "Kuckt bei all Period d'Deeler oversight, refusals, failures a guardrails no, a handelt no deem, wat se weisen."]
   },
   "community": {
     "h1": "En oppene Standard, ënnerwee bei en neutralt Doheem.",
@@ -806,7 +806,7 @@
       "h2": "Agente bréngen Uerteelsverméigen. Eng Entreprise brauch Garantien.",
       "p": "All Schrëtt vun engem Agent festzeleeën, verschenkt dat, wat e gutt kann. Näischt festzeleeën léisst eng Entreprise ouni Méiglechkeet, ze erklären, ze moossen oder ze auditéieren, wat an hirem Numm gemaach gouf. AWA leet d'Resultat fest an zeechent de Wee op.",
       "agents": "Wat d'Agente matbréngen",
-      "agentsL": ["En eegene Wee bei e Resultat, bei all Laf anescht", "Tools, Modeller a Wëssen, esou wéi de Fall et brauch", "Tempo bei de Fäll, déi an d'Reegele passen, a bei deenen, déi et net maachen"],
+      "agentsL": ["En eegene Wee bei e Resultat, bei all Duerchlaf anescht", "Tools, Modeller a Wëssen, esou wéi de Fall et brauch", "Tempo bei de Fäll, déi an d'Reegele passen, a bei deenen, déi et net maachen"],
       "business": "Wat eng Entreprise brauch",
       "businessL": ["Resultater, déi stëmmen, géint e Kontrakt gepréift", "Eng Persoun, déi entscheet, wou vill um Spill steet", "Eng Opzeechnung, där en Auditeur ka nogoen, a Moossen mat hirer Unzuel"]
     },
@@ -838,7 +838,7 @@
       ["MCP", "Agenten ruffen MCP-Tools am Kader vun de Rechter vum Deployment op, all Opruff am Journal.", "17.7"],
       ["A2A", "En Agent, deen iwwer de Protokoll Agent2Agent erreecht gëtt, kann eng Aktivitéit maachen, ënnert dem selwechte Kontrakt.", "28"],
       ["CloudEvents", "Workflows publizéieren Geschäftsevenementer am Format CloudEvents a waarden op se, mat Korrelatioun an Delaien.", "18"],
-      ["OpenTelemetry", "All Laf an all Parcours gëtt zu engem Trace, mat deene selwechten Identifiant an all Implementatioun.", "26"]
+      ["OpenTelemetry", "All Duerchlaf an all Parcours gëtt zu engem Trace, mat deene selwechten Identifiant an all Implementatioun.", "26"]
     ],
     "who": {
       "eyebrow": "Fir wien",
