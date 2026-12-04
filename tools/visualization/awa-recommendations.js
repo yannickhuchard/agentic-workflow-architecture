@@ -496,7 +496,7 @@ function actions(X, M, TH, found, options) {
         const med = ((((X.mj.stages || []).find(st => st.id === remindF.stage || st.name === sname(remindF.stage)) || { measures: {} }).measures['stage.duration_median_ms']) || {}).value;
         add({ type: 'reminder', id: 'remind-earlier', kind: 'experience', stage: remindF.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [remindF, ...sup], customers: remindF.customers,
             title: W ? T('rec.reminder.title', { n: Nw, w: W }) : T('rec.reminder.title.sooner'),
-            finding: T('rec.reminder.finding', { names: listNames(remindF.customers.map(i => customers[i].first)), after: W ? T('rec.reminder.finding.after', { w: W }) : '', first: c.first, stage: sname(remindF.stage), stay: days(stay), median: med ? (med < 2 * DAY ? T('rec.hours', { n: r1(med / H) }) : T('rec.days', { n: days(med) })) : T('rec.not_known') })
+            finding: T('rec.reminder.finding', { names: listNames(remindF.customers.map(i => customers[i].first)), n: remindF.customers.length, after: W ? T('rec.reminder.finding.after', { w: W }) : '', first: c.first, stage: sname(remindF.stage), stay: days(stay), median: med ? (med < 2 * DAY ? T('rec.hours', { n: r1(med / H) }) : T('rec.days', { n: days(med) })) : T('rec.not_known') })
                 + (sup.length ? T('rec.reminder.finding.mood') : ''),
             action: W ? T('rec.reminder.action', { n: Nw }) : T('rec.reminder.action.sooner'),
             effect: { method: 'estimate', text: T('rec.reminder.effect', { shorter: W ? T('rec.reminder.effect.up_to', { n: W - Nw }) : T('rec.reminder.effect.shorter'), first: c.first, stage: sname(remindF.stage) }),
@@ -517,10 +517,12 @@ function actions(X, M, TH, found, options) {
         const own = (X.mj.measures || {})['journey.cost_per_journey'] || {}, perJourney = own.value || 0, total = perJourney * (own.n || N);
         const material = ((options.recommendations || {}).materiality || {}).cost_per_journey ?? 1.0;
         const cur = M.currency ? M.currency + ' ' : '';
+        /** An amount: as English has always written it, "EUR 0.14"; in another language, as its locale writes money */
+        const amount = (x, d) => (T.lang === 'en' ? `${cur}${T.fixed(x, d)}` : T.money(x, M.currency, d));
         const same = recs.find(r => r.type === 'handover' && r.activities.includes(cost.activity));
         add({ type: 'cost', id: `cost-${slug(cost.subject)}`, kind: 'cost', stage: same ? stageOfActivity(cost.activity, (same.findings.find(f => f.activity === cost.activity) || {}).refs) : stageOfActivity(cost.activity), effort: 2, severity: perJourney < material ? SEVERITY.cost : SEVERITY.friction, findings: [cost], customers: customers.map(c => c.index),
             title: T('rec.cost.title', { activity: cost.subject }),
-            finding: T('rec.cost.finding', { activity: cost.subject, pct: fmtPct(cost.count, cost.of), count: num(cost.count), of: num(cost.of), total: `${cur}${T.fixed(total, 2)}`, per: `${cur}${T.fixed(perJourney, 3)}`, below: perJourney < material ? T('rec.cost.finding.below', { material: `${cur}${T.fixed(material, 2)}` }) : '' }),
+            finding: T('rec.cost.finding', { activity: cost.subject, pct: fmtPct(cost.count, cost.of), count: num(cost.count), of: num(cost.of), total: amount(total, 2), per: amount(perJourney, 3), below: perJourney < material ? T('rec.cost.finding.below', { material: amount(material, 2) }) : '' }),
             action: T('rec.cost.action'),
             effect: { method: 'replay-live', text: T('rec.cost.effect') } });
     }

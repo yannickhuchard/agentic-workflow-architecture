@@ -2,11 +2,11 @@
   "subject_name": ["employee.first_name", "employee.last_name"],
   "brand": "../../../tools/visualization/brands/valoria-life.DESIGN.md",
   "bands": {
-    "Plan Invitation and Advice": [{"row": 0, "label": "Invitation and reminders"}, {"row": 3, "label": "Advice, questionnaire and risk profile"}],
-    "Savings Plan Subscription": [{"row": 0, "label": "Investments and suitability"}, {"row": 3, "label": "Due diligence and signature"}, {"row": 6, "label": "Issue, first premium and the 30 days to cancel"}],
-    "Identity, AML and Tax Residence Checks": [{"row": 0, "label": "Identity, screening, tax residence and compliance"}],
-    "Year-End Tax": [{"row": 0, "label": "November: deduction rules and top-up"}, {"row": 2, "label": "January: the tax certificate"}],
-    "Annual Review": [{"row": 0, "label": "The review and the AI adviser's recommendations"}, {"row": 2, "label": "The employee's answer"}]
+    "Plan Invitation and Advice": [{"row": 0, "label": "Invitation and reminders", "translations": {"fr": {"label": "Invitation et rappels"}, "de": {"label": "Einladung und Erinnerungen"}, "lb": {"label": "Invitatioun an Erënnerungen"}}}, {"row": 3, "label": "Advice, questionnaire and risk profile", "translations": {"fr": {"label": "Conseil, questionnaire et profil de risque"}, "de": {"label": "Beratung, Fragebogen und Risikoprofil"}, "lb": {"label": "Berodung, Questionnaire a Risikoprofil"}}}],
+    "Savings Plan Subscription": [{"row": 0, "label": "Investments and suitability", "translations": {"fr": {"label": "Placements et adéquation"}, "de": {"label": "Anlagen und Eignung"}, "lb": {"label": "Investitiounen an Eegnung"}}}, {"row": 3, "label": "Due diligence and signature", "translations": {"fr": {"label": "Vigilance et signature"}, "de": {"label": "Sorgfaltspflichten und Unterschrift"}, "lb": {"label": "Suergfaltspflichten an Ënnerschrëft"}}}, {"row": 6, "label": "Issue, first premium and the 30 days to cancel", "translations": {"fr": {"label": "Émission, première prime et 30 jours pour renoncer"}, "de": {"label": "Ausstellung, erste Prämie und 30 Tage Widerrufsrecht"}, "lb": {"label": "Ausstellung, éischt Prime an 30 Deeg Widderrufsrecht"}}}],
+    "Identity, AML and Tax Residence Checks": [{"row": 0, "label": "Identity, screening, tax residence and compliance", "translations": {"fr": {"label": "Identité, filtrage, résidence fiscale et conformité"}, "de": {"label": "Identität, Screening, steuerliche Ansässigkeit und Compliance"}, "lb": {"label": "Identitéit, Screening, steierlech Residenz a Conformitéit"}}}],
+    "Year-End Tax": [{"row": 0, "label": "November: deduction rules and top-up", "translations": {"fr": {"label": "Novembre : règles de déduction et versement complémentaire"}, "de": {"label": "November: Abzugsregeln und Zuzahlung"}, "lb": {"label": "November: Ofzuchsreegelen an Zousazbezuelung"}}}, {"row": 2, "label": "January: the tax certificate", "translations": {"fr": {"label": "Janvier : le certificat fiscal"}, "de": {"label": "Januar: die Steuerbescheinigung"}, "lb": {"label": "Januar: d'Steierbescheinegung"}}}],
+    "Annual Review": [{"row": 0, "label": "The review and the AI adviser's recommendations", "translations": {"fr": {"label": "La revue et les recommandations de l'assistant IA"}, "de": {"label": "Die Überprüfung und die Empfehlungen des KI-Beraters"}, "lb": {"label": "D'Iwwerpréiwung an d'Recommandatioune vum KI-Beroder"}}}, {"row": 2, "label": "The employee's answer", "translations": {"fr": {"label": "La réponse du salarié"}, "de": {"label": "Die Antwort der Mitarbeiterin oder des Mitarbeiters"}, "lb": {"label": "D'Äntwert vum Mataarbechter"}}}]
   },
   "layouts": {
     "Plan Invitation and Advice": {
@@ -140,40 +140,142 @@
     }
   },
   "glossary": [
-    {"id": "art-111bis", "term": "Art. 111bis LIR", "definition": "The article of the Luxembourg income tax law under which premiums paid into a pension savings contract (prévoyance-vieillesse) are deductible, up to 4,500 EUR a year per taxpayer from tax year 2026, whatever the age.", "see": "https://impotsdirects.public.lu/fr/az/p/prevoyance_vieillesse.html"},
-    {"id": "art-111", "term": "Art. 111 LIR", "definition": "The article under which life, death, accident, disability, sickness and civil liability insurance premiums are deductible, within 672 EUR a year per member of the household, shared between all those premiums.", "see": "https://impotsdirects.public.lu/fr/az/c/cotis_prim.html"},
-    {"id": "art-110", "term": "Art. 110 LIR", "definition": "The article under which an employee's personal contributions to the employer's supplementary pension scheme are deductible, up to 1,200 EUR a year.", "see": "https://guichet.public.lu/en/citoyens/fiscalite/declaration-impot-decompte/depenses-deductibles/regimes-complementaire-pension-resident.html"},
-    {"id": "unit-linked-fund", "term": "Unit-linked fund", "definition": "A fund in which the savings of a life insurance policy are invested in units whose value goes up and down, so that the policyholder, not the insurer, bears the investment risk.", "see": "https://www.caa.lu/uploads/documents/files/LC26-1_FR.pdf"},
-    {"id": "kid", "term": "Key information document", "definition": "The short document the EU PRIIPs regulation requires for each fund, stating its objective, its costs, its summary risk indicator from 1 to 7 and its performance scenarios.", "see": "https://eur-lex.europa.eu/eli/reg/2014/1286/oj"},
-    {"id": "sri", "term": "Summary risk indicator", "definition": "The risk class of a fund on a scale of 1 (lowest) to 7, printed in its key information document; this example compares the weighted indicator of a choice with the highest one the risk profile allows.", "see": "https://eur-lex.europa.eu/eli/reg_del/2017/653/oj"},
-    {"id": "suitability-assessment", "term": "Suitability assessment", "definition": "The check, required by the Insurance Distribution Directive when an insurance-based investment product is sold with advice, that the product fits the customer's knowledge and experience, financial situation and objectives.", "see": "https://eur-lex.europa.eu/eli/dir/2016/97/oj"},
-    {"id": "demands-and-needs", "term": "Demands and needs", "definition": "The statement, made before any insurance contract is concluded, of what the customer wants the contract for and needs from it, so that only a consistent contract is proposed.", "see": "https://eur-lex.europa.eu/eli/dir/2016/97/oj"},
-    {"id": "risk-profile", "term": "Risk profile", "definition": "The class, from cautious to dynamic, that the employee's suitability answers place them in, with the highest summary risk indicator their choice of funds may reach.", "see": "Decision table “Risk profile” in plan-invitation-and-advice.awa.json"},
-    {"id": "capacity-for-loss", "term": "Capacity for loss", "definition": "How much of the savings the employee could lose without changing their way of life, part of the financial situation the suitability assessment asks about.", "see": "https://eur-lex.europa.eu/eli/reg_del/2017/2359/oj"},
-    {"id": "sustainability-preferences", "term": "Sustainability preferences", "definition": "Whether, and how far, the employee wants the savings invested sustainably, which the suitability assessment must ask about.", "see": "https://eur-lex.europa.eu/eli/reg_del/2021/1257/oj"},
-    {"id": "model-portfolio", "term": "Model portfolio", "definition": "A ready-made allocation of the plan's funds for each risk profile, which the employee may take instead of choosing funds one by one.", "see": "adapters/mock-server.mjs, MODEL_PORTFOLIOS"},
-    {"id": "pep", "term": "Politically exposed person (PEP)", "definition": "Someone who holds or held a prominent public function, such as a seat on the supervisory board of a state-owned enterprise, or a family member or close associate of one; a business relationship with them needs enhanced due diligence and senior management's approval.", "see": "https://eur-lex.europa.eu/eli/dir/2015/849/oj"},
-    {"id": "customer-due-diligence", "term": "Customer due diligence", "definition": "Identifying the customer, screening them against the lists of politically exposed persons and sanctions, and understanding the source of their funds, before the relationship begins.", "see": "https://www.caa.lu/en"},
-    {"id": "crs-fatca", "term": "CRS and FATCA self-certification", "definition": "The declaration in which the employee states their countries of tax residence, their tax identification numbers and whether they are a US person, so that the insurer reports the policy to the right tax authorities.", "see": "https://eur-lex.europa.eu/eli/dir/2014/107/oj"},
-    {"id": "beneficiary-clause", "term": "Beneficiary clause", "definition": "Who receives the savings if the employee dies before they are paid out: the standard clause (the spouse or partner, then the children, then the heirs), or named people with their shares.", "see": "Savings Plan Subscription, “Review beneficiary clause”"},
-    {"id": "payroll-deduction", "term": "Payroll deduction", "definition": "The contribution the employer withholds from the salary each month and pays to the insurer, under the mandate the employee signed.", "see": "Payroll Contributions workflow"},
-    {"id": "right-to-cancel", "term": "Right to cancel", "definition": "The 30 days after the employee is told the life insurance contract is concluded, in which they may cancel it; this plan then refunds every premium in full.", "see": "https://www.caa.lu/uploads/documents/files/Loi_ContratAssurance_1997-07-27_coord_2025-11-25.pdf"},
-    {"id": "custodian-bank", "term": "Custodian bank", "definition": "The bank, approved by the Commissariat aux Assurances, that holds the assets covering the policies, apart from the insurer's own assets.", "see": "https://www.caa.lu/en"},
-    {"id": "triangle-of-security", "term": "Triangle of security", "definition": "The Luxembourg protection of life insurance savings resting on the insurer, the custodian bank that holds the covering assets apart, and the Commissariat aux Assurances that supervises both, with the policyholders' first-ranking claim on those assets (the super-privilege).", "see": "https://www.caa.lu/en"},
-    {"id": "tax-certificate", "term": "Tax certificate", "definition": "The yearly certificate in which the insurer states the premiums paid in the tax year and the article they fall under, for the employee's tax return.", "see": "https://guichet.public.lu/en/citoyens/fiscalite/declaration-impot-decompte/depenses-deductibles/contrat-prevoyance-resident.html"},
-    {"id": "top-up", "term": "Top-up", "definition": "A one-off payment on top of the monthly contribution; here it is collected with the December salary to reach the year's deduction ceiling.", "see": "Year-End Tax, “Write top-up proposal”"},
-    {"id": "assimilation", "term": "Assimilation to a resident", "definition": "The option a non-resident taxpayer with most of their income in Luxembourg has to be taxed as a resident, which gives access to deductions such as Art. 111bis.", "see": "https://impotsdirects.public.lu/fr/az/a/assimil.html"}
+    {"id": "art-111bis", "term": "Art. 111bis LIR", "definition": "The article of the Luxembourg income tax law under which premiums paid into a pension savings contract (prévoyance-vieillesse) are deductible, up to 4,500 EUR a year per taxpayer from tax year 2026, whatever the age.", "see": "https://impotsdirects.public.lu/fr/az/p/prevoyance_vieillesse.html",
+      "translations": {
+        "fr": {"term": "Art. 111bis LIR", "definition": "L'article de la loi luxembourgeoise concernant l'impôt sur le revenu en vertu duquel les primes versées à un contrat de prévoyance-vieillesse sont déductibles, jusqu'à 4 500 EUR par an et par contribuable à partir de l'année d'imposition 2026, quel que soit l'âge.", "aliases": ["prévoyance-vieillesse", "épargne-pension"]},
+        "de": {"term": "Art. 111bis LIR", "definition": "Der Artikel des luxemburgischen Einkommensteuergesetzes, nach dem Prämien für einen Altersvorsorgevertrag (prévoyance-vieillesse) abzugsfähig sind, bis zu 4.500 EUR im Jahr je Steuerpflichtigen ab dem Steuerjahr 2026, unabhängig vom Alter.", "aliases": ["prévoyance-vieillesse", "Altersvorsorge"]},
+        "lb": {"term": "Art. 111bis LIR", "definition": "Den Artikel vum lëtzebuergesche Gesetz iwwer d'Akommessteier, no deem Primme fir e Pensiounsspuerkontrakt (prévoyance-vieillesse) ofsetzbar sinn, bis zu 4.500 EUR d'Joer pro Steierpflichtegen ab dem Steierjoer 2026, egal wéi al.", "aliases": ["prévoyance-vieillesse", "Alterspensiounsspueren"]}}},
+    {"id": "art-111", "term": "Art. 111 LIR", "definition": "The article under which life, death, accident, disability, sickness and civil liability insurance premiums are deductible, within 672 EUR a year per member of the household, shared between all those premiums.", "see": "https://impotsdirects.public.lu/fr/az/c/cotis_prim.html",
+      "translations": {
+        "fr": {"term": "Art. 111 LIR", "definition": "L'article en vertu duquel les primes d'assurance vie, décès, accident, invalidité, maladie et responsabilité civile sont déductibles, dans la limite de 672 EUR par an et par membre du ménage, partagée entre toutes ces primes."},
+        "de": {"term": "Art. 111 LIR", "definition": "Der Artikel, nach dem Prämien für Lebens-, Todesfall-, Unfall-, Invaliditäts-, Kranken- und Haftpflichtversicherungen abzugsfähig sind, bis zu 672 EUR im Jahr je Haushaltsmitglied, aufgeteilt auf all diese Prämien."},
+        "lb": {"term": "Art. 111 LIR", "definition": "Den Artikel, no deem Primme fir Liewens-, Doudesfall-, Accident-, Invaliditéits-, Krankheets- an Haftflichtversécherungen ofsetzbar sinn, bis zu 672 EUR d'Joer pro Member vum Stot, opgedeelt op all dës Primmen."}}},
+    {"id": "art-110", "term": "Art. 110 LIR", "definition": "The article under which an employee's personal contributions to the employer's supplementary pension scheme are deductible, up to 1,200 EUR a year.", "see": "https://guichet.public.lu/en/citoyens/fiscalite/declaration-impot-decompte/depenses-deductibles/regimes-complementaire-pension-resident.html",
+      "translations": {
+        "fr": {"term": "Art. 110 LIR", "definition": "L'article en vertu duquel les cotisations personnelles d'un salarié au régime complémentaire de pension de son employeur sont déductibles, jusqu'à 1 200 EUR par an."},
+        "de": {"term": "Art. 110 LIR", "definition": "Der Artikel, nach dem die persönlichen Beiträge eines Arbeitnehmers zum betrieblichen Zusatzrentensystem seines Arbeitgebers abzugsfähig sind, bis zu 1.200 EUR im Jahr."},
+        "lb": {"term": "Art. 110 LIR", "definition": "Den Artikel, no deem déi perséinlech Bäiträg vun engem Salarié zum zousätzleche Pensiounsregime vu sengem Patron ofsetzbar sinn, bis zu 1.200 EUR d'Joer."}}},
+    {"id": "unit-linked-fund", "term": "Unit-linked fund", "definition": "A fund in which the savings of a life insurance policy are invested in units whose value goes up and down, so that the policyholder, not the insurer, bears the investment risk.", "see": "https://www.caa.lu/uploads/documents/files/LC26-1_FR.pdf",
+      "translations": {
+        "fr": {"term": "Fonds en unités de compte", "definition": "Un fonds dans lequel l'épargne d'un contrat d'assurance vie est investie en parts dont la valeur monte et descend, de sorte que c'est le preneur d'assurance, et non l'assureur, qui supporte le risque de placement.", "aliases": ["unités de compte", "unit-linked"]},
+        "de": {"term": "Fondsgebundene Anlage", "definition": "Ein Fonds, in dem die Ersparnisse einer Lebensversicherung in Anteile investiert werden, deren Wert steigt und fällt, sodass der Versicherungsnehmer und nicht der Versicherer das Anlagerisiko trägt.", "aliases": ["fondsgebunden", "unit-linked"]},
+        "lb": {"term": "Fongsgebonnen Uleeung", "definition": "E Fong, an deem d'Spuergeld vun enger Liewensversécherung an Undeeler investéiert gëtt, deenen hire Wäert klëmmt a fält, sou datt de Versécherungsnemmer an net de Versécherer de Risiko vun der Uleeung dréit.", "aliases": ["unit-linked", "fongsgebonnen"]}}},
+    {"id": "kid", "term": "Key information document", "definition": "The short document the EU PRIIPs regulation requires for each fund, stating its objective, its costs, its summary risk indicator from 1 to 7 and its performance scenarios.", "see": "https://eur-lex.europa.eu/eli/reg/2014/1286/oj",
+      "translations": {
+        "fr": {"term": "Document d'informations clés", "definition": "Le document court que le règlement européen PRIIPs exige pour chaque fonds, indiquant son objectif, ses coûts, son indicateur synthétique de risque de 1 à 7 et ses scénarios de performance.", "aliases": ["DIC", "KID", "PRIIPs"]},
+        "de": {"term": "Basisinformationsblatt", "definition": "Das kurze Dokument, das die EU-PRIIP-Verordnung für jeden Fonds verlangt, mit seinem Ziel, seinen Kosten, seinem Gesamtrisikoindikator von 1 bis 7 und seinen Performance-Szenarien.", "aliases": ["KID", "PRIIPs"]},
+        "lb": {"term": "Basisinformatiounsblat", "definition": "Dat kuerzt Dokument, dat d'EU-PRIIPs-Reglement fir all Fong verlaangt, mat sengem Zil, senge Käschten, sengem Gesamtrisikoindikator vun 1 bis 7 a senge Performance-Szenarien.", "aliases": ["KID", "PRIIPs"]}}},
+    {"id": "sri", "term": "Summary risk indicator", "definition": "The risk class of a fund on a scale of 1 (lowest) to 7, printed in its key information document; this example compares the weighted indicator of a choice with the highest one the risk profile allows.", "see": "https://eur-lex.europa.eu/eli/reg_del/2017/653/oj",
+      "translations": {
+        "fr": {"term": "Indicateur synthétique de risque", "definition": "La classe de risque d'un fonds sur une échelle de 1 (le plus bas) à 7, imprimée dans son document d'informations clés ; cet exemple compare l'indicateur pondéré d'un choix avec le plus élevé que permet le profil de risque.", "aliases": ["ISR", "SRI"]},
+        "de": {"term": "Gesamtrisikoindikator", "definition": "Die Risikoklasse eines Fonds auf einer Skala von 1 (niedrigste) bis 7, abgedruckt in seinem Basisinformationsblatt; dieses Beispiel vergleicht den gewichteten Indikator einer Auswahl mit dem höchsten, den das Risikoprofil erlaubt.", "aliases": ["SRI"]},
+        "lb": {"term": "Gesamtrisikoindikator", "definition": "D'Risikoklass vun engem Fong op enger Skala vun 1 (déifst) bis 7, an sengem Basisinformatiounsblat gedréckt; dëst Beispill vergläicht de gewiichteten Indikator vun engem Choix mam héchsten, deen de Risikoprofil erlaabt.", "aliases": ["SRI"]}}},
+    {"id": "suitability-assessment", "term": "Suitability assessment", "definition": "The check, required by the Insurance Distribution Directive when an insurance-based investment product is sold with advice, that the product fits the customer's knowledge and experience, financial situation and objectives.", "see": "https://eur-lex.europa.eu/eli/dir/2016/97/oj",
+      "translations": {
+        "fr": {"term": "Évaluation de l'adéquation", "definition": "Le contrôle, exigé par la directive sur la distribution d'assurances quand un produit d'investissement fondé sur l'assurance est vendu avec conseil, que le produit convient aux connaissances et à l'expérience du client, à sa situation financière et à ses objectifs.", "aliases": ["adéquation", "IDD"]},
+        "de": {"term": "Eignungsprüfung", "definition": "Die Prüfung, die die Versicherungsvertriebsrichtlinie verlangt, wenn ein Versicherungsanlageprodukt mit Beratung verkauft wird: ob das Produkt zu Kenntnissen und Erfahrung, finanzieller Lage und Zielen des Kunden passt.", "aliases": ["Eignung", "IDD"]},
+        "lb": {"term": "Eegnungspréiwung", "definition": "D'Préiwung, déi d'Direktiv iwwer de Versécherungsvertrieb verlaangt, wann e Versécherungsanlageprodukt mat Berodung verkaf gëtt: ob d'Produkt zum Wëssen an zur Erfarung, zur finanzieller Situatioun an zu den Ziler vum Client passt.", "aliases": ["Eegnung", "IDD"]}}},
+    {"id": "demands-and-needs", "term": "Demands and needs", "definition": "The statement, made before any insurance contract is concluded, of what the customer wants the contract for and needs from it, so that only a consistent contract is proposed.", "see": "https://eur-lex.europa.eu/eli/dir/2016/97/oj",
+      "translations": {
+        "fr": {"term": "Exigences et besoins", "definition": "L'énoncé, fait avant la conclusion de tout contrat d'assurance, de ce que le client attend du contrat et de ce dont il a besoin, afin que seul un contrat cohérent soit proposé."},
+        "de": {"term": "Wünsche und Bedürfnisse", "definition": "Die Feststellung vor Abschluss eines Versicherungsvertrags, wofür der Kunde den Vertrag möchte und was er von ihm braucht, damit nur ein passender Vertrag angeboten wird."},
+        "lb": {"term": "Wënsch a Besoinen", "definition": "D'Feststellung, ier e Versécherungskontrakt ofgeschloss gëtt, fir wat de Client de Kontrakt wëllt a wat e vun him brauch, fir datt nëmmen e passende Kontrakt ugebuede gëtt."}}},
+    {"id": "risk-profile", "term": "Risk profile", "definition": "The class, from cautious to dynamic, that the employee's suitability answers place them in, with the highest summary risk indicator their choice of funds may reach.", "see": "Decision table “Risk profile” in plan-invitation-and-advice.awa.json",
+      "translations": {
+        "fr": {"term": "Profil de risque", "definition": "La classe, de prudent à dynamique, dans laquelle les réponses du salarié sur l'adéquation le placent, avec l'indicateur synthétique de risque le plus élevé que son choix de fonds peut atteindre.", "see": "Table de décision « Risk profile » dans plan-invitation-and-advice.awa.json"},
+        "de": {"term": "Risikoprofil", "definition": "Die Klasse, von vorsichtig bis dynamisch, in die die Antworten zur Eignung die Mitarbeiterin oder den Mitarbeiter einordnen, mit dem höchsten Gesamtrisikoindikator, den die Fondsauswahl erreichen darf.", "see": "Entscheidungstabelle „Risk profile“ in plan-invitation-and-advice.awa.json"},
+        "lb": {"term": "Risikoprofil", "definition": "D'Klass, vu virsiichteg bis dynamesch, an déi d'Äntwerte vum Mataarbechter zur Eegnung en uerdnen, mam héchste Gesamtrisikoindikator, deen säi Choix vu Fongen erreeche kann.", "see": "Decisiounstabell „Risk profile“ an plan-invitation-and-advice.awa.json"}}},
+    {"id": "capacity-for-loss", "term": "Capacity for loss", "definition": "How much of the savings the employee could lose without changing their way of life, part of the financial situation the suitability assessment asks about.", "see": "https://eur-lex.europa.eu/eli/reg_del/2017/2359/oj",
+      "translations": {
+        "fr": {"term": "Capacité à subir des pertes", "definition": "La part de l'épargne que le salarié pourrait perdre sans changer son mode de vie ; elle fait partie de la situation financière sur laquelle porte l'évaluation de l'adéquation."},
+        "de": {"term": "Verlusttragfähigkeit", "definition": "Wie viel der Ersparnisse die Mitarbeiterin oder der Mitarbeiter verlieren könnte, ohne die Lebensweise zu ändern; Teil der finanziellen Lage, nach der die Eignungsprüfung fragt."},
+        "lb": {"term": "Verloschtdroefäegkeet", "definition": "Wéi vill vum Spuergeld de Mataarbechter kéint verléieren, ouni seng Liewensweis z'änneren; en Deel vun der finanzieller Situatioun, no där d'Eegnungspréiwung freet."}}},
+    {"id": "sustainability-preferences", "term": "Sustainability preferences", "definition": "Whether, and how far, the employee wants the savings invested sustainably, which the suitability assessment must ask about.", "see": "https://eur-lex.europa.eu/eli/reg_del/2021/1257/oj",
+      "translations": {
+        "fr": {"term": "Préférences en matière de durabilité", "definition": "Si, et dans quelle mesure, le salarié souhaite que son épargne soit investie de façon durable ; l'évaluation de l'adéquation doit le demander.", "aliases": ["ESG", "durabilité"]},
+        "de": {"term": "Nachhaltigkeitspräferenzen", "definition": "Ob und wie weit die Mitarbeiterin oder der Mitarbeiter die Ersparnisse nachhaltig angelegt haben möchte; die Eignungsprüfung muss danach fragen.", "aliases": ["ESG", "Nachhaltigkeit"]},
+        "lb": {"term": "Nohaltegkeetspräferenzen", "definition": "Ob, a wéi wäit, de Mataarbechter säi Spuergeld nohalteg ugeluecht wëllt; d'Eegnungspréiwung muss dono froen.", "aliases": ["ESG", "Nohaltegkeet"]}}},
+    {"id": "model-portfolio", "term": "Model portfolio", "definition": "A ready-made allocation of the plan's funds for each risk profile, which the employee may take instead of choosing funds one by one.", "see": "adapters/mock-server.mjs, MODEL_PORTFOLIOS",
+      "translations": {
+        "fr": {"term": "Portefeuille modèle", "definition": "Une répartition toute prête des fonds du plan pour chaque profil de risque, que le salarié peut prendre au lieu de choisir les fonds un par un."},
+        "de": {"term": "Modellportfolio", "definition": "Eine fertige Aufteilung der Fonds des Plans für jedes Risikoprofil, die die Mitarbeiterin oder der Mitarbeiter nehmen kann, statt die Fonds einzeln zu wählen."},
+        "lb": {"term": "Modellportfolio", "definition": "Eng fäerdeg Opdeelung vun de Fonge vum Plang fir all Risikoprofil, déi de Mataarbechter huele kann, amplaz d'Fongen eenzel ze wielen."}}},
+    {"id": "pep", "term": "Politically exposed person (PEP)", "definition": "Someone who holds or held a prominent public function, such as a seat on the supervisory board of a state-owned enterprise, or a family member or close associate of one; a business relationship with them needs enhanced due diligence and senior management's approval.", "see": "https://eur-lex.europa.eu/eli/dir/2015/849/oj",
+      "translations": {
+        "fr": {"term": "Personne politiquement exposée (PPE)", "definition": "Une personne qui exerce ou a exercé une fonction publique importante, comme un siège au conseil de surveillance d'une entreprise publique, ou un membre de sa famille ou une personne étroitement associée ; une relation d'affaires avec elle exige des mesures de vigilance renforcées et l'accord de la direction.", "aliases": ["PPE", "PEP"]},
+        "de": {"term": "Politisch exponierte Person (PEP)", "definition": "Jemand, der ein wichtiges öffentliches Amt ausübt oder ausgeübt hat, etwa einen Sitz im Aufsichtsrat eines Staatsunternehmens, oder ein Familienmitglied oder eine nahestehende Person; eine Geschäftsbeziehung mit ihr verlangt verstärkte Sorgfaltspflichten und die Zustimmung der Geschäftsleitung.", "aliases": ["PEP"]},
+        "lb": {"term": "Politesch exponéiert Persoun (PEP)", "definition": "Een, deen e wichtegt ëffentlecht Amt ausüübt oder ausgeüübt huet, wéi e Sëtz am Verwaltungsrot vun enger staatlecher Entreprise, oder e Familljemember oder eng no stoend Persoun; eng Geschäftsrelatioun mat him verlaangt verstäerkt Suergfaltspflichten an d'Zoustëmmung vun der Direktioun.", "aliases": ["PEP"]}}},
+    {"id": "customer-due-diligence", "term": "Customer due diligence", "definition": "Identifying the customer, screening them against the lists of politically exposed persons and sanctions, and understanding the source of their funds, before the relationship begins.", "see": "https://www.caa.lu/en",
+      "translations": {
+        "fr": {"term": "Vigilance à l'égard de la clientèle", "definition": "Identifier le client, le confronter aux listes de personnes politiquement exposées et de sanctions, et comprendre l'origine de ses fonds, avant que la relation ne commence.", "aliases": ["KYC", "LBC/FT"]},
+        "de": {"term": "Sorgfaltspflichten gegenüber Kunden", "definition": "Den Kunden identifizieren, ihn mit den Listen politisch exponierter Personen und Sanktionen abgleichen und die Herkunft seiner Mittel verstehen, bevor die Geschäftsbeziehung beginnt.", "aliases": ["KYC", "Geldwäsche"]},
+        "lb": {"term": "Suergfaltspflichte vis-à-vis vum Client", "definition": "De Client identifizéieren, hie mat de Lëschte vu politesch exponéierte Persounen a Sanktiounen ofgläichen an d'Hierkonft vu senge Suen verstoen, ier d'Relatioun ufänkt.", "aliases": ["KYC"]}}},
+    {"id": "crs-fatca", "term": "CRS and FATCA self-certification", "definition": "The declaration in which the employee states their countries of tax residence, their tax identification numbers and whether they are a US person, so that the insurer reports the policy to the right tax authorities.", "see": "https://eur-lex.europa.eu/eli/dir/2014/107/oj",
+      "translations": {
+        "fr": {"term": "Auto-certification CRS et FATCA", "definition": "La déclaration dans laquelle le salarié indique ses pays de résidence fiscale, ses numéros d'identification fiscale et s'il est une US person, pour que l'assureur déclare le contrat aux bonnes autorités fiscales."},
+        "de": {"term": "CRS- und FATCA-Selbstauskunft", "definition": "Die Erklärung, in der die Mitarbeiterin oder der Mitarbeiter die Länder der steuerlichen Ansässigkeit, die Steuer-Identifikationsnummern und die Eigenschaft als US-Person angibt, damit der Versicherer den Vertrag den richtigen Steuerbehörden meldet."},
+        "lb": {"term": "CRS- a FATCA-Selbstauskunft", "definition": "D'Deklaratioun, an där de Mataarbechter seng Länner vun der steierlecher Residenz, seng Steier-Identifikatiounsnummeren an ob e US-Persoun ass, ugëtt, fir datt de Versécherer de Kontrakt bei de richtege Steierautoritéite mellt."}}},
+    {"id": "beneficiary-clause", "term": "Beneficiary clause", "definition": "Who receives the savings if the employee dies before they are paid out: the standard clause (the spouse or partner, then the children, then the heirs), or named people with their shares.", "see": "Savings Plan Subscription, “Review beneficiary clause”",
+      "translations": {
+        "fr": {"term": "Clause bénéficiaire", "definition": "Qui reçoit l'épargne si le salarié décède avant qu'elle ne soit versée : la clause standard (le conjoint ou partenaire, puis les enfants, puis les héritiers), ou des personnes nommées avec leurs parts.", "see": "Savings Plan Subscription, « Review beneficiary clause »"},
+        "de": {"term": "Begünstigtenklausel", "definition": "Wer die Ersparnisse erhält, wenn die Mitarbeiterin oder der Mitarbeiter vor der Auszahlung stirbt: die Standardklausel (Ehe- oder Lebenspartner, dann die Kinder, dann die Erben) oder namentlich genannte Personen mit ihren Anteilen.", "see": "Savings Plan Subscription, „Review beneficiary clause“"},
+        "lb": {"term": "Begënschtegtenklausel", "definition": "Wien d'Spuergeld kritt, wann de Mataarbechter stierft, ier et ausbezuelt gëtt: d'Standardklausel (de Bestuet- oder Partner, dann d'Kanner, dann d'Ierwen), oder genannte Persoune mat hiren Undeeler.", "see": "Savings Plan Subscription, „Review beneficiary clause“"}}},
+    {"id": "payroll-deduction", "term": "Payroll deduction", "definition": "The contribution the employer withholds from the salary each month and pays to the insurer, under the mandate the employee signed.", "see": "Payroll Contributions workflow",
+      "translations": {
+        "fr": {"term": "Retenue sur salaire", "definition": "La cotisation que l'employeur retient chaque mois sur le salaire et verse à l'assureur, en vertu du mandat que le salarié a signé.", "see": "Workflow Payroll Contributions"},
+        "de": {"term": "Lohnabzug", "definition": "Der Beitrag, den der Arbeitgeber jeden Monat vom Gehalt einbehält und an den Versicherer zahlt, aufgrund des Mandats, das die Mitarbeiterin oder der Mitarbeiter unterschrieben hat.", "see": "Workflow Payroll Contributions"},
+        "lb": {"term": "Ofzuch vum Salaire", "definition": "De Bäitrag, deen de Patron all Mount vum Salaire zréckhält an dem Versécherer bezilt, op Basis vum Mandat, dat de Mataarbechter ënnerschriwwen huet.", "see": "Workflow Payroll Contributions"}}},
+    {"id": "right-to-cancel", "term": "Right to cancel", "definition": "The 30 days after the employee is told the life insurance contract is concluded, in which they may cancel it; this plan then refunds every premium in full.", "see": "https://www.caa.lu/uploads/documents/files/Loi_ContratAssurance_1997-07-27_coord_2025-11-25.pdf",
+      "translations": {
+        "fr": {"term": "Droit de renonciation", "definition": "Les 30 jours suivant le moment où le salarié est informé de la conclusion du contrat d'assurance vie, pendant lesquels il peut y renoncer ; ce plan rembourse alors chaque prime en totalité.", "aliases": ["renonciation", "30 jours"]},
+        "de": {"term": "Widerrufsrecht", "definition": "Die 30 Tage, nachdem die Mitarbeiterin oder der Mitarbeiter vom Abschluss des Lebensversicherungsvertrags erfahren hat, in denen er widerrufen werden kann; dieser Plan erstattet dann jede Prämie vollständig.", "aliases": ["Widerruf", "30 Tage"]},
+        "lb": {"term": "Widderrufsrecht", "definition": "Déi 30 Deeg, nodeems de Mataarbechter gewuer ginn ass, datt de Liewensversécherungskontrakt ofgeschloss ass, an deenen hien en widderrufe kann; dëse Plang rembourséiert dann all Prime komplett.", "aliases": ["Widderruff", "30 Deeg"]}}},
+    {"id": "custodian-bank", "term": "Custodian bank", "definition": "The bank, approved by the Commissariat aux Assurances, that holds the assets covering the policies, apart from the insurer's own assets.", "see": "https://www.caa.lu/en",
+      "translations": {
+        "fr": {"term": "Banque dépositaire", "definition": "La banque, agréée par le Commissariat aux Assurances, qui détient les actifs représentatifs des contrats, séparément des actifs propres de l'assureur."},
+        "de": {"term": "Depotbank", "definition": "Die vom Commissariat aux Assurances zugelassene Bank, die die Vermögenswerte zur Deckung der Verträge getrennt vom eigenen Vermögen des Versicherers verwahrt."},
+        "lb": {"term": "Depotbank", "definition": "D'Bank, vum Commissariat aux Assurances zougelooss, déi d'Wäerter, déi d'Kontrakter decken, getrennt vum eegene Verméige vum Versécherer verwaart."}}},
+    {"id": "triangle-of-security", "term": "Triangle of security", "definition": "The Luxembourg protection of life insurance savings resting on the insurer, the custodian bank that holds the covering assets apart, and the Commissariat aux Assurances that supervises both, with the policyholders' first-ranking claim on those assets (the super-privilege).", "see": "https://www.caa.lu/en",
+      "translations": {
+        "fr": {"term": "Triangle de sécurité", "definition": "La protection luxembourgeoise de l'épargne en assurance vie, qui repose sur l'assureur, la banque dépositaire qui détient séparément les actifs représentatifs, et le Commissariat aux Assurances qui surveille les deux, avec la créance de premier rang des preneurs sur ces actifs (le super-privilège).", "aliases": ["super-privilège"]},
+        "de": {"term": "Sicherheitsdreieck", "definition": "Der luxemburgische Schutz der Ersparnisse in Lebensversicherungen, der auf dem Versicherer, der Depotbank, die die Deckungswerte getrennt verwahrt, und dem Commissariat aux Assurances, das beide beaufsichtigt, beruht, mit dem erstrangigen Anspruch der Versicherungsnehmer auf diese Werte (dem Superprivileg).", "aliases": ["Superprivileg"]},
+        "lb": {"term": "Sécherheetsdräieck", "definition": "De lëtzebuergesche Schutz vum Spuergeld an de Liewensversécherungen, deen um Versécherer, un der Depotbank, déi d'Deckungswäerter getrennt verwaart, an um Commissariat aux Assurances, deen déi zwee iwwerwaacht, baséiert, mat dem éischtrangege Recht vun de Versécherungsnemmer op dës Wäerter (dem Superprivileg).", "aliases": ["Superprivileg"]}}},
+    {"id": "tax-certificate", "term": "Tax certificate", "definition": "The yearly certificate in which the insurer states the premiums paid in the tax year and the article they fall under, for the employee's tax return.", "see": "https://guichet.public.lu/en/citoyens/fiscalite/declaration-impot-decompte/depenses-deductibles/contrat-prevoyance-resident.html",
+      "translations": {
+        "fr": {"term": "Certificat fiscal", "definition": "Le certificat annuel dans lequel l'assureur indique les primes versées pendant l'année d'imposition et l'article dont elles relèvent, pour la déclaration d'impôt du salarié.", "aliases": ["certificat"]},
+        "de": {"term": "Steuerbescheinigung", "definition": "Die jährliche Bescheinigung, in der der Versicherer die im Steuerjahr gezahlten Prämien und den Artikel nennt, unter den sie fallen, für die Steuererklärung der Mitarbeiterin oder des Mitarbeiters.", "aliases": ["Bescheinigung"]},
+        "lb": {"term": "Steierbescheinegung", "definition": "D'jäerlech Bescheinegung, an där de Versécherer d'Primmen, déi am Steierjoer bezuelt goufen, an den Artikel, ënner deen se falen, ugëtt, fir d'Steiererklärung vum Mataarbechter.", "aliases": ["Bescheinegung"]}}},
+    {"id": "top-up", "term": "Top-up", "definition": "A one-off payment on top of the monthly contribution; here it is collected with the December salary to reach the year's deduction ceiling.", "see": "Year-End Tax, “Write top-up proposal”",
+      "translations": {
+        "fr": {"term": "Versement complémentaire", "definition": "Un paiement unique en plus de la cotisation mensuelle ; ici, il est prélevé avec le salaire de décembre pour atteindre le plafond de déduction de l'année.", "see": "Year-End Tax, « Write top-up proposal »", "aliases": ["versement libre"]},
+        "de": {"term": "Zuzahlung", "definition": "Eine einmalige Zahlung zusätzlich zum monatlichen Beitrag; hier wird sie mit dem Dezembergehalt eingezogen, um die Abzugsobergrenze des Jahres zu erreichen.", "see": "Year-End Tax, „Write top-up proposal“", "aliases": ["Sonderzahlung"]},
+        "lb": {"term": "Zousazbezuelung", "definition": "Eng eemoleg Bezuelung zousätzlech zum Bäitrag all Mount; hei gëtt se mam Dezembersalaire agezunn, fir de Plafong vum Ofzuch vum Joer z'erreechen.", "see": "Year-End Tax, „Write top-up proposal“"}}},
+    {"id": "assimilation", "term": "Assimilation to a resident", "definition": "The option a non-resident taxpayer with most of their income in Luxembourg has to be taxed as a resident, which gives access to deductions such as Art. 111bis.", "see": "https://impotsdirects.public.lu/fr/az/a/assimil.html",
+      "translations": {
+        "fr": {"term": "Assimilation à un résident", "definition": "La possibilité, pour un contribuable non résident qui tire l'essentiel de ses revenus du Luxembourg, d'être imposé comme un résident, ce qui donne accès à des déductions comme celle de l'art. 111bis."},
+        "de": {"term": "Gleichstellung mit Gebietsansässigen", "definition": "Die Möglichkeit eines nicht ansässigen Steuerpflichtigen, der den Großteil seiner Einkünfte in Luxemburg erzielt, wie ein Ansässiger besteuert zu werden, was Abzüge wie den nach Art. 111bis eröffnet."},
+        "lb": {"term": "Assimilatioun un e Resident", "definition": "D'Méiglechkeet fir e Steierpflichtegen, deen net hei wunnt an de gréissten Deel vu sengem Akommes zu Lëtzebuerg verdéngt, wéi e Resident besteiert ze ginn, wat Zougang zu Ofzich wéi deem nom Art. 111bis gëtt."}}}
   ],
   "recommendations": {
     "materiality": { "cost_per_journey": 1.0 },
     "rules": [
       { "id": "top-up-before-year-end", "title": "Propose a top-up before 31 December to members below the Art. 111bis ceiling", "kind": "experience", "stage": "year-end-tax", "owner": "Valoria tax desk", "effort": 1,
+        "translations": {
+          "fr": {"title": "Proposer un versement complémentaire avant le 31 décembre aux affiliés sous le plafond de l'art. 111bis", "owner": "Service fiscal de Valoria", "finding": "{names} : primes de l'année inférieures aux 4 500 EUR qu'un affilié peut déduire au titre de l'art. 111bis LIR, alors que l'année est encore ouverte en novembre.", "action": "En novembre, envoyer à chaque affilié sous le plafond une proposition de versement complémentaire indiquant le montant qui permet de l'atteindre et l'impôt économisé, et proposer un échange avec un conseiller fiscal.", "effect": {"text": "Jusqu'à la différence avec 4 500 EUR déduite pour chaque affilié qui l'accepte. Mesuré par la part des affiliés au plafond au 31 décembre."}},
+          "de": {"title": "Mitgliedern unter der Obergrenze von Art. 111bis vor dem 31. Dezember eine Zuzahlung vorschlagen", "owner": "Steuerabteilung von Valoria", "finding": "{names}: Prämien des Jahres unter den 4.500 EUR, die ein Mitglied nach Art. 111bis LIR abziehen kann, während das Jahr im November noch offen ist.", "action": "Im November jedem Mitglied unter der Obergrenze einen Zuzahlungsvorschlag schicken, mit dem Betrag, der sie erreicht, und der Steuer, die er spart, und ein Gespräch mit einem Steuerberater anbieten.", "effect": {"text": "Bis zur Differenz zu 4.500 EUR abgezogen für jedes Mitglied, das ihn annimmt. Gemessen am Anteil der Mitglieder an der Obergrenze am 31. Dezember."}},
+          "lb": {"title": "Membere ënner dem Plafong vum Art. 111bis virum 31. Dezember eng Zousazbezuelung virschloen", "owner": "Steierdesk vu Valoria", "finding": "{names}: Primme vum Joer ënner de 4.500 EUR, déi e Member nom Art. 111bis LIR ofsetze kann, wärend d'Joer am November nach op ass.", "action": "Am November all Member ënner dem Plafong eng Propos fir eng Zousazbezuelung schécken, mam Betrag, deen en erreecht, an der Steier, déi e spuert, an e Gespréich mat engem Steierberoder ubidden.", "effect": {"text": "Bis zur Differenz op 4.500 EUR ofgesat fir all Member, deen et unhëlt. Gemooss um Undeel vun de Memberen um Plafong den 31. Dezember."}}
+        },
         "for": "customer",
         "when": { "all": [ { "field": "reached.saving", "eq": true }, { "field": "data.premiums_paid_eur", "lt": 4500 } ] },
         "finding": "{names}: premiums of the year below the 4,500 EUR a member can deduct under Art. 111bis LIR, with the year still open in November.",
         "action": "In November, send each member below the ceiling a top-up proposal with the amount that reaches it and the tax it saves, and offer a tax adviser to talk to.",
         "effect": { "method": "estimate", "text": "Up to the difference to 4,500 EUR deducted for each member who takes it. Measured by the share of members at the ceiling on 31 December." } },
       { "id": "invitation-follow-up", "title": "Ask HR to talk to a member who lets the invitation lapse", "kind": "experience", "stage": "invitation", "owner": "Kestrel HR", "effort": 3, "rules": ["R8"],
+        "translations": {
+          "fr": {"title": "Demander aux RH de parler à un affilié qui laisse expirer l'invitation", "owner": "RH de Kestrel", "finding": "{count} affiliés sur {of} ont laissé expirer l'invitation après les rappels. L'enregistrement ne peut pas dire pourquoi.", "action": "Avant que l'invitation n'expire, un partenaire RH propose à chaque affilié qui ne l'a pas ouverte un échange de dix minutes.", "effect": {"text": "Impossible à connaître d'après l'enregistrement : le mener comme un pilote et mesurer les affiliés qui partent à l'invitation."}},
+          "de": {"title": "Die Personalabteilung bitten, mit einem Mitglied zu sprechen, das die Einladung verfallen lässt", "owner": "Personalabteilung von Kestrel", "finding": "{count} von {of} Mitgliedern ließen die Einladung nach den Erinnerungen verfallen. Das Protokoll kann nicht sagen, warum.", "action": "Bevor die Einladung verfällt, bietet eine HR-Ansprechperson jedem Mitglied, das sie nicht geöffnet hat, ein zehnminütiges Gespräch an.", "effect": {"text": "Aus dem Protokoll nicht erkennbar: als Pilot durchführen und die Mitglieder messen, die bei der Einladung aussteigen."}},
+          "lb": {"title": "D'Personalabteelung froen, mat engem Member ze schwätzen, deen d'Invitatioun oflafe léisst", "owner": "Personalabteelung vu Kestrel", "finding": "{count} vun {of} Membere hunn d'Invitatioun no den Erënnerungen oflafe gelooss. D'Protokoll kann net soen, firwat.", "action": "Ier d'Invitatioun ofleeft, bitt eng HR-Kontaktpersoun all Member, deen se net opgemaach huet, en Gespréich vun zéng Minutten un.", "effect": {"text": "Aus dem Protokoll net z'erkennen: als Pilot maachen an d'Membere moossen, déi bei der Invitatioun ofspréngen."}}
+        },
         "for": "journey",
         "when": { "measure": "stage.abandoned", "stage": "invitation", "gte": 1 },
         "finding": "{count} of {of} members let the invitation lapse after the reminders. The record cannot say why.",
@@ -195,6 +297,125 @@
       { "label": "Employer", "value": "{employer.name}" },
       { "label": "Saving", "value": "{monthly_contribution_eur} euros a month" },
       { "label": "Profile", "value": "{risk_profile}" }
-    ]
+    ],
+    "translations": {
+      "fr": {
+        "subject": ["affilié", "affiliés"],
+        "lead": "{Count} collègues de Kestrel Engineering, de l'invitation à leur certificat fiscal : leurs propres récits, le travail des agents, des personnes et des systèmes qui les sous-tend, ce que montre l'enregistrement et ce qu'il faut changer.",
+        "say": {
+          "invited": "j'ai reçu l'invitation dans le portail RH",
+          "opens": "j'ai ouvert l'invitation",
+          "reminded": "on m'a rappelé l'invitation",
+          "last-reminder": "j'ai reçu le dernier rappel des RH de Kestrel",
+          "explained": "l'assistant IA m'a expliqué le plan",
+          "video-call": "j'ai parlé par vidéo avec un conseiller agréé",
+          "answers-questionnaire": "j'ai répondu au questionnaire",
+          "funds-proposed": "j'ai reçu une proposition de placement pour un profil {risk_profile}",
+          "chooses-funds": "j'ai choisi les fonds",
+          "warned": "j'ai reçu un avertissement : mon choix dépassait mon profil",
+          "reconsiders": "j'ai revu mon choix",
+          "subscribes": "j'ai envoyé le formulaire de souscription",
+          "signs": "j'ai signé le contrat",
+          "policy-documents": "j'ai reçu les documents du contrat",
+          "cancels": "j'ai renoncé au contrat dans les 30 jours",
+          "quarterly-statement": "j'ai reçu un relevé trimestriel",
+          "annual-statement": "j'ai reçu le relevé annuel",
+          "self-service": "j'ai demandé une modification en libre-service",
+          "change-declined": "on m'a dit que la modification n'était pas possible",
+          "top-up-proposed": "j'ai reçu une proposition de versement complémentaire",
+          "tax-adviser": "j'ai parlé avec un conseiller fiscal",
+          "tax-certificate": "j'ai reçu mon certificat fiscal : {deductible_eur} euros déductibles au titre de l'art. {deduction_article} LIR",
+          "review-invited": "j'ai reçu l'invitation à la revue annuelle",
+          "review-answers": "j'ai répondu aux questions de la revue",
+          "recommendations": "j'ai reçu des recommandations",
+          "decides-recommendations": "j'ai donné ma réponse aux recommandations"
+        },
+        "facts": [{"label": "Employeur", "value": "{employer.name}"}, {"label": "Épargne", "value": "{monthly_contribution_eur} euros par mois"}, {"label": "Profil", "value": "{risk_profile}"}],
+        "values": {
+          "balanced": "équilibré",
+          "moderate": "modéré",
+          "dynamic": "dynamique",
+          "cautious": "prudent"
+        }
+      },
+      "de": {
+        "subject": ["Mitglied", "Mitglieder"],
+        "lead": "{Count} Kolleginnen und Kollegen von Kestrel Engineering, von der Einladung bis zur Steuerbescheinigung: ihre eigenen Geschichten, die Arbeit von Agenten, Menschen und Systemen dahinter, was das Protokoll zeigt und was zu ändern ist.",
+        "say": {
+          "invited": "erhielt ich die Einladung im HR-Portal",
+          "opens": "öffnete ich die Einladung",
+          "reminded": "wurde ich an die Einladung erinnert",
+          "last-reminder": "erhielt ich die letzte Erinnerung der Personalabteilung von Kestrel",
+          "explained": "ließ ich mir den Plan vom KI-Berater erklären",
+          "video-call": "sprach ich per Video mit einem zugelassenen Berater",
+          "answers-questionnaire": "beantwortete ich den Fragebogen",
+          "funds-proposed": "erhielt ich einen Anlagevorschlag für das Profil „{risk_profile}“",
+          "chooses-funds": "wählte ich die Fonds",
+          "warned": "erhielt ich den Hinweis, dass meine Wahl über meinem Profil lag",
+          "reconsiders": "überdachte ich meine Wahl",
+          "subscribes": "reichte ich das Zeichnungsformular ein",
+          "signs": "unterschrieb ich den Vertrag",
+          "policy-documents": "erhielt ich die Vertragsunterlagen",
+          "cancels": "widerrief ich den Vertrag innerhalb von 30 Tagen",
+          "quarterly-statement": "erhielt ich einen Quartalsauszug",
+          "annual-statement": "erhielt ich den Jahresauszug",
+          "self-service": "beantragte ich eine Änderung im Self-Service",
+          "change-declined": "erfuhr ich, dass die Änderung nicht möglich war",
+          "top-up-proposed": "erhielt ich einen Vorschlag für eine Zuzahlung",
+          "tax-adviser": "sprach ich mit einem Steuerberater",
+          "tax-certificate": "erhielt ich meine Steuerbescheinigung: {deductible_eur} Euro abzugsfähig nach Art. {deduction_article} LIR",
+          "review-invited": "wurde ich zur jährlichen Überprüfung eingeladen",
+          "review-answers": "beantwortete ich die Fragen der Überprüfung",
+          "recommendations": "erhielt ich Empfehlungen",
+          "decides-recommendations": "gab ich meine Antwort auf die Empfehlungen"
+        },
+        "facts": [{"label": "Arbeitgeber", "value": "{employer.name}"}, {"label": "Sparbetrag", "value": "{monthly_contribution_eur} Euro im Monat"}, {"label": "Profil", "value": "{risk_profile}"}],
+        "values": {
+          "balanced": "ausgewogen",
+          "moderate": "moderat",
+          "dynamic": "dynamisch",
+          "cautious": "vorsichtig"
+        }
+      },
+      "lb": {
+        "subject": ["Member", "Memberen"],
+        "lead": "{Count} Kolleege vu Kestrel Engineering, vun der Invitatioun bis zu hirer Steierbescheinegung: hir eege Geschichten, d'Aarbecht vun Agenten, Mënschen a Systemer dohannert, wat d'Protokoll weist a wat z'änneren ass.",
+        "say": {
+          "invited": "hunn ech d'Invitatioun am HR-Portal kritt",
+          "opens": "hunn ech d'Invitatioun opgemaach",
+          "reminded": "gouf ech un d'Invitatioun erënnert",
+          "last-reminder": "hunn ech déi lescht Erënnerung vun der Personalabteelung vu Kestrel kritt",
+          "explained": "hunn ech mir de Plang vum KI-Beroder erkläre gelooss",
+          "video-call": "hunn ech per Video mat engem zougeloossene Beroder geschwat",
+          "answers-questionnaire": "hunn ech de Questionnaire beäntwert",
+          "funds-proposed": "hunn ech eng Propos fir eng Uleeung mam Profil „{risk_profile}“ kritt",
+          "chooses-funds": "hunn ech d'Fongen ausgewielt",
+          "warned": "hunn ech den Hiweis kritt, datt mäi Choix iwwer mengem Profil louch",
+          "reconsiders": "hunn ech mäi Choix iwwerduecht",
+          "subscribes": "hunn ech de Souscriptiounsformulaire ofginn",
+          "signs": "hunn ech de Kontrakt ënnerschriwwen",
+          "policy-documents": "hunn ech d'Kontraktdokumenter kritt",
+          "cancels": "hunn ech de Kontrakt bannent 30 Deeg widderruff",
+          "quarterly-statement": "hunn ech en Auszuch vum Trimester kritt",
+          "annual-statement": "hunn ech de Joresauszuch kritt",
+          "self-service": "hunn ech am Self-Service eng Ännerung gefrot",
+          "change-declined": "hunn ech gesot kritt, datt d'Ännerung net méiglech wier",
+          "top-up-proposed": "hunn ech eng Propos fir eng Zousazbezuelung kritt",
+          "tax-adviser": "hunn ech mat engem Steierberoder geschwat",
+          "tax-certificate": "hunn ech meng Steierbescheinegung kritt: {deductible_eur} Euro ofsetzbar nom Art. {deduction_article} LIR",
+          "review-invited": "gouf ech op déi jäerlech Iwwerpréiwung invitéiert",
+          "review-answers": "hunn ech d'Froe vun der Iwwerpréiwung beäntwert",
+          "recommendations": "hunn ech Recommandatioune kritt",
+          "decides-recommendations": "hunn ech meng Äntwert op d'Recommandatioune ginn"
+        },
+        "facts": [{"label": "Patron", "value": "{employer.name}"}, {"label": "Spueren", "value": "{monthly_contribution_eur} Euro de Mount"}, {"label": "Profil", "value": "{risk_profile}"}],
+        "values": {
+          "balanced": "equilibréiert",
+          "moderate": "moderéiert",
+          "dynamic": "dynamesch",
+          "cautious": "virsiichteg"
+        }
+      }
+    }
   }
 }

@@ -339,7 +339,7 @@ function narrate(X, c, options) {
         }
         if (it.kind === 'tp') {
             const again = paragraphs[2].find(x => x.tp === it.tp.id);
-            if (again) { again.again.push(it.t); again.refs.push(...it.refs); again.text = tr('dossier.voice.again', { sentence: again.base.replace(/\.$/, ''), dates: listOf(again.again.map(fmtLongDay)) }); last = it.t; continue; }
+            if (again) { again.again.push(it.t); again.refs.push(...it.refs); again.text = tr('dossier.voice.again', { sentence: again.base.replace(/\.$/, ''), dates: listOf(again.again.map(fmtLongDay)), n: again.again.length }); last = it.t; continue; }
             const text = tpSentence(it, last === null);
             paragraphs[2].push({ text, base: text, again: [], tp: it.tp.id, refs: [...it.refs] }); last = it.t;
         }
@@ -415,7 +415,7 @@ function personaFacts(X, c, options, edition) {
     if (Array.isArray(given)) for (const f of given) { const v = fillData(f.value, c.data, (options.dossier || {}).values || {}); if (!/\{[a-z_.]+\}/i.test(v)) out.push([f.label, v]); }
     out.push([tr('dossier.fact.with_us'), tr('dossier.fact.with_us.value', { days: dec(c.days, 1), status: c.status })]);
     out.push([tr('dossier.fact.touchpoints'), tr('dossier.fact.touchpoints.value', { all: c.tps.length, own: c.subj.length, first: c.first })]);
-    if (edition === 'professional') out.push([tr('dossier.fact.models'), `${X.M.currency ? X.M.currency + ' ' : ''}${dec(c.cost, 3)}`]);
+    if (edition === 'professional') out.push([tr('dossier.fact.models'), EN() ? `${X.M.currency ? X.M.currency + ' ' : ''}${dec(c.cost, 3)}` : T.money(c.cost, X.M.currency, 3)]);
     return out;
 }
 

@@ -269,7 +269,7 @@ const messages = {
     'rec.chase.if_works': '0, wenn das Nachfassen gelingt',
     'rec.reminder.title': 'Am Tag {n} erinnern, nicht am Tag {w}',
     'rec.reminder.title.sooner': 'Früher erinnern und sagen, was fehlt',
-    'rec.reminder.finding': '{names} brauchten eine Erinnerung{after}; „{stage}“ dauerte bei {first} {stay} Tage, bei einem Median von {median}.',
+    'rec.reminder.finding': '{names} {n, plural, one {brauchte} other {brauchten}} eine Erinnerung{after}; „{stage}“ dauerte bei {first} {stay} Tage, bei einem Median von {median}.',
     'rec.reminder.finding.after': ' nach {w} Tagen',
     'rec.reminder.finding.mood': ' Die Erinnerung selbst senkte die Stimmung.',
     'rec.reminder.action': 'Die Erinnerung nach {n} Tagen senden und genau sagen, was fehlt.',
