@@ -41,7 +41,7 @@ export function specPage(c) {
 ${aepList(c)}</section>`;
   return {
     kind: 'spec', section: 'spec', title: t('nav.spec'), description: t(`${P}.lead`), solidHeader: true,
-    body: `<div class="wrap withside top">${side}<div>
+    body: `<div class="wrap withside pagetop">${side}<div>
 <div class="page-head">${versionBanner(c)}<h1>${esc(t(`${P}.h1`))}</h1><p class="lead">${esc(t(`${P}.lead`))}</p><div class="row">${actions}</div></div>
 <div class="grid4">${stats.map(([v, l]) => `<div class="card pad stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
 <section class="block" id="standardises" aria-labelledby="std-h"><div class="head"><h2 id="std-h">${esc(t(`${P}.stdH`))}</h2></div>${groups}</section>

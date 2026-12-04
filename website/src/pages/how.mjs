@@ -20,8 +20,9 @@ export function howPage(c) {
   const summary = c.fill(t(`${H}.list.sum`), { of: c.of([done, E.households.length]), left: c.num(E.households.filter((x) => x.kind === 'abandoned').length), stalled: c.num(E.households.filter((x) => x.kind === 'stalled').length) });
 
   const story = `<div class="story" id="story"><div class="stage dark">
+<div class="how-left"><div><span class="eyebrow">${esc(t(`${H}.eyebrow`))}</span><h1>${esc(t(`${H}.h1`))}</h1></div><p class="sub">${esc(c.fill(t(`${H}.sub`), { customer: E.heroRun.customer }))}</p>
 <div class="beats" id="beats" role="group" aria-label="${esc(t(`${H}.steps`))}">${beats.map(([title, desc], n) => `<button type="button" data-b="${n}"${n === 0 ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${n + 1}</span><span><span class="t"><span class="sr">${esc(c.fill(t(`${H}.stepOf`), { n: n + 1, of: beats.length }))} </span>${esc(title)}</span><span class="d">${esc(desc)}</span></span></button>`).join('')}
-<p class="hint">${esc(t(`${H}.keys`))}</p></div>
+</div><p class="hint">${esc(t(`${H}.keys`))}</p></div>
 <div class="hstage" id="hstage"><div class="scene" id="scene"><div class="poster" aria-hidden="true">${c.posters.b0.replace('<svg ', '<svg class="on" ')}</div><canvas aria-hidden="true"></canvas><div class="ov" aria-hidden="true"></div><p class="sr">${esc(t('scene.caption'))}</p></div>
 <template id="more-posters">${[1, 2, 3, 4, 5].map((n) => c.posters[`b${n}`]).join('')}</template>
 ${contractCard(c, 'fcard c', 'card1').replace('id="card1"', 'id="card1" data-card="1"')}
@@ -36,10 +37,9 @@ ${contractCard(c, 'fcard c', 'card1').replace('id="card1"', 'id="card1" data-car
 
   const next = `<div class="wrap next"><div class="card band"><div><h2>${esc(t(`${H}.next.h`))}</h2><p>${esc(t(`${H}.next.p`))}</p></div><div class="row"><a class="btn p" href="${c.url('/examples/electricity-onboarding')}#film">${ic('play', 16)}<span>${esc(t('common.watchFilm'))}</span></a><a class="btn s" href="${viewUrl(c, E)}" target="_blank" rel="noopener"><span>${esc(t('common.openLive'))}<span class="sr"> (${esc(t('common.newTab'))})</span></span>${ic('ext', 16)}</a></div></div></div>`;
 
-  const intro = `<div class="wrap how-intro"><span class="eyebrow">${esc(t(`${H}.eyebrow`))}</span><h1>${esc(t(`${H}.h1`))}</h1><p>${esc(c.fill(t(`${H}.sub`), { customer: E.heroRun.customer }))}</p></div>`;
   return {
     kind: 'how', section: 'how', title: t('nav.how'), description: t(`${H}.description`),
     strings: { scene: sceneStrings(c), posters: c.anchors },
-    body: intro + story + more + next,
+    body: story + more + next,
   };
 }

@@ -24,10 +24,24 @@ for (const lang of langs) for (const w of widths) {
     await page.goto(base + p.url, { waitUntil: 'load' });
     await page.waitForTimeout(p.path === '/' || p.path === '/how-it-works' ? 2500 : 300);
     // reveal everything that rises on scroll, so the picture shows the page as read
-    await page.evaluate(() => document.querySelectorAll('.rv').forEach((e) => e.classList.add('in')));
+    await page.evaluate(() => { document.querySelectorAll('.rv').forEach((e) => e.classList.add('in')); document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; }); });
+    await page.waitForTimeout(400);
     const name = `${lang}-${p.path === '/' ? 'home' : p.path.slice(1).replace(/\//g, '_')}-${w}.png`;
-    await page.screenshot({ path: path.join(out, name), fullPage: true });
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (h > 9000) { // a very long document: its first 9,000 pixels
+      const vp = page.viewportSize(); await page.setViewportSize({ width: w, height: 9000 }); await page.screenshot({ path: path.join(out, name) }); await page.setViewportSize(vp);
+    } else await page.screenshot({ path: path.join(out, name), fullPage: true });
     (sheets[`${lang}-${w}`] ||= []).push(name);
+    // the pinned stages, as they are read: a viewport at each step
+    if (w > 900 && (p.path === '/' || p.path === '/how-it-works')) {
+      const stops = p.path === '/' ? [0, 0.3, 0.5, 0.7, 0.9] : [0.04, 0.2, 0.37, 0.53, 0.7, 0.99];
+      for (const [k, f] of stops.entries()) {
+        await page.evaluate((f) => { const pin = document.querySelector('#pin, #story'); scrollTo(0, pin.offsetTop + f * (pin.offsetHeight - innerHeight)); }, f);
+        await page.waitForTimeout(1600);
+        await page.screenshot({ path: path.join(out, name.replace('.png', `-step${k}.png`)) });
+      }
+      if (p.path === '/') { await page.click('#inside'); await page.waitForTimeout(2500); await page.screenshot({ path: path.join(out, name.replace('.png', '-flight.png')) }); await page.click('#back'); }
+    }
   }
   await ctx.close();
 }

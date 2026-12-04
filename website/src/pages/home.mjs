@@ -64,7 +64,7 @@ ${principle}
 <button type="button" class="btn s inside" id="inside">${ic('arrow', 16)}<span>${esc(t(`${H}.run.inside`))}</span></button>
 <div class="runview" id="runview" role="region" aria-label="${esc(t(`${H}.run.label`))}"><div class="bar"><span class="crumb"><b>AWA</b></span><span class="crumb">${esc(t(`${H}.run.journeys`))}</span><span class="crumb">${esc(E.heroRun.journey)}</span><span class="crumb">${esc(E.heroRun.customer)}</span><span class="crumb on">${esc(E.heroRun.run)}</span>
 <span class="acts"><a class="btn sm s" href="${viewUrl(c, E, 'journey.html', E.heroRun.hash)}" target="_blank" rel="noopener" id="run-open"><span>${esc(t(`${H}.run.open`))}</span>${ic('ext', 14)}</a><button type="button" class="btn sm s" id="back">${ic('back', 14)}<span>${esc(t(`${H}.run.back`))}</span></button></span></div>
-<div class="head2"><h2>${esc(E.heroRun.run)}</h2><p>${esc(c.fill(t(`${H}.run.serving`), { stage: E.heroRun.stage, journey: E.heroRun.journey, customer: E.heroRun.customer }))}</p></div></div>
+<div class="head2"><h2>${esc(E.heroRun.run)}</h2><p>${esc(c.fill(t(`${H}.run.serving`), { stage: t('scene.stages')[1], journey: E.heroRun.journey, customer: E.heroRun.customer }))}</p></div></div>
 <div class="proof" id="proof"><span class="from">${esc(pr('from'))}</span><span><b>${esc(c.of(E.goal))}</b>${esc(pr('a'))}</span><span><b>${esc(c.of(E.auto))}</b>${esc(pr('b'))}</span><span><b>${esc(c.num(E.injected))}</b>${esc(pr('c'))}</span>
 <button type="button" class="pause" id="pause" aria-pressed="false">${ic('pause', 14)}<span>${esc(t('common.pause'))}</span></button></div>
 </div></div>`;

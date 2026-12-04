@@ -32,7 +32,7 @@ export function serve(port = 0) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     let p = url.pathname;
-    if (FB.cleanUrls && /\.html$/.test(p) && p !== '/404.html') { res.writeHead(301, { Location: p.replace(/(index)?\.html$/, '') }); res.end(); return; }
+    if (FB.cleanUrls && /\.html$/.test(p) && p !== '/404.html') { res.writeHead(301, { Location: p.replace(/(index)?\.html$/, '') + url.search }); res.end(); return; }
     let file = resolve(p), status = 200;
     if (!file) { file = path.join(ROOT, '404.html'); status = 404; }
     const headers = {};

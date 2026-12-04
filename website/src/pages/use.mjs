@@ -31,7 +31,7 @@ export function usePage(c) {
 ${copyField(c)}<p class="copied-note" aria-hidden="true" data-copied-note></p>
 <div class="tabs line" role="tablist" aria-label="${esc(t(`${U}.mcp.tabs`))}" data-remember="awa.assistant">${ASSISTANTS.map((a, k) => `<button type="button" role="tab" id="tab-${a}" aria-controls="panel-${a}" aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}" data-assistant="${a}">${esc(t(`${U}.assistants.${a}.name`))}</button>`).join('')}</div>
 ${ASSISTANTS.map((a, k) => `<div role="tabpanel" id="panel-${a}" aria-labelledby="tab-${a}" tabindex="0" class="stack"${k ? ' hidden' : ''}>${assistantPanel(c, a)}</div>`).join('')}
-<h3 class="eyebrow">${esc(t(`${U}.mcp.toolsTitle`))}</h3>
+<p class="eyebrow">${esc(t(`${U}.mcp.toolsTitle`))}</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="${esc(t(`${U}.mcp.toolsTitle`))}"><table><thead><tr><th scope="col">${esc(t(`${U}.mcp.colTool`))}</th><th scope="col">${esc(t(`${U}.mcp.colDoes`))}</th><th scope="col">${esc(t(`${U}.mcp.colView`))}</th></tr></thead><tbody>${D.tools.map((x) => { const [does, view] = t(`${U}.tools.${x.name}`); return `<tr><td><code>${x.name}</code></td><td>${esc(does)}</td><td>${esc(view)}</td></tr>`; }).join('')}</tbody></table></div>
 <p class="hint">${ic('shield', 14)} ${inline(c.fill(t(`${U}.mcp.sim`), { privacy: c.url('/privacy') }))}</p></div></section>`;
 
@@ -53,12 +53,12 @@ ${ASSISTANTS.map((a, k) => `<div role="tabpanel" id="panel-${a}" aria-labelledby
 ${sdkTabs.map(([id, , code], k) => `<div role="tabpanel" id="panel-sdk-${id}" aria-labelledby="tab-sdk-${id}" tabindex="0"${k ? ' hidden' : ''}>${codeCopy(c, code)}</div>`).join('')}
 <p class="hint">${inline(c.fill(t(`${U}.sdks.more`), { ts: githubTree('sdk/typescript'), py: githubFile('sdk/python/README.md'), java: githubTree('sdk/java') }))}</p></section>`;
 
-  const cli = `<section class="block" id="cli" aria-labelledby="cli-h"><div class="head"><span class="eyebrow">${esc(t(`${U}.nav.cli`))}</span><h2 id="cli-h">${esc(t(`${U}.cli.h2`))}</h2><p>${esc(t(`${U}.cli.p`))}</p></div>
+  const cli = `<section class="block" id="cli" aria-labelledby="cli-h"><div class="head"><span class="eyebrow">${esc(t(`${U}.nav.cli`))}</span><h2 id="cli-h">${esc(t(`${U}.cli.h2`))}</h2><p>${inline(t(`${U}.cli.p`))}</p></div>
 ${codeCopy(c, 'npx awa run examples/claims-settlement/claims-settlement.awa.json --simulate \\\n  --outputs examples/claims-settlement/simulation.json --journal run.journal.jsonl\nnpx awa replay workflow.awa.json run.jsonl --candidate changed.awa.json --ai recorded\nnpx awa measures --file journeys.json --html measures.html\nnpx awa dossier --file journeys.json --format html,pdf,docx --out dossier\nnpx awa evidence .awa --format json\nnpx awa export bpmn claims-settlement.awa.json')}
 <p class="hint">${inline(c.fill(t(`${U}.cli.more`), { guide: githubFile('sdk/typescript/docs/cli-guide.md') }))}</p></section>`;
 
   const views = t(`${U}.views.list`);
-  const viewLinks = ['/views/journey.html', '/views/replay.html', '/views/dashboard.html', `${c.url('/examples/electricity-onboarding')}#film`, `${c.url('/examples/life-insurance-savings')}#dossier`];
+  const viewLinks = ['/views/journey', '/views/replay', '/views/dashboard', `${c.url('/examples/electricity-onboarding')}#film`, `${c.url('/examples/life-insurance-savings')}#dossier`];
   const viewsBlock = `<section class="block" id="views" aria-labelledby="views-h"><div class="head"><span class="eyebrow">${esc(t(`${U}.nav.views`))}</span><h2 id="views-h">${esc(t(`${U}.views.h2`))}</h2><p>${esc(t(`${U}.views.p`))}</p></div>
 <div class="links-cards">${views.map(([title, p], k) => { const ext = viewLinks[k].startsWith('/views'); const href = ext ? `${viewLinks[k]}?lang=${c.lang}` : viewLinks[k]; return `<a class="lcard" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="t"><span>${esc(title)}</span>${ic(ext ? 'ext' : 'arrow', 15)}</span><p>${esc(p)}</p>${ext ? `<span class="sr">(${esc(t('common.newTab'))})</span>` : ''}</a>`; }).join('')}</div>
 <div class="split even block"><div class="head"><h3 class="h3">${esc(t(`${U}.views.brandH`))}</h3><p>${inline(c.fill(t(`${U}.views.brandP`), { design: githubFile('tools/visualization/brands/valoria-life.DESIGN.md') }))}</p></div>
