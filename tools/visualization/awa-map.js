@@ -1,0 +1,199 @@
+// The map of a journey on one page: its stages side by side, who does what in each, its milestones and how it ends.
+// The journey climbs: one step up for each stage that reaches a milestone. Below, each actor is a line that starts where they come in.
+// No model, no clock, no network: the same map always gives the same page. In a browser: window.AWA_MAP; in Node: require.
+//
+//   { title, description?, stages: ["Application", ...],
+//     phases?:  ["Evaluation", "Evaluation", "Decision", ...]        one per stage; equal neighbours are drawn as one
+//     lanes:    [{ name, kind?: "milestone", cells: ["text", null, ...] }]   one cell per stage; a line break starts a new item
+//     sections?: [{ title, text }] }                                 below the map; a line that starts with "- " is a list item
+//
+// from_journey() drafts one from a journey, its workflows and, where there are, its records. html() writes it, mount() shows it.
+// The colours and fonts are the custom properties of the page around it (awa-brand.js), else AWA's own.
+(function () {
+'use strict';
+const list = x => (Array.isArray(x) ? x : []), str = x => (typeof x === 'string' ? x : x === undefined || x === null ? '' : String(x));
+const esc = s => str(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// ---------------------------------------------------------------- a map from a journey
+
+const OF_ACTOR = { ai_agent: 'AI agents', human: 'People', application: 'Systems and robots', robot: 'Systems and robots' };
+const sentence = s => { const t = str(s).trim(); return t ? t[0].toUpperCase() + t.slice(1) : t; };
+
+/**
+ * @param journey    the journey's definition
+ * @param workflows  the definitions of the workflows it refers to
+ * @param instances  its records ({ instance, runs }), if any. They say in which stage each moment and activity took place;
+ *                   without one, an activity stands in the first stage that lists its workflow.
+ */
+function from_journey(journey, workflows, instances) {
+    const stages = list(journey.stages), index = new Map(stages.map((s, i) => [s.id, i]));
+    const votes = new Map();
+    const vote = (key, i) => { if (i === undefined) return; const v = votes.get(key) || votes.set(key, new Map()).get(key); v.set(i, (v.get(i) || 0) + 1); };
+    const seen = key => { const v = votes.get(key); return v && [...v].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; };
+    for (const { instance, runs } of list(instances)) {
+        for (const e of list(instance && instance.events)) {
+            if (e.type === 'journey.touchpoint' && e.data) vote('t:' + e.data.touchpoint_id, index.get(e.stage_id));
+            if (e.type === 'journey.goal_reached' && e.data) vote('g:' + (e.data.goal_id || e.data.goal), index.get(e.stage_id));
+        }
+        // Work belongs to the stage it was done in, up to the instant that ended the stage
+        const at = time => { const s = list(instance && instance.stage_history).find(h => h.entered_at <= time && (!h.left_at || h.left_at >= time)); return s && index.get(s.stage_id); };
+        for (const run of list(runs)) for (const e of list(run.events)) if (e.type === 'activity.started') vote(`a:${run.workflow_id}:${e.node_name}`, at(e.time));
+    }
+
+    const lanes = new Map(), put = (lane, i, text) => {
+        const cells = lanes.get(lane) || lanes.set(lane, stages.map(() => [])).get(lane);
+        if (text && !cells[i].includes(text)) cells[i].push(text);
+    };
+    const subject = sentence(journey.subject && journey.subject.name) || 'Customer';
+    const work = new Map(), waits = new Map();                       // where each activity, and each event waited for, stands
+    const placed = [];
+    for (const w of list(workflows)) {
+        const first = stages.findIndex(s => list(s.workflows).includes(w.id)), trigger = list(journey.triggers).find(t => t.start_workflow === w.id);
+        if (first < 0 && !trigger) continue;
+        const home = Math.max(first, 0);
+        // Work no record shows stands with the work that leads to it
+        const before = new Map(), name = new Map(list(w.activities).map(a => [a.id, a.name])), nodes = new Map();
+        for (const e of list(w.edges)) before.set(e.target_id, [...(before.get(e.target_id) || []), e.source_id]);
+        const stand = id => {
+            if (nodes.has(id)) return nodes.get(id);
+            nodes.set(id, undefined);
+            const found = name.has(id) ? seen(`a:${w.id}:${name.get(id)}`) : undefined, led = found === undefined ? list(before.get(id)).map(stand).filter(i => i !== undefined) : [];
+            nodes.set(id, found ?? (led.length ? Math.max(...led) : undefined));
+            return nodes.get(id);
+        };
+        for (const a of in_order(w)) {
+            const i = stand(a.id) ?? home;
+            work.set(a.name, i); placed.push([OF_ACTOR[a.actor_type] || 'People', i, a.name]);
+        }
+        for (const e of list(w.events)) if (e.event_definition && e.event_definition.name) waits.set(e.event_definition.name, home);
+    }
+    for (const t of list(journey.touchpoints)) {
+        const on = t.on || {}, i = seen('t:' + t.id) ?? work.get(on.activity) ?? waits.get(on.event) ?? 0;
+        put(t.party && t.party !== 'subject' ? 'Partners' : subject, i, t.party && t.party !== 'subject' ? `${sentence(t.party)}: ${t.name}` : t.name);
+    }
+    for (const name of ['AI agents', 'People', 'Systems and robots']) for (const [lane, i, text] of placed) if (lane === name) put(lane, i, text);
+    const order = [subject, 'AI agents', 'People', 'Systems and robots', 'Partners'].filter(name => lanes.has(name));
+    for (const g of list(journey.goals)) {
+        const same = stages.findIndex(s => s.complete_when && s.complete_when === g.expression);
+        put('Milestones', same >= 0 ? same : seen('g:' + g.id) ?? stages.length - 1, g.name || g.id);
+    }
+    const exits = list(journey.exits).map(x => `- ${x.reason || x.event}`);
+    return {
+        title: str(journey.name), description: str(journey.description), stages: stages.map(s => str(s.name || s.id)),
+        lanes: [...order.map(name => ({ name, cells: lanes.get(name).map(c => c.join('\n') || null) })),
+            ...(lanes.has('Milestones') ? [{ name: 'Milestones', kind: 'milestone', cells: lanes.get('Milestones').map(c => c.join('\n') || null) }] : [])],
+        sections: exits.length ? [{ title: 'Ways out', text: exits.join('\n') }] : [],
+    };
+}
+/** A workflow's activities in the order they are reached from its start */
+function in_order(w) {
+    const rank = new Map(), queue = list(w.events).filter(e => e.event_type === 'start').map(e => e.id);
+    for (let k = 0; k < queue.length; k++) { if (rank.has(queue[k])) continue; rank.set(queue[k], rank.size); for (const e of list(w.edges)) if (e.source_id === queue[k] && !rank.has(e.target_id)) queue.push(e.target_id); }
+    return [...list(w.activities)].sort((a, b) => (rank.get(a.id) ?? 1e6) - (rank.get(b.id) ?? 1e6));
+}
+
+// ---------------------------------------------------------------- the page
+
+const PAD = 72, STEP = 56, LOW = 44;      // the page's margin, the height of a step, the ground under the first one
+const CSS = `.awa-map{--m-ground:var(--bg,light-dark(#f5f6f8,#0b0f19));--m-ink:var(--text,light-dark(#0f172a,#f8fafc));--m-soft:var(--soft,light-dark(#334155,#cbd5e1));
+--m-mass:var(--accent-fill,light-dark(#4338ca,#4f46e5));--m-on:var(--on-accent,#fff);--m-edge:color-mix(in srgb,var(--m-on) 62%,var(--m-mass));--m-display:var(--font-display,'Space Grotesk',Inter,system-ui,sans-serif);
+position:relative;display:flex;flex-direction:column;min-height:0;background:var(--m-ground);color:var(--m-ink);font-family:var(--font-body,Inter,system-ui,-apple-system,'Segoe UI',sans-serif)}
+.awa-map *,.awa-map ::before,.awa-map ::after{box-sizing:border-box}
+.am-bar{position:absolute;z-index:1;top:12px;right:22px;display:flex;gap:8px}
+.am-bar button{font:600 13px/1 var(--font-body,system-ui,sans-serif);color:var(--m-ink);background:var(--m-ground);border:1px solid color-mix(in srgb,var(--m-ink) 30%,transparent);border-radius:8px;padding:0 12px;min-height:34px;cursor:pointer}
+.am-bar button:hover{background:color-mix(in srgb,var(--m-ink) 10%,var(--m-ground))}.am-bar button:focus-visible,.am-sheet:focus-visible{outline:2px solid var(--m-edge);outline-offset:-2px}
+.am-sheet{overflow:auto;min-height:0;flex:1}
+:where(.am-page) :is(h1,h2,p,ul,ol){margin:0;padding:0}.am-page ol{list-style:none}
+.am-page h1,.am-page h2,.am-up{font-family:var(--m-display);font-weight:600}
+.am-hero,.am-cols{display:grid}.am-hero>*{grid-area:1/1}
+.am-cols{grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:0 ${PAD}px}
+.am-say h1{font-size:68px;line-height:1.04;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+.am-say p{margin-top:24px;max-width:740px;font-size:18px;line-height:1.5;color:var(--m-soft);text-wrap:pretty}
+.am-climb{position:relative;align-self:end;pointer-events:none}.am-climb svg{position:absolute;inset:0;display:block}
+.am-up{position:absolute;color:var(--m-on);font-size:18px;line-height:22px}
+.am-heads{background:var(--m-mass);color:var(--m-on);padding:26px 0 34px}
+.am-phases{margin-bottom:20px}.am-phases div{margin-right:22px;padding-bottom:8px;border-bottom:1px solid var(--m-edge);font-size:15px;line-height:20px}.am-phases div:empty{border-color:transparent}
+.am-heads li{padding-right:22px}.am-heads b{display:block;font:500 52px/52px var(--m-display);letter-spacing:-.03em}.am-heads h2{margin-top:6px;font-size:20px;line-height:24px;text-wrap:balance}
+.am-lanes{display:flex;flex-direction:column;gap:44px;padding:52px 0 64px}
+.am-lanes h2{grid-column:var(--from)/-1;margin-bottom:8px;font-size:19px;line-height:24px;color:var(--c)}
+.am-cell{grid-row:2;position:relative;padding:32px 22px 0 0;min-height:18px;font-size:15px;line-height:21px;text-wrap:pretty}.am-cell p+p{margin-top:8px}
+.am-cell.on::after{content:'';position:absolute;left:0;top:0;width:18px;height:18px;border:4px solid var(--c);border-radius:50%;background:var(--m-ground)}
+.am-cell.go::before{content:'';position:absolute;left:0;right:-8px;top:7px;height:4px;background:var(--c)}
+.am-more{margin:0 ${PAD}px;padding:40px 0 72px;border-top:1px solid color-mix(in srgb,var(--m-ink) 20%,transparent);display:grid;gap:40px 72px;font-size:16px;line-height:24px;color:var(--m-soft)}
+.am-more h2{margin-bottom:14px;font-size:26px;line-height:30px;letter-spacing:-.01em;color:var(--m-ink)}.am-more ul{padding-left:18px}.am-more li+li{margin-top:7px}.am-more p+*{margin-top:12px}.am-more p,.am-more li{text-wrap:pretty;overflow-wrap:anywhere}
+.am-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}`;
+// Colours that differ in lightness as well as in hue, and that are not those of a state
+const LANES = ['var(--accent-text,light-dark(#4338ca,#a5b4fc))', 'light-dark(#b4450c,#fb9a4b)', 'light-dark(#0b7285,#45cbe0)', 'light-dark(#a21664,#f58ac4)', 'light-dark(#475569,#b6c2d2)'];
+
+/** The width of a map's page, in pixels: a column holds a short sentence in three or four lines */
+const column = n => Math.max(200, Math.floor(1240 / n));
+const page_width = map => Math.max(1, list(map.stages).length) * column(Math.max(1, list(map.stages).length)) + 2 * PAD;
+
+function html(map) {
+    const stages = list(map.stages), n = Math.max(1, stages.length), col = column(n), w = page_width(map);
+    const goals = list(map.lanes).filter(l => l.kind === 'milestone'), lanes = list(map.lanes).filter(l => l.kind !== 'milestone');
+    const items = t => str(t).replace(/ (?=[€%:;!?»])|(?<=[0-9]) (?=[0-9]{3})/g, '\u00a0').split('\n').map(x => x.trim()).filter(Boolean);
+    const reached = stages.map((_, i) => goals.flatMap(l => items(list(l.cells)[i])));
+    let up = 0;
+    const level = reached.map(g => (g.length ? ++up : up)), h = LOW + up * STEP + 14, x = i => PAD + i * col, y = i => h - LOW - level[i] * STEP;
+    let line = `M0 ${h - LOW}`;
+    reached.forEach((g, i) => { if (g.length) line += `L${x(i) - STEP - 12} ${y(i) + STEP}L${x(i) - 12} ${y(i)}`; });      // it rises just before the stage
+    line += `H${w}`;
+    const dots = reached.map((g, i) => (g.length ? `<circle cx="${x(i) + 11}" cy="${y(i)}" r="11" fill="var(--m-on)" stroke="var(--m-mass)" stroke-width="5"/>` : `<circle cx="${x(i) + 7}" cy="${y(i)}" r="7" fill="var(--m-edge)"/>`)).join('');
+    // The title stands on the steps below it
+    const under = Math.max(1, Math.round(n * 0.6)), clear = LOW + (level[under - 1] || 0) * STEP + 48;
+    const phases = [];
+    if (list(map.phases).some(Boolean)) stages.forEach((_, i) => { const p = str(map.phases[i]), last = phases[phases.length - 1]; if (last && last.p === p) last.span++; else phases.push({ p, span: 1 }); });
+
+    const lane = (l, k) => {
+        const cells = stages.map((_, i) => items(list(l.cells)[i])), on = cells.map((c, i) => (c.length ? i : -1)).filter(i => i >= 0);
+        if (!on.length) return '';
+        const from = on[0], to = on[on.length - 1];
+        return `<section class="am-cols" style="--c:${LANES[k % LANES.length]};--from:${from + 1}"><h2>${esc(l.name)}</h2>${cells.slice(from, to + 1).map((c, i) => `<div class="am-cell${c.length ? ' on' : ''}${from + i < to ? ' go' : ''}" style="grid-column:${from + i + 1}">${c.length ? `<span class="am-sr">${esc(stages[from + i])}: </span>` : ''}${c.map(p => `<p>${esc(p)}</p>`).join('')}</div>`).join('')}</section>`;
+    };
+    const prose = text => {
+        let out = '', open = false;
+        for (const t of items(text)) {
+            const item = /^[-*] /.test(t);
+            if (item !== open) { out += item ? '<ul>' : '</ul>'; open = item; }
+            out += item ? `<li>${esc(t.slice(2))}</li>` : `<p>${esc(t)}</p>`;
+        }
+        return out + (open ? '</ul>' : '');
+    };
+    const sections = list(map.sections);
+    return `<article class="am-page" style="width:${w}px;--n:${n}">
+<header class="am-hero"><div class="am-say" style="width:${PAD + under * col}px;padding:64px 60px ${clear}px ${PAD}px"><h1>${esc(map.title)}</h1>${map.description ? `<p>${esc(map.description)}</p>` : ''}</div>
+<div class="am-climb" style="height:${h}px"><svg aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${line}V${h}H0Z" fill="var(--m-mass)"/><path d="${line}" fill="none" stroke="var(--m-edge)" stroke-width="6" stroke-linejoin="round"/>${dots}</svg>${reached.map((g, i) => (g.length ? `<div class="am-up" style="left:${x(i)}px;top:${y(i) + 20}px;width:${col - 22}px"><span class="am-sr">${esc(stages[i])}: </span>${g.map(esc).join('<br>')}</div>` : '')).join('')}</div></header>
+<div class="am-heads">${phases.length ? `<div class="am-cols am-phases">${phases.map(p => `<div style="grid-column:span ${p.span}">${esc(p.p)}</div>`).join('')}</div>` : ''}<ol class="am-cols">${stages.map((s, i) => `<li><b>${i + 1}</b><h2>${esc(s)}</h2></li>`).join('')}</ol></div>
+<div class="am-lanes">${lanes.map(lane).join('\n')}</div>
+${sections.length ? `<div class="am-more" style="grid-template-columns:repeat(${Math.min(3, sections.length)},minmax(0,1fr))">${sections.map(s => `<section><h2>${esc(s.title)}</h2>${prose(s.text)}</section>`).join('')}</div>` : ''}
+</article>`;
+}
+
+/** Shows the map in an element, as wide as the element; a button, or a click on the map, brings it to its full size and back */
+function mount(root, map) {
+    if (!document.getElementById('awa-map-css')) { const s = document.createElement('style'); s.id = 'awa-map-css'; s.textContent = CSS; document.head.append(s); }
+    root.classList.add('awa-map');
+    root.innerHTML = `<div class="am-bar"><button type="button" class="am-size" aria-pressed="false">Full size</button></div><div class="am-sheet" tabindex="0" role="region" aria-label="Journey map">${html(map)}</div>`;
+    const sheet = root.querySelector('.am-sheet'), page = sheet.firstElementChild, button = root.querySelector('.am-size'), w = page_width(map);
+    let full = false, scale = 1;
+    const fit = () => {
+        const whole = sheet.clientWidth / w;
+        button.hidden = whole >= 1; scale = full && whole < 1 ? 1 : whole;
+        if (scale > 0) page.style.zoom = scale;
+    };
+    const turn = (px, py) => {                                     // px, py: the point of the page to keep in view, unscaled
+        full = !full; button.setAttribute('aria-pressed', String(full)); fit();
+        sheet.scrollTo(px * scale - sheet.clientWidth / 2, py * scale - sheet.clientHeight / 2);
+    };
+    button.onclick = () => turn(0, 0);
+    page.onclick = e => {
+        if (button.hidden || String(getSelection())) return;
+        const box = page.getBoundingClientRect(); turn((e.clientX - box.left) / box.width * w, (e.clientY - box.top) / box.width * w);
+    };
+    new ResizeObserver(fit).observe(sheet); fit();
+}
+
+const api = { from_journey, html, mount };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.AWA_MAP = api;
+})();

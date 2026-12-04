@@ -39,7 +39,7 @@ await server.connect(a); await client.connect(b);
 
 const tools = (await client.listTools()).tools;
 const resources = (await client.listResources()).resources;
-const EXPECTED_TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'make_dossier'];
+const EXPECTED_TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier'];
 check(JSON.stringify(tools.map(t => t.name)) === JSON.stringify(EXPECTED_TOOLS), `the server lists ${EXPECTED_TOOLS.length} tools: ${tools.map(t => t.name).join(', ')}`);
 check(tools.every(t => t.annotations?.readOnlyHint === true && t.annotations.destructiveHint === false && t.annotations.openWorldHint === false), 'every tool is annotated read-only, not destructive, closed world');
 check(tools.every(t => t.inputSchema?.additionalProperties === false), 'every tool has a strict input schema');
@@ -93,6 +93,8 @@ const CALLS = {
     journeys_from_portfolio: ['show_journeys', { portfolio: exported }],
     dashboard_example: ['show_dashboard', { use_claims_example: true }],
     film_example: ['show_film', { use_claims_example: true, customer: 'A. Okafor', journey: 'Motor Claim' }],
+    map_example: ['show_map', { use_claims_example: true, journey: 'Motor Claim' }],
+    map_hostile: ['show_map', { map: { title: `T ${HOSTILE}`, description: HOSTILE, stages: [`S ${HOSTILE}`.slice(0, 80)], lanes: [{ name: `L ${HOSTILE}`.slice(0, 80), cells: [HOSTILE] }], sections: [{ title: HOSTILE, text: `- ${HOSTILE}` }] } }],
     dossier_example: ['make_dossier', { use_claims_example: true }],
     dashboard_branded: ['show_dashboard', { use_claims_example: true, brand: valoria_design }],
     journeys_branded: ['load_claims_example', { brand: JSON.parse(JSON.stringify(valoria_json)) }],
@@ -267,6 +269,19 @@ if (args.includes('--serve-only')) {
             await no_injection(app, 'film');
             await deliver(page, R.journeys_example); await settle(page);
             check(await state() === null, 'film: a new result closes it');
+            await conformance(page); await page.close();
+        }
+        // --- map: a journey on one page, whole or at its full size, and in a company's colours
+        {
+            const { page, frame, app } = await open('map', { max: 900, width: 900 });
+            await deliver(page, R.map_example); await settle(page);
+            check(await frame.locator('.am-cell.on').count() > 5 && await frame.locator('.am-up').count() === 2, 'map: every actor has its line, and each milestone its step');
+            await shot(page, 'map');
+            const wide = () => frame.locator('.am-sheet').evaluate(s => s.scrollWidth > s.clientWidth + 1);
+            const fitted = !(await wide()); await frame.locator('.am-size').click();
+            check(fitted && await wide(), 'map: it fits the conversation, and Full size opens it');
+            await deliver(page, R.map_hostile); await settle(page);
+            await no_injection(app, 'map');
             await conformance(page); await page.close();
         }
         // --- journeys: simulated, from documents, from a portfolio, empty, hostile, light theme, narrow

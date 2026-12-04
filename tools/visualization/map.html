@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWA journey map</title>
+<!--
+  A journey on one page.
+
+  map.html?data=<url>               a map (awa-map.js says how it is written), or a portfolio exported with "awa journey export"
+  map.html?data=<url>&journey=<n>   the portfolio's journey number n, from 0
+  &brand=<url>                      a company's colours, fonts and logo: a DESIGN.md or a brand.json (awa-brand.js)
+  window.AWA_map_show(map)          for a page that embeds this one
+-->
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light!important}:root[data-theme=dark]{color-scheme:dark!important}
+body{margin:0;height:var(--awa-height,100vh);display:flex;flex-direction:column;background:var(--bg,light-dark(#f5f6f8,#0b0f19));color:var(--text,light-dark(#0f172a,#f8fafc))}
+#brandmark{padding:10px 20px}#brandmark[hidden],#map[hidden]{display:none}
+#map{flex:1;min-height:0}
+#none{font:15px/1.5 system-ui,sans-serif;padding:24px;margin:0}
+</style>
+</head>
+<body>
+<div id="brandmark" hidden></div>
+<p id="none">No map to show. Open this page with ?data= and the address of a journey record.</p>
+<main id="map" hidden></main>
+<script src="awa-brand.js"></script>
+<script src="awa-map.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+window.AWA_map_show = map => { $('map').hidden = false; $('none').hidden = true; window.AWA_MAP.mount($('map'), map); };
+window.AWA_set_brand = (source, { data_only = false, network = true } = {}) => {
+    const brand = source.colors && source.colors.top ? source : window.AWA_brand.read_brand(source, { data_only });
+    if (brand.invalid) return;
+    $('brandmark').hidden = false; window.AWA_brand.apply(brand, { header: $('brandmark'), network });
+};
+(async () => {
+    const query = new URLSearchParams(location.search), url = query.get('data');
+    if (!url) return;
+    try {
+        const brand = await window.AWA_brand.from_page();
+        if (brand) window.AWA_set_brand(brand);
+        const data = await (await fetch(url)).json(), j = data.lanes ? null : data.journeys[Number(query.get('journey')) || 0];
+        window.AWA_map_show(j ? window.AWA_MAP.from_journey(j.definition, data.workflows, j.instances) : data);
+    } catch (error) { $('none').textContent = `Cannot show ${url}: ${error.message}`; }
+})();
+</script>
+</body>
+</html>

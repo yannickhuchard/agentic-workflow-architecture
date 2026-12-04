@@ -41,6 +41,13 @@ export function film_module() {
     return film;
 }
 
+let map;
+/** tools/visualization/awa-map.js: a journey on one page */
+export function map_module() {
+    if (!map) map = createRequire(import.meta.url)(path.join(VIEWS_DIR, 'awa-map.js'));
+    return map;
+}
+
 let dossier;
 /** tools/visualization/awa-dossier.js and its HTML edition: the dossier of a journey record */
 export function dossier_modules() {

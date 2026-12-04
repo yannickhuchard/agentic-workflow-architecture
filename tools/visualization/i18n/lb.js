@@ -1003,6 +1003,8 @@ const messages = {
     'jv.scrub': 'Positioun an der Geschicht',
     'jv.film': 'Film',
     'jv.film.title': 'Dëse Parcours als Film erzielen',
+    'jv.map': 'Kaart',
+    'jv.map.title': 'Dëse Parcours op enger Säit',
     'jv.play': 'D\'Geschicht erzielen',
     'jv.pause': 'D\'Erzielung pauséieren',
     'jv.glossary.close': 'Glossar zoumaachen',

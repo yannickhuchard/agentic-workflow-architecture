@@ -1003,6 +1003,8 @@ const messages = {
     'jv.scrub': 'Position dans le récit',
     'jv.film': 'Film',
     'jv.film.title': 'Raconter ce parcours en film',
+    'jv.map': 'Carte',
+    'jv.map.title': 'Ce parcours sur une seule page',
     'jv.play': 'Raconter l\'histoire',
     'jv.pause': 'Mettre le récit en pause',
     'jv.glossary.close': 'Fermer le glossaire',

@@ -297,6 +297,17 @@ const film = storyboard(build_story(record, options), { record, customer: 'APP-2
 
 The MCP server's `show_film` plays the same film in a conversation. The film is drawn by the viewer's browser: there is no video file. To record an MP4 of a live execution, use [tools/video](../video/README.md).
 
+## Map: a journey on one page
+
+`awa-map.js` draws a journey as a whiteboard would: its stages side by side, who does what in each, milestones and ways out. The journey climbs: one step up for each stage that reaches a milestone. Below, each actor is a line that starts where they come in. The **Map** button of the journey view opens it for the record on screen, and `map.html?data=<url>` shows it on its own page, in a company's colours with `&brand=<url>`.
+
+```js
+const { from_journey, html } = require('./awa-map.js');
+const map = from_journey(journey, workflows, instances);   // a draft: title, stages, lanes, sections
+```
+
+The draft can be edited, or the map written by hand: the top of `awa-map.js` says how. Where one workflow serves several stages, the records say in which stage each activity was done; without a record, an activity stands in the first of them. The MCP server's `show_map` shows the same map in a conversation.
+
 ## Languages
 
 The journey view, the measures page, the replay, the film, the glossary and the dossier speak English, French, German and Luxembourgish. The words of the views are messages in a catalogue, one file per language in `i18n/` (`en.js` is the source); `awa-i18n.js` reads them and writes numbers, dates, lists and plurals as each language does. What a record holds (the names of journeys, stages, steps and customers, the values in its data) is shown as written, in every language.

@@ -599,6 +599,7 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
       <button class="tb txt" id="b-pace" aria-label="Change the pace of the telling" data-i18n-label="jv.pace">1x</button>
       <input id="scrub" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the story" data-i18n-label="jv.scrub">
       <button class="tb txt" id="b-film" type="button" title="Tell this journey as a film" data-i18n="jv.film" data-i18n-title="jv.film.title">Film</button>
+      <button class="tb txt" id="b-map" type="button" title="This journey on one page" data-i18n="jv.map" data-i18n-title="jv.map.title" hidden>Map</button>
       <div id="count" class="mono" style="flex:none;width:76px;text-align:right;font-size:13px;color:var(--soft)"></div>
     </div>
   </div>
@@ -624,6 +625,7 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
 <script src="awa-glossary.js"></script>
 <script src="awa-kpis.js"></script>
 <script src="awa-recommendations.js"></script>
+<script src="awa-map.js"></script>
 <script src="awa-dossier.js"></script>
 <script src="awa-dossier-html.js"></script>
 <script src="journey-story-builder.js"></script>
@@ -1452,6 +1454,7 @@ function show(data, source, keep, trusted, extra) {
     const following = keep && S && shown && st.level !== 'atlas' && pos() === count() - 1;
     S = story;
     RECORD = prebuilt ? (trusted && extra && extra.record) || null : data;
+    $('b-map').hidden = !(RECORD && window.AWA_MAP);
     RECS_GIVEN = BASE ? localized(BASE, 'recommendations') : null;
     computeRecs();
     for (const level of LEVELS) delete built[level];
@@ -1475,6 +1478,18 @@ function openFilm() {
     window.AWA_FILM_PLAYER.open(film, { play: true });
 }
 $('b-film').onclick = openFilm;
+/** The journey on one page, drawn from the record itself */
+$('b-map').onclick = () => {
+    const d = document.createElement('dialog'), box = document.createElement('div'), shut = document.createElement('button');
+    const j = RECORD.journeys.find(x => x.definition.id === J().id) || RECORD.journeys[0];
+    d.setAttribute('aria-label', tl('jv.map.title'));
+    d.style.cssText = 'width:96vw;max-width:none;height:94vh;max-height:none;padding:0;border:0;border-radius:12px;background:var(--panel);color:var(--text);overflow:hidden';
+    box.style.height = '100%'; d.append(box); document.body.append(d);
+    window.AWA_MAP.mount(box, window.AWA_MAP.from_journey(j.definition, RECORD.workflows, j.instances));
+    shut.type = 'button'; shut.textContent = tl('jv.close'); shut.onclick = () => d.close(); box.querySelector('.am-bar').append(shut);
+    d.onclose = () => d.remove(); d.addEventListener('keydown', e => e.stopPropagation());
+    d.showModal();
+};
 async function fetch_record(url) {
     const response = await fetch(url, { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);

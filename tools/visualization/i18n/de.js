@@ -1001,6 +1001,8 @@ const messages = {
     'jv.scrub': 'Position in der Geschichte',
     'jv.film': 'Film',
     'jv.film.title': 'Diese Customer Journey als Film erzählen',
+    'jv.map': 'Karte',
+    'jv.map.title': 'Diese Customer Journey auf einer Seite',
     'jv.play': 'Geschichte erzählen',
     'jv.pause': 'Erzählung anhalten',
     'jv.glossary.close': 'Glossar schließen',

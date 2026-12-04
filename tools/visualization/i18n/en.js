@@ -997,6 +997,8 @@ const messages = {
     'jv.scrub': 'Position in the story',
     'jv.film': 'Film',
     'jv.film.title': 'Tell this journey as a film',
+    'jv.map': 'Map',
+    'jv.map.title': 'This journey on one page',
     'jv.play': 'Tell the story',
     'jv.pause': 'Pause the telling',
     'jv.glossary.close': 'Close the glossary',

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
-import { RELEASE, brand_module, dossier_modules, film_module, i18n_module } from './sdk.js';
+import { RELEASE, brand_module, dossier_modules, film_module, i18n_module, map_module } from './sdk.js';
 import { LIMITS } from './limits.js';
 import * as S from './schemas.js';
 import { WIDGETS, widget_html } from './widgets.js';
@@ -371,6 +371,41 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 ...with_brand(branded, { simulated, title: film.title, journey: film.journey, customer: film.customer, seconds, chapters, captions: film.scenes.filter(s => s.say).map(s => ({ at: Math.round(s.at / 1000), say: s.say })) },
                     { awa: { view: 'journeys', story, source, ...(recommendations ? { recommendations } : {}), film, translations: view.translations, ...lang_of(args) } }));
         }, { widget: 'journeys', invoking: 'Writing the film…', invoked: 'Film ready' });
+
+    const cell = z.string().max(400).nullable();
+    tool('show_map', 'Show a journey on one page',
+        'Show a customer journey as a one-page map, like a whiteboard: its stages side by side, who does what in each, milestones and ways out. The journey climbs a step at each stage that reaches a milestone. Write the map yourself for a synthesis in the user\'s language: a few words per cell, only what the conversation or the documents say. Or have it drafted from a journey with its workflows, or from a portfolio; the draft comes back in structuredContent.map, to shorten, translate and show again. Simulation and reading only; nothing is stored.',
+        {
+            map: z.strictObject({
+                title: z.string().min(1).max(160), description: z.string().max(1200).optional(),
+                stages: z.array(z.string().min(1).max(80)).min(1).max(16).describe('The stages, in order. They are numbered by the map.'),
+                phases: z.array(z.string().max(80).nullable()).max(16).optional().describe('One per stage, such as the steps of a funnel; equal neighbours are drawn as one.'),
+                lanes: z.array(z.strictObject({ name: z.string().min(1).max(80), kind: z.enum(['milestone']).optional(), cells: z.array(cell).max(16).describe('One per stage, in order; null for none. A line break starts a new item.') })).min(1).max(12).describe('One row per actor (customer, AI agents, teams, regulator), then milestones with kind milestone: the stages that reach one are the steps the journey climbs.'),
+                sections: z.array(z.strictObject({ title: z.string().min(1).max(120), text: z.string().max(2000) })).max(8).optional().describe('Below the map: ways out, an example, open questions. A line that starts with "- " is a list item.'),
+            }).optional().describe('The map, written by you. Use this, or journeys with workflows, or a portfolio, or use_claims_example.'),
+            journeys: journey_inputs.journeys.optional(), workflows: journey_inputs.workflows.optional(),
+            portfolio: S.portfolio.optional().describe('A portfolio export (the JSON written by "awa journey export").'),
+            use_claims_example: z.boolean().optional().describe('Draft the map of the bundled fictional claims example.'),
+            journey: z.string().min(1).max(200).optional().describe('The journey to draft, by name. Default: the first.'),
+            brand: S.brand.optional(),
+        },
+        async args => {
+            const branded = brand_of(args.brand);
+            if ([args.map, args.journeys || args.workflows, args.portfolio, args.use_claims_example].filter(Boolean).length !== 1) throw new DocumentError('Give exactly one of: a map; journeys with workflows; a portfolio; use_claims_example.');
+            let map = args.map;
+            if (map) {
+                const uneven = [...map.lanes.map(l => [`The lane "${l.name}"`, l.cells]), ...(map.phases ? [['phases', map.phases]] : [])].find(([, cells]) => cells.length !== map.stages.length);
+                if (uneven) throw new DocumentError(`${uneven[0]}: ${uneven[1].length} given for ${plural(map.stages.length, 'stage')}. Give one per stage, null for none.`);
+            } else {
+                if (!args.portfolio && !args.use_claims_example && !(args.journeys && args.workflows)) throw new DocumentError('Give both journeys and workflows.');
+                const portfolio = args.journeys ? (await play(args)).result.portfolio : require_portfolio(args.portfolio || example_portfolio());
+                const j = args.journey ? portfolio.journeys.find(x => x.definition.name.toLowerCase() === args.journey.toLowerCase()) : portfolio.journeys[0];
+                if (!j) throw new DocumentError(args.journey ? `No journey is named "${args.journey}". There are: ${portfolio.journeys.map(x => x.definition.name).join(', ')}.` : 'There is no journey to draw.');
+                map = map_module().from_journey(j.definition, portfolio.workflows, j.instances);
+            }
+            const [structured, meta] = with_brand(branded, { title: map.title, stages: map.stages.length, lanes: map.lanes.map(l => l.name), ...(args.map ? {} : { map }) }, { awa: { view: 'map', map } });
+            return text_result(`${map.title}: ${plural(map.stages.length, 'stage')}, ${map.lanes.map(l => l.name).join(', ')}.${args.map ? '' : ' Drafted from the documents: where a workflow serves several stages, check which stage each activity stands in.'}`, structured, meta);
+        }, { widget: 'map', invoking: 'Drawing the map…', invoked: 'Map shown' });
 
     tool('make_dossier', 'Make the dossier of a journey',
         'Make the dossier of a journey record as one self-contained HTML document: the customers\' stories in their own voice (every sentence citing the journal records it rests on), the journey at a glance, the work behind it, the analysis and the recommendations ranked by impact over effort, with the evidence report\'s mapping when one is given. A professional edition has every customer, the internal cost and the agents\' internals; a client edition is for the one customer given by customer, which it requires, and keeps that customer\'s own story without the internals or anyone else. Give a portfolio export, or use_claims_example. The document is returned as an HTML resource; nothing is stored or fetched. PDF and DOCX come from the command line: awa dossier --format pdf,docx.',
