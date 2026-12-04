@@ -139,7 +139,7 @@ function parse(src) {
     let i = 0;
     const fail = why => { throw new Error(`Message "${src.slice(0, 60)}": ${why} at ${i}`); };
     const ws = () => { while (/\s/.test(src[i] || '')) i++; };
-    const word = () => { ws(); const m = /^[=\w.-]+/.exec(src.slice(i)); if (!m) fail('a name is expected'); i += m[0].length; ws(); return m[0]; };
+    const word = () => { ws(); const m = /^[=\p{L}\p{N}_.-]+/u.exec(src.slice(i)); if (!m) fail('a name is expected'); i += m[0].length; ws(); return m[0]; };
     function text(inner, hash) {
         const parts = []; let buf = '';
         while (i < src.length) {
