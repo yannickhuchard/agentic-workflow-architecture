@@ -690,7 +690,7 @@
       "hostedLong": "hosted · no account · no key",
       "health": "health: `/health` answers `ok`",
       "tabs": "Assistants",
-      "toolsTitle": "The nine tools",
+      "toolsTitle": "The ten tools",
       "colTool": "Tool",
       "colDoes": "What it does",
       "colView": "View",
@@ -713,7 +713,7 @@
         "steps": [
           "Add the marketplace and install the plugin, from GitHub: no clone needed.",
           "Run `/reload-plugins`, or start a new session.",
-          "Run `/mcp`: `plugin:awa:awa` is connected, with nine tools.",
+          "Run `/mcp`: `plugin:awa:awa` is connected, with ten tools.",
           "Try `/awa:example`, or ask: “Validate this workflow.”"
         ],
         "note": "The plugin brings the server, the AWA skill and four commands: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
@@ -722,7 +722,7 @@
         "name": "Claude Desktop",
         "steps": [
           "Claude Desktop shows the custom connectors of your claude.ai account: add AWA there, as in the claude.ai tab.",
-          "In a conversation select **+**, then **Connectors**: AWA is listed with its nine tools.",
+          "In a conversation select **+**, then **Connectors**: AWA is listed with its ten tools.",
           "Ask: “Load the AWA claims example and show its dashboard.”"
         ],
         "note": "To run the server on your own computer instead, build the MCP Bundle from a clone: `npm run bundle:mcpb` in `apps/mcp-server`."
@@ -750,7 +750,7 @@
         "steps": [
           "Open `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project).",
           "Add the `awa` server with the hosted address, as below.",
-          "In **Cursor Settings**, MCP section, turn `awa` on: it shows nine tools."
+          "In **Cursor Settings**, MCP section, turn `awa` on: it shows ten tools."
         ],
         "note": "The Cursor plugin in `plugins/awa-code` adds the AWA skill, a rule for `.awa.json` files and four commands."
       },
@@ -767,7 +767,7 @@
         "name": "Gemini CLI",
         "steps": [
           "Clone the repository and link the extension in `plugins/awa-code`.",
-          "Start `gemini` and run `/mcp`: the `awa` server is listed with nine tools.",
+          "Start `gemini` and run `/mcp`: the `awa` server is listed with ten tools.",
           "Ask: “Validate examples/claims-settlement/claims-settlement.awa.json with the AWA tools.”"
         ],
         "note": "The extension connects to the hosted server; `git pull` keeps it current."
@@ -776,7 +776,7 @@
         "name": "Mistral Vibe",
         "steps": [
           "Clone the repository and link the plugin folder into `~/.vibe/plugins`.",
-          "Start `vibe` and ask: “Which AWA tools do you have?” It lists the nine tools.",
+          "Start `vibe` and ask: “Which AWA tools do you have?” It lists the ten tools.",
           "The skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate` and `awa:example` come with it."
         ],
         "note": "Vibe reads plugins written in Claude Code's format; the server it starts is the hosted one."
@@ -814,6 +814,10 @@
       "show_film": [
         "Tells a journey as a film of about two and a half minutes",
         "journey view"
+      ],
+      "show_map": [
+        "Shows a journey on one page, like a whiteboard: stages, actors, milestones",
+        "map"
       ],
       "make_dossier": [
         "Writes the dossier of a journey record",

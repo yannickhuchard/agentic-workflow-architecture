@@ -38,6 +38,12 @@ test('show_map shows a written map and drafts one', async t => {
     assert.deepEqual(shown._meta.awa.map, written);
     const drafted = await call(client, 'show_map', { use_claims_example: true, journey: 'motor claim' });
     assert.equal(drafted.structuredContent.map.title, 'Motor Claim');
+    assert.ok(drafted.structuredContent.map.lanes.some(l => l.name === 'Milestones') && drafted._meta.awa.words.expand === 'Expand', 'in English by default');
+    const french = await call(client, 'show_map', { use_claims_example: true, journey: 'motor claim', lang: 'fr' });
+    const lanes = french.structuredContent.map.lanes.map(l => l.name);
+    assert.ok(lanes.includes('Jalons') && lanes.includes('Agents d’IA') && !lanes.includes('Milestones'), lanes.join(', '));
+    assert.equal(french._meta.awa.words.full_size, 'Taille réelle');
+    assert.equal(french._meta.awa.lang, 'fr');
     const documents = await call(client, 'show_map', { journeys: [read('examples/claims-journey/policy-purchase.journey.json')], workflows: [read('examples/claims-journey/policy-purchase.awa.json')] });
     assert.equal(documents.structuredContent.map.title, 'Policy Purchase');
     for (const [args, says] of [[{}, /exactly one/], [{ map: { ...written, phases: ['x'] } }, /phases: 1 given for 3 stages/], [{ use_claims_example: true, journey: 'Nope' }, /There are: Policy Purchase/]]) {

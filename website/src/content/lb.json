@@ -467,7 +467,7 @@
       "hostedLong": "gehost · ouni Kont · ouni Schlëssel",
       "health": "Zoustand: `/health` äntwert `ok`",
       "tabs": "Assistenten",
-      "toolsTitle": "Déi néng Tools",
+      "toolsTitle": "Déi zéng Tools",
       "colTool": "Tool",
       "colDoes": "Wat et mécht",
       "colView": "Usiicht",
@@ -482,12 +482,12 @@
       },
       "claudecode": {
         "name": "Claude Code",
-        "steps": ["Setzt de Marketplace derbäi an installéiert de Plugin, direkt vu GitHub: kee Klon néideg.", "Féiert `/reload-plugins` aus, oder start eng nei Sessioun.", "Féiert `/mcp` aus: `plugin:awa:awa` ass verbonnen, mat néng Tools.", "Probéiert `/awa:example`, oder frot: „Préif dëse Workflow.“"],
+        "steps": ["Setzt de Marketplace derbäi an installéiert de Plugin, direkt vu GitHub: kee Klon néideg.", "Féiert `/reload-plugins` aus, oder start eng nei Sessioun.", "Féiert `/mcp` aus: `plugin:awa:awa` ass verbonnen, mat zéng Tools.", "Probéiert `/awa:example`, oder frot: „Préif dëse Workflow.“"],
         "note": "De Plugin bréngt de Server, den AWA-Skill a véier Befeeler mat: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
       },
       "desktop": {
         "name": "Claude Desktop",
-        "steps": ["Claude Desktop weist d'personaliséiert Connectors vun Ärem claude.ai-Kont: setzt AWA do derbäi, wéi am Tab claude.ai.", "Wielt an engem Gespréich **+** an duerno **Connectors**: AWA steet do mat sengen néng Tools.", "Frot: „Lued d'AWA-Schuedbeispill a weis säin Dashboard.“"],
+        "steps": ["Claude Desktop weist d'personaliséiert Connectors vun Ärem claude.ai-Kont: setzt AWA do derbäi, wéi am Tab claude.ai.", "Wielt an engem Gespréich **+** an duerno **Connectors**: AWA steet do mat sengen zéng Tools.", "Frot: „Lued d'AWA-Schuedbeispill a weis säin Dashboard.“"],
         "note": "Fir de Server amplaz op Ärem eegene Computer lafen ze loossen, baut de MCP-Bundle aus engem Klon: `npm run bundle:mcpb` an `apps/mcp-server`."
       },
       "chatgpt": {
@@ -502,7 +502,7 @@
       },
       "cursor": {
         "name": "Cursor",
-        "steps": ["Maacht `~/.cursor/mcp.json` op (oder `.cursor/mcp.json` an engem Projet).", "Setzt de Server `awa` mat der gehoster Adress derbäi, wéi hei drënner.", "Schalt `awa` an de **Cursor Settings**, Rubrik MCP, an: e weist néng Tools."],
+        "steps": ["Maacht `~/.cursor/mcp.json` op (oder `.cursor/mcp.json` an engem Projet).", "Setzt de Server `awa` mat der gehoster Adress derbäi, wéi hei drënner.", "Schalt `awa` an de **Cursor Settings**, Rubrik MCP, an: e weist zéng Tools."],
         "note": "De Cursor-Plugin an `plugins/awa-code` setzt den AWA-Skill, eng Regel fir `.awa.json`-Fichieren a véier Befeeler derbäi."
       },
       "codex": {
@@ -512,12 +512,12 @@
       },
       "gemini": {
         "name": "Gemini CLI",
-        "steps": ["Klont de Repository a verlinkt d'Extensioun an `plugins/awa-code`.", "Start `gemini` a féiert `/mcp` aus: de Server `awa` steet do mat néng Tools.", "Frot: „Préif examples/claims-settlement/claims-settlement.awa.json mat den AWA-Tools.“"],
+        "steps": ["Klont de Repository a verlinkt d'Extensioun an `plugins/awa-code`.", "Start `gemini` a féiert `/mcp` aus: de Server `awa` steet do mat zéng Tools.", "Frot: „Préif examples/claims-settlement/claims-settlement.awa.json mat den AWA-Tools.“"],
         "note": "D'Extensioun verbënnt sech mam gehoste Server; `git pull` hält se aktuell."
       },
       "vibe": {
         "name": "Mistral Vibe",
-        "steps": ["Klont de Repository a verlinkt de Plugin-Dossier an `~/.vibe/plugins`.", "Start `vibe` a frot: „Wéi eng AWA-Tools hues du?“ Et lëscht déi néng Tools op.", "D'Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate` an `awa:example` kommen derbäi."],
+        "steps": ["Klont de Repository a verlinkt de Plugin-Dossier an `~/.vibe/plugins`.", "Start `vibe` a frot: „Wéi eng AWA-Tools hues du?“ Et lëscht déi zéng Tools op.", "D'Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate` an `awa:example` kommen derbäi."],
         "note": "Vibe liest Plugins am Format vu Claude Code; de Server, deen et benotzt, ass de gehosten."
       }
     },
@@ -530,6 +530,7 @@
       "load_claims_example": ["Mécht dat matgeliwwert fiktivt Schuedbeispill op", "Parcours-Usiicht"],
       "show_dashboard": ["Moossen: wien hänkt, Resultater, Noaarbecht, Käschten", "Dashboard"],
       "show_film": ["Erzielt e Parcours als Film vun ongeféier zwou an enger hallwer Minutt", "Parcours-Usiicht"],
+      "show_map": ["Weist e Parcours op enger Säit, wéi e Whiteboard: Etappen, Akteuren, Meilesteng", "Kaart"],
       "make_dossier": ["Schreift den Dossier vun enger Parcours-Opzeechnung", "HTML"]
     },
     "plugin": { "title": "Plugin", "where": "Claude Code, Cursor, Codex, Vibe" },

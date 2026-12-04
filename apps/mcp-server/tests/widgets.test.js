@@ -63,7 +63,8 @@ test('every widget is one self-contained document built from its view, with the 
 
 test('a widget carries the words of its view in four languages, and only those its code asks for', () => {
     const catalogues = html => Object.fromEntries([...html.matchAll(/AWA_I18N_CATALOGUES = root\.AWA_I18N_CATALOGUES \|\| \{\}\)\["(\w+)"\] = (\{.*?\});? \}\)/g)].map(m => [m[1], JSON.parse(m[2]).messages]));
-    for (const name of Object.keys(WIDGETS)) {
+    // a map carries no catalogue: the server sends its few words in the language of the call (show_map's lang)
+    for (const name of Object.keys(WIDGETS).filter(n => n !== 'map')) {
         const c = catalogues(widget_html(name));
         assert.deepEqual(Object.keys(c), ['en', 'fr', 'de', 'lb'], name);
         assert.ok(c.en['ui.language'] && c.fr['ui.language'] === 'Langue', `${name} names the switcher in each language`);

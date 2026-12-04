@@ -388,11 +388,13 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             use_claims_example: z.boolean().optional().describe('Draft the map of the bundled fictional claims example.'),
             journey: z.string().min(1).max(200).optional().describe('The journey to draft, by name. Default: the first.'),
             brand: S.brand.optional(),
+            lang: S.lang.optional().describe('The language of the words the server writes: the lanes and sections of a drafted map, and the map\'s buttons. en (English, the default), fr, de or lb. A map you write is shown as written.'),
         },
         async args => {
             const branded = brand_of(args.brand);
             if ([args.map, args.journeys || args.workflows, args.portfolio, args.use_claims_example].filter(Boolean).length !== 1) throw new DocumentError('Give exactly one of: a map; journeys with workflows; a portfolio; use_claims_example.');
             let map = args.map;
+            const T = i18n_module().translator(args.lang || 'en'), words = Object.fromEntries(Object.keys(map_module().WORDS).map(k => [k, T('map.' + k)]));
             if (map) {
                 const uneven = [...map.lanes.map(l => [`The lane "${l.name}"`, l.cells]), ...(map.phases ? [['phases', map.phases]] : [])].find(([, cells]) => cells.length !== map.stages.length);
                 if (uneven) throw new DocumentError(`${uneven[0]}: ${uneven[1].length} given for ${plural(map.stages.length, 'stage')}. Give one per stage, null for none.`);
@@ -401,9 +403,9 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 const portfolio = args.journeys ? (await play(args)).result.portfolio : require_portfolio(args.portfolio || example_portfolio());
                 const j = args.journey ? portfolio.journeys.find(x => x.definition.name.toLowerCase() === args.journey.toLowerCase()) : portfolio.journeys[0];
                 if (!j) throw new DocumentError(args.journey ? `No journey is named "${args.journey}". There are: ${portfolio.journeys.map(x => x.definition.name).join(', ')}.` : 'There is no journey to draw.');
-                map = map_module().from_journey(j.definition, portfolio.workflows, j.instances);
+                map = map_module().from_journey(j.definition, portfolio.workflows, j.instances, words);
             }
-            const [structured, meta] = with_brand(branded, { title: map.title, stages: map.stages.length, lanes: map.lanes.map(l => l.name), ...(args.map ? {} : { map }) }, { awa: { view: 'map', map } });
+            const [structured, meta] = with_brand(branded, { title: map.title, stages: map.stages.length, lanes: map.lanes.map(l => l.name), ...(args.map ? {} : { map }) }, { awa: { view: 'map', map, words, ...lang_of(args) } });
             return text_result(`${map.title}: ${plural(map.stages.length, 'stage')}, ${map.lanes.map(l => l.name).join(', ')}.${args.map ? '' : ' Drafted from the documents: where a workflow serves several stages, check which stage each activity stands in.'}`, structured, meta);
         }, { widget: 'map', invoking: 'Drawing the map…', invoked: 'Map shown' });
 

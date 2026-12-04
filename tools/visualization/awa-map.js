@@ -16,7 +16,9 @@ const esc = s => str(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '
 
 // ---------------------------------------------------------------- a map from a journey
 
-const OF_ACTOR = { ai_agent: 'AI agents', human: 'People', application: 'Systems and robots', robot: 'Systems and robots' };
+// The words a drafted map and its frame say; a page or a server in another language gives its own (journey.html, the MCP server)
+const WORDS = { customer: 'Customer', ai_agents: 'AI agents', people: 'People', systems: 'Systems and robots', partners: 'Partners', milestones: 'Milestones', ways_out: 'Ways out', full_size: 'Full size', map: 'Journey map', expand: 'Expand' };
+const words_of = given => ({ ...WORDS, ...Object.fromEntries(Object.entries(given || {}).filter(([k, v]) => k in WORDS && typeof v === 'string' && v)) });
 const sentence = s => { const t = str(s).trim(); return t ? t[0].toUpperCase() + t.slice(1) : t; };
 
 /**
@@ -25,7 +27,8 @@ const sentence = s => { const t = str(s).trim(); return t ? t[0].toUpperCase() +
  * @param instances  its records ({ instance, runs }), if any. They say in which stage each moment and activity took place;
  *                   without one, an activity stands in the first stage that lists its workflow.
  */
-function from_journey(journey, workflows, instances) {
+function from_journey(journey, workflows, instances, words) {
+    const W = words_of(words), OF_ACTOR = { ai_agent: W.ai_agents, human: W.people, application: W.systems, robot: W.systems };
     const stages = list(journey.stages), index = new Map(stages.map((s, i) => [s.id, i]));
     const votes = new Map();
     const vote = (key, i) => { if (i === undefined) return; const v = votes.get(key) || votes.set(key, new Map()).get(key); v.set(i, (v.get(i) || 0) + 1); };
@@ -44,7 +47,7 @@ function from_journey(journey, workflows, instances) {
         const cells = lanes.get(lane) || lanes.set(lane, stages.map(() => [])).get(lane);
         if (text && !cells[i].includes(text)) cells[i].push(text);
     };
-    const subject = sentence(journey.subject && journey.subject.name) || 'Customer';
+    const subject = sentence(journey.subject && journey.subject.name) || W.customer;
     const work = new Map(), waits = new Map();                       // where each activity, and each event waited for, stands
     const placed = [];
     for (const w of list(workflows)) {
@@ -63,26 +66,26 @@ function from_journey(journey, workflows, instances) {
         };
         for (const a of in_order(w)) {
             const i = stand(a.id) ?? home;
-            work.set(a.name, i); placed.push([OF_ACTOR[a.actor_type] || 'People', i, a.name]);
+            work.set(a.name, i); placed.push([OF_ACTOR[a.actor_type] || W.people, i, a.name]);
         }
         for (const e of list(w.events)) if (e.event_definition && e.event_definition.name) waits.set(e.event_definition.name, home);
     }
     for (const t of list(journey.touchpoints)) {
         const on = t.on || {}, i = seen('t:' + t.id) ?? work.get(on.activity) ?? waits.get(on.event) ?? 0;
-        put(t.party && t.party !== 'subject' ? 'Partners' : subject, i, t.party && t.party !== 'subject' ? `${sentence(t.party)}: ${t.name}` : t.name);
+        put(t.party && t.party !== 'subject' ? W.partners : subject, i, t.party && t.party !== 'subject' ? `${sentence(t.party)}: ${t.name}` : t.name);
     }
-    for (const name of ['AI agents', 'People', 'Systems and robots']) for (const [lane, i, text] of placed) if (lane === name) put(lane, i, text);
-    const order = [subject, 'AI agents', 'People', 'Systems and robots', 'Partners'].filter(name => lanes.has(name));
+    for (const name of [W.ai_agents, W.people, W.systems]) for (const [lane, i, text] of placed) if (lane === name) put(lane, i, text);
+    const order = [subject, W.ai_agents, W.people, W.systems, W.partners].filter(name => lanes.has(name));
     for (const g of list(journey.goals)) {
         const same = stages.findIndex(s => s.complete_when && s.complete_when === g.expression);
-        put('Milestones', same >= 0 ? same : seen('g:' + g.id) ?? stages.length - 1, g.name || g.id);
+        put(W.milestones, same >= 0 ? same : seen('g:' + g.id) ?? stages.length - 1, g.name || g.id);
     }
     const exits = list(journey.exits).map(x => `- ${x.reason || x.event}`);
     return {
         title: str(journey.name), description: str(journey.description), stages: stages.map(s => str(s.name || s.id)),
         lanes: [...order.map(name => ({ name, cells: lanes.get(name).map(c => c.join('\n') || null) })),
-            ...(lanes.has('Milestones') ? [{ name: 'Milestones', kind: 'milestone', cells: lanes.get('Milestones').map(c => c.join('\n') || null) }] : [])],
-        sections: exits.length ? [{ title: 'Ways out', text: exits.join('\n') }] : [],
+            ...(lanes.has(W.milestones) ? [{ name: W.milestones, kind: 'milestone', cells: lanes.get(W.milestones).map(c => c.join('\n') || null) }] : [])],
+        sections: exits.length ? [{ title: W.ways_out, text: exits.join('\n') }] : [],
     };
 }
 /** A workflow's activities in the order they are reached from its start */
@@ -171,10 +174,11 @@ ${sections.length ? `<div class="am-more" style="grid-template-columns:repeat(${
 }
 
 /** Shows the map in an element, as wide as the element; a button, or a click on the map, brings it to its full size and back */
-function mount(root, map) {
+function mount(root, map, words) {
+    const W = words_of(words);
     if (!document.getElementById('awa-map-css')) { const s = document.createElement('style'); s.id = 'awa-map-css'; s.textContent = CSS; document.head.append(s); }
     root.classList.add('awa-map');
-    root.innerHTML = `<div class="am-bar"><button type="button" class="am-size" aria-pressed="false">Full size</button></div><div class="am-sheet" tabindex="0" role="region" aria-label="Journey map">${html(map)}</div>`;
+    root.innerHTML = `<div class="am-bar"><button type="button" class="am-size" aria-pressed="false">${esc(W.full_size)}</button></div><div class="am-sheet" tabindex="0" role="region" aria-label="${esc(W.map)}">${html(map)}</div>`;
     const sheet = root.querySelector('.am-sheet'), page = sheet.firstElementChild, button = root.querySelector('.am-size'), w = page_width(map);
     let full = false, scale = 1;
     const fit = () => {
@@ -194,6 +198,6 @@ function mount(root, map) {
     new ResizeObserver(fit).observe(sheet); fit();
 }
 
-const api = { from_journey, html, mount };
+const api = { from_journey, html, mount, WORDS };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.AWA_MAP = api;
 })();

@@ -15,6 +15,7 @@ const BASE = {
     load_claims_example: {},
     show_dashboard: {},
     show_film: {},
+    show_map: {},
     make_dossier: {},
 };
 

@@ -1485,7 +1485,8 @@ $('b-map').onclick = () => {
     d.setAttribute('aria-label', tl('jv.map.title'));
     d.style.cssText = 'width:96vw;max-width:none;height:94vh;max-height:none;padding:0;border:0;border-radius:12px;background:var(--panel);color:var(--text);overflow:hidden';
     box.style.height = '100%'; d.append(box); document.body.append(d);
-    window.AWA_MAP.mount(box, window.AWA_MAP.from_journey(j.definition, RECORD.workflows, j.instances));
+    const words = Object.fromEntries(Object.keys(window.AWA_MAP.WORDS).map(k => [k, tl('map.' + k)]));
+    window.AWA_MAP.mount(box, window.AWA_MAP.from_journey(j.definition, RECORD.workflows, j.instances, words), words);
     shut.type = 'button'; shut.textContent = tl('jv.close'); shut.onclick = () => d.close(); box.querySelector('.am-bar').append(shut);
     d.onclose = () => d.remove(); d.addEventListener('keydown', e => e.stopPropagation());
     d.showModal();
