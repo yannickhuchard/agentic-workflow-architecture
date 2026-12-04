@@ -54,8 +54,13 @@ function name_lines(name, width) {
 /** Activity boxes: 140 wide, then 164, 188 and so on up to 260; `inset` is the padding and border on both sides, around the text */
 const ACTIVITY_W = { min: 140, step: 24, max: 260, inset: 23 };
 
+/** The i18n module (awa-i18n.js): window.AWA_I18N in a page, beside this file in Node */
+const i18n = () => root.AWA_I18N || (typeof require === 'function' ? require('./awa-i18n.js') : null);
+
 function build_story(sample, options) {
-    options = options || {};
+    // The words of the story are in options.lang (English by default); options with "translations" are read in it
+    const I18N = i18n(), lang = I18N.choose((options || {}).lang), T = I18N.translator(lang);
+    options = I18N.localize(options || {}, lang);
     /** The subject's name from the instance's data, by the paths options.subject_name gives ("applicant.first_name") */
     const named = data => {
         if (!Array.isArray(options.subject_name) || !data) return undefined;
@@ -66,21 +71,17 @@ function build_story(sample, options) {
     const people = sample.customers || [...new Map(sample.journeys.flatMap(j => j.instances).map(e => [e.instance.subject_key, { id: e.instance.subject_key, name: e.subject_name || named(e.instance.data) || e.instance.data.name || e.instance.subject_key, persona: '' }])).values()];
     const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
     const ms = iso => Date.parse(iso);
-    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
     /** "1 day 3 hours", "6 hours", "4 minutes", "40 seconds" */
     function span(d) {
-        if (d >= DAY) { const days = Math.floor(d / DAY), hours = Math.round((d % DAY) / HOUR); return plural(days, 'day') + (hours && days < 4 ? ' ' + plural(hours, 'hour') : ''); }
-        if (d >= HOUR) { const hours = Math.floor(d / HOUR), mins = Math.round((d % HOUR) / MIN); return plural(hours, 'hour') + (mins && hours < 3 ? ' ' + plural(mins, 'minute') : ''); }
-        if (d >= MIN) return plural(Math.round(d / MIN), 'minute');
-        return plural(Math.max(1, Math.round(d / 1000)), 'second');
+        if (d >= DAY) { const days = Math.floor(d / DAY), hours = Math.round((d % DAY) / HOUR); return T('unit.day', { n: days }) + (hours && days < 4 ? ' ' + T('unit.hour', { n: hours }) : ''); }
+        if (d >= HOUR) { const hours = Math.floor(d / HOUR), mins = Math.round((d % HOUR) / MIN); return T('unit.hour', { n: hours }) + (mins && hours < 3 ? ' ' + T('unit.minute', { n: mins }) : ''); }
+        if (d >= MIN) return T('unit.minute', { n: Math.round(d / MIN) });
+        return T('unit.second', { n: Math.max(1, Math.round(d / 1000)) });
     }
     const iso_span = text => { const m = /^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(text || ''); return m ? span((+m[1] || 0) * 7 * DAY + (+m[2] || 0) * DAY + (+m[3] || 0) * HOUR + (+m[4] || 0) * MIN + (+m[5] || 0) * 1000) : text; };
     const clock = t => new Date(t).toISOString().slice(11, 16);
-    const date = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const date = t => T.date(t, 'day_month');
     const short = (text, n) => (text.length > n ? text.slice(0, n - 1).trimEnd() + '…' : text);
-    const ACTOR = { application: 'The system', ai_agent: 'An AI agent', human: 'A person', robot: 'A robot' };
-    const ACTOR_LABEL = { application: 'System', ai_agent: 'AI agent', human: 'Person', robot: 'Robot' };
 
     // ---------------------------------------------------------------------------
     // Workflow layouts. A layout given by hand (options.layouts, by workflow name
@@ -167,7 +168,7 @@ function build_story(sample, options) {
         const bands = band_def ? band_def.map((b, k) => {
             const mine = nodes.filter(n => n.band === k);
             const r0 = Math.min(...mine.map(n => n.r)), r1 = Math.max(...mine.map(n => n.r));
-            return { label: b.label || `Band ${k + 1}`, row: b.row, r0, r1, x0: 0, x1: geometry[k].width, y0: row_top(r0), y1: row_top(r1) + CELL };
+            return { label: b.label || T('story.band', { n: k + 1 }), row: b.row, r0, r1, x0: 0, x1: geometry[k].width, y0: row_top(r0), y1: row_top(r1) + CELL };
         }) : null;
         const notes = [];
 
@@ -187,8 +188,8 @@ function build_story(sample, options) {
                     pts.push([a.gap_right, out], [lane, out], [lane, into]);
                 }
                 pts.push([b.cx, into], [b.cx, b.band > a.band ? b.y : b.y + b.h]);
-                if (b.band > a.band) notes.push({ band: a.band, x: a.gap_right - 6, y: bands[a.band].y1 + 6, text: `to band ${b.band + 1}, ${b.name}`, align: 'right' });
-                notes.push({ band: b.band, x: b.cx + 8, y: b.band > a.band ? into - 16 : into + 4, text: `from band ${a.band + 1}` });
+                if (b.band > a.band) notes.push({ band: a.band, x: a.gap_right - 6, y: bands[a.band].y1 + 6, text: T('story.band.to', { n: b.band + 1, name: b.name }), align: 'right' });
+                notes.push({ band: b.band, x: b.cx + 8, y: b.band > a.band ? into - 16 : into + 4, text: T('story.band.from', { n: a.band + 1 }) });
             }
             // Back to an earlier column of the same row, in a banded layout: over a track above the row
             else if (bands && a.r === b.r && b.c < a.c) {
@@ -245,13 +246,13 @@ function build_story(sample, options) {
         const value = output && typeof output === 'object' && output.output && typeof output.output === 'object' ? output.output : output;
         if (!value || typeof value !== 'object') return '';
         return Object.entries(value).filter(([k, v]) => !k.startsWith('_') && k !== 'usage' && (typeof v !== 'object' || v === null)).slice(0, n)
-            .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${typeof v === 'string' ? `“${short(v, 60)}”` : v === true ? 'yes' : v === false ? 'no' : v}`).join(', ');
+            .map(([k, v]) => T('story.fact', { field: k.replace(/_/g, ' '), value: typeof v === 'string' ? T('story.quoted', { text: short(v, 60) }) : v === true ? T('ui.yes') : v === false ? T('ui.no') : v })).join(', ');
     }
     const message_of = output => { const v = output?.output?.message ?? output?.message; return typeof v === 'string' ? v : undefined; };
 
     function condense(run, customer_name, day0) {
         const lay = layout_of(run.workflow_id);
-        const when = t => `Day ${Math.floor((t - day0) / DAY) + 1} · ${clock(t)}`;
+        const when = t => T('story.when', { day: Math.floor((t - day0) / DAY) + 1, time: clock(t) });
         const steps = [], state = lay.nodes.map(() => STATE.idle), lit = lay.edges.map(() => 0);
         const pending_edges = [], tool_calls = {}, notes = {}, guarded = new Set();   // notes: detail gathered for a node until its next step
         const ix = id => lay.nodes.findIndex(n => n.id === id);
@@ -261,7 +262,7 @@ function build_story(sample, options) {
             for (const edge of pending_edges.splice(0)) lit[edge] = 1;
             if (extra.state !== undefined && n >= 0) state[n] = extra.state;
             for (const [node, value] of extra.also || []) state[node] = value;
-            steps.push({ seq: e.seq, t: ms(e.time), when: when(ms(e.time)), n, kind, cap, det, link: extra.link, ns: state.join(''), es: lit.join(''),
+            steps.push({ seq: e.seq, t: ms(e.time), when: when(ms(e.time)), n, kind, cap, det, link: extra.link, ...(extra.actor ? { actor: extra.actor } : {}), ...(extra.event_id ? { event_id: extra.event_id } : {}), ...(extra.short !== undefined ? { short: extra.short } : {}), ns: state.join(''), es: lit.join(''),
                 raw: { id: e.id, seq: e.seq, time: e.time, type: e.type, ...(e.node_name ? { node_name: e.node_name } : {}), ...(e.attempt ? { attempt: e.attempt } : {}), ...(e.data ? { data: e.data } : {}) } });   // the journal record itself, for a reader who must see the evidence and not its summary
             return steps.length - 1;
         };
@@ -270,98 +271,100 @@ function build_story(sample, options) {
         for (const e of run.events) {
             const d = e.data || {}, name = e.node_name, node = e.node_id ? lay.by_id[e.node_id] : undefined;
             switch (e.type) {
-                case 'run.started': push(e, 'begin', `The ${lay.name} workflow starts for ${customer_name}.`); break;
+                case 'run.started': push(e, 'begin', T('story.run.started', { workflow: lay.name, customer: customer_name })); break;
                 case 'token.moved': { const edge = lay.edges.findIndex(x => x.id === d.edge_id); if (edge >= 0) pending_edges.push(edge); break; }
-                case 'token.created': if (d.reason === 'parallel_split') note(e, 'Flow', 'The work splits here: the next steps run side by side.'); break;
+                case 'token.created': if (d.reason === 'parallel_split') note(e, T('story.det.flow'), T('story.flow.split')); break;
                 case 'activity.started':
-                    push(e, 'start', `${ACTOR[d.actor_type]} starts “${name}”${e.attempt > 1 ? `, attempt ${e.attempt}` : ''}.`, { state: STATE.running });
+                    push(e, 'start', T('story.step.start', { actor: d.actor_type, name, attempt: e.attempt > 1 ? e.attempt : 1 }), { state: STATE.running, actor: d.actor_type });
                     break;
                 case 'meta.recorded':
-                    if (d.subject === 'model_selection') note(e, 'Model', `${d.decision.replace(/^Use model /, '')}. ${d.rationale}`);
-                    else push(e, 'engine', `The engine decides: ${d.decision}.`, { det: d.rationale ? [['Why', d.rationale]] : [] });
+                    if (d.subject === 'model_selection') note(e, T('story.det.model'), `${d.decision.replace(/^Use model /, '')}. ${d.rationale}`);
+                    else push(e, 'engine', T('story.engine', { decision: d.decision }), { det: d.rationale ? [[T('story.det.why'), d.rationale]] : [] });
                     break;
                 case 'reasoning.recorded':
-                    if (d.source === 'decision_model') { note(e, 'Model’s reason', `${d.rationale}${d.confidence ? ` (confidence ${Math.round(d.confidence * 100)}%)` : ''}`); break; }
-                    push(e, 'reasoning', `The agent explains its approach: ${d.rationale}`, {
-                        det: [...(d.plan || []).map((p, i) => [`Plan ${i + 1}`, p]), ...(d.alternatives_considered || []).map(a => ['Set aside', a]), ...(d.confidence ? [['Confidence', `${Math.round(d.confidence * 100)}%`]] : [])],
+                    if (d.source === 'decision_model') { note(e, T('story.det.model_reason'), d.confidence ? T('story.det.reason_confidence', { reason: d.rationale, pct: Math.round(d.confidence * 100) }) : d.rationale); break; }
+                    push(e, 'reasoning', T('story.reasoning', { rationale: d.rationale }), {
+                        det: [...(d.plan || []).map((p, i) => [T('story.det.plan', { n: i + 1 }), p]), ...(d.alternatives_considered || []).map(a => [T('story.det.set_aside'), a]), ...(d.confidence ? [[T('story.det.confidence'), T.percent(Math.round(d.confidence * 100))]] : [])],
                     });
                     break;
                 case 'tool.invoked': tool_calls[d.call_id] = d; break;
                 case 'guardrail.triggered': {
                     // A guardrail is told as a step of its own; the call it stopped is not told again
                     const found = (d.categories || []).map(c => c.replace(/_/g, ' ')).join(', ') || d.check;
-                    const where = d.stage === 'tool_result' ? `what the tool ${d.tool} returned to “${name}”` : d.stage === 'output' ? `what “${name}” wrote` : d.stage === 'input' ? `what “${name}” was given` : `“${name}”`;
-                    push(e, 'guardrail', `A guardrail ${d.action === 'block' ? 'withholds' : d.action === 'redact' ? 'redacts' : 'flags'} ${where}: it found ${found}.`, {
-                        det: [['Guardrail', d.name], ['Check', d.check], ['Found', found], ['At', (d.stage || '').replace(/_/g, ' ')], ['Action', d.action]],
+                    const where = T(`story.guardrail.${['tool_result', 'output', 'input'].includes(d.stage) ? d.stage : 'other'}`, { tool: d.tool, name });
+                    push(e, 'guardrail', T('story.guardrail', { action: d.action, where, found }), {
+                        det: [[T('story.det.guardrail'), d.name], [T('story.det.check'), d.check], [T('story.det.found'), found], [T('story.det.at'), (d.stage || '').replace(/_/g, ' ')], [T('story.det.action'), d.action]],
                     });
                     if (d.call_id) guarded.add(d.call_id);
                     break;
                 }
                 case 'authorization.decided':
-                    if (d.decision === 'deny') push(e, 'refused', `The policy refuses “${name}” to ${d.principal.id}: ${String(d.reason).replace(/_/g, ' ')}.`, { det: [['Who', `${d.principal.id} (${d.principal.kind})`], ['Action', String(d.action).replace(/_/g, ' ')], ...(d.rule ? [['Rule', d.rule]] : []), ...(d.message ? [['Why', d.message]] : [])] });
-                    else if (d.approval) note(e, 'Approval', `${d.principal.id} approves, ${d.approval.given} of ${d.approval.required}.`);
+                    if (d.decision === 'deny') push(e, 'refused', T('story.refused', { name, who: d.principal.id, reason: String(d.reason).replace(/_/g, ' ') }), { det: [[T('story.det.who'), `${d.principal.id} (${d.principal.kind})`], [T('story.det.action'), String(d.action).replace(/_/g, ' ')], ...(d.rule ? [[T('story.det.rule'), d.rule]] : []), ...(d.message ? [[T('story.det.why'), d.message]] : [])] });
+                    else if (d.approval) note(e, T('story.det.approval'), T('story.approval', { who: d.principal.id, given: d.approval.given, required: d.approval.required }));
                     break;
                 case 'tool.completed': case 'tool.failed': {
                     if (e.type === 'tool.failed' && guarded.has(d.call_id)) break;
                     const call = tool_calls[d.call_id] || d, b = call.binding || {};
                     const what = b.kind === 'http' ? `${b.method} ${call.link}` : b.kind === 'jsonrpc' ? `JSON-RPC ${call.link}` : call.link;
                     const ok = e.type === 'tool.completed';
-                    push(e, ok ? 'tool' : 'tool_failed', ok ? `“${name}” calls the tool ${d.tool} and gets an answer.` : `“${name}” calls the tool ${d.tool}, which fails: ${d.error?.message}.`, {
+                    push(e, ok ? 'tool' : 'tool_failed', T(ok ? 'story.tool.ok' : 'story.tool.failed', { name, tool: d.tool, error: d.error?.message }), {
                         link: call.link,
-                        det: [['Call', what], ...(call.arguments ? [['Arguments', JSON.stringify(call.arguments)]] : []), ['Result', ok ? short(JSON.stringify(d.result ?? {}), 140) : `${d.error?.message} (status ${d.status})`], ...(call.documentation ? [['Documented at', call.documentation]] : [])],
+                        det: [[T('story.det.call'), what], ...(call.arguments ? [[T('story.det.arguments'), JSON.stringify(call.arguments)]] : []), [T('story.det.result'), ok ? short(JSON.stringify(d.result ?? {}), 140) : T('story.tool.status', { error: d.error?.message, status: d.status })], ...(call.documentation ? [[T('story.det.documented'), call.documentation]] : [])],
                     });
                     break;
                 }
                 case 'contract.checked':
-                    if (d.passed) note(e, 'Outcome contract', 'Checked: every condition holds.');
-                    else push(e, 'rejected', `The result of “${name}” is refused: it breaks the outcome contract.`, { det: d.violations.map(v => [v.kind === 'output_schema' ? 'Schema' : 'Condition', v.message]) });
+                    if (d.passed) note(e, T('story.det.contract'), T('story.contract.ok'));
+                    else push(e, 'rejected', T('story.contract.refused', { name }), { det: d.violations.map(v => [T(v.kind === 'output_schema' ? 'story.det.schema' : 'story.det.condition'), v.message]) });
                     break;
                 case 'verification.completed':
-                    if (d.verdict === 'pass') note(e, 'Verification', `Passed (${(d.criteria || []).map(c => c.criterion_name).join(', ')}).`);
-                    else push(e, 'rejected', `The result of “${name}” does not pass verification.`, { det: (d.criteria || []).filter(c => !c.passed).map(c => [c.criterion_name, c.evidence]) });
+                    if (d.verdict === 'pass') note(e, T('story.det.verification'), T('story.verification.ok', { criteria: (d.criteria || []).map(c => c.criterion_name).join(', ') }));
+                    else push(e, 'rejected', T('story.verification.failed', { name }), { det: (d.criteria || []).filter(c => !c.passed).map(c => [c.criterion_name, c.evidence]) });
                     break;
                 case 'activity.failed':
-                    push(e, 'failed', `“${name}” fails${d.retryable ? ' this time' : ''}: ${d.error.message}`, { state: d.retryable ? STATE.waiting : STATE.failed, det: [['Error code', d.error.code], ['Can be retried', d.retryable ? 'yes' : 'no']] });
+                    push(e, 'failed', T('story.failed', { name, again: d.retryable ? 'yes' : 'no', error: d.error.message }), { state: d.retryable ? STATE.waiting : STATE.failed, det: [[T('story.det.error_code'), d.error.code], [T('story.det.retryable'), T(d.retryable ? 'ui.yes' : 'ui.no')]] });
                     break;
-                case 'activity.retry_scheduled': note(e, 'Retry', `Attempt ${d.next_attempt} follows after a short pause.`); break;
-                case 'activity.dead_lettered': note(e, 'Set aside', `Given up after ${plural(d.attempts, 'attempt')} and kept for a person to look at.`); break;
+                case 'activity.retry_scheduled': note(e, T('story.det.retry'), T('story.retry', { n: d.next_attempt })); break;
+                case 'activity.dead_lettered': note(e, T('story.det.set_aside'), T('story.dead_letter', { n: d.attempts })); break;
                 case 'activity.completed': {
                     const told = message_of(d.output), human = d.actor_type === 'human';
                     const what = facts(d.output);
-                    push(e, 'done', human ? `A person completes “${name}”${d.waited_ms ? ` after ${span(d.waited_ms)}` : ''}${what ? `: ${what}` : ''}.`
-                        : `“${name}” is done${d.attempts > 1 ? ` on attempt ${d.attempts}` : ''}${told ? `. ${customer_name} is told: “${short(told, 130)}”` : what ? `: ${what}.` : '.'}`,
-                        { state: STATE.done, det: told ? [['Message', told]] : [] });
+                    push(e, 'done', human ? T('story.done.person', { name, after: d.waited_ms ? T('story.done.after', { span: span(d.waited_ms) }) : '', what: what ? T('story.done.what', { what }) : '' })
+                        : T('story.done', { name, attempt: d.attempts > 1 ? T('story.done.attempt', { n: d.attempts }) : '', rest: told ? T('story.done.told', { customer: customer_name, text: short(told, 130) }) : what ? T('story.done.facts', { what }) : T('story.done.end') }),
+                        { state: STATE.done, det: told ? [[T('story.det.message'), told]] : [] });
                     if (told) steps.at(-1).told = told;
                     break;
                 }
-                case 'token.joined': note(e, 'Flow', 'The parallel branches meet here; what each found is merged.'); break;
+                case 'token.joined': note(e, T('story.det.flow'), T('story.flow.joined')); break;
                 case 'decision.evaluated': {
                     const inputs = Object.entries(d.inputs || {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${v}`).join(', ');
                     const rule = d.matched_rules?.[0];
                     const cap = d.method === 'model'
-                        ? `No rule covers this case (${inputs}), so a model decides “${name}”: ${d.outputs.option}, ${Math.round(d.outputs.confidence * 100)}% confident.`
-                        : `“${name}” is decided by rule${rule?.description ? ` “${rule.description}”` : ''}: ${Object.entries(d.outputs || {}).map(([k, v]) => `${k} ${v}`).join(', ')}.`;
-                    push(e, d.method === 'model' ? 'model_decision' : 'decision', cap, { state: STATE.done, det: [['Inputs', inputs], ...(rule ? [['Rule', `${rule.input_entries.join(' and ')}${rule.description ? ` (${rule.description})` : ''}`]] : [['Rules', 'none matched']]), ...(d.model ? [['Allowed options', 'the options the workflow lists; the model cannot invent one'], ['Least confidence accepted', `${Math.round(d.model.min_confidence * 100)}%`]] : [])] });
+                        ? T('story.decision.model', { inputs, name, option: d.outputs.option, pct: Math.round(d.outputs.confidence * 100) })
+                        : T('story.decision.rule', { name, rule: rule?.description ? T('story.decision.rule_name', { rule: rule.description }) : '', outputs: Object.entries(d.outputs || {}).map(([k, v]) => `${k} ${v}`).join(', ') });
+                    // the short form a film shows: which rule decided, not the fields it wrote
+                    const short_cap = d.method === 'model' ? undefined : rule?.description ? T('story.decision.rule_short', { name, rule: rule.description }) : '';
+                    push(e, d.method === 'model' ? 'model_decision' : 'decision', cap, { state: STATE.done, short: short_cap, det: [[T('story.det.inputs'), inputs], ...(rule ? [[T('story.det.rule'), `${rule.input_entries.join(` ${T('ui.and')} `)}${rule.description ? ` (${rule.description})` : ''}`]] : [[T('story.det.rules'), T('story.det.none_matched')]]), ...(d.model ? [[T('story.det.allowed'), T('story.det.allowed_text')], [T('story.det.least_confidence'), T.percent(Math.round(d.model.min_confidence * 100))]] : [])] });
                     steps.at(-1).model = d.method === 'model';
                     break;
                 }
-                case 'timer.fired': push(e, 'timer', `The timer “${name}” has run out; the work goes on.`, { state: STATE.done }); break;
+                case 'timer.fired': push(e, 'timer', T('story.timer', { name }), { state: STATE.done }); break;
                 case 'event.waiting':
-                    push(e, 'wait', `The run now waits for “${d.name}”${d.due_at ? `, until ${date(ms(d.due_at))} at the latest` : ''}.`, { state: STATE.waiting, det: [...(d.correlation_key ? [['Matched on', `${d.correlation_key} = ${d.correlation_value}`]] : []), ...(d.due_at ? [['Deadline', `${date(ms(d.due_at))}, ${clock(ms(d.due_at))}`]] : [])] });
+                    push(e, 'wait', T('story.wait', { event: d.name, until: d.due_at ? T('story.wait.until', { date: date(ms(d.due_at)) }) : '' }), { state: STATE.waiting, det: [...(d.correlation_key ? [[T('story.det.matched'), `${d.correlation_key} = ${d.correlation_value}`]] : []), ...(d.due_at ? [[T('story.det.deadline'), `${date(ms(d.due_at))}, ${clock(ms(d.due_at))}`]] : [])] });
                     break;
-                case 'event.received': push(e, 'received', `“${d.name}” arrives and the run wakes up.`, { state: STATE.done, det: [['From', d.source], ['Event id', d.event_id]] }); break;
-                case 'event.timed_out': push(e, 'timeout', `The deadline passes and no “${d.name}” has arrived. The run takes the path planned for that.`, { state: STATE.skipped }); steps.at(-1).event_name = d.name; break;
-                case 'event.published': push(e, 'published', `The run announces “${d.name}” to whoever listens.`, { state: STATE.done, det: [['Event id', d.event_id], ['Data', JSON.stringify(d.data)]] }); break;
-                case 'token.waiting': push(e, 'human_wait', `“${name}” is now waiting for a person.`, { state: STATE.waiting }); break;
+                case 'event.received': push(e, 'received', T('story.received', { event: d.name }), { state: STATE.done, event_id: d.event_id, det: [[T('story.det.from'), d.source], [T('story.det.event_id'), d.event_id]] }); break;
+                case 'event.timed_out': push(e, 'timeout', T('story.timed_out', { event: d.name }), { state: STATE.skipped }); steps.at(-1).event_name = d.name; break;
+                case 'event.published': push(e, 'published', T('story.published', { event: d.name }), { state: STATE.done, det: [[T('story.det.event_id'), d.event_id], [T('story.det.data'), JSON.stringify(d.data)]] }); break;
+                case 'token.waiting': push(e, 'human_wait', T('story.human_wait', { name }), { state: STATE.waiting }); break;
                 case 'activity.compensated':
-                    push(e, 'undone', `“${name}” undoes “${d.compensates_activity_name}”, so nothing is left half done.`, { state: STATE.done, also: [[lay.nodes.findIndex(n => n.id === d.compensates_activity_id), STATE.undone]] });
+                    push(e, 'undone', T('story.undone', { name, undone: d.compensates_activity_name }), { state: STATE.done, also: [[lay.nodes.findIndex(n => n.id === d.compensates_activity_id), STATE.undone]] });
                     { const edge = lay.edges.findIndex(x => x.id === `comp:${d.compensates_activity_id}`); if (edge >= 0) { lit[edge] = 1; steps.at(-1).es = lit.join(''); } }
                     break;
-                case 'token.completed': if (d.end_event) push(e, 'end', `The work reaches its end, “${name}”.`, { state: STATE.done }); break;
+                case 'token.completed': if (d.end_event) push(e, 'end', T('story.end', { name }), { state: STATE.done }); break;
                 case 'token.cancelled': if (node) { state[ix(e.node_id)] = STATE.skipped; } break;
-                case 'run.completed': push(e, 'outcome_ok', `The run is complete: ${plural(d.steps, 'step')}${d.cost ? `, ${d.input_tokens + d.output_tokens} model tokens, EUR ${d.cost.toFixed(3)}` : ''}.`); break;
-                case 'run.failed': push(e, 'outcome_failed', `The run has failed: ${d.errors?.[0]?.message}. ${d.compensation?.attempted ? `${d.compensation.succeeded} of ${plural(d.compensation.attempted, 'completed step')} undone.` : ''}`); break;
-                case 'run.cancelled': push(e, 'outcome_cancelled', `The run is withdrawn: ${d.reason.replace(/^journey \w+: /, '').replace(/^The c/, 'the c')}. Nothing more will be sent.`); break;
+                case 'run.completed': push(e, 'outcome_ok', T('story.run.completed', { steps: d.steps, cost: d.cost ? T('story.run.cost', { tokens: d.input_tokens + d.output_tokens, cost: T.fixed(d.cost, 3) }) : '' })); break;
+                case 'run.failed': push(e, 'outcome_failed', T('story.run.failed', { error: d.errors?.[0]?.message, undone: d.compensation?.attempted ? T('story.run.undone', { done: d.compensation.succeeded, n: d.compensation.attempted }) : '' })); break;
+                case 'run.cancelled': push(e, 'outcome_cancelled', T('story.run.withdrawn', { reason: d.reason.replace(/^journey \w+: /, '').replace(/^The c/, 'the c') })); break;
                 default: break;
             }
         }
@@ -371,8 +374,24 @@ function build_story(sample, options) {
     // ---------------------------------------------------------------------------
     // A journey, as beats
     // ---------------------------------------------------------------------------
-    /** Sentences for particular business events, by type: (name, data) => [title, sentence]. Without one, the touchpoint's name is used. */
+    /**
+     * Sentences for particular business events, by type: (name, data) => [title, sentence], or as data,
+     * { "title": "…", "sentence": "{name} uploads {documents, plural, one {# document} other {# documents}}." }, a message with
+     * {name} and the event's data (with "translations" for other languages). Without one, the touchpoint's name is used.
+     */
     const EVENT_SENTENCE = options.sentences || {};
+    const flat = (data, at = '', out = {}) => { for (const [k, v] of Object.entries(data || {})) { if (v && typeof v === 'object' && !Array.isArray(v)) flat(v, `${at}${k}.`, out); else out[at + k] = v; } return out; };
+    const sentence = (type, name, data) => {
+        const s = EVENT_SENTENCE[type];
+        if (typeof s === 'function') return s(name, data, T);
+        if (s && typeof s === 'object' && typeof s.sentence === 'string') { const v = { ...flat(data), name }; return [T.format(s.title || type, v), T.format(s.sentence, v)]; }
+        return null;
+    };
+    /** The tag on a box: who does the activity, or what kind of event it is; tk is the same as a key, for a view to say in its language */
+    const tag_of = n => {
+        const tk = n.kind === 'activity' ? (n.handler ? 'undo' : ['ai_agent', 'human', 'application', 'robot'].includes(n.actor) ? n.actor : 'application') : n.kind === 'decision' ? 'decision' : ['start', 'end', 'timer', 'wait', 'publish'].includes(n.mode) ? n.mode : 'event';
+        return { tag: T(`story.tag.${tk}`), tk };
+    };
 
     function tell(entry, definition) {
         const { instance, runs } = entry;
@@ -380,7 +399,7 @@ function build_story(sample, options) {
         // An event the subject does not send comes from the organisation's own systems
         const from_subject = new Set(definition.touchpoints.filter(t => t.on.event && t.direction === 'inbound' && t.party === 'subject').map(t => t.on.event));
         const day0 = Math.floor(ms(instance.started_at) / DAY) * DAY, start = ms(instance.started_at);
-        const when = t => `Day ${Math.floor((t - day0) / DAY) + 1} · ${clock(t)}`;
+        const when = t => T('story.when', { day: Math.floor((t - day0) / DAY) + 1, time: clock(t) });
         const stage_name = id => definition.stages.find(s => s.id === id)?.name;
         // The stage a run serves is the one the journey instance records for it (spec 23), whatever stage the journey is in while the run goes on
         const run_list = runs.map(r => {
@@ -404,26 +423,26 @@ function build_story(sample, options) {
                 case 'journey.event_received': {
                     const inner = d.source?.startsWith('urn:awa:run:');
                     const system = definition.touchpoints.length > 0 && !from_subject.has(d.name);
-                    const [title, cap] = inner ? [`Announced: ${d.name}`, `The workflow announces “${d.name}” to other systems.`] : (EVENT_SENTENCE[d.name]?.(name, d.data || {}) || [d.name, system ? `“${d.name}” is received.` : `${name}: ${d.name}.`]);
+                    const [title, cap] = inner ? [T('story.announced.title', { event: d.name }), T('story.announced', { event: d.name })] : (sentence(d.name, name, d.data || {}) || [d.name, system ? T('story.event.received', { event: d.name }) : T('story.event.subject', { name, event: d.name })]);
                     // The event that began the journey is told first, although the record creates the journey a moment before it
                     add(i === first_event ? -1 : order, t, inner ? 'work' : system ? 'tech' : 'world', inner ? 'announced' : system ? 'signal' : 'event', title, cap, { outside: !inner, src: i, event_id: d.event_id, ...(!inner && !EVENT_SENTENCE[d.name] ? { plain: true } : {}) });
                     break;
                 }
-                case 'journey.stage_entered': add(order, t, 'journey', 'stage_in', d.stage_name, `The journey enters the stage “${d.stage_name}”.`); break;
-                case 'journey.stage_completed': add(order, t, 'journey', 'stage_out', `${d.stage_name} complete`, `“${d.stage_name}” is complete after ${span(d.duration_ms)}.`); break;
-                case 'journey.run_started': add(order, t, 'work', 'run_in', d.workflow_name, `The ${d.workflow_name} workflow starts.`, { run: r, opens: r }); break;
+                case 'journey.stage_entered': add(order, t, 'journey', 'stage_in', d.stage_name, T('story.stage.entered', { stage: d.stage_name })); break;
+                case 'journey.stage_completed': add(order, t, 'journey', 'stage_out', T('story.stage.completed.title', { stage: d.stage_name }), T('story.stage.completed', { stage: d.stage_name, span: span(d.duration_ms) })); break;
+                case 'journey.run_started': add(order, t, 'work', 'run_in', d.workflow_name, T('story.workflow.started', { workflow: d.workflow_name }), { run: r, opens: r }); break;
                 case 'journey.run_ended':
-                    add(order, t, 'work', d.status === 'completed' ? 'run_out' : d.status === 'failed' ? 'run_failed' : 'run_cancelled', `${d.workflow_name} ${d.status}`,
-                        d.status === 'completed' ? `The ${d.workflow_name} workflow finishes.` : d.status === 'failed' ? `The ${d.workflow_name} workflow fails: ${d.error}` : `The ${d.workflow_name} workflow is withdrawn: the work is no longer wanted.`, { run: r, opens: r });
+                    add(order, t, 'work', d.status === 'completed' ? 'run_out' : d.status === 'failed' ? 'run_failed' : 'run_cancelled', T('story.workflow.ended.title', { workflow: d.workflow_name, status: d.status }),
+                        T(d.status === 'completed' ? 'story.workflow.finished' : d.status === 'failed' ? 'story.workflow.failed' : 'story.workflow.withdrawn', { workflow: d.workflow_name, error: d.error }), { run: r, opens: r });
                     break;
-                case 'journey.goal_reached': add(order, t, 'journey', 'goal', `Goal: ${d.goal_name}`, `A goal of the journey is reached: ${d.goal_name.toLowerCase()}.`); break;
-                case 'journey.stalled': add(order, t, 'journey', 'stalled', 'Stalled', d.max_duration ? `The journey is stalled: “${d.stage_name}” has lasted ${span(d.in_stage_ms)}, longer than the ${iso_span(d.max_duration)} it is given. Someone needs to act.` : `The journey is stalled in “${d.stage_name || stage_name(e.stage_id)}”: ${d.reason || 'a run failed'}. Someone needs to act.`, { outside: !!d.max_duration }); break;
+                case 'journey.goal_reached': add(order, t, 'journey', 'goal', T('story.goal.title', { goal: d.goal_name }), T('story.goal', { goal: d.goal_name, goal_lower: d.goal_name.toLowerCase() }), { goal: d.goal_name }); break;
+                case 'journey.stalled': add(order, t, 'journey', 'stalled', T('story.stalled.title'), d.max_duration ? T('story.stalled.time', { stage: d.stage_name, span: span(d.in_stage_ms), max: iso_span(d.max_duration) }) : T('story.stalled.failed', { stage: d.stage_name || stage_name(e.stage_id), reason: d.reason || T('story.stalled.run_failed') }), { outside: !!d.max_duration }); break;
                 case 'journey.completed': {
-                    const missed = definition.goals.filter(g => !instance.goals_reached.includes(g.id)).map(g => g.name.toLowerCase());
-                    add(order, t, 'journey', 'completed', 'Journey complete', `The journey is complete${missed.length ? `, but one goal was missed: ${missed.join(', ')}.` : ', with every goal reached.'}`);
+                    const missed = definition.goals.filter(g => !instance.goals_reached.includes(g.id)).map(g => g.name);
+                    add(order, t, 'journey', 'completed', T('story.completed.title'), missed.length ? T('story.completed.missed', { missed: missed.join(', '), missed_lower: missed.map(g => g.toLowerCase()).join(', ') }) : T('story.completed'));
                     break;
                 }
-                case 'journey.abandoned': add(order, t, 'journey', 'abandoned', d.reason || 'Journey abandoned', `The journey ends here. ${d.reason || ''}.`); break;
+                case 'journey.abandoned': add(order, t, 'journey', 'abandoned', d.reason || T('story.abandoned.title'), T('story.abandoned', { reason: d.reason || '' })); break;
                 default: break;
             }
         });
@@ -433,14 +452,14 @@ function build_story(sample, options) {
             // A step is told after the journey event that caused it: the start of the run, or the business event that woke it
             let after = instance.events.findIndex(e => e.type === 'journey.run_started' && e.run_id === run.run_id);
             run.steps.forEach((step, s) => {
-                if (step.kind === 'received') { const id = step.det.find(d => d[0] === 'Event id')?.[1]; const at = instance.events.findIndex(e => e.type === 'journey.event_received' && e.data.event_id === id); if (at >= 0) after = at; }
+                if (step.kind === 'received') { const id = step.event_id; const at = instance.events.findIndex(e => e.type === 'journey.event_received' && e.data.event_id === id); if (at >= 0) after = at; }
                 const node = step.n >= 0 ? layouts[run.wf].nodes[step.n] : undefined;
                 const order = after * 1000 + 1 + s, link = { run: r, opens: r, step: s };
-                if (step.told) add(order, step.t, 'world', 'told', node.name, `${name} is told: “${short(step.told, 150)}”`, link);
-                else if (step.kind === 'timeout') add(order, step.t, 'world', 'timeout', 'Nothing arrives', `The deadline passes: no “${step.event_name}” from ${name}.`, { ...link, outside: true });
-                else if (step.kind === 'human_wait') add(order, step.t, 'work', 'human_wait', `${node.name}: waiting`, `“${node.name}” waits for a person.`, link);
-                else if (step.kind === 'done' && node.actor === 'human') add(order, step.t, 'work', 'human_done', `${node.name}: done`, step.cap, { ...link, outside: true });
-                else if (step.kind === 'model_decision') add(order, step.t, 'work', 'model_decision', `Model decides: ${node.name}`, step.cap, link);
+                if (step.told) add(order, step.t, 'world', 'told', node.name, T('story.told', { name, text: short(step.told, 150) }), link);
+                else if (step.kind === 'timeout') add(order, step.t, 'world', 'timeout', T('story.timeout.title'), T('story.timeout', { event: step.event_name, name }), { ...link, outside: true });
+                else if (step.kind === 'human_wait') add(order, step.t, 'work', 'human_wait', T('story.human_wait.title', { node: node.name }), T('story.human_wait.beat', { node: node.name }), link);
+                else if (step.kind === 'done' && node.actor === 'human') add(order, step.t, 'work', 'human_done', T('story.human_done.title', { node: node.name }), step.cap, { ...link, outside: true });
+                else if (step.kind === 'model_decision') add(order, step.t, 'work', 'model_decision', T('story.model_decision.title', { node: node.name }), step.cap, link);
                 else if (step.kind === 'undone') add(order, step.t, 'work', 'undone', node.name, step.cap, link);
             });
         });
@@ -458,13 +477,13 @@ function build_story(sample, options) {
             if (!beat) {
                 const partner = d.party !== 'subject';
                 add(contact.i * 1000 + 0.5, contact.t, partner ? 'tech' : 'world', partner ? 'partner' : 'told', d.name,
-                    partner ? `The ${d.party} is called over ${tp.technology}${things ? `: ${things}` : ''}.` : `${name} ${d.name.charAt(0).toLowerCase()}${d.name.slice(1)}.`, { run: contact.r, opens: contact.r });
+                    partner ? T('story.partner', { party: d.party, technology: tp.technology, things: things ? T('story.partner.things', { things }) : '' }) : T('story.tp.subject', { name, tp: d.name, tp_lower: `${d.name.charAt(0).toLowerCase()}${d.name.slice(1)}` }), { run: contact.r, opens: contact.r });
                 beat = beats.at(-1);
             }
             beat.tp = tp; beat.src = Math.max(beat.src ?? 0, contact.i);
             if (d.party === 'subject') beat.title = d.name;
             // An event told by no sentence of its own is told by its touchpoint: "Tomás Reyes uploads the documents."
-            if (beat.plain && d.direction === 'inbound') beat.cap = `${d.party === 'subject' ? name : `The ${d.party}`} ${d.name.charAt(0).toLowerCase()}${d.name.slice(1)}.`;
+            if (beat.plain && d.direction === 'inbound') beat.cap = T(d.party === 'subject' ? 'story.tp.subject' : 'story.tp.party', { name, party: d.party, tp: d.name, tp_lower: `${d.name.charAt(0).toLowerCase()}${d.name.slice(1)}` });
         }
 
         beats.sort((a, b) => a.order < 0 ? -1 : b.order < 0 ? 1 : a.t - b.t || a.order - b.order);
@@ -485,13 +504,13 @@ function build_story(sample, options) {
             if (b.kind === 'stage_in') stage = definition.stages.findIndex(s => s.name === b.title);
             b.stage = Math.max(stage, 0); b.when = when(b.t);
             const gap = i ? b.t - beats[i - 1].t : 0;
-            if (gap >= 30 * MIN) b.gap = `${span(gap)} later`;
+            if (gap >= 30 * MIN) b.gap = T('story.later', { span: span(gap) });
             delete b.order;
         });
         run_list.forEach((run, r) => { const mine = beats.map((b, i) => (b.run === r ? i : -1)).filter(i => i >= 0); run.b0 = mine[0]; run.b1 = mine.at(-1); });
 
         const end_kind = instance.status === 'completed' ? 'completed' : instance.status === 'abandoned' ? 'abandoned' : instance.stalled ? 'stalled' : 'active';
-        const end_label = { completed: 'Completed', abandoned: beats.find(b => b.kind === 'abandoned')?.title || 'Abandoned', stalled: 'Stalled: needs action', active: 'Under way' }[end_kind];
+        const end_label = end_kind === 'abandoned' ? beats.find(b => b.kind === 'abandoned')?.title || T('story.end.abandoned') : T(`story.end.${end_kind}`);
         return {
             id: instance.subject_key, name, summary: entry.summary || definition.description || '',
             mood_from: (sample.journeys.find(j => j.instances.some(e => e.instance.id === instance.events[0]?.data?.sentiment_carried_from)) || {}).definition?.name || null, claim: instance.data.claim_id || '', mood_start, mood_end: mood,
@@ -511,7 +530,7 @@ function build_story(sample, options) {
         const told = instances.filter(entry => entry.instance.events.length).map(entry => ({ c: people.findIndex(p => p.id === entry.instance.subject_key), ...tell(entry, definition) }));
         if (!told.length) return null;
         const t0 = Math.min(...told.map(c => c.start)), t1 = Math.max(...told.map(c => c.beats.at(-1).t));
-        const all = told.flatMap((c, ci) => c.beats.map((b, bi) => ({ t: b.t, c: ci, b: bi, kind: b.kind, when: `${date(b.t)} · ${clock(b.t)}`, cap: b.cap })).filter(x => KEY.has(x.kind))).sort((a, b) => a.t - b.t || a.c - b.c);
+        const all = told.flatMap((c, ci) => c.beats.map((b, bi) => ({ t: b.t, c: ci, b: bi, kind: b.kind, when: T('story.moment', { date: date(b.t), time: clock(b.t) }), cap: b.cap })).filter(x => KEY.has(x.kind))).sort((a, b) => a.t - b.t || a.c - b.c);
         for (const moment of all) {
             moment.counts = definition.stages.map((_, s) => {
                 const count = { here: 0, done: 0, stalled: 0, left: 0 };
@@ -544,12 +563,12 @@ function build_story(sample, options) {
 
     const kept = journeys.filter(Boolean);
     const story = {
-        as_of: sample.as_of,
+        as_of: sample.as_of, lang,
         customers: people.map((p, i) => ({ ...p, life: kept.map((j, ji) => ({ j: ji, i: j.instances.findIndex(x => x.c === i) })).filter(x => x.i >= 0) })),
         transitions: (sample.transitions || []).map(t => ({ from: kept.findIndex(j => j.id === t.from), to: kept.findIndex(j => j.id === t.to), count: t.count })).filter(t => t.from >= 0 && t.to >= 0),
         workflows: layouts.map(l => ({
             name: l.name, width: l.width, height: l.height,
-            nodes: l.nodes.map(n => ({ name: n.name, kind: n.kind, x: Math.round(n.x), y: Math.round(n.y), w: n.w, h: n.h, tag: n.kind === 'activity' ? (n.handler ? 'Undo step' : ACTOR_LABEL[n.actor]) : n.kind === 'decision' ? 'Decision' : { start: 'Start', end: 'End', timer: 'Timer', wait: 'Waits for event', publish: 'Announces event' }[n.mode] || 'Event', mode: n.mode || n.actor || 'decision', ...(l.bands ? { band: n.band } : {}) })),
+            nodes: l.nodes.map(n => ({ name: n.name, kind: n.kind, x: Math.round(n.x), y: Math.round(n.y), w: n.w, h: n.h, ...tag_of(n), mode: n.mode || n.actor || 'decision', ...(l.bands ? { band: n.band } : {}) })),
             edges: l.edges.map(e => ({ a: e.a, b: e.b, kind: e.kind, segs: e.segs, tip: e.tip })),
             // A banded layout: each band's label and extent, and where an edge leaves for, or arrives from, another band
             ...(l.bands ? { bands: l.bands.map(b => ({ label: b.label, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 })), notes: l.notes.map(n => ({ band: n.band, x: Math.round(n.x), y: Math.round(n.y), text: n.text, ...(n.align ? { align: n.align } : {}) })) } : {}),

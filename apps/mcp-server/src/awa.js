@@ -2,7 +2,7 @@
 // data-oriented picture of a workflow, the summary of a simulated run, and the
 // story of journeys. Pure functions of their arguments; nothing is kept.
 import { LIMITS } from './limits.js';
-import { load_sdk, story_builder, recommendations_module } from './sdk.js';
+import { load_sdk, story_builder, recommendations_module, i18n_module } from './sdk.js';
 
 export class DocumentError extends Error {
     constructor(message, problems = []) { super(message); this.name = 'DocumentError'; this.problems = problems; }
@@ -266,16 +266,16 @@ export function require_portfolio(portfolio) {
 }
 
 /** Build the story the journey view plays, and a summary a model can read */
-export function build_story(portfolio) {
+export function build_story(portfolio, lang) {
     let story;
-    try { story = story_builder()(portfolio); }
+    try { story = story_builder()(portfolio, lang ? { lang } : undefined); }
     catch (error) { throw new DocumentError(`The journey records could not be read: ${error.message}`); }
     return story;
 }
 
 /** The recommendations the journey view's tab shows, computed from the records; null when they cannot be computed */
-export function recommend(portfolio) {
-    try { return recommendations_module().compute(portfolio, {}); }
+export function recommend(portfolio, lang) {
+    try { return recommendations_module().compute(portfolio, lang ? { lang } : {}); }
     catch (error) { return null; }
 }
 
@@ -289,4 +289,21 @@ export function story_summary(story) {
             })),
         })),
     };
+}
+
+/** The languages a widget can say a result in: English, French, German and Luxembourgish */
+export const LANGUAGES = ['en', 'fr', 'de', 'lb'];
+/**
+ * What a widget needs to say a result in every language: the result in English, and for each other language only what
+ * differs (awa-i18n.js overlay), so that the reader's switcher, the host's locale or the tool's lang changes the words
+ * without another call. make(lang) builds the parts ({ story, recommendations, film }) in one language.
+ */
+export function in_languages(make) {
+    const I18N = i18n_module(), base = make('en'), translations = {};
+    for (const lang of LANGUAGES.slice(1)) {
+        const other = make(lang), over = {};
+        for (const [part, value] of Object.entries(other)) if (value && base[part]) over[part] = I18N.overlay(base[part], value);
+        translations[lang] = over;
+    }
+    return { base, translations };
 }

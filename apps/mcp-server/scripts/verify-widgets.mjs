@@ -103,6 +103,11 @@ const CALLS = {
     film_hostile: ['show_film', { journeys: [hostile(purchase_journey)], workflows: [hostile(purchase)], start_time: '2026-03-02T09:00:00Z', title: `T ${HOSTILE}`.slice(0, 90), opening: HOSTILE,
         events: [{ type: 'quote.requested', data: { customer_id: `c-1 ${HOSTILE}`, name: `Eve ${HOSTILE}` } }] }],
     journeys_empty: ['show_journeys', { journeys: [purchase_journey], workflows: [purchase] }],
+    journeys_fr: ['load_claims_example', { lang: 'fr' }],
+    film_de: ['show_film', { use_claims_example: true, customer: 'A. Okafor', journey: 'Motor Claim', lang: 'de' }],
+    run_fr: ['simulate_workflow', { workflow: settlement, simulated_outputs: settlement_outputs, let_waits_time_out: true, lang: 'fr' }],
+    workflow_lb: ['show_workflow', { workflow: orders, lang: 'lb' }],
+    dossier_lb: ['make_dossier', { use_claims_example: true, lang: 'lb' }],
     journeys_hostile: ['simulate_journey', { journeys: [hostile(purchase_journey)], workflows: [hostile(purchase)], start_time: '2026-03-02T09:00:00Z',
         simulated_outputs: Object.fromEntries(Object.entries(outputs).map(([k, v]) => [`${k} ${HOSTILE}`, { output: { ...v.output, message: HOSTILE } }])),
         events: [{ type: 'quote.requested', data: { customer_id: `c-1 ${HOSTILE}`, name: `Eve ${HOSTILE}`, vehicle: HOSTILE } }, { type: 'quote.accepted', data: { customer_id: `c-1 ${HOSTILE}`, quote_accepted: true, note: HOSTILE }, after: 'PT2H' }] }],
@@ -121,7 +126,7 @@ await client.close();
 
 // ------------------------------------------------------------------ 2. a fake MCP Apps host
 const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-ancestors 'self'";
-const harness = (widget, theme, max_height) => `<!doctype html><html><head><meta charset="utf-8"><title>Fake MCP Apps host: ${widget}</title></head>
+const harness = (widget, theme, max_height, locale) => `<!doctype html><html><head><meta charset="utf-8"><title>Fake MCP Apps host: ${widget}</title></head>
 <body style="margin:0;background:${theme === 'light' ? '#fff' : '#222'}"><iframe id="app" title="AWA widget" sandbox="allow-scripts" src="/widget/${widget}" style="border:0;width:100%;height:${max_height}px;display:block"></iframe><script>
 const frame = document.getElementById('app'), log = window.HOST_LOG = { initialize: null, initialized: false, sizes: [], display: [], context: [], calls: [], other: [], from_widget: [], from_host: [] };
 let mode = 'inline';
@@ -133,7 +138,7 @@ window.addEventListener('message', event => {
     const m = event.data; if (!m || m.jsonrpc !== '2.0') return;
     if (m.method) log.from_widget.push({ method: m.method, params: m.params, request: m.id !== undefined });
     const answer = result => event.source.postMessage({ jsonrpc: '2.0', id: m.id, result }, '*');
-    if (m.method === 'ui/initialize') { log.initialize = m.params; answer({ protocolVersion: '2026-01-26', hostInfo: { name: 'AWA verification host', version: '1' }, hostCapabilities: {}, hostContext: { theme: '${theme}', displayMode: 'inline', availableDisplayModes: ['inline', 'fullscreen'], containerDimensions: { maxHeight: ${max_height} } } }); }
+    if (m.method === 'ui/initialize') { log.initialize = m.params; answer({ protocolVersion: '2026-01-26', hostInfo: { name: 'AWA verification host', version: '1' }, hostCapabilities: {}, hostContext: { theme: '${theme}', ${locale ? `locale: ${JSON.stringify(locale)}, ` : ''}displayMode: 'inline', availableDisplayModes: ['inline', 'fullscreen'], containerDimensions: { maxHeight: ${max_height} } } }); }
     else if (m.method === 'ui/notifications/initialized') log.initialized = true;
     else if (m.method === 'ui/notifications/size-changed') { log.sizes.push(m.params.height); if (mode === 'inline') frame.style.height = m.params.height + 'px'; }
     else if (m.method === 'ui/request-display-mode') { mode = m.params.mode; log.display.push(mode); frame.style.height = mode === 'fullscreen' ? innerHeight + 'px' : frame.style.height; answer({ mode }); window.setContext({ displayMode: mode, containerDimensions: { maxHeight: mode === 'fullscreen' ? innerHeight : ${max_height} } }); }
@@ -151,7 +156,7 @@ const web = http.createServer((req, res) => {
     if (url.pathname.startsWith('/trap')) { traps.push(req.url); res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); res.end('{}'); return; }
     const widget = /^\/widget\/(\w+)$/.exec(url.pathname)?.[1], host = /^\/host\/(\w+)$/.exec(url.pathname)?.[1];
     if (widget && widget_html[widget]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP }); res.end(widget_html[widget]); }
-    else if (host && widget_html[host]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(harness(host, url.searchParams.get('theme') === 'light' ? 'light' : 'dark', Number(url.searchParams.get('max')) || 640)); }
+    else if (host && widget_html[host]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(harness(host, url.searchParams.get('theme') === 'light' ? 'light' : 'dark', Number(url.searchParams.get('max')) || 640, /^[A-Za-z-]{2,12}$/.test(url.searchParams.get('locale') || '') ? url.searchParams.get('locale') : null)); }
     else { res.writeHead(404).end(); }
 });
 await new Promise(resolve => web.listen(Number(option('--port', 0)), '127.0.0.1', resolve));
@@ -162,12 +167,12 @@ if (args.includes('--serve-only')) {
     const { chromium } = createRequire(import.meta.url)(option('--playwright-module', 'playwright'));
     const browser = await chromium.launch();
     const problems = [], requests = [];
-    const open = async (widget, { theme = 'dark', max = 640, width = 1280, height = 900 } = {}) => {
+    const open = async (widget, { theme = 'dark', max = 640, width = 1280, height = 900, locale } = {}) => {
         const page = await browser.newPage({ viewport: { width, height } });
         page.on('pageerror', error => problems.push(`${widget}: ${error.message}`));
         page.on('console', message => { if (message.type() === 'error') problems.push(`${widget}: console: ${message.text()}`); });
         page.on('request', request => requests.push(request.url()));
-        await page.goto(`${origin}/host/${widget}?theme=${theme}&max=${max}`);
+        await page.goto(`${origin}/host/${widget}?theme=${theme}&max=${max}${locale ? `&locale=${locale}` : ''}`);
         await page.waitForFunction(() => window.HOST_LOG.initialized, null, { timeout: 10000 });
         return { page, frame: page.frameLocator('#app'), app: page.frames().find(f => f.url().includes('/widget/')) };
     };
@@ -435,6 +440,53 @@ if (args.includes('--serve-only')) {
             check(traps.length === 0 && tried.length === 0 && local.length === 0, `served without any Content-Security-Policy and asked by address (?live, ?data, ?run, ?workflow) to load from a server, the widgets make no request (${traps.length} reached it${local.length ? `; errors: ${local.join(' | ')}` : ''})`);
             await conformance(page); await page.close();
         }
+        // --- languages: the one a result names, else the host's locale; the reader's switcher; the bridge's own words
+        {
+            const I18N = (await import('../src/sdk.js')).i18n_module();
+            const said = app => app.evaluate(() => ({ lang: document.documentElement.lang, view: window.AWA_lang && window.AWA_lang() }));
+            {
+                const { page, frame, app } = await open('journeys', { max: 800, locale: 'de-DE' });
+                await deliver(page, R.journeys_example); await settle(page);
+                const de = await said(app);
+                check(de.lang === 'de' && de.view === 'de' && await frame.locator('#b-gloss [data-i18n]').innerText() === I18N.t('de', 'jv.glossary') && await frame.locator('#awa-expand').innerText() === I18N.t('de', 'w.expand'),
+                    `languages: a result that names none is said in the host's locale (de-DE: <html lang="${de.lang}">), the bridge's own words too`);
+                await deliver(page, R.journeys_fr); await settle(page);
+                const fr = await said(app), caption = await frame.locator('#L0').innerText();
+                check(fr.lang === 'fr' && caption.includes(I18N.t('fr', 'jv.atlas.lead').slice(0, 30)), `languages: a result that names fr is said in French (<html lang="${fr.lang}">)`);
+                await frame.locator('[data-open-j="1"]').click(); await settle(page);
+                await frame.locator('[data-lane="1"]').click(); await settle(page);
+                await shot(page, 'journeys-fr');
+                await frame.locator('.awa-lang-b').focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('End'); await page.keyboard.press('Enter'); await settle(page);
+                const lb = await said(app);
+                check(lb.lang === 'lb' && (await frame.locator('#crumbs').innerText()).includes('A. Okafor') && await frame.locator('#b-gloss [data-i18n]').innerText() === I18N.t('lb', 'jv.glossary'), 'languages: the reader\'s switcher, by keyboard, says the view in Luxembourgish and keeps the place');
+                await shot(page, 'journeys-lb');
+                await deliver(page, R.film_de); await settle(page);
+                const tag = await frame.locator('#film-tag').innerText();
+                check(await said(app).then(x => x.lang) === 'de' && /simuliert|protokoll/i.test(tag), `languages: a film in German waits on its title card in German ("${tag}")`);
+                await shot(page, 'film-de');
+                await conformance(page); await page.close();
+            }
+            {
+                const { page, frame, app } = await open('dashboard', { theme: 'light', locale: 'lb-LU', max: 900 });
+                await deliver(page, R.dashboard_example); await settle(page);
+                check((await said(app)).lang === 'lb' && await frame.locator('h1').innerText() === I18N.t('lb', 'db.h'), 'languages: the measures follow the host\'s locale (lb-LU)');
+                await shot(page, 'dashboard-lb'); await conformance(page); await page.close();
+            }
+            {
+                const { page, frame, app } = await open('run');
+                await deliver(page, R.run_fr); await settle(page);
+                check((await said(app)).lang === 'fr' && await frame.locator('#tab-data').innerText() === I18N.t('fr', 'w.tab.data') && (await frame.locator('#pane-step').textContent()).includes(I18N.t('fr', 'rp.d.raw')), 'languages: a simulated run replayed in French, the details and the data tab too');
+                await shot(page, 'run-fr'); await conformance(page); await page.close();
+            }
+            {
+                const { page, frame, app } = await open('workflow', { theme: 'light' });
+                await deliver(page, R.workflow_lb); await settle(page);
+                check((await said(app)).lang === 'lb' && (await frame.locator('#pane-data').textContent()).includes(I18N.t('lb', 'w.wf.roles')), 'languages: a workflow shown in Luxembourgish, with the data the bridge describes');
+                await shot(page, 'workflow-lb'); await conformance(page); await page.close();
+            }
+            check(R.dossier_lb.structuredContent.lang === 'lb' && /<html lang="lb"/.test(R.dossier_lb.content.find(c => c.type === 'resource').resource.text), 'languages: make_dossier writes the dossier in Luxembourgish');
+        }
+
         // --- ChatGPT globals instead of the JSON-RPC bridge
         {
             const page = await browser.newPage({ viewport: { width: 1100, height: 700 } });

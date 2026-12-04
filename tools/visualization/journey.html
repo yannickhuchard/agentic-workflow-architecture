@@ -42,6 +42,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-text
 .seg-ctl { display: flex; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: 9px; overflow: hidden; }
 .seg-ctl button { height: 32px; padding: 0 12px; border: 0; border-right: 1px solid color-mix(in srgb, var(--text) 12%, transparent); background: none; cursor: pointer; font-size: 13px; color: var(--soft); white-space: nowrap; }
 .seg-ctl button:last-child { border-right: 0; }
+#switch { min-width: 72px; }
+/* A bar short of room (a language with long words): less padding, the Glossary key hint and the words of "Open a record" give way */
+#top.tight { gap: 8px; }
+#top.tight .crumb, #top.tight .xbtn, #top.tight #levels button { padding: 0 9px; }
+#top.tight #b-gloss .kbd { display: none; }
+#b-open { display: inline-flex; align-items: center; gap: 6px; }
+#b-open .ic { width: 16px; height: 16px; display: none; }
+#top.tighter #b-open .ic { display: block; }
+#top.tighter #b-open span { display: none; }
 .seg-ctl button:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); }
 .seg-ctl button.on { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
 .seg-ctl button:disabled { opacity: .4; cursor: default; }
@@ -560,21 +569,22 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
   <div id="top">
     <div class="hd" id="brandmark" style="flex:none;font-size:18px;font-weight:700;letter-spacing:.06em">AWA</div>
     <div style="width:1px;height:22px;background:color-mix(in srgb, var(--text) 16%, transparent)"></div>
-    <nav id="crumbs" aria-label="Where you are" style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;flex:none"></nav>
-    <nav id="levels" class="seg-ctl" aria-label="Heights and recommendations" style="flex:none"></nav>
+    <nav id="crumbs" aria-label="Where you are" data-i18n-label="jv.crumbs" style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;flex:none"></nav>
+    <nav id="levels" class="seg-ctl" aria-label="Heights and recommendations" data-i18n-label="jv.levels" style="flex:none"></nav>
     <div style="flex:1"></div>
-    <button class="crumb gbtn" id="b-gloss" type="button" aria-expanded="false" aria-controls="gloss" title="What the words of this view mean (?)">Glossary <span class="kbd" aria-hidden="true">?</span></button>
+    <button class="crumb gbtn" id="b-gloss" type="button" aria-expanded="false" aria-controls="gloss" title="What the words of this view mean (?)" data-i18n-title="jv.glossary.title"><span data-i18n="jv.glossary">Glossary</span> <span class="kbd" aria-hidden="true">?</span></button>
     <div id="source" style="font-size:12px;color:var(--mute);white-space:nowrap;max-width:260px;min-width:0;flex:0 1000 auto;overflow:hidden;text-overflow:ellipsis"></div>
-    <button class="crumb" id="b-open" style="border-color:color-mix(in srgb, var(--text) 16%, transparent)" title="Open a record: the file written by awa journey export, or by GET /api/v1/journeys/portfolio">Open a record</button>
+    <button class="crumb" id="b-open" style="border-color:color-mix(in srgb, var(--text) 16%, transparent)" title="Open a record: the file written by awa journey export, or by GET /api/v1/journeys/portfolio" aria-label="Open a record" data-i18n-label="jv.open" data-i18n-title="jv.open.title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="jv.open">Open a record</span></button>
     <input id="file" type="file" accept=".json,application/json" hidden>
-    <div id="switch" class="seg-ctl" role="group" aria-label="Journey"></div>
-    <button class="xbtn" id="b-export" type="button" aria-haspopup="dialog" aria-controls="xdlg" title="One document of the journeys, the work and what to change: HTML here, PDF and DOCX from the command line">Export dossier</button>
+    <div id="switch" class="seg-ctl" role="group" aria-label="Journey" data-i18n-label="jv.switch"></div>
+    <button class="xbtn" id="b-export" type="button" aria-haspopup="dialog" aria-controls="xdlg" title="One document of the journeys, the work and what to change: HTML here, PDF and DOCX from the command line" data-i18n="jv.export" data-i18n-title="jv.export.title">Export dossier</button>
+    <span id="lang-slot" style="display:contents"></span>
   </div>
   <div class="layer" id="L0"><div class="scene"></div></div>
   <div class="layer" id="L1"><div class="scene"></div></div>
   <div class="layer" id="L2"><div class="scene"></div></div>
   <div class="layer" id="L3"><div class="scene"></div></div>
-  <div class="layer" id="LR" role="region" aria-label="Recommendations"><div class="scene"></div></div>
+  <div class="layer" id="LR" role="region" aria-label="Recommendations" data-i18n-label="jv.recs"><div class="scene"></div></div>
   <div id="bar">
     <div style="display:flex;gap:20px;align-items:flex-start;height:58px">
       <div id="when" class="mono" style="flex:none;width:150px;padding-top:4px;font-size:13px;color:var(--accent-text)"></div>
@@ -582,29 +592,34 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
       <div id="facts"></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center">
-      <button class="tb" id="b-start" aria-label="Back to the beginning"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5l-9 7 9 7z"/></svg></button>
-      <button class="tb" id="b-prev" aria-label="One step back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="tb" id="b-start" aria-label="Back to the beginning" data-i18n-label="jv.start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5l-9 7 9 7z"/></svg></button>
+      <button class="tb" id="b-prev" aria-label="One step back" data-i18n-label="jv.prev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="tb pri" id="b-play" aria-label="Tell the story"></button>
-      <button class="tb" id="b-next" aria-label="One step forward"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="tb txt" id="b-pace" aria-label="Change the pace of the telling">1x</button>
-      <input id="scrub" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the story">
-      <button class="tb txt" id="b-film" type="button" title="Tell this journey as a film">Film</button>
+      <button class="tb" id="b-next" aria-label="One step forward" data-i18n-label="jv.next"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="tb txt" id="b-pace" aria-label="Change the pace of the telling" data-i18n-label="jv.pace">1x</button>
+      <input id="scrub" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the story" data-i18n-label="jv.scrub">
+      <button class="tb txt" id="b-film" type="button" title="Tell this journey as a film" data-i18n="jv.film" data-i18n-title="jv.film.title">Film</button>
       <div id="count" class="mono" style="flex:none;width:76px;text-align:right;font-size:13px;color:var(--soft)"></div>
     </div>
   </div>
   <div id="none" hidden></div>
   <aside id="gloss" role="dialog" aria-modal="true" aria-labelledby="gloss-title" hidden>
     <div class="gloss-h">
-      <div class="gloss-t"><h2 id="gloss-title">Glossary</h2><button class="gloss-x" id="gloss-close" type="button" aria-label="Close the glossary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
-      <div class="gloss-s"><input id="gq" type="search" autocomplete="off" spellcheck="false" aria-label="Search the glossary" aria-controls="glist"><span class="kbd" aria-hidden="true">/</span></div>
-      <div class="gloss-c" id="gchips" role="group" aria-label="Show the terms of"></div>
+      <div class="gloss-t"><h2 id="gloss-title" data-i18n="jv.glossary">Glossary</h2><button class="gloss-x" id="gloss-close" type="button" aria-label="Close the glossary" data-i18n-label="jv.glossary.close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+      <div class="gloss-s"><input id="gq" type="search" autocomplete="off" spellcheck="false" aria-label="Search the glossary" data-i18n-label="jv.glossary.search" aria-controls="glist"><span class="kbd" aria-hidden="true">/</span></div>
+      <div class="gloss-c" id="gchips" role="group" aria-label="Show the terms of" data-i18n-label="jv.glossary.chips"></div>
     </div>
     <div id="glist" aria-live="polite"></div>
-    <div class="gloss-f">AWA terms come with the view and cite the specification (docs/specification.md). Terms of this journey come from its options file (<code>glossary</code>).</div>
+    <div class="gloss-f" data-i18n-html="jv.glossary.foot">AWA terms come with the view and cite the specification (docs/specification.md). Terms of this journey come from its options file (<code>glossary</code>).</div>
   </aside>
   <aside id="rpanel" aria-hidden="true"></aside>
   <div id="xdlg" hidden></div>
 </div>
+<script src="awa-i18n.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/de.js"></script>
+<script src="i18n/lb.js"></script>
 <script src="awa-brand.js"></script>
 <script src="awa-glossary.js"></script>
 <script src="awa-kpis.js"></script>
@@ -621,6 +636,21 @@ a.ge-r { text-decoration: underline; text-underline-offset: 2px; }
 'use strict';
 let S = window.AWA_STORY;
 const $ = id => document.getElementById(id);
+// ---------------------------------------------------------------- the language of the view (awa-i18n.js): ?lang=, the options' "lang", the browser's, English
+const I18N = window.AWA_I18N;
+let LANG = I18N.forPage({}), TL = I18N.translator(LANG);
+const tl = (key, params) => TL(key, params);
+/** A prepared story (the sample, or one a host hands over) with the recommendations given beside it, the language they
+ *  are in, and their overlays in other languages: { story, recommendations, lang, translations: { fr: { story, recommendations } } } */
+let BASE = null;
+function localized(base, kind) {
+    const given = base[kind];
+    if (!given) return null;
+    const over = base.lang !== LANG && base.translations && base.translations[LANG] && base.translations[LANG][kind];
+    return over ? I18N.apply(given, over) : given;
+}
+/** The options in the view's language: a member with "translations" is read in it */
+const OPT = () => I18N.localize(OPTIONS, LANG);
 let frame = null;                                              // the rectangle the view is drawn in, when a page around it gives one: () => ({ x, y, w, h })
 const fit = () => { const f = frame ? frame() : { x: 0, y: 0, w: innerWidth, h: innerHeight }, k = Math.min(f.w / 1440, f.h / 900); $('fit').style.transform = `translate(${f.x + (f.w - 1440 * k) / 2}px, ${f.y + (f.h - 900 * k) / 2}px) scale(${k})`; };
 window.AWA_set_frame = given => { frame = given || null; fit(); }; // for the film, which draws around the view
@@ -630,7 +660,7 @@ const DAY = 86400000, r = Math.round;
 /** A value from a record, made safe to stand inside a class name or an attribute */
 const tok = s => String(s ?? '').replace(/[^A-Za-z0-9_-]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const day = t => TL.date(t, 'day_month');
 const LEVELS = ['atlas', 'journey', 'story', 'run'];
 const st = { level: 'atlas', j: 0, i: 0, r: 0, ip: 0, ia: 0, ib: 0, ic: 0, playing: false, fast: false, ox: 720, oy: 350 };
 window.AWA_VIEW = st; // for tests and for deep links
@@ -643,25 +673,25 @@ const count = () => st.level === 'atlas' ? S.customers.length : st.level === 'jo
 const pos = () => Math.min(st[KEY[st.level]], count() - 1);
 
 // Mood in a word, a number and a colour
-const moodWord = v => v === null || v === undefined ? '' : v >= 1.5 ? 'delighted' : v >= 0.5 ? 'pleased' : v > -0.5 ? 'neutral' : v > -1.5 ? 'unhappy' : 'upset';
+const moodWord = v => v === null || v === undefined ? '' : tl(v >= 1.5 ? 'mood.delighted' : v >= 0.5 ? 'mood.pleased' : v > -0.5 ? 'mood.neutral' : v > -1.5 ? 'mood.unhappy' : 'mood.upset');
 const moodCls = v => v >= 1.5 ? 'm-up2' : v >= 0.5 ? 'm-up1' : v > -0.5 ? 'm-mid' : v > -1.5 ? 'm-dn1' : 'm-dn2';
-const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 10) / 10);
+const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + TL.plain(Math.abs(Math.round(v * 10) / 10));
 const mood = v => v === null || v === undefined ? '' : `<span class="${moodCls(v)}">${moodWord(v)} (${signed(v)})</span>`;
 /** Whether the mood a journey ended on was stated by the customer or inferred by a rule */
-const basisOf = inst => { let basis = ''; for (const b of inst.beats) for (const w of b.mood_why || []) basis = w.basis === 'measured' ? 'said' : 'inferred'; return basis; };
+const basisOf = inst => { let basis = ''; for (const b of inst.beats) for (const w of b.mood_why || []) basis = tl(w.basis === 'measured' ? 'jv.said' : 'jv.inferred'); return basis; };
 const KIND = k => k.charAt(0).toUpperCase() + k.slice(1);
 /** A run's status in words: a host records "waiting_human" where a reader says "waiting for a person" */
-const RUN_WORD = { completed: 'completed', failed: 'failed', cancelled: 'withdrawn', running: 'under way', waiting_human: 'waiting for a person', waiting_event: 'waiting for an event', waiting: 'waiting' };
-const runWord = status => RUN_WORD[status] || String(status || '').replace(/_/g, ' ');
+const RUN_WORD = ['completed', 'failed', 'cancelled', 'running', 'waiting_human', 'waiting_event', 'waiting'];
+const runWord = status => (RUN_WORD.includes(status) ? tl(`jv.run.${status}`) : String(status || '').replace(/_/g, ' '));
 
 // ---------------------------------------------------------------- glossary
 // AWA's terms come with the view (awa-glossary.js); a journey adds its own through the options ("glossary").
-const GLOSSARY = window.AWA_GLOSSARY || { groups: [], terms: [] };
+let GLOSSARY = window.AWA_GLOSSARY ? window.AWA_GLOSSARY.in(LANG) : { groups: [], terms: [] };
 const fold = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const slug = t => fold(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 /** The journey's own terms, from the options: data, never markup. A term or a definition that is not text is left out */
 function journeyTerms() {
-    const list = Array.isArray(OPTIONS.glossary) ? OPTIONS.glossary : [], seen = new Set(), out = [];
+    const opt = OPT(), list = Array.isArray(opt.glossary) ? opt.glossary : [], seen = new Set(), out = [];
     for (const g of list.slice(0, 200)) {
         if (!g || typeof g.term !== 'string' || typeof g.definition !== 'string' || !g.term.trim() || !g.definition.trim()) continue;
         let id = slug(typeof g.id === 'string' && g.id ? g.id : g.term) || 'term';
@@ -684,7 +714,7 @@ const word = (text, term, cls = '', focusable = true) => {
     return t ? `<button type="button" class="gw ${cls}" data-term="${esc(t.id)}"${focusable ? '' : ' tabindex="-1"'} title="${esc(t.term)}: ${esc(t.definition)}">${esc(text)}</button>` : `<span class="${cls}">${esc(text)}</span>`;
 };
 /** The tag on an activity box, as a term of the glossary */
-const TAG_TERM = { 'AI agent': 'ai-agent', Person: 'person', System: 'system', Robot: 'robot', 'Undo step': 'compensation', Decision: 'decision' };
+const TAG_TERM = { ai_agent: 'ai-agent', human: 'person', application: 'system', robot: 'robot', undo: 'compensation', decision: 'decision' };
 
 // ---------------------------------------------------------------- geometry
 const CX = k => 264 + k * 392;                       // atlas columns
@@ -723,18 +753,18 @@ const built = {};
 
 scenes.atlas = () => {
     let h = `<div style="position:absolute;left:28px;top:20px;width:216px;display:flex;flex-direction:column;gap:8px">
-      <div class="hd" style="font-size:22px;line-height:26px;font-weight:600">${S.journeys.length} journey${S.journeys.length === 1 ? '' : 's'}, ${S.customers.length} customer${S.customers.length === 1 ? '' : 's'}</div>
-      <div class="sub" style="font-size:13px;line-height:18px">Select a journey to see everyone in it, or a cell to follow one customer through it. The line in each cell is that customer&rsquo;s mood: &ldquo;said&rdquo; where they told us, &ldquo;inferred&rdquo; where a rule assumed it.</div></div>`;
+      <div class="hd" style="font-size:22px;line-height:26px;font-weight:600">${esc(tl('jv.atlas.h', { j: S.journeys.length, c: S.customers.length }))}</div>
+      <div class="sub" style="font-size:13px;line-height:18px">${esc(tl('jv.atlas.lead'))}</div></div>`;
     S.journeys.forEach((j, k) => {
         const o = j.outcome;
-        h += `<button class="jcard" style="left:${CX(k)}px;height:${atlasTop() - 40}px" data-open-j="${k}" aria-label="See everyone in the ${esc(j.name)} journey">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="hd" style="font-size:19px;font-weight:600;min-width:0">${esc(j.name)}</span><span style="font-size:12px;flex:none;max-width:88px;text-align:right">${o.mood === null ? '' : 'ends ' + mood(o.mood)}</span></div>
+        h += `<button class="jcard" style="left:${CX(k)}px;height:${atlasTop() - 40}px" data-open-j="${k}" aria-label="${esc(tl('jv.atlas.open', { journey: j.name }))}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="hd" style="font-size:19px;font-weight:600;min-width:0">${esc(j.name)}</span><span style="font-size:12px;flex:none;max-width:88px;text-align:right">${o.mood === null ? '' : esc(tl('jv.atlas.ends')) + ' ' + mood(o.mood)}</span></div>
           <div class="sub ${tallCard() ? 'one' : 'clamp2'}" style="flex:none;height:${tallCard() ? 15 : 30}px">${esc(j.description)}</div>
-          <div class="stg">${(j.stages.length > 7 ? j.stages.slice(0, 5) : j.stages).map(s => `<span>${esc(s.name)}</span>`).join('')}${j.stages.length > 7 ? `<span title="${esc(j.stages.slice(5).map(s => s.name).join(', '))}">+${j.stages.length - 5} more</span>` : ''}</div>
-          <div class="kv"><div class="ct"><b>${o.completed}</b><span>completed</span></div><div class="ct${o.stalled ? ' warn' : ''}"><b>${o.stalled}</b><span>stalled</span></div><div class="ct"><b>${o.left}</b><span>left</span></div>
-            ${o.goals.map(g => `<div class="ct"><b>${g.reached}/${j.instances.length}</b><span>${esc(g.name.toLowerCase())}</span></div>`).join('')}</div></button>`;
+          <div class="stg">${(j.stages.length > 7 ? j.stages.slice(0, 5) : j.stages).map(s => `<span>${esc(s.name)}</span>`).join('')}${j.stages.length > 7 ? `<span title="${esc(j.stages.slice(5).map(s => s.name).join(', '))}">${esc(tl('jv.atlas.more', { n: j.stages.length - 5 }))}</span>` : ''}</div>
+          <div class="kv"><div class="ct"><b>${o.completed}</b><span>${esc(tl('jv.count.completed'))}</span></div><div class="ct${o.stalled ? ' warn' : ''}"><b>${o.stalled}</b><span>${esc(tl('jv.count.stalled'))}</span></div><div class="ct"><b>${o.left}</b><span>${esc(tl('jv.count.left'))}</span></div>
+            ${o.goals.map(g => `<div class="ct"><b>${g.reached}/${j.instances.length}</b><span>${esc(LANG === 'de' || LANG === 'lb' ? g.name : g.name.toLowerCase())}</span></div>`).join('')}</div></button>`;
     });
-    for (const t of S.transitions) if (t.to === t.from + 1) h += `<div class="hand" style="left:${CX(t.from) + 360}px">${t.count}<br><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg><br>go on</div>`;
+    for (const t of S.transitions) if (t.to === t.from + 1) h += `<div class="hand" style="left:${CX(t.from) + 360}px">${t.count}<br><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg><br>${esc(tl('jv.atlas.go_on'))}</div>`;
     const gap = rowGap(), tight = gap < 72, cellH = Math.min(58, gap - 6);
     S.customers.forEach((c, i) => {
         h += `<div class="prow" data-p="${i}" style="top:${PY(i) - 4}px${tight ? `;height:${cellH + 8}px` : ''}"></div>
@@ -742,7 +772,7 @@ scenes.atlas = () => {
         for (const life of c.life) {
             const inst = S.journeys[life.j].instances[life.i], sc = S.journeys[life.j].scale || { min: -2, max: 2 }, n = inst.beats.length;
             const pts = inst.beats.map((b, k) => `${r(4 + k / Math.max(n - 1, 1) * 142)},${r(20 - (b.mood ?? 0) / sc.max * 15)}`).join(' ');
-            h += `<button class="pcell" style="left:${CX(life.j)}px;top:${PY(i)}px${tight ? `;height:${cellH}px` : ''}" data-open-s="${life.j},${life.i}" aria-label="Follow ${esc(c.name)} through ${esc(S.journeys[life.j].name)}">
+            h += `<button class="pcell" style="left:${CX(life.j)}px;top:${PY(i)}px${tight ? `;height:${cellH}px` : ''}" data-open-s="${life.j},${life.i}" aria-label="${esc(tl('jv.atlas.follow', { name: c.name, journey: S.journeys[life.j].name }))}">
               <svg class="spark" viewBox="0 0 150 40" aria-hidden="true"><line x1="0" y1="20" x2="150" y2="20" style="stroke:var(--edge)" stroke-dasharray="3 4"/><polyline points="${pts}" fill="none" style="stroke:var(--text)" stroke-width="2" stroke-linejoin="round"/></svg>
               <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="e-${tok(inst.ending.kind)}" style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(inst.ending.label)}</span><span style="font-size:12px">${mood(inst.mood_end)}${basisOf(inst) ? ` <span style="color:var(--mute)">&middot; ${basisOf(inst)}</span>` : ''}</span></span></button>`;
         }
@@ -755,14 +785,14 @@ scenes.journey = () => {
     const ax = t => 264 + (Math.min(Math.max(t, j.t0), j.t1) - j.t0) / Math.max(j.t1 - j.t0, 1) * 1104;
     let h = `<div style="position:absolute;left:28px;top:22px;width:216px;display:flex;flex-direction:column;gap:8px">
       <div class="hd" style="font-size:22px;line-height:26px;font-weight:600">${esc(j.name)}</div>
-      <div class="sub" style="font-size:13px;line-height:18px">Calendar time, ${day(j.t0)} to ${day(j.t1)}. One lane per customer. Select a lane to follow that customer.</div>
+      <div class="sub" style="font-size:13px;line-height:18px">${esc(tl('jv.journey.lead', { from: day(j.t0), to: day(j.t1) }))}</div>
       <div id="asof" style="font-size:13px;font-weight:600;color:var(--accent-text)"></div></div>`;
     const narrow = w < 200;
     j.stages.forEach((s, k) => {
         h += narrow
-            ? `<div class="card narrow" style="left:${264 + k * (w + 24)}px;width:${w}px"><div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span class="hd" style="font-size:15px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s.name)}">${esc(s.name)}</span><span class="sub" style="font-size:11px;line-height:14px">${s.max ? 'given ' + esc(s.max) : '&nbsp;'}</span></div>
+            ? `<div class="card narrow" style="left:${264 + k * (w + 24)}px;width:${w}px"><div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span class="hd" style="font-size:15px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s.name)}">${esc(s.name)}</span><span class="sub" style="font-size:11px;line-height:14px">${s.max ? esc(tl('jv.journey.given', { max: s.max })) : '&nbsp;'}</span></div>
           <div class="kv" data-card="${k}"></div></div>`
-            : `<div class="card" style="left:${264 + k * (w + 24)}px;width:${w}px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span class="hd" style="font-size:17px;font-weight:600">${esc(s.name)}</span><span class="sub">${s.max ? 'given ' + esc(s.max) : ''}</span></div>
+            : `<div class="card" style="left:${264 + k * (w + 24)}px;width:${w}px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span class="hd" style="font-size:17px;font-weight:600">${esc(s.name)}</span><span class="sub">${s.max ? esc(tl('jv.journey.given', { max: s.max })) : ''}</span></div>
           <div class="kv" data-card="${k}"></div></div>`;
     });
     const span = j.t1 - j.t0, step = Math.max(1, Math.ceil(span / DAY / 10)) * DAY;
@@ -771,11 +801,11 @@ scenes.journey = () => {
     const tight = laneGap() < 80, mid = laneMid();
     j.instances.forEach((c, i) => {
         const top = laneTop(i), stalledBeat = c.beats.find(b => b.kind === 'stalled');
-        h += `<button class="lane" data-lane="${i}" style="top:${top}px${tight ? `;height:${laneGap() - 4}px;padding-top:7px` : ''}" aria-label="Follow the journey of ${esc(c.name)}"><span style="font-size:15px;font-weight:600">${esc(c.name)}</span><span class="ls"${tight ? ' style="-webkit-line-clamp:1"' : ''}>${esc(c.summary)}</span></button>`;
+        h += `<button class="lane" data-lane="${i}" style="top:${top}px${tight ? `;height:${laneGap() - 4}px;padding-top:7px` : ''}" aria-label="${esc(tl('jv.journey.follow', { name: c.name }))}"><span style="font-size:15px;font-weight:600">${esc(c.name)}</span><span class="ls"${tight ? ' style="-webkit-line-clamp:1"' : ''}>${esc(c.summary)}</span></button>`;
         c.stages.forEach(sg => { h += `<div class="seg st${sg.stage % 3}" data-from="${sg.from}" data-to="${sg.to === null ? j.t1 : sg.to}" data-open="${sg.to === null ? 1 : 0}" data-stall="${stalledBeat ? stalledBeat.t : ''}" data-name="${esc(j.stages[sg.stage].name)}" style="left:${r(ax(sg.from))}px;top:${top + mid - 12}px;width:0"></div>`; });
         c.beats.forEach(b => { if (MARK[b.kind]) h += `<div class="mk off" data-t="${b.t}" style="left:${r(ax(b.t))}px;top:${top + mid}px"><span class="sh k-${tok(b.kind)}"></span></div>`; });
         const kind = c.ending.kind, endT = kind === 'stalled' && stalledBeat ? stalledBeat.t : c.end, x = ax(endT), missed = c.goals.some(g => !g.reached);
-        const txt = esc(c.ending.label) + (kind === 'completed' ? (missed ? ', a goal missed' : ', every goal reached') : '') + (c.mood_end === null ? '' : ' &middot; ' + mood(c.mood_end));
+        const txt = esc(c.ending.label) + (kind === 'completed' ? esc(tl(missed ? 'jv.journey.goal_missed' : 'jv.journey.goals_reached')) : '') + (c.mood_end === null ? '' : ' &middot; ' + mood(c.mood_end));
         h += `<div class="endl e-${tok(kind)}${x > 1000 ? ' rt' : ''} off" data-t="${kind === 'active' ? Infinity : endT}" style="left:${r(x)}px;top:${top + mid + (tight ? 13 : 18)}px">${txt}</div>`;
     });
     return h + `<div class="ph"><span class="phl"></span></div><div class="ring sm"></div>`;
@@ -786,11 +816,11 @@ scenes.story = () => {
     const ys = beats.map(b => beatY(j, b));
     let h = `<div style="position:absolute;left:28px;top:12px;width:1384px;display:flex;align-items:center;gap:10px">
       <div class="hd" style="font-size:22px;font-weight:600;white-space:nowrap" title="${esc((person.persona || '') + ' ' + c.summary)}">${esc(c.name)}</div>
-      <button class="crumb" style="border-color:color-mix(in srgb, var(--text) 16%, transparent);font-size:12px;height:28px;padding:0 9px" data-person="-1" title="The previous customer in this journey">&lsaquo; previous customer</button>
-      <button class="crumb" style="border-color:color-mix(in srgb, var(--text) 16%, transparent);font-size:12px;height:28px;padding:0 9px" data-person="1" title="The next customer in this journey">next customer &rsaquo;</button>
-      <button class="crumb" style="border-color:var(--focus);color:var(--text);font-size:12px;height:28px;padding:0 9px" data-list="toggle" title="The whole story as a dated list you can read from top to bottom">Read as a list</button>
+      <button class="crumb" style="border-color:color-mix(in srgb, var(--text) 16%, transparent);font-size:12px;height:28px;padding:0 9px" data-person="-1" title="${esc(tl('jv.story.previous.title'))}">&lsaquo; ${esc(tl('jv.story.previous'))}</button>
+      <button class="crumb" style="border-color:color-mix(in srgb, var(--text) 16%, transparent);font-size:12px;height:28px;padding:0 9px" data-person="1" title="${esc(tl('jv.story.next.title'))}">${esc(tl('jv.story.next'))} &rsaquo;</button>
+      <button class="crumb" style="border-color:var(--focus);color:var(--text);font-size:12px;height:28px;padding:0 9px" data-list="toggle" title="${esc(tl('jv.story.list.title'))}">${esc(tl('jv.story.list'))}</button>
 <div style="flex:1 1 auto"></div>
-      ${c.mood_from ? `<div class="chip" title="A journey begins at the mood the customer's last one left them in">Arrived ${mood(c.mood_start)} from ${esc(c.mood_from)}</div>` : ''}
+      ${c.mood_from ? `<div class="chip" title="${esc(tl('jv.story.arrived.title'))}">${tl('jv.story.arrived', { mood: '\u0001', from: '\u0002' }).split(/(\u0001|\u0002)/).map(x => x === '\u0001' ? mood(c.mood_start) : x === '\u0002' ? esc(c.mood_from) : esc(x)).join('')}</div>` : ''}
       <div class="chip" id="moodchip"></div>
       ${c.goals.map((g, k) => `<div class="chip" data-goal="${k}"></div>`).join('')}
       <div class="chip e-${tok(c.ending.kind)} hide" id="endchip">${esc(c.ending.label)}</div></div>`;
@@ -804,13 +834,13 @@ scenes.story = () => {
     h += `<div class="col"></div>`;
     // Lane labels and rails. The journey itself is the line of visibility: customer above, work below.
     const label = (y, title, sub) => `<div class="ll" style="top:${y - 16}px"><div class="pt">${title}</div><div class="sub">${sub}</div></div>`;
-    h += label(96, word('Mood', 'mood'), 'solid: said &middot; dashed: inferred') + label(LY.world, 'Customer', word('touchpoints', 'touchpoint')) + label(LY.journey, word('Journey', 'journey'), word('line of visibility', 'line-of-visibility')) + label(LY.work, word('Workflows', 'workflow'), 'the work behind it');
+    h += label(96, word(tl('jv.lane.mood'), 'mood'), esc(tl('jv.lane.mood.sub'))) + label(LY.world, esc(tl('jv.lane.customer')), word(tl('jv.lane.touchpoints'), 'touchpoint')) + label(LY.journey, word(tl('jv.lane.journey'), 'journey'), word(tl('jv.lane.visibility'), 'line-of-visibility')) + label(LY.work, word(tl('jv.lane.workflows'), 'workflow'), esc(tl('jv.lane.work')));
     h += `<div class="rail" style="top:${moodY(0)}px;border-top:1px dashed color-mix(in srgb, var(--text) 14%, transparent)"></div><div class="rail" style="top:${LY.world}px;border-top:1px dashed color-mix(in srgb, var(--text) 10%, transparent)"></div>
       <div class="rail" style="top:${LY.journey - 1}px;border-top:2px solid var(--stroke)"></div><div class="rail" style="top:${LY.work}px;border-top:1px dashed color-mix(in srgb, var(--text) 10%, transparent)"></div>
       <div class="rowl" style="top:${moodY(2) - 8}px;left:150px;width:auto;color:var(--ok-ink)">+2</div><div class="rowl" style="top:${moodY(-2) - 8}px;left:150px;width:auto;color:var(--bad-ink)">&minus;2</div>`;
-    h += `<div class="ll" style="top:${techY(0) - 26}px"><div class="pt">${word('Technology', 'technology')}</div></div>`;
+    h += `<div class="ll" style="top:${techY(0) - 26}px"><div class="pt">${word(tl('jv.lane.technology'), 'technology')}</div></div>`;
     j.technologies.forEach((t, k) => { h += `<div class="rowl" style="top:${techY(k) - 8}px" title="${esc(t)}">${esc(t)}</div><div class="rail" style="top:${techY(k)}px;border-top:1px solid color-mix(in srgb, var(--text) 5%, transparent)"></div>`; });
-    h += `<div class="ll" style="top:${kindY(j, 0) - 26}px"><div class="pt">${word('Exchanged', 'artefact')}</div></div>`;
+    h += `<div class="ll" style="top:${kindY(j, 0) - 26}px"><div class="pt">${word(tl('jv.lane.exchanged'), 'artefact')}</div></div>`;
     j.kinds.forEach((t, k) => { h += `<div class="rowl" style="top:${kindY(j, k) - 8}px">${esc(KIND(t))}</div><div class="rail" style="top:${kindY(j, k)}px;border-top:1px solid color-mix(in srgb, var(--text) 5%, transparent)"></div>`; });
 
     // Mood: one line, revealed as the story is told. A filled dot was said by the customer; a hollow one was inferred.
@@ -825,11 +855,11 @@ scenes.story = () => {
         beats.forEach((b, i) => {
             if (!b.mood_why) return;
             const said = b.mood_why.some(w => w.basis === 'measured');
-            h += `<button class="md${said ? ' said' : ''} off" data-b="${i}" data-beat="${i}" style="left:${xs[i]}px;top:${moodY(b.mood)}px" title="${esc(b.mood_why.map(w => `${w.basis === 'measured' ? 'The customer said so' : 'Inferred by a rule'}: ${w.reason}`).join('; '))}" aria-label="Mood changes here: ${esc(b.mood_why.map(w => w.basis + ', ' + w.reason).join('; '))}"></button>`;
+            h += `<button class="md${said ? ' said' : ''} off" data-b="${i}" data-beat="${i}" style="left:${xs[i]}px;top:${moodY(b.mood)}px" title="${esc(b.mood_why.map(w => `${tl(w.basis === 'measured' ? 'jv.mood.said_so' : 'jv.mood.by_rule')}: ${w.reason}`).join('; '))}" aria-label="${esc(tl('jv.mood.changes', { why: b.mood_why.map(w => tl(w.basis === 'measured' ? 'jv.said' : 'jv.inferred') + ', ' + w.reason).join('; ') }))}"></button>`;
         });
     }
     c.runs.forEach((run, ri) => {
-        h += `<button class="rb off" data-run="${ri}" data-b0="${run.b0}" data-b1="${run.b1}" data-status="${tok(run.status)}" style="left:${xs[run.b0] - 18}px;top:${LY.work}px;width:${xs[run.b1] - xs[run.b0] + 36}px" aria-label="Look inside the run of ${esc(run.name)}"></button>
+        h += `<button class="rb off" data-run="${ri}" data-b0="${run.b0}" data-b1="${run.b1}" data-status="${tok(run.status)}" style="left:${xs[run.b0] - 18}px;top:${LY.work}px;width:${xs[run.b1] - xs[run.b0] + 36}px" aria-label="${esc(tl('jv.story.look_inside.label', { run: run.name }))}"></button>
           <button class="rbl off" data-b="${run.b0}" data-run="${ri}" data-runlabel="${ri}" style="left:${xs[run.b0] - 16}px;top:${LY.work + 25}px;max-width:${(c.runs[ri + 1] ? xs[c.runs[ri + 1].b0] : 1420) - xs[run.b0] - 6}px"></button>`;
     });
     for (let i = 1; i < n; i++) {
@@ -851,16 +881,16 @@ scenes.story = () => {
             h += `<div class="doc${out} off" data-b="${i}" style="left:${xs[i] + (seen[k] - 1) * 7}px;top:${kindY(j, k)}px" title="${esc(a.name)}${a.reference ? ' ' + esc(a.reference) : ''}"></div>`;
         }
     });
-    h += `<div class="listp" id="listp" hidden><div class="listh"><b style=\"flex:1 1 auto;white-space:nowrap\">What happened, in order</b><div class="seg-ctl"><button data-list="customer">The customer&rsquo;s side</button><button data-list="all">Everything</button></div><button class="crumb" data-list="toggle">Close</button></div><div class="listb" id="listb"></div></div>`;
+    h += `<div class="listp" id="listp" hidden><div class="listh"><b style=\"flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">${esc(tl('jv.list.h'))}</b><div class="seg-ctl"><button data-list="customer">${esc(tl('jv.list.customer'))}</button><button data-list="all">${esc(tl('jv.list.all'))}</button></div><button class="crumb" data-list="toggle">${esc(tl('jv.close'))}</button></div><div class="listb" id="listb"></div></div>`;
     h += `<div class="ring"></div><div class="fl ct"></div>
       <div style="position:absolute;left:28px;top:654px;width:1384px;display:flex;align-items:center;gap:16px">
-        ${[['k-event', 'customer acts', 'touchpoint'], ['k-told', 'customer is told', 'touchpoint'], ['k-timeout', 'nothing arrives in time', 'missed-deadline'], ['k-stage_in', 'stage begins', 'stage'], ['k-goal', 'goal reached', 'goal'], ['k-model_decision', 'a model decides', 'model-decision'], ['k-human_wait', 'waits for a person', 'person'], ['k-partner', 'a partner system is called', 'technology']].map(([k, t, term]) => `<div class="lg"><span class="lgi"><span class="sh ${k}"></span></span>${word(t, term)}</div>`).join('')}
-        <div class="lg"><span class="lgi"><span class="doc" style="left:7px;top:8px"></span></span>${word('received', 'artefact')}</div><div class="lg"><span class="lgi"><span class="doc out" style="left:7px;top:8px"></span></span>${word('sent out', 'artefact')}</div>
-        <div class="lg"><span style="width:20px;border-top:2px solid var(--mute)"></span>${word('caused', 'business-event')}</div><div class="lg"><span style="width:20px;border-top:2px dashed var(--faint)"></span>${word('time passes', 'business-event')}</div></div>
+        ${[['k-event', 'jv.legend.acts', 'touchpoint'], ['k-told', 'jv.legend.told', 'touchpoint'], ['k-timeout', 'jv.legend.timeout', 'missed-deadline'], ['k-stage_in', 'jv.legend.stage', 'stage'], ['k-goal', 'jv.legend.goal', 'goal'], ['k-model_decision', 'jv.legend.model', 'model-decision'], ['k-human_wait', 'jv.legend.person', 'person'], ['k-partner', 'jv.legend.partner', 'technology']].map(([k, t, term]) => `<div class="lg"><span class="lgi"><span class="sh ${k}"></span></span>${word(tl(t), term)}</div>`).join('')}
+        <div class="lg"><span class="lgi"><span class="doc" style="left:7px;top:8px"></span></span>${word(tl('jv.legend.received'), 'artefact')}</div><div class="lg"><span class="lgi"><span class="doc out" style="left:7px;top:8px"></span></span>${word(tl('jv.legend.sent'), 'artefact')}</div>
+        <div class="lg"><span style="width:20px;border-top:2px solid var(--mute)"></span>${word(tl('jv.legend.caused'), 'business-event')}</div><div class="lg"><span style="width:20px;border-top:2px dashed var(--faint)"></span>${word(tl('jv.legend.time'), 'business-event')}</div></div>
       <div style="position:absolute;left:28px;top:678px;width:1384px;display:flex;align-items:center;gap:16px">
-        <div class="lg"><span class="md said" style="position:static;margin:0;cursor:default"></span>${word('mood the customer stated', 'mood')}</div><div class="lg"><span class="md" style="position:static;margin:0;cursor:default"></span>${word('mood inferred by a rule', 'mood')}</div>
-        <div class="lg"><span class="lgi"><span class="sh k-undone"></span></span>${word('an earlier step is undone', 'compensation')}</div><div class="lg"><span class="lgi"><span class="sh k-run_failed"></span></span>${word('a workflow fails', 'run-status')}</div><div class="lg"><span class="lgi"><span class="sh k-stalled"></span></span>${word('stalled: needs someone', 'stalled')}</div>
-        <div class="lg" style="color:var(--mute)">Select any mark to read that moment. Nothing is hidden: later moments are dimmed.</div></div>`;
+        <div class="lg"><span class="md said" style="position:static;margin:0;cursor:default"></span>${word(tl('jv.legend.mood_said'), 'mood')}</div><div class="lg"><span class="md" style="position:static;margin:0;cursor:default"></span>${word(tl('jv.legend.mood_inferred'), 'mood')}</div>
+        <div class="lg"><span class="lgi"><span class="sh k-undone"></span></span>${word(tl('jv.legend.undone'), 'compensation')}</div><div class="lg"><span class="lgi"><span class="sh k-run_failed"></span></span>${word(tl('jv.legend.fails'), 'run-status')}</div><div class="lg"><span class="lgi"><span class="sh k-stalled"></span></span>${word(tl('jv.legend.stalled'), 'stalled')}</div>
+        <div class="lg" style="color:var(--mute);min-width:0;white-space:normal;line-height:14px">${esc(tl('jv.legend.select'))}</div></div>`;
     return h;
 };
 
@@ -909,15 +939,15 @@ scenes.run = () => {
     const c = I(), run = R(), W = S.workflows[run.wf], banded = !!(W.bands && W.bands.length);
     const stage = J().stages.find(s => s.id === run.stage);
     let h = `<div style="position:absolute;left:28px;top:16px;width:1384px;display:flex;align-items:center;gap:14px">
-      <button class="crumb" style="border-color:color-mix(in srgb, var(--text) 16%, transparent)" data-up="1">Back to ${esc(c.name)}</button>
+      <button class="crumb" style="border-color:color-mix(in srgb, var(--text) 16%, transparent)" data-up="1">${esc(tl('jv.run.back', { name: c.name }))}</button>
       <div class="hd" style="font-size:22px;font-weight:600;white-space:nowrap">${esc(run.name)}</div>
-      <div class="sub" style="font-size:14px;flex:1 1 auto">serving the stage &ldquo;<span id="runstage">${esc(stage ? stage.name : '')}</span>&rdquo; of the ${esc(J().name)} journey</div><div class="chip" id="runchip"></div></div>`;
+      <div class="sub" style="font-size:14px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tl('jv.run.serving', { stage: '\u0001', journey: '\u0002' }).split(/(\u0001|\u0002)/).map(x => x === '\u0001' ? `<span id="runstage">${esc(stage ? stage.name : '')}</span>` : x === '\u0002' ? esc(J().name) : esc(x)).join('')}</div><div class="chip" id="runchip"></div></div>`;
     const dim = band => (banded ? ` data-band="${band}"` : '');
     if (banded) {
         h += `<div style="position:absolute;left:28px;top:62px;width:1384px;display:flex;align-items:center;gap:8px">
-          ${word('Bands', 'band', 'pt', true).replace('class="gw pt"', 'class="gw pt" style="color:var(--mute);margin-right:6px"')}
-          ${W.bands.map((b, k) => `<button class="bchip" data-bandchip="${k}" title="Show this band of the workflow"><span class="bn">${k + 1}</span>${esc(b.label)}<span class="bs"></span></button>`).join('')}
-          <span style="flex:1 1 auto"></span><span class="sub">the band of the step being read is shown; the others are one click away</span></div>`;
+          ${word(tl('jv.run.bands'), 'band', 'pt', true).replace('class="gw pt"', 'class="gw pt" style="color:var(--mute);margin-right:6px"')}
+          ${W.bands.map((b, k) => `<button class="bchip" data-bandchip="${k}" title="${esc(tl('jv.run.band.title'))}"><span class="bn">${k + 1}</span>${esc(b.label)}<span class="bs"></span></button>`).join('')}
+          <span style="flex:1 1 auto"></span><span class="sub" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tl('jv.run.bands.sub'))}</span></div>`;
     }
     // The graph fills its area, at a scale where every name reads; a graph too large for that is shown around the step being read
     const from = banded && runShown.key === run.run_id && runShown.band >= 0 ? runShown.band : bandOf(run, W, pos()), area = banded ? GRAPH : GRAPH_FLAT;
@@ -932,21 +962,21 @@ scenes.run = () => {
     });
     W.nodes.forEach((n, i) => {
         const box = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
-        if (n.kind === 'activity') h += `<div class="nd act" data-n="${i}" data-base="nd act"${dim(n.band)} style="${box}" title="${esc(n.name)}">${word(n.tag, TAG_TERM[n.tag], 'tg', false)}<span class="nm">${esc(n.name)}</span></div>`;
+        if (n.kind === 'activity') h += `<div class="nd act" data-n="${i}" data-base="nd act"${dim(n.band)} style="${box}" title="${esc(n.name)}">${word(n.tk ? tl(`story.tag.${n.tk}`) : n.tag, TAG_TERM[n.tk] || n.tag, 'tg', false)}<span class="nm">${esc(n.name)}</span></div>`;
         else if (n.kind === 'event') h += `<div class="nd evt m-${tok(n.mode)}" data-n="${i}" data-base="nd evt m-${tok(n.mode)}"${dim(n.band)} style="${box}"><span class="ev-in"></span></div><div class="nl"${dim(n.band)} style="left:${n.x + n.w / 2}px;top:${n.y + n.h + 5}px"><span>${esc(n.name)}</span></div>`;
         else h += `<div class="nd dec" data-n="${i}" data-base="nd dec"${dim(n.band)} style="${box}"></div><div class="nl dl"${dim(n.band)} style="left:${n.x + n.w - 10}px;top:${n.y - 14}px"><span>${esc(n.name)}</span></div>`;
     });
     if (banded) for (const note of W.notes || []) h += `<div class="bnote"${dim(note.band)} style="left:${note.x}px;top:${note.y}px${note.align === 'right' ? ';transform:translateX(-100%)' : ''}">${esc(note.text)}</div>`;
-    h += `</div><div class="gmore l" hidden><button type="button" data-pan="-1" aria-label="Show more of the graph to the left"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>`
-        + `<div class="gmore r" hidden><button type="button" data-pan="1" aria-label="Show more of the graph to the right"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
+    h += `</div><div class="gmore l" hidden><button type="button" data-pan="-1" aria-label="${esc(tl('jv.run.pan.left'))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>`
+        + `<div class="gmore r" hidden><button type="button" data-pan="1" aria-label="${esc(tl('jv.run.pan.right'))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
     const swatch = (css, t, term) => `<div class="lg" style="font-size:12px"><span style="width:18px;height:12px;border-radius:3px;${css}"></span>${word(t, term)}</div>`;
     return h + `<div style="position:absolute;left:28px;top:432px;width:1384px;display:flex;gap:16px">
-      <div class="pn" style="flex:0 0 560px"><div class="pt" style="color:var(--mute)">The story so far</div><div id="script" style="display:flex;flex-direction:column;gap:2px"></div></div>
-      <div class="pn" style="flex:1 1 auto;min-width:0"><div class="pt" style="color:var(--mute)">Evidence for this step</div><div id="evidence" style="display:flex;flex-direction:column;gap:7px;overflow:auto"></div></div>
-      <div class="pn" style="flex:0 0 250px"><div class="pt" style="color:var(--mute)">Reading the diagram</div>
-        ${swatch('border:1.5px solid var(--run)', 'working now', 'step-status')}${swatch('border:1.5px dashed var(--wait)', 'waiting', 'step-status')}${swatch('border:1.5px solid var(--ok)', 'done', 'step-status')}${swatch('border:1.5px solid var(--bad);background:color-mix(in srgb, var(--bad) 16%, var(--card))', 'failed', 'step-status')}${swatch('border:1.5px dotted var(--mute)', 'undone afterwards', 'compensation')}
-        <div class="lg" style="font-size:12px"><span style="width:18px;border-top:2px dashed var(--wait)"></span>${word('path taken on a missed deadline', 'missed-deadline')}</div>
-        <div class="sub" style="margin-top:auto">A dotted word opens its entry in the glossary.</div></div></div>`;
+      <div class="pn" style="flex:0 0 560px"><div class="pt" style="color:var(--mute)">${esc(tl('jv.run.so_far'))}</div><div id="script" style="display:flex;flex-direction:column;gap:2px"></div></div>
+      <div class="pn" style="flex:1 1 auto;min-width:0"><div class="pt" style="color:var(--mute)">${esc(tl('jv.run.evidence'))}</div><div id="evidence" style="display:flex;flex-direction:column;gap:7px;overflow:auto"></div></div>
+      <div class="pn" style="flex:0 0 250px"><div class="pt" style="color:var(--mute)">${esc(tl('jv.run.reading'))}</div>
+        ${swatch('border:1.5px solid var(--run)', tl('jv.run.working'), 'step-status')}${swatch('border:1.5px dashed var(--wait)', tl('jv.run.waiting'), 'step-status')}${swatch('border:1.5px solid var(--ok)', tl('jv.run.done'), 'step-status')}${swatch('border:1.5px solid var(--bad);background:color-mix(in srgb, var(--bad) 16%, var(--card))', tl('jv.run.failed'), 'step-status')}${swatch('border:1.5px dotted var(--mute)', tl('jv.run.undone'), 'compensation')}
+        <div class="lg" style="font-size:12px"><span style="width:18px;border-top:2px dashed var(--wait)"></span>${word(tl('jv.run.missed'), 'missed-deadline')}</div>
+        <div class="sub" style="margin-top:auto">${esc(tl('jv.run.dotted'))}</div></div></div>`;
 };
 
 // ---------------------------------------------------------------- applying the state to a built scene
@@ -959,8 +989,8 @@ apply.journey = el => {
     el.querySelectorAll('[data-card]').forEach(card => {
         const n = m.counts[+card.dataset.card];
         card.innerHTML = card.parentElement.classList.contains('narrow')
-            ? `<div><b>${n.here}</b>here</div><div><b>${n.done}</b>moved on</div><div class="${n.stalled ? 'warn' : ''}"><b>${n.stalled}</b>stalled</div><div><b>${n.left}</b>left</div>`
-            : `<div class="ct"><b>${n.here}</b><span>here now</span></div><div class="ct"><b>${n.done}</b><span>moved on</span></div><div class="ct${n.stalled ? ' warn' : ''}"><b>${n.stalled}</b>${word('stalled', 'stalled')}</div><div class="ct"><b>${n.left}</b>${word('left', 'abandoned')}</div>`;
+            ? `<div><b>${n.here}</b>${esc(tl('jv.count.here'))}</div><div><b>${n.done}</b>${esc(tl('jv.count.moved_on'))}</div><div class="${n.stalled ? 'warn' : ''}"><b>${n.stalled}</b>${esc(tl('jv.count.stalled'))}</div><div><b>${n.left}</b>${esc(tl('jv.count.left'))}</div>`
+            : `<div class="ct"><b>${n.here}</b><span>${esc(tl('jv.count.here_now'))}</span></div><div class="ct"><b>${n.done}</b><span>${esc(tl('jv.count.moved_on'))}</span></div><div class="ct${n.stalled ? ' warn' : ''}"><b>${n.stalled}</b>${word(tl('jv.count.stalled'), 'stalled')}</div><div class="ct"><b>${n.left}</b>${word(tl('jv.count.left'), 'abandoned')}</div>`;
     });
     el.querySelectorAll('.lane').forEach(lane => lane.classList.toggle('hot', +lane.dataset.lane === m.c));
     el.querySelectorAll('.seg').forEach(seg => {
@@ -970,7 +1000,7 @@ apply.journey = el => {
         seg.classList.toggle('stalled', seg.dataset.open === '1' && seg.dataset.stall !== '' && +seg.dataset.stall <= T);
     });
     el.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('off', +x.dataset.t > T));
-    el.querySelector('#asof').textContent = pos() === j.all.length - 1 ? `Counts as of ${day(T)}, the end of the record` : `Counts as of ${day(T)}: move the slider to the end for the final picture`;
+    el.querySelector('#asof').textContent = tl(pos() === j.all.length - 1 ? 'jv.journey.as_of_end' : 'jv.journey.as_of', { date: day(T) });
     const ph = el.querySelector('.ph'); ph.style.left = r(ax(T)) + 'px'; ph.firstChild.textContent = day(T);
     const ring = el.querySelector('.ring'); ring.style.left = r(ax(T)) + 'px'; ring.style.top = laneTop(m.c) + laneMid() + 'px';
 };
@@ -1022,18 +1052,18 @@ apply.story = el => {
         const started = ib >= +bar.dataset.b0, ended = ib >= +bar.dataset.b1, status = bar.dataset.status;
         bar.className = 'rb' + (started ? '' : ' off') + (ended ? ' r-' + tok(status) : ' r-running');
         const label = el.querySelector(`[data-runlabel="${bar.dataset.run}"]`);
-        label.innerHTML = `<b style="color:var(--text)">${esc(c.runs[+bar.dataset.run].name)}</b> &middot; ${ended ? esc(runWord(status)) : 'under way'} &middot; <span style="color:var(--accent-text);font-weight:600">Look inside &rsaquo;</span>`;
+        label.innerHTML = `<b style="color:var(--text)">${esc(c.runs[+bar.dataset.run].name)}</b> &middot; ${esc(ended ? runWord(status) : tl('jv.run.running'))} &middot; <span style="color:var(--accent-text);font-weight:600">${esc(tl('jv.story.look_inside'))} &rsaquo;</span>`;
     });
     const finished = ib === n - 1, over = finished && c.ending.kind !== 'stalled';
     c.goals.forEach((g, k) => {
-        const at = beats.findIndex(b => b.kind === 'goal' && b.title === 'Goal: ' + g.name), reached = at >= 0 && at <= ib, chip = el.querySelector(`[data-goal="${k}"]`);
+        const at = beats.findIndex(b => b.kind === 'goal' && (b.goal === g.name || b.title === 'Goal: ' + g.name)), reached = at >= 0 && at <= ib, chip = el.querySelector(`[data-goal="${k}"]`);
         chip.className = 'chip' + (reached ? ' ok' : over ? ' miss' : '');
-        chip.innerHTML = `<span>${esc(g.name)}</span><b>${reached ? 'reached' : over ? 'not reached' : 'open'}</b>`;
+        chip.innerHTML = `<span>${esc(g.name)}</span><b>${esc(tl(reached ? 'jv.goal.reached' : over ? 'jv.goal.not_reached' : 'jv.goal.open'))}</b>`;
     });
     el.querySelector('#endchip').classList.toggle('hide', !finished);
     fitStory(el);
     const chip = el.querySelector('#moodchip');
-    chip.innerHTML = cur.mood === null ? '' : `<span>Mood</span><b>${mood(cur.mood)}</b>`; chip.style.display = cur.mood === null ? 'none' : '';
+    chip.innerHTML = cur.mood === null ? '' : `<span>${esc(tl('jv.lane.mood'))}</span><b>${mood(cur.mood)}</b>`; chip.style.display = cur.mood === null ? 'none' : '';
     const ring = el.querySelector('.ring'); ring.style.left = xs[ib] + 'px'; ring.style.top = y + 'px';
     el.querySelector('.col').style.left = xs[ib] + 'px';
     const fl = el.querySelector('.fl'); fl.textContent = cur.title; fl.style.left = xs[ib] + 'px'; fl.style.top = (cur.lane === 'tech' ? y + 14 : y - 46) + 'px';
@@ -1043,7 +1073,7 @@ apply.story = el => {
     if (st.list) {
         const SIDE = { event: 1, told: 1, timeout: 1, stalled: 1, completed: 1, abandoned: 1, human_done: 1, model_decision: 1, run_failed: 1, goal: 1, undone: 1 };
         el.querySelectorAll('[data-list="customer"],[data-list="all"]').forEach(b => b.classList.toggle('on', (b.dataset.list === 'all') === !!st.listAll));
-        el.querySelector('#listb').innerHTML = beats.map((b, i) => (st.listAll || SIDE[b.kind]) ? `${b.gap ? `<div class="ll2" style="cursor:default"><span class="w"></span><span class="gapl">${esc(b.gap)}</span></div>` : ''}<button class="ll2${i === ib ? ' cur' : ''}" data-beat="${i}"><span class="w mono">${esc(b.when)}</span><span>${esc(b.cap)}${b.mood_why ? ` <span style="color:var(--mute)">(mood ${b.mood_why.map(w => `${signed(w.change)}, ${w.basis === 'measured' ? 'said by the customer' : 'inferred'}: ${esc(w.reason)}`).join('; ')})</span>` : ''}</span></button>` : '').join('');
+        el.querySelector('#listb').innerHTML = beats.map((b, i) => (st.listAll || SIDE[b.kind]) ? `${b.gap ? `<div class="ll2" style="cursor:default"><span class="w"></span><span class="gapl">${esc(b.gap)}</span></div>` : ''}<button class="ll2${i === ib ? ' cur' : ''}" data-beat="${i}"><span class="w mono">${esc(b.when)}</span><span>${esc(b.cap)}${b.mood_why ? ` <span style="color:var(--mute)">(${esc(tl('jv.list.mood', { why: b.mood_why.map(w => `${signed(w.change)}, ${tl(w.basis === 'measured' ? 'jv.list.said' : 'jv.inferred')}: ${w.reason}`).join('; ') }))})</span>` : ''}</span></button>` : '').join('');
         const body = el.querySelector('#listb'), cur = body.querySelector('.cur');
         if (!panel.dataset.open) body.scrollTop = 0; else if (cur) cur.scrollIntoView({ block: 'nearest' });
         panel.dataset.open = '1';
@@ -1068,10 +1098,10 @@ apply.run = el => {
     let h = '';
     for (let i = Math.max(0, Math.min(ic - 2, steps.length - 5)), k = 0; i < steps.length && k < 5; i++, k++) h += `<button class="tr${i === ic ? ' cur' : ''}" data-step="${i}"><span class="trw mono">${esc(steps[i].when)}</span><span class="${i === ic ? 'clamp2' : 'one'}">${esc(steps[i].cap)}</span></button>`;
     el.querySelector('#script').innerHTML = h;
-    el.querySelector('#evidence').innerHTML = [...step.det.slice(0, 6), ['Journal record', `event ${step.seq} of run ${run.run_id.slice(0, 8)}`]].map((d, k, all) => `<div class="ev">${k === all.length - 1 ? word(d[0], 'journal-record', 'evl') : `<span class="evl">${esc(d[0])}</span>`}<span class="evt2">${esc(d[1])}</span></div>`).join('')
-        + (step.raw ? `<details class="rawd"><summary>The record as written</summary><button type="button" class="rawc" data-copy>Copy</button><pre class="mono">${esc(JSON.stringify({ run_id: run.run_id, ...step.raw }, null, 2))}</pre></details>` : '');
+    el.querySelector('#evidence').innerHTML = [...step.det.slice(0, 6), [tl('jv.run.journal_record'), tl('jv.run.journal_ref', { seq: step.seq, run: run.run_id.slice(0, 8) })]].map((d, k, all) => `<div class="ev">${k === all.length - 1 ? word(d[0], 'journal-record', 'evl') : `<span class="evl">${esc(d[0])}</span>`}<span class="evt2">${esc(d[1])}</span></div>`).join('')
+        + (step.raw ? `<details class="rawd"><summary>${esc(tl('jv.run.raw'))}</summary><button type="button" class="rawc" data-copy>${esc(tl('jv.run.copy'))}</button><pre class="mono">${esc(JSON.stringify({ run_id: run.run_id, ...step.raw }, null, 2))}</pre></details>` : '');
     const copy = el.querySelector('[data-copy]');
-    if (copy) copy.onclick = () => { const text = el.querySelector('.rawd pre').textContent; (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { copy.textContent = 'Copied'; }, () => { const r = document.createRange(); r.selectNodeContents(el.querySelector('.rawd pre')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); copy.textContent = 'Selected'; }); };
+    if (copy) copy.onclick = () => { const text = el.querySelector('.rawd pre').textContent; (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { copy.textContent = tl('jv.run.copied'); }, () => { const r = document.createRange(); r.selectNodeContents(el.querySelector('.rawd pre')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); copy.textContent = tl('jv.run.selected'); }); };
     const banded = !!(W.bands && W.bands.length), k = banded ? bandOf(run, W, ic) : 0;
     const view = graphView(W, k, focusOf(run, W, ic), panOf(run, k, ic)), graph = el.querySelector('.gband');
     graph.classList.toggle('panning', !!(panOf(run, k, ic) || {}).quick);
@@ -1084,13 +1114,13 @@ apply.run = el => {
         el.querySelectorAll('[data-bandchip]').forEach(chip => {
             const b = +chip.dataset.bandchip, state = all_done || b < now ? 'done' : b === now ? 'now' : 'next';
             chip.className = `bchip b-${state}${b === k ? ' on' : ''}`;
-            chip.querySelector('.bs').textContent = state;
+            chip.querySelector('.bs').textContent = tl(`jv.band.${state}`);
         });
         runShown = { key: run.run_id, band: k };
     }
     const over = ic === steps.length - 1, chip = el.querySelector('#runchip');
     chip.className = 'chip' + (over ? (run.status === 'completed' ? ' ok' : run.status === 'failed' ? ' e-stalled' : /^waiting/.test(run.status) ? ' miss' : run.status === 'cancelled' ? ' e-abandoned' : '') : '');
-    chip.innerHTML = over ? word(runWord(run.status), 'run-status') : 'being replayed';
+    chip.innerHTML = over ? word(runWord(run.status), 'run-status') : esc(tl('jv.run.replaying'));
 };
 
 // ---------------------------------------------------------------- caption, facts, chrome
@@ -1098,34 +1128,34 @@ function told() {
     const p = pos();
     if (st.level === 'atlas') {
         const c = S.customers[p];
-        const life = c.life.map(l => { const x = S.journeys[l.j].instances[l.i]; return `${S.journeys[l.j].name}: ${x.ending.label.toLowerCase()}, ${moodWord(x.mood_end)}`; }).join('. ');
-        return { when: `Customer ${p + 1} of ${S.customers.length}`, cap: `${c.name}. ${c.persona ? c.persona + ' ' : ''}${life}.`, facts: [...(c.vehicle ? [['Insures', 'a ' + c.vehicle]] : []), ['Journeys', String(c.life.length)]] };
+        const life = c.life.map(l => { const x = S.journeys[l.j].instances[l.i]; return `${S.journeys[l.j].name}: ${LANG === 'de' || LANG === 'lb' ? x.ending.label : x.ending.label.toLowerCase()}, ${moodWord(x.mood_end)}`; }).join('. ');
+        return { when: tl('jv.told.customer', { n: p + 1, of: S.customers.length }), cap: `${c.name}. ${c.persona ? c.persona + ' ' : ''}${life}.`, facts: [...(c.vehicle ? [[tl('jv.fact.insures'), tl('jv.fact.insures.value', { vehicle: c.vehicle })]] : []), [tl('jv.fact.journeys'), String(c.life.length)]] };
     }
-    if (st.level === 'journey') { const m = J().all[p]; return { when: m.when, cap: m.cap, facts: [['Journey', J().name], ['Customer', J().instances[m.c].name]] }; }
-    if (st.level === 'run') { const s = R().steps[p]; return { when: s.when, cap: s.cap, facts: [['Workflow', R().name], ['Customer', I().name], ...(s.link ? [['Link', s.link]] : [])] }; }
+    if (st.level === 'journey') { const m = J().all[p]; return { when: m.when, cap: m.cap, facts: [[tl('jv.fact.journey'), J().name], [tl('jv.fact.customer'), J().instances[m.c].name]] }; }
+    if (st.level === 'run') { const s = R().steps[p]; return { when: s.when, cap: s.cap, facts: [[tl('jv.fact.workflow'), R().name], [tl('jv.fact.customer'), I().name], ...(s.link ? [[tl('jv.fact.link'), s.link]] : [])] }; }
     const b = I().beats[p], facts = [];
-    if (b.mood_why) facts.push(['Mood', b.mood_why.map(w => `${signed(w.change)} ${w.basis === 'measured' ? 'the customer said so' : 'inferred'}: ${w.reason}`).join('; ')]);
+    if (b.mood_why) facts.push([tl('jv.lane.mood'), b.mood_why.map(w => `${signed(w.change)} ${tl(w.basis === 'measured' ? 'jv.fact.said_so' : 'jv.inferred')}: ${w.reason}`).join('; ')]);
     if (b.tp) {
-        facts.push(['Touchpoint', `${b.tp.name} (${b.tp.direction === 'inbound' ? 'from' : 'to'} ${b.tp.party === 'subject' ? 'the customer' : 'the ' + b.tp.party})`], ['Channel', `${b.tp.channel}, over ${b.tp.technology}`]);
-        if (b.tp.artefacts.length) facts.push(['Exchanged', b.tp.artefacts.map(a => `${a.name}${a.reference ? ' ' + a.reference : ''} (${a.kind})`).join('; ')]);
+        facts.push([tl('jv.fact.touchpoint'), tl('jv.fact.touchpoint.value', { name: b.tp.name, direction: b.tp.direction === 'inbound' ? 'from' : 'to', subject: b.tp.party === 'subject' ? 'yes' : 'no', party: b.tp.party })], [tl('jv.fact.channel'), tl('jv.fact.channel.value', { channel: b.tp.channel, technology: b.tp.technology })]);
+        if (b.tp.artefacts.length) facts.push([tl('jv.lane.exchanged'), b.tp.artefacts.map(a => `${a.name}${a.reference ? ' ' + a.reference : ''} (${a.kind})`).join('; ')]);
     }
-    if (!facts.length) facts.push(['Journey', J().name], ['Stage', J().stages[b.stage].name]);
+    if (!facts.length) facts.push([tl('jv.fact.journey'), J().name], [tl('jv.fact.stage'), J().stages[b.stage].name]);
     return { when: b.when, cap: b.cap, facts };
 }
 const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>', PAUSE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>';
 let lastCap = '', written = '';
 /** When the bar is short of room, the crumbs between the first and the current one give way (the levels still say
- *  where you are), then where the record comes from; the current crumb is shortened last */
+ *  where you are), then where the record comes from, then the bar draws closer; the current crumb is shortened last */
 function fitCrumbs() {
     const nav = $('crumbs'), top = $('top'), all = [...nav.querySelectorAll('.crumb')], last = all[all.length - 1];
     if (!last) return;
     // Start from every crumb shown: a crumb that gave way earlier comes back when there is room again
     nav.querySelectorAll('.crumb-said').forEach(x => x.remove());
     for (const x of nav.children) x.hidden = false;
-    $('source').hidden = false; last.style.maxWidth = '';
+    $('source').hidden = false; last.style.maxWidth = ''; top.classList.remove('tight', 'tighter');
     // How far the bar's last button runs past its edge; the record's source shrinks first on its own, so the bar is
     // short when even with the source nearly gone it would not fit
-    const past = () => { const end = $('b-export').getBoundingClientRect().right, edge = top.getBoundingClientRect().right - parseFloat(getComputedStyle(top).paddingRight); return Math.ceil(end - edge); };
+    const past = () => { const end = ($('lang-slot').lastElementChild || $('b-export')).getBoundingClientRect().right, edge = top.getBoundingClientRect().right - parseFloat(getComputedStyle(top).paddingRight); return Math.ceil(end - edge); };
     const over = () => past() + Math.max(0, $('source').offsetWidth - 40);
     for (const c of all.slice(1, -1)) {
         if (over() <= 0) break;
@@ -1136,23 +1166,27 @@ function fitCrumbs() {
         c.after(said);
     }
     if (over() > 0) $('source').hidden = true;
+    // then the bar draws closer, and "Open a record" keeps its icon and its name for a screen reader
+    if (past() > 0) top.classList.add('tight');
+    if (past() > 0) top.classList.add('tighter');
     const still = past();
     if (still > 0) last.style.maxWidth = `${Math.max(48, last.offsetWidth - still)}px`;
 }
 function chrome() {
     const nr = recList().length, here = lv => !st.recs && st.level === lv;
-    $('levels').innerHTML = [['atlas', 'Journeys'], ['journey', 'One journey'], ['story', 'One customer'], ['run', 'One run']].map(([lv, name]) => `<button type="button" data-goto="${lv}" class="${here(lv) ? 'on' : ''}"${here(lv) ? ' aria-current="page"' : ''}${lv === 'run' && !I().runs.length ? ' disabled' : ''}>${name}</button>`).join('')
-        + `<button type="button" data-goto="recs" id="b-recs" class="${st.recs ? 'on' : ''}"${st.recs ? ' aria-current="page"' : ''}>Recommendations<span class="cnt"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">, </span>${nr}</span></button>`;
+    $('levels').innerHTML = [['atlas', 'jv.level.atlas'], ['journey', 'jv.level.journey'], ['story', 'jv.level.story'], ['run', 'jv.level.run']].map(([lv, name]) => `<button type="button" data-goto="${lv}" class="${here(lv) ? 'on' : ''}"${here(lv) ? ' aria-current="page"' : ''}${lv === 'run' && !I().runs.length ? ' disabled' : ''}>${esc(tl(name))}</button>`).join('')
+        + `<button type="button" data-goto="recs" id="b-recs" class="${st.recs ? 'on' : ''}"${st.recs ? ' aria-current="page"' : ''}>${esc(tl('jv.recs'))}<span class="cnt"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">, </span>${nr}</span></button>`;
     $('bar').hidden = !!st.recs;
     if (st.recs) {
-        $('crumbs').innerHTML = `<button class="crumb" data-goto="atlas">Journeys</button><span class="sep">/</span><button class="crumb on" data-goto="journey">${esc(J().name)}</button>`;
+        $('crumbs').innerHTML = `<button class="crumb" data-goto="atlas">${esc(tl('jv.level.atlas'))}</button><span class="sep">/</span><button class="crumb on" data-goto="journey">${esc(J().name)}</button>`;
         $('switch').style.visibility = 'hidden';
+        fitCrumbs();
         written = '#recommendations' + (RS.open ? '/' + encodeURIComponent(RS.open) : '') + (gloss.open ? '/glossary' + (gloss.term ? '/' + gloss.term : '') : '');
         if (location.hash !== written) location.replace(written);
         return;
     }
     const L = LEVELS.indexOf(st.level), t = told(), n = count(), p = pos();
-    const crumbs = [`<button class="crumb${L === 0 ? ' on' : ''}" data-level="atlas">Journeys</button>`];
+    const crumbs = [`<button class="crumb${L === 0 ? ' on' : ''}" data-level="atlas">${esc(tl('jv.level.atlas'))}</button>`];
     if (L >= 1) crumbs.push(`<span class="sep">/</span><button class="crumb${L === 1 ? ' on' : ''}" data-level="journey">${esc(J().name)}</button>`);
     if (L >= 2) crumbs.push(`<span class="sep">/</span><button class="crumb${L === 2 ? ' on' : ''}" data-level="story">${esc(I().name)}</button>`);
     if (L >= 3) crumbs.push(`<span class="sep">/</span><button class="crumb on" data-level="run">${esc(R().name)}</button>`);
@@ -1168,7 +1202,7 @@ function chrome() {
     $('facts').innerHTML = t.facts.slice(0, 3).map(f => `<div title="${esc(f[1])}"><span>${esc(f[0])}</span><b class="one" style="min-width:0">${esc(f[1])}</b></div>`).join('');
     cap.title = t.cap;
     $('scrub').max = n - 1; $('scrub').value = p; $('count').textContent = `${p + 1} / ${n}`;
-    $('b-play').innerHTML = st.playing ? PAUSE : PLAY; $('b-play').setAttribute('aria-label', st.playing ? 'Pause the telling' : 'Tell the story');
+    $('b-play').innerHTML = st.playing ? PAUSE : PLAY; $('b-play').setAttribute('aria-label', tl(st.playing ? 'jv.pause' : 'jv.play'));
     $('b-pace').textContent = st.fast ? '2x' : '1x';
     written = '#' + [st.level, st.j, st.i, st.r, p].join('/') + (gloss.open ? '/glossary' + (gloss.term ? '/' + gloss.term : '') : '');
     if (location.hash !== written) location.replace(written);
@@ -1318,25 +1352,25 @@ const gloss = { open: false, term: '', filter: 'all', query: '', opener: null };
 const panel = $('gloss'), gq = $('gq'), glist = $('glist');
 /** The text that refers to a term's source: a section of the specification, or for a journey's term a short text or an https link */
 function reference(t) {
-    const see = t.see || (t.group === 'journey' ? 'This journey' : '');
+    const see = t.see || (t.group === 'journey' ? tl('dossier.this_journey') : '');
     let url = null;
     if (/^https:\/\//i.test(see)) { try { url = new URL(see); } catch { url = null; } }
     if (url && url.protocol === 'https:') {
         const a = document.createElement('a'); a.className = 'ge-r'; a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
         a.textContent = url.hostname.replace(/^www\./, ''); a.title = url.href; return a;
     }
-    const span = document.createElement('span'); span.className = 'ge-r'; span.textContent = see; if (/^§/.test(see)) span.title = `AWA specification, section ${see.slice(1)}`; return span;
+    const span = document.createElement('span'); span.className = 'ge-r'; span.textContent = see; if (/^§/.test(see)) span.title = tl('jv.glossary.section', { section: see.slice(1) }); return span;
 }
 function renderGlossary() {
     const terms = allTerms(), mine = terms.filter(t => t.group === 'journey').length;
-    const groups = [{ id: 'all', label: 'All' }, ...GLOSSARY.groups.filter(g => g.id !== 'journey' || mine)];
+    const groups = [{ id: 'all', label: tl('jv.glossary.all') }, ...GLOSSARY.groups.filter(g => g.id !== 'journey' || mine)];
     if (!groups.some(g => g.id === gloss.filter)) gloss.filter = 'all';
     const chips = $('gchips'); chips.textContent = '';
     for (const g of groups) {
         const b = document.createElement('button'); b.type = 'button'; b.dataset.gfilter = g.id; b.textContent = g.label;
         b.setAttribute('aria-pressed', String(g.id === gloss.filter)); chips.appendChild(b);
     }
-    gq.placeholder = `Search ${terms.length} terms`;
+    gq.placeholder = tl('jv.glossary.placeholder', { n: terms.length });
     const q = fold(gloss.query);
     const shown = terms.filter(t => (gloss.filter === 'all' || t.group === gloss.filter)
         && (!q || [t.term, t.definition, t.see, ...(t.aliases || [])].some(x => fold(x).includes(q))));
@@ -1354,7 +1388,7 @@ function renderGlossary() {
             entry.append(top, text); glist.appendChild(entry);
         }
     }
-    if (!shown.length) { const none = document.createElement('div'); none.className = 'gloss-none'; none.textContent = `No term matches “${gloss.query}”.`; glist.appendChild(none); }
+    if (!shown.length) { const none = document.createElement('div'); none.className = 'gloss-none'; none.textContent = tl('jv.glossary.none', { query: gloss.query }); glist.appendChild(none); }
 }
 /** Open the glossary, at a term when one is named. quiet: from the address, which already says so */
 function openGlossary(term, { from, quiet } = {}) {
@@ -1409,14 +1443,16 @@ const message = text => { $('none').textContent = text; $('none').hidden = !text
 let shown = false;
 function show(data, source, keep, trusted, extra) {
     const prebuilt = data && data.journeys && data.journeys[0] && data.journeys[0].instances[0] && data.journeys[0].instances[0].beats;
-    if (prebuilt && !trusted) { message('This file is a prepared story, not a record. Open the record itself: the file written by awa journey export.'); return; }
-    const story = prebuilt ? data : window.AWA_build_story(data, OPTIONS);
-    if (!story.journeys.length) { message('This record holds no journey yet.'); return; }
+    if (prebuilt && !trusted) { message(tl('jv.msg.prepared')); return; }
+    // a prepared story is shown in the language it was built in, or in another one its translations give; a record is built in the view's
+    BASE = prebuilt ? { story: data, lang: (extra && extra.lang) || data.lang || 'en', translations: (extra && extra.translations) || null, recommendations: (trusted && extra && extra.recommendations) || null } : null;
+    const story = prebuilt ? localized(BASE, 'story') : window.AWA_build_story(data, { ...OPTIONS, lang: LANG });
+    if (!story.journeys.length) { message(tl('jv.msg.empty')); return; }
     // Following a live record: a reader at the latest moment stays at the latest moment
     const following = keep && S && shown && st.level !== 'atlas' && pos() === count() - 1;
     S = story;
     RECORD = prebuilt ? (trusted && extra && extra.record) || null : data;
-    RECS_GIVEN = (trusted && extra && extra.recommendations) || null;
+    RECS_GIVEN = BASE ? localized(BASE, 'recommendations') : null;
     computeRecs();
     for (const level of LEVELS) delete built[level];
     // A link may name the place, e.g. from the measures page. Following a live host, the place applies to the first
@@ -1434,8 +1470,8 @@ window.AWA_show = show; // for embedding: a host hands the view a record or a st
 /** The film of what the view shows: of the customer being read, or of the one with the most to show */
 function openFilm() {
     if (!S || !window.AWA_FILM || !window.AWA_FILM_PLAYER) return;
-    const here = !st.recs && st.level !== 'atlas', one = here && st.level !== 'journey', said = OPTIONS.dossier && OPTIONS.dossier.subject;
-    const film = window.AWA_FILM.storyboard(S, { journey: here ? J().id : undefined, customer: one ? I().id : undefined, record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: /simulat|sample|example/i.test($('source').textContent) });
+    const here = !st.recs && st.level !== 'atlas', one = here && st.level !== 'journey', opt = OPT(), said = opt.dossier && opt.dossier.subject;
+    const film = window.AWA_FILM.storyboard(S, { lang: LANG, journey: here ? J().id : undefined, customer: one ? I().id : undefined, record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: /simulat|sample|example/i.test($('source').textContent) });
     window.AWA_FILM_PLAYER.open(film, { play: true });
 }
 $('b-film').onclick = openFilm;
@@ -1447,13 +1483,13 @@ async function fetch_record(url) {
 $('b-open').onclick = () => $('file').click();
 $('file').onchange = async e => {
     const file = e.target.files[0]; if (!file) return;
-    try { show(JSON.parse(await file.text()), file.name); } catch (error) { message(`${file.name} is not a journey record: ${error.message}`); }
+    try { show(JSON.parse(await file.text()), file.name); } catch (error) { message(tl('jv.msg.not_record', { file: file.name, error: error.message })); }
 };
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', async e => {
     e.preventDefault();
     const file = e.dataTransfer.files[0]; if (!file) return;
-    try { show(JSON.parse(await file.text()), file.name); } catch (error) { message(`${file.name} is not a journey record: ${error.message}`); }
+    try { show(JSON.parse(await file.text()), file.name); } catch (error) { message(tl('jv.msg.not_record', { file: file.name, error: error.message })); }
 });
 
 // A link carries the place: #level/journey/instance/run/position
@@ -1504,6 +1540,7 @@ const options_ready = (query.get('options')
             catch (error) { console.warn(`Cannot load the replay reports ${rec.replays}: ${error.message}`); rec.replays = {}; }
         }
     })
+    .then(() => { if (!I18N.named() && OPTIONS.lang && I18N.norm(OPTIONS.lang)) setLang(OPTIONS.lang, { address: false }); })
     .then(() => window.AWA_brand && window.AWA_brand.from_page({ options: OPTIONS, options_url: query.get('options') ? new URL(query.get('options'), location.href).href : undefined }))
     .then(brand => { if (brand) setBrand(brand); }, error => console.warn(`Brand: ${error.message}`));
 options_ready.then(() => {
@@ -1513,14 +1550,14 @@ options_ready.then(() => {
         const poll = async () => {
             try {
                 const text = JSON.stringify(await fetch_record(url));
-                if (text !== last) { const first = !last; last = text; show(JSON.parse(text), `live · ${new Date().toLocaleTimeString()}`, !first); }
-            } catch (error) { console.error(error); if (!last) message(`Cannot reach ${url}: ${error.message}`); else $('source').textContent = 'live · connection lost'; }
+                if (text !== last) { const first = !last; last = text; show(JSON.parse(text), tl('jv.source.live', { time: new Date().toLocaleTimeString(TL.locale) }), !first); }
+            } catch (error) { console.error(error); if (!last) message(tl('jv.msg.unreachable', { url, error: error.message })); else $('source').textContent = tl('jv.source.lost'); }
         };
         poll(); setInterval(poll, Math.max(500, Number(query.get('poll')) || 3000));
     } else if (query.get('data')) {
-        fetch_record(query.get('data')).then(data => { show(data, query.get('data')); }).catch(error => message(`Cannot load ${query.get('data')}: ${error.message}`));
-    } else if (S) { RECORD = window.AWA_PORTFOLIO || null; computeRecs(); place(); $('source').textContent = 'sample: six customers, three journeys'; render(); }
-    else message('No record loaded. Use "Open a record", drop a file here, or run node examples/claims-journey/make-story.mjs for the sample.');
+        fetch_record(query.get('data')).then(data => { show(data, query.get('data')); }).catch(error => message(tl('jv.msg.cannot_load', { url: query.get('data'), error: error.message })));
+    } else if (S) { BASE = { story: S, lang: S.lang || 'en', translations: window.AWA_STORY_I18N || null, recommendations: null, sample: true }; S = localized(BASE, 'story'); RECORD = window.AWA_PORTFOLIO || null; computeRecs(); place(); $('source').textContent = tl('jv.source.sample'); render(); }
+    else message(tl('jv.msg.none'));
 });
 
 // ---------------------------------------------------------------- the Recommendations tab (design boards 12 to 12d)
@@ -1536,17 +1573,21 @@ const SHAPE = {
     speed: '<circle cx="50" cy="50" r="46"/>', quality: '<rect x="8" y="8" width="84" height="84" rx="12"/>', cost: '<path d="M50 2 L98 50 L50 98 L2 50Z"/>',
     trust: '<polygon points="50,2 92,26 92,74 50,98 8,74 8,26"/>', experience: '<circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="20" fill="none" stroke="var(--bg)" stroke-width="12"/>',
 };
+const DISMISS = ['not material', 'already planned', 'the rule does not fit this journey'];
+/** What this viewer decided, as kept ("accepted", "dismissed: not material"), in the view's words */
+const statusWord = s => { if (s === 'accepted') return tl('jv.status.accepted'); const x = String(s).replace(/^dismissed: /, ''); if (!DISMISS.includes(x)) return String(s); const label = tl(`jv.dismiss.${x.replace(/ /g, '_')}`); return tl('jv.status.dismissed', { reason: label, reason_lower: LANG === 'de' || LANG === 'lb' ? label : label.charAt(0).toLowerCase() + label.slice(1) }); };
 const shapeSvg = (k, stroke) => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="var(--k-${tok(k)})"${stroke ? ' stroke="var(--bg)" stroke-width="5"' : ''}>${SHAPE[k] || SHAPE.speed}</g></svg>`;
-const METH = { replay: ['Replay', 'b-replay'], measured: ['Measured', 'b-measured'], estimate: ['Estimate', 'b-estimate'], pilot: ['Pilot', 'b-pilot'], 'replay-live': ['Replay, not run', 'b-replay-live'] };
-const EFFORT_LABEL = { 1: 'Low: options or policy', 2: 'Medium: a workflow change', 3: 'High: new work for people' };
-const fullDay = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const METH_CLS = { replay: 'b-replay', measured: 'b-measured', estimate: 'b-estimate', pilot: 'b-pilot', 'replay-live': 'b-replay-live' };
+const meth = k => [tl(`method.${METH_CLS[k] ? k : 'estimate'}`), METH_CLS[k] || METH_CLS.estimate];
+const kindWord = k => tl(`kind.${RKINDS.includes(k) ? k : 'experience'}`);
+const fullDay = t => TL.date(t, 'date');
 const hhmm = t => new Date(t).toISOString().slice(11, 16);
 
 function computeRecs() {
     RECS = null;
     try {
         if (RECS_GIVEN && Array.isArray(RECS_GIVEN.journeys)) RECS = RECS_GIVEN;
-        else if (RECORD && window.AWA_RECOMMENDATIONS) RECS = window.AWA_RECOMMENDATIONS.compute(RECORD, OPTIONS);
+        else if (RECORD && window.AWA_RECOMMENDATIONS) RECS = window.AWA_RECOMMENDATIONS.compute(RECORD, { ...OPTIONS, lang: LANG });
     } catch (error) { console.warn(`Recommendations: ${error.message}`); RECS = null; }
 }
 const recJourney = () => (RECS && S && J() ? RECS.journeys.find(j => j.name === J().name) || null : null);
@@ -1567,7 +1608,7 @@ const visibleRecs = () => recList().filter(r => (RS.stage === 'all' || r.stage =
 function periodText() {
     const j = J(); if (!j) return '';
     const t0 = Math.min(...j.instances.map(x => x.start)), t1 = Date.parse((RECS && RECS.as_of) || S.as_of) || Math.max(...j.instances.map(x => x.end));
-    return `${fullDay(t0)} to ${fullDay(t1)}`;
+    return tl('dossier.period', { from: fullDay(t0), to: fullDay(t1) });
 }
 
 /** The whole tab, drawn again when a filter, the journey or the open recommendation changes */
@@ -1575,28 +1616,28 @@ function renderRecs(play) {
     const scene = $('LR').firstElementChild, rj = recJourney(), all = recList(), vis = visibleRecs(), v = viewer();
     const key = `${st.j}|${RS.stage}|${[...RS.kinds].sort()}|${RS.cf}|${all.length}`;
     play = play && !still() && key !== RS.lastKey; RS.lastKey = key;
-    const head = `<div class="rh"><h1>Recommendations</h1><p>${rj ? `${J().instances.length} customers · ${esc(periodText())} · from ${rj.rules_checked} rules and the journey’s options` : 'No record to compute them from'}</p>${S.journeys.length > 1
-        ? `<label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Journey</span><select class="rsel" id="rjourney">${S.journeys.map((j, k) => `<option value="${k}"${k === st.j ? ' selected' : ''}>Journey: ${esc(j.name)}</option>`).join('')}</select></label>`
-        : `<span class="rsel" style="display:inline-flex;align-items:center">Journey: ${esc(J().name)}</span>`}</div>`;
+    const head = `<div class="rh"><h1>${esc(tl('jv.recs'))}</h1><p>${esc(rj ? tl('jv.recs.lead', { n: J().instances.length, period: periodText(), rules: rj.rules_checked }) : tl('jv.recs.no_record'))}</p>${S.journeys.length > 1
+        ? `<label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(tl('jv.fact.journey'))}</span><select class="rsel" id="rjourney">${S.journeys.map((j, k) => `<option value="${k}"${k === st.j ? ' selected' : ''}>${esc(tl('jv.recs.journey', { name: j.name }))}</option>`).join('')}</select></label>`
+        : `<span class="rsel" style="display:inline-flex;align-items:center">${esc(tl('jv.recs.journey', { name: J().name }))}</span>`}</div>`;
     const sc = {}, kc = {};
     for (const r of all) { sc[r.stage] = (sc[r.stage] || 0) + 1; kc[r.kind] = (kc[r.kind] || 0) + 1; }
-    const filters = `<div class="rf" role="group" aria-label="Filters"><span class="lab" id="lab-stage">Stage</span>${[['all', 'All stages', all.length], ...stageList().map(s => [s.id, s.name, sc[s.id] || 0])].map(([id, name, n]) => `<button class="rchip" type="button" data-rstage="${esc(id)}" aria-pressed="${RS.stage === id}">${esc(name)} <small>${n}</small></button>`).join('')}<span class="div" aria-hidden="true"></span><span class="lab">Kind</span>${RKINDS.map(k => `<button class="rchip" type="button" data-rkind="${k}" aria-pressed="${RS.kinds.has(k)}">${shapeSvg(k)}${k} <small>${kc[k] || 0}</small></button>`).join('')}</div>`;
+    const filters = `<div class="rf" role="group" aria-label="${esc(tl('jv.recs.filters'))}"><span class="lab" id="lab-stage">${esc(tl('jv.fact.stage'))}</span>${[['all', tl('jv.recs.all_stages'), all.length], ...stageList().map(s => [s.id, s.name, sc[s.id] || 0])].map(([id, name, n]) => `<button class="rchip" type="button" data-rstage="${esc(id)}" aria-pressed="${RS.stage === id}">${esc(name)} <small>${n}</small></button>`).join('')}<span class="div" aria-hidden="true"></span><span class="lab">${esc(tl('print.col.kind'))}</span>${RKINDS.map(k => `<button class="rchip" type="button" data-rkind="${k}" aria-pressed="${RS.kinds.has(k)}">${shapeSvg(k)}${esc(kindWord(k))} <small>${kc[k] || 0}</small></button>`).join('')}</div>`;
     const open = RS.open && recById(RS.open);
     let left, right;
     if (!rj) {
-        left = `<div class="empty-map" style="position:static;height:520px"><h3>No recommendation to show</h3><p>Recommendations are computed from a journey record. Open the record itself (awa journey export), or ask the host for its recommendations.</p></div>`;
+        left = `<div class="empty-map" style="position:static;height:520px"><h3>${esc(tl('jv.recs.none.h'))}</h3><p>${esc(tl('jv.recs.none.text'))}</p></div>`;
         right = '';
     } else if (RS.cf && open && open.detail) {
         left = counterfactual(open);
         right = cardsHtml(vis, v);
     } else if (!vis.length) {
-        left = `<div class="rtt"><h2>Impact and effort</h2></div><div class="map" id="rmap" aria-hidden="true">${axes(2, 520)}<div class="empty-map"><div class="okline" aria-hidden="true">${'<i>✓</i>'.repeat(5)}</div><h3>${RS.stage !== 'all' ? `No recommendation for ${esc((stageList().find(s => s.id === RS.stage) || {}).name || RS.stage)}` : all.length ? 'No recommendation of this kind' : 'No recommendation: every stage within its time'}</h3><p>${esc(emptyText())}</p></div></div>`;
+        left = `<div class="rtt"><h2>${esc(tl('jv.recs.map'))}</h2></div><div class="map" id="rmap" aria-hidden="true">${axes(2, 520)}<div class="empty-map"><div class="okline" aria-hidden="true">${'<i>✓</i>'.repeat(5)}</div><h3>${esc(RS.stage !== 'all' ? tl('jv.recs.empty.stage', { stage: (stageList().find(s => s.id === RS.stage) || {}).name || RS.stage }) : all.length ? tl('jv.recs.empty.kind') : tl('jv.recs.empty.all'))}</h3><p>${esc(emptyText())}</p></div></div>`;
         right = checksHtml(all.length);
     } else {
-        left = `<div class="rtt"><h2 id="map-h">Impact and effort</h2><span>mark size = customers concerned · shape = kind</span></div>
+        left = `<div class="rtt"><h2 id="map-h">${esc(tl('jv.recs.map'))}</h2><span>${esc(tl('jv.recs.map.key'))}</span></div>
             <div class="map" id="rmap"><div role="listbox" id="rlistbox" aria-labelledby="map-h" aria-describedby="map-d" style="position:absolute;inset:0">${''}</div>${axes(Math.max(2, Math.ceil(Math.max(...all.map(r => r.impact)) * 2) / 2), 520)}<div class="rtipb" id="rtip" aria-hidden="true"></div></div>
-            <div class="legend" aria-hidden="true">${RKINDS.map(k => `<span>${shapeSvg(k)}${k}</span>`).join('')}</div>
-            <p class="rnote" id="map-d"><button type="button" class="gw" data-term="impact">Impact</button> = customers concerned ÷ ${J().instances.length} × severity. <button type="button" class="gw" data-term="effort">Effort</button> from the kind of change. Arrow keys move between the marks, Enter opens one, Escape closes it.${open ? ' The map dims the others while one is open; the list keeps its place behind the panel.' : ''}</p>`;
+            <div class="legend" aria-hidden="true">${RKINDS.map(k => `<span>${shapeSvg(k)}${esc(kindWord(k))}</span>`).join('')}</div>
+            <p class="rnote" id="map-d"><button type="button" class="gw" data-term="impact">${esc(tl('print.col.impact'))}</button> ${esc(tl('jv.recs.note.impact', { n: J().instances.length }))} <button type="button" class="gw" data-term="effort">${esc(tl('print.col.effort'))}</button> ${esc(tl('jv.recs.note.effort'))}${open ? ' ' + esc(tl('jv.recs.note.open')) : ''}</p>`;
         right = cardsHtml(vis, v);
     }
     scene.innerHTML = `${head}${filters}<div class="rg"><div class="rleft">${left}</div><div class="rright">${right}</div></div>`;
@@ -1609,11 +1650,11 @@ function renderRecs(play) {
 /** The axes, quadrants and labels of the map, for impact up to ymax */
 function axes(ymax, H) {
     const P = { l: 56, t: 30, w: 644, h: H }, X = e => P.w * (2 * e - 1) / 6, Y = val => 24 + (1 - val / ymax) * (P.h - 24 - 40);
-    let s = `<div class="plot" aria-hidden="true"><div class="dofirst" style="width:${X(2.5)}px;height:${Y(1)}px"></div><span class="q do" style="left:14px;top:12px">DO FIRST</span><span class="q" style="right:14px;top:12px">PLAN</span><span class="q" style="left:14px;bottom:12px">QUICK FIXES</span><span class="q" style="right:14px;bottom:12px">LATER</span></div>`;
-    for (let val = 0.5; val <= ymax + 1e-9; val += 0.5) s += `<span class="ax y" aria-hidden="true" style="top:${P.t + Y(val) - 8}px">${val.toFixed(1)}</span>`;
-    s += `<span class="ytitle" aria-hidden="true">IMPACT</span>`;
-    for (const e of [1, 2, 3]) s += `<span class="ax" aria-hidden="true" style="left:${P.l + X(e)}px;top:${P.t + P.h + 10}px;transform:translateX(-50%)">${EFFORT_LABEL[e]}</span>`;
-    s += `<span class="ax" aria-hidden="true" style="left:${P.l + P.w / 2}px;top:${P.t + P.h + 30}px;transform:translateX(-50%);font-weight:700;letter-spacing:.12em">EFFORT</span>`;
+    let s = `<div class="plot" aria-hidden="true"><div class="dofirst" style="width:${X(2.5)}px;height:${Y(1)}px"></div><span class="q do" style="left:14px;top:12px">${esc(tl('map.do_first'))}</span><span class="q" style="right:14px;top:12px">${esc(tl('map.plan'))}</span><span class="q" style="left:14px;bottom:12px">${esc(tl('map.quick'))}</span><span class="q" style="right:14px;bottom:12px">${esc(tl('map.later'))}</span></div>`;
+    for (let val = 0.5; val <= ymax + 1e-9; val += 0.5) s += `<span class="ax y" aria-hidden="true" style="top:${P.t + Y(val) - 8}px">${TL.fixed(val, 1)}</span>`;
+    s += `<span class="ytitle" aria-hidden="true">${esc(tl('map.impact'))}</span>`;
+    for (const e of [1, 2, 3]) s += `<span class="ax" aria-hidden="true" style="left:${P.l + X(e)}px;top:${P.t + P.h + 10}px;transform:translateX(-50%)">${esc(tl(`jv.recs.effort.${e}`))}</span>`;
+    s += `<span class="ax" aria-hidden="true" style="left:${P.l + P.w / 2}px;top:${P.t + P.h + 30}px;transform:translateX(-50%);font-weight:700;letter-spacing:.12em">${esc(tl('map.effort'))}</span>`;
     return s;
 }
 
@@ -1631,7 +1672,7 @@ function drawMarks(all, vis, play) {
             const b = document.createElement('button');
             b.type = 'button'; b.className = 'mark' + (RS.open && RS.open !== r.id ? ' dim' : '') + (RS.open === r.id ? ' sel' : '');
             b.dataset.rid = r.id; b.style.setProperty('--s', size + 'px'); b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(RS.open === r.id)); b.tabIndex = -1;
-            b.setAttribute('aria-label', `${r.rank}. ${r.title}. ${r.kind}, ${r.customers.length} customer${r.customers.length === 1 ? '' : 's'}, impact ${r.impact}, effort ${r.effort}, ${(METH[r.effect.method] || METH.estimate)[0].toLowerCase()}`);
+            b.setAttribute('aria-label', tl('jv.recs.mark', { rank: r.rank, title: r.title, kind: kindWord(r.kind), n: r.customers.length, impact: TL.plain(r.impact), effort: r.effort, method: meth(r.effect.method)[0].toLowerCase() }));
             b.innerHTML = shapeSvg(r.kind, true) + `<span class="no" aria-hidden="true">${r.rank}</span>`;
             b.hidden = !ids.has(r.id);
             box.appendChild(b);
@@ -1666,14 +1707,14 @@ const m0alive = marks => marks.length && marks[0].el.isConnected;
 function cardsHtml(vis, v) {
     const counts = { new: 0, accepted: 0, dismissed: 0 };
     for (const r of recList()) { const s = v.status[r.id] || ''; counts[s.startsWith('dismissed') ? 'dismissed' : s === 'accepted' ? 'accepted' : 'new']++; }
-    return `<div class="rtt"><h2 id="list-h">Ranked by impact over effort</h2><span>${counts.new} new · ${counts.accepted} accepted · ${counts.dismissed} dismissed</span></div>
+    return `<div class="rtt"><h2 id="list-h">${esc(tl('jv.recs.ranked'))}</h2><span>${esc(tl('jv.recs.counts', counts))}</span></div>
         <ol class="cards" id="rcards" aria-labelledby="list-h">${vis.map(r => {
-            const [m, cls] = METH[r.effect.method] || METH.estimate, s = v.status[r.id], inDossier = v.dossier.includes(r.id);
+            const [m, cls] = meth(r.effect.method), s = v.status[r.id], inDossier = v.dossier.includes(r.id);
             const shown = r.customers.slice(0, 7);
             return `<li><button type="button" class="rcard${RS.open === r.id ? ' sel' : ''}" data-rid="${esc(r.id)}" aria-expanded="${RS.open === r.id}" aria-controls="rpanel">
                 <span class="no" aria-hidden="true">${r.rank}</span><span class="t"><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${r.rank}. </span>${esc(r.title)}</span>
-                <span class="side"><span class="avs" aria-label="${r.customers.length} customer${r.customers.length === 1 ? '' : 's'}">${shown.map(av).join('')}${r.customers.length > shown.length ? `<span class="av more" aria-hidden="true">+${r.customers.length - shown.length}</span>` : ''}</span><span class="badge ${cls}">${m}</span></span>
-                <span class="m">${shapeSvg(r.kind)}<span>${r.kind}</span><span aria-hidden="true">·</span><span>${esc(r.stage_name)}</span><span aria-hidden="true">·</span><span class="mono">${esc(r.trigger || r.rules.join(', '))}</span>${s ? `<span class="rstat${String(s).startsWith('dismissed') ? ' dis' : ''}">${esc(s)}</span>` : ''}${inDossier ? '<span class="rstat">in the dossier</span>' : ''}</span>
+                <span class="side"><span class="avs" aria-label="${esc(tl('jv.recs.customers', { n: r.customers.length }))}">${shown.map(av).join('')}${r.customers.length > shown.length ? `<span class="av more" aria-hidden="true">+${r.customers.length - shown.length}</span>` : ''}</span><span class="badge ${cls}">${m}</span></span>
+                <span class="m">${shapeSvg(r.kind)}<span>${esc(kindWord(r.kind))}</span><span aria-hidden="true">·</span><span>${esc(r.stage_name)}</span><span aria-hidden="true">·</span><span class="mono">${esc(r.trigger || r.rules.join(', '))}</span>${s ? `<span class="rstat${String(s).startsWith('dismissed') ? ' dis' : ''}">${esc(statusWord(s))}</span>` : ''}${inDossier ? `<span class="rstat">${esc(tl('jv.recs.in_dossier'))}</span>` : ''}</span>
             </button></li>`;
         }).join('')}</ol>`;
 }
@@ -1681,17 +1722,17 @@ function cardsHtml(vis, v) {
 function emptyText() {
     const rj = recJourney(); if (!rj) return '';
     const c = RS.stage !== 'all' && rj.checks[RS.stage];
-    if (!c) return `${rj.rules_checked} rules checked on ${rj.stages.length} stages and ${rj.workflows} workflow${rj.workflows === 1 ? '' : 's'}. The checks stay one click away.`;
-    const longest = c.longest_stay_ms ? (c.longest_stay_ms < 2 * DAY ? `${Math.round(c.longest_stay_ms / 3600000)} hours` : `${(c.longest_stay_ms / DAY).toFixed(1)} days`) : 'no time';
-    return `Every check passed: ${c.entered} ${c.entered === 1 ? 'customer' : 'customers'} entered ${c.name}${c.max ? `, which is given ${c.max.replace(/^P(\d+)D$/, '$1 days')}` : ''}; the longest stay was ${longest}. Nobody stuck, no fall of mood, nobody left.`;
+    if (!c) return tl('jv.recs.checked', { rules: rj.rules_checked, stages: rj.stages.length, n: rj.workflows });
+    const longest = c.longest_stay_ms ? (c.longest_stay_ms < 2 * DAY ? tl('rec.hours', { n: Math.round(c.longest_stay_ms / 3600000) }) : tl('rec.days', { n: TL.fixed(c.longest_stay_ms / DAY, 1) })) : tl('dossier.span.none');
+    return tl('jv.recs.passed', { n: c.entered, stage: c.name, given: c.max ? tl('jv.recs.passed.given', { max: /^P(\d+)D$/.test(c.max) ? tl('rec.days', { n: Number(/^P(\d+)D$/.exec(c.max)[1]) }) : c.max }) : '', longest });
 }
 function checksHtml(any) {
     const rj = recJourney(), c = RS.stage !== 'all' && rj.checks[RS.stage];
-    const table = c ? `<div class="rtt"><h2>What was checked, for ${esc(c.name)}</h2></div><div class="checks"><table><caption class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">The rules checked on ${esc(c.name)}, what each found and its threshold</caption><tbody>${c.checks.map(x => `<tr><td aria-label="${x.fired ? 'fired' : 'passed'}">${x.fired ? '!' : '✓'}</td><td class="ck-r">${x.rule}</td><td>${esc(x.name)}</td><td>${esc(x.value)}</td><td class="ck-t">${esc(x.threshold)}</td></tr>`).join('')}</tbody></table><p>The other rules (R3, R4, R7, R9, R12) look at steps and workflows, not at one stage.</p></div>` : '';
-    return `${table}<div class="eacts">${RS.stage !== 'all' || RS.kinds.size ? '<button type="button" class="ebtn pri" data-rall>Show all stages</button>' : ''}<button type="button" class="ebtn" data-rthreshold aria-expanded="false" aria-controls="rthr">Lower a threshold…</button></div>
-        <div class="dashed" id="rthr" hidden><small>A journey’s options</small><span>Thresholds are set per journey, in the options the view is given (recommendations.thresholds):</span><pre>"recommendations": { "thresholds": { "R1": 0.05, "R10": "P5D" } }</pre></div>
-        <p class="rnote">An empty state is a finding too: it goes into the dossier as one line, “${esc(c ? c.name : J().name)}: no recommendation; every check passed”, with the checks above as its evidence.</p>
-        ${any ? '' : `<div class="dashed"><small>With no filter, on a record where nothing fires</small><b>No recommendation: every stage within its time</b><span>${rj.rules_checked} rules checked on ${rj.stages.length} stages and ${rj.workflows} workflows.</span></div>`}`;
+    const table = c ? `<div class="rtt"><h2>${esc(tl('jv.recs.what_checked', { stage: c.name }))}</h2></div><div class="checks"><table><caption class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(tl('jv.recs.checks.caption', { stage: c.name }))}</caption><tbody>${c.checks.map(x => `<tr><td aria-label="${esc(tl(x.fired ? 'jv.recs.fired' : 'jv.recs.passed_one'))}">${x.fired ? '!' : '✓'}</td><td class="ck-r">${x.rule}</td><td>${esc(x.name)}</td><td>${esc(x.value)}</td><td class="ck-t">${esc(x.threshold)}</td></tr>`).join('')}</tbody></table><p>${esc(tl('jv.recs.other_rules'))}</p></div>` : '';
+    return `${table}<div class="eacts">${RS.stage !== 'all' || RS.kinds.size ? `<button type="button" class="ebtn pri" data-rall>${esc(tl('jv.recs.show_all'))}</button>` : ''}<button type="button" class="ebtn" data-rthreshold aria-expanded="false" aria-controls="rthr">${esc(tl('jv.recs.lower'))}</button></div>
+        <div class="dashed" id="rthr" hidden><small>${esc(tl('jv.recs.options'))}</small><span>${esc(tl('jv.recs.thresholds'))}</span><pre>"recommendations": { "thresholds": { "R1": 0.05, "R10": "P5D" } }</pre></div>
+        <p class="rnote">${esc(tl('jv.recs.empty_finding', { stage: c ? c.name : J().name }))}</p>
+        ${any ? '' : `<div class="dashed"><small>${esc(tl('jv.recs.no_filter'))}</small><b>${esc(tl('jv.recs.empty.all'))}</b><span>${esc(tl('jv.recs.checked.short', { rules: rj.rules_checked, stages: rj.stages.length, n: rj.workflows }))}</span></div>`}`;
 }
 
 /** The run as recorded and with the change, for a recommendation measured by replay: the boxes move to their place */
@@ -1703,17 +1744,17 @@ function counterfactual(r) {
         const boxes = [];
         d.attempts.forEach((a, i) => {
             const gone = after && i >= kept;
-            boxes.push(`<div class="box ${gone ? 'ghost' : 'bad'}" data-k="${k}-a${i}" style="transform:translateX(${slot(gone ? kept + 1 + (i - kept) : i)}px)"><small>${gone ? '' : `AI agent · attempt ${a.n}`}</small><b>${gone ? `Attempt ${a.n} not made` : esc(d.step)}</b>${gone ? `${Math.round(a.ms / 60000)} min of agent time saved` : `${hhmm(a.time)} · ${esc(a.note)}`}</div>`);
+            boxes.push(`<div class="box ${gone ? 'ghost' : 'bad'}" data-k="${k}-a${i}" style="transform:translateX(${slot(gone ? kept + 1 + (i - kept) : i)}px)"><small>${gone ? '' : esc(tl('jv.cf.attempt', { n: a.n }))}</small><b>${esc(gone ? tl('jv.cf.not_made', { n: a.n }) : d.step)}</b>${esc(gone ? tl('jv.cf.saved', { n: Math.round(a.ms / 60000) }) : `${hhmm(a.time)} · ${a.note}`)}</div>`);
             if (!gone && (i < n - 1 || d.person)) boxes.push(`<div class="arrow bad" style="width:26px;transform:translateX(${slot(i) + 190}px)"></div>`);
         });
-        if (d.person) boxes.push(`<div class="box ok" data-k="${k}-p" style="transform:translateX(${slot(after ? kept : n)}px)"><small>Person · ${esc(d.person.who)}</small><b>${esc(d.step)}</b>${after ? `handed over at ${hhmm(d.attempts[kept - 1] ? new Date(Date.parse(d.attempts[kept - 1].time) + d.attempts[kept - 1].ms).toISOString() : d.escalated_at)}` : `${hhmm(d.person.time)} · decided by hand`}</div>`);
+        if (d.person) boxes.push(`<div class="box ok" data-k="${k}-p" style="transform:translateX(${slot(after ? kept : n)}px)"><small>${esc(tl('jv.cf.person', { who: d.person.who }))}</small><b>${esc(d.step)}</b>${after ? `${esc(tl('jv.cf.handed_at'))} ${hhmm(d.attempts[kept - 1] ? new Date(Date.parse(d.attempts[kept - 1].time) + d.attempts[kept - 1].ms).toISOString() : d.escalated_at)}` : `${hhmm(d.person.time)} · ${esc(tl('jv.cf.by_hand'))}`}</div>`);
         const runRep = (rep.runs || []).find(x => x.run_id && x.run === d.run_short) || {};
-        return `<div class="rlane"><b>${esc(d.name)}</b> run ${esc(d.run_short)} · events ${d.from_seq} to ${d.to_seq}${after && runRep.steps ? ` · attempts at the step ${runRep.attempts_at_step.join(' → ')}` : ''}</div><div class="row">${boxes.join('')}</div>`;
+        return `<div class="rlane"><b>${esc(d.name)}</b> ${esc(tl('jv.cf.lane', { run: d.run_short, from: d.from_seq, to: d.to_seq }))}${after && runRep.steps ? ` · ${esc(tl('jv.cf.lane.attempts', { list: runRep.attempts_at_step.join(' → ') }))}` : ''}</div><div class="row">${boxes.join('')}</div>`;
     }).join('');
     const failedFewer = (rep.runs || []).reduce((a, x) => a + x.failed_at_step[0] - x.failed_at_step[1], 0);
-    return `<div class="cf"><div class="cfh"><h2>Before and after, on the run</h2><div class="tog" role="group" aria-label="Before and after"><button type="button" data-rafter="0" aria-pressed="${!RS.after}">As recorded</button><button type="button" data-rafter="1" aria-pressed="${RS.after}">With the change</button></div><span>T toggles; the boxes move to their place in 400 ms</span></div>
-        <div class="sect${RS.after ? ' go' : ''}" aria-live="polite">${RS.after ? 'With the change · replayed, AI recorded' : 'As recorded'}</div>${lanes}
-        <div class="note"><b>The path does not move:</b> ${rep.same_path === false ? 'the replay found another path; see the report.' : `no customer took another path. The change is in the work: ${failedFewer} failed attempt${failedFewer === 1 ? '' : 's'} fewer, the same ${(rep.runs || []).length === 1 ? 'person' : 'people'} deciding, sooner.`} A recommendation that changes the path shows its before and after on the measures instead.</div></div>`;
+    return `<div class="cf"><div class="cfh"><h2>${esc(tl('jv.cf.h'))}</h2><div class="tog" role="group" aria-label="${esc(tl('jv.cf.toggle'))}"><button type="button" data-rafter="0" aria-pressed="${!RS.after}">${esc(tl('jv.cf.recorded'))}</button><button type="button" data-rafter="1" aria-pressed="${RS.after}">${esc(tl('jv.cf.changed'))}</button></div><span>${esc(tl('jv.cf.keys'))}</span></div>
+        <div class="sect${RS.after ? ' go' : ''}" aria-live="polite">${esc(tl(RS.after ? 'jv.cf.after' : 'jv.cf.recorded'))}</div>${lanes}
+        <div class="note"><b>${esc(tl('jv.cf.path'))}</b> ${esc(rep.same_path === false ? tl('jv.cf.other_path') : tl('jv.cf.same_path', { n: failedFewer, people: (rep.runs || []).length }))} ${esc(tl('jv.cf.measures'))}</div></div>`;
 }
 
 /** The panel: why it fired, the customers behind it, the expected effect and how it is known, the action, and what this viewer decides */
@@ -1721,56 +1762,57 @@ function renderPanel() {
     const p = $('rpanel'), r = RS.open && recById(RS.open);
     if (!r || !st.recs) { p.classList.remove('open'); p.setAttribute('aria-hidden', 'true'); p.inert = true; return; }
     p.inert = false; p.removeAttribute('aria-hidden');
-    const v = viewer(), [mname] = METH[r.effect.method] || METH.estimate;
+    const v = viewer(), [mname] = meth(r.effect.method);
     const cust = r.customers;
     const sil = r.type === 'silence' ? cust.slice().sort((a, b) => (b.silent_days || 0) - (a.silent_days || 0)) : null;
     const T = RECS.thresholds && RECS.thresholds.R10 ? RECS.thresholds.R10.days : 7, maxD = sil ? Math.max(T * 1.5, ...sil.map(c => c.silent_days || 0)) : 0;
-    const linkRow = c => `<button type="button" class="lnk" data-rgo="story" data-key="${esc(c.key)}" title="Opens ${esc(c.first)}’s journey in the journey view">Blueprint ›</button>${c.run_short && c.seq !== null && c.seq !== undefined ? `<button type="button" class="lnk mono" data-rgo="run" data-key="${esc(c.key)}" data-rrun="${c.run}" data-rseq="${c.seq}" title="Opens the run at the step">run ${esc(c.run_short)} #${c.seq} ›</button>` : c.journey_seq !== null && c.journey_seq !== undefined ? `<button type="button" class="lnk mono" data-rgo="beat" data-key="${esc(c.key)}" data-jseq="${c.journey_seq}" title="Opens the journey at this record">J·${c.journey_seq} ›</button>` : c.run_short ? `<button type="button" class="lnk mono" data-rgo="run" data-key="${esc(c.key)}" data-rrun="${c.run}" title="Opens the run">run ${esc(c.run_short)} ›</button>` : ''}`;
+    const linkRow = c => `<button type="button" class="lnk" data-rgo="story" data-key="${esc(c.key)}" title="${esc(tl('jv.panel.blueprint.title', { first: c.first }))}">${esc(tl('jv.panel.blueprint'))} ›</button>${c.run_short && c.seq !== null && c.seq !== undefined ? `<button type="button" class="lnk mono" data-rgo="run" data-key="${esc(c.key)}" data-rrun="${c.run}" data-rseq="${c.seq}" title="${esc(tl('jv.panel.run_step.title'))}">${esc(tl('jv.panel.run', { run: c.run_short }))} #${c.seq} ›</button>` : c.journey_seq !== null && c.journey_seq !== undefined ? `<button type="button" class="lnk mono" data-rgo="beat" data-key="${esc(c.key)}" data-jseq="${c.journey_seq}" title="${esc(tl('jv.panel.beat.title'))}">J·${c.journey_seq} ›</button>` : c.run_short ? `<button type="button" class="lnk mono" data-rgo="run" data-key="${esc(c.key)}" data-rrun="${c.run}" title="${esc(tl('jv.panel.run.title'))}">${esc(tl('jv.panel.run', { run: c.run_short }))} ›</button>` : ''}`;
     const people = sil
-        ? sil.map(c => `<li>${av(c)}<span>${esc(c.first)}</span><span class="bar" aria-hidden="true"><i class="${c === sil[0] ? 'long' : ''}" style="width:${((c.silent_days || 0) / maxD * 100).toFixed(1)}%"></i><u style="left:${(T / maxD * 100).toFixed(1)}%"></u></span><span class="links"><b>${Math.round(c.silent_days || 0)} d</b>${linkRow(c)}</span></li>`).join('')
-        : cust.map(c => `<li class="nobar">${av(c)}<span>${esc(c.name)} <span style="color:var(--mute);font-size:13px">· ${esc(c.status === 'active' ? 'under way' : c.status)}</span></span><span class="links">${linkRow(c)}</span></li>`).join('');
+        ? sil.map(c => `<li>${av(c)}<span>${esc(c.first)}</span><span class="bar" aria-hidden="true"><i class="${c === sil[0] ? 'long' : ''}" style="width:${((c.silent_days || 0) / maxD * 100).toFixed(1)}%"></i><u style="left:${(T / maxD * 100).toFixed(1)}%"></u></span><span class="links"><b>${esc(tl('unit.d_short', { n: Math.round(c.silent_days || 0) }))}</b>${linkRow(c)}</span></li>`).join('')
+        : cust.map(c => `<li class="nobar">${av(c)}<span>${esc(c.name)} <span style="color:var(--mute);font-size:13px">· ${esc(tl(`jv.status.${['active', 'completed', 'abandoned'].includes(c.status) ? c.status : 'active'}`))}</span></span><span class="links">${linkRow(c)}</span></li>`).join('');
     const nums = (r.effect.before && r.effect.after) ? Object.keys(r.effect.before) : [];
     if (RS.cf && r.detail) { p.innerHTML = replayPanel(r); }
     else p.innerHTML = `<div class="pin">
-        <div class="rph"><span class="big" aria-hidden="true">${r.rank}</span><h2 id="rp-title">${esc(r.title)}</h2><button type="button" class="px" id="rp-close" aria-label="Close the recommendation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
-            <div class="tags"><span class="tag">${shapeSvg(r.kind)}${r.kind}</span><span class="tag">${esc(r.stage_name)}</span>${r.owner ? `<span class="tag">Owner: ${esc(r.owner)}</span>` : ''}</div></div>
+        <div class="rph"><span class="big" aria-hidden="true">${r.rank}</span><h2 id="rp-title">${esc(r.title)}</h2><button type="button" class="px" id="rp-close" aria-label="${esc(tl('jv.panel.close'))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+            <div class="tags"><span class="tag">${shapeSvg(r.kind)}${esc(kindWord(r.kind))}</span><span class="tag">${esc(r.stage_name)}</span>${r.owner ? `<span class="tag">${esc(tl('jv.panel.owner', { owner: r.owner }))}</span>` : ''}</div></div>
         <p class="find">${esc(r.finding)}</p>
-        <div><h3><button type="button" class="gw" data-term="recommendation">Why it fired</button></h3><div class="why">${r.findings.slice(0, 6).map(f => `<div><b>${esc(f.rule === 'domain' ? 'Options' : f.rule)}</b><strong>${esc(f.name)}</strong>${esc(f.text)}<small>threshold ${esc(f.threshold)}</small></div>`).join('')}</div></div>
-        <div><h3>${sil ? `The customers behind it: days without a word in ${esc(r.stage_name)}` : 'The customers behind it'}</h3><ul class="who">${people}</ul>
-            <p class="hint">${sil ? `Dashed: the ${Math.round(T)}-day threshold. ` : ''}Blueprint opens the customer’s journey; ${sil ? 'J·n opens the record where the silence starts' : 'run #n opens the run at the step, J·n the journey at that record'}.</p></div>
-        <div class="effect m-${tok(r.effect.method)}"><div class="eh"><h3><button type="button" class="gw" data-term="expected-effect">Expected effect</button> · ${mname}</h3>${nums.length ? `<div class="tog" role="group" aria-label="Before and after"><button type="button" data-rafter="0" aria-pressed="${!RS.after}">As recorded</button><button type="button" data-rafter="1" aria-pressed="${RS.after}">With the change</button></div>` : ''}</div>
+        <div><h3><button type="button" class="gw" data-term="recommendation">${esc(tl('jv.panel.why'))}</button></h3><div class="why">${r.findings.slice(0, 6).map(f => `<div><b>${esc(f.rule === 'domain' ? tl('jv.panel.options') : f.rule)}</b><strong>${esc(f.name)}</strong>${esc(f.text)}<small>${esc(tl('jv.panel.threshold', { threshold: f.threshold }))}</small></div>`).join('')}</div></div>
+        <div><h3>${esc(sil ? tl('jv.panel.who.silence', { stage: r.stage_name }) : tl('jv.panel.who'))}</h3><ul class="who">${people}</ul>
+            <p class="hint">${esc((sil ? tl('jv.panel.hint.dashed', { n: Math.round(T) }) + ' ' : '') + tl(sil ? 'jv.panel.hint.silence' : 'jv.panel.hint'))}</p></div>
+        <div class="effect m-${tok(r.effect.method)}"><div class="eh"><h3><button type="button" class="gw" data-term="expected-effect">${esc(tl('jv.panel.effect'))}</button> · ${esc(mname)}</h3>${nums.length ? `<div class="tog" role="group" aria-label="${esc(tl('jv.cf.toggle'))}"><button type="button" data-rafter="0" aria-pressed="${!RS.after}">${esc(tl('jv.cf.recorded'))}</button><button type="button" data-rafter="1" aria-pressed="${RS.after}">${esc(tl('jv.cf.changed'))}</button></div>` : ''}</div>
             <p>${esc(r.effect.text)}</p>
             ${nums.length ? `<div class="nums" aria-live="polite">${nums.map(k => `<div>${esc(k)}<b class="${RS.after && r.effect.before[k] !== r.effect.after[k] ? 'chg' : ''}">${esc(RS.after ? r.effect.after[k] : r.effect.before[k])}</b></div>`).join('')}</div>` : ''}
-            ${r.detail && r.effect.method === 'replay' ? `<p style="margin-top:10px"><button type="button" class="ebtn" data-rcf>Before and after, on the run ›</button> <span class="hint">or press T</span></p>` : ''}</div>
-        <div class="ract"><h3>Action</h3><p>${esc(r.action)}</p><p style="margin-top:6px"><b>Effort ${r.effort}</b>: ${esc(r.effort_text || '')}.</p></div>
+            ${r.detail && r.effect.method === 'replay' ? `<p style="margin-top:10px"><button type="button" class="ebtn" data-rcf>${esc(tl('jv.cf.h'))} ›</button> <span class="hint">${esc(tl('jv.panel.press_t'))}</span></p>` : ''}</div>
+        <div class="ract"><h3>${esc(tl('story.det.action'))}</h3><p>${esc(r.action)}</p><p style="margin-top:6px"><b>${esc(tl('jv.panel.effort', { n: r.effort }))}</b>: ${esc(r.effort_text || '')}.</p></div>
     </div>`;
-    p.insertAdjacentHTML('beforeend', `<div class="ractions"><button type="button" class="ebtn pri ok" data-ract="accepted" aria-pressed="${v.status[r.id] === 'accepted'}">${v.status[r.id] === 'accepted' ? '✓ Accepted' : 'Accept'}</button>
-        <label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Dismiss with a reason</span><select id="rp-reason"><option value="">Dismiss with a reason…</option>${['Not material', 'Already planned', 'The rule does not fit this journey'].map(x => `<option${v.status[r.id] === 'dismissed: ' + x.toLowerCase() ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
-        <button type="button" class="ebtn ok" data-ract="dossier" aria-pressed="${v.dossier.includes(r.id)}">${v.dossier.includes(r.id) ? '✓ In the dossier' : 'Add to the dossier'}</button><span class="esc">Esc closes</span></div>`);
+    p.insertAdjacentHTML('beforeend', `<div class="ractions"><button type="button" class="ebtn pri ok" data-ract="accepted" aria-pressed="${v.status[r.id] === 'accepted'}">${esc(v.status[r.id] === 'accepted' ? '✓ ' + tl('jv.panel.accepted') : tl('jv.panel.accept'))}</button>
+        <label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(tl('jv.panel.dismiss'))}</span><select id="rp-reason"><option value="">${esc(tl('jv.panel.dismiss'))}…</option>${DISMISS.map(x => `<option value="${x}"${v.status[r.id] === 'dismissed: ' + x ? ' selected' : ''}>${esc(tl(`jv.dismiss.${x.replace(/ /g, '_')}`))}</option>`).join('')}</select></label>
+        <button type="button" class="ebtn ok" data-ract="dossier" aria-pressed="${v.dossier.includes(r.id)}">${esc(v.dossier.includes(r.id) ? '✓ ' + tl('jv.recs.in_dossier_cap') : tl('jv.panel.add'))}</button><span class="esc">${esc(tl('jv.panel.esc'))}</span></div>`);
     p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'rp-title'); p.setAttribute('aria-modal', 'false');
     if (!p.classList.contains('open')) { void p.offsetWidth; p.classList.add('open'); }
 }
 function replayPanel(r) {
     const rep = r.effect.replay || {}, runs = rep.runs || [];
-    const both = f => runs.map(f).join(' and ');
+    const both = f => runs.map(f).join(` ${tl('ui.and')} `);
+    const v = k => (k === '—' ? k : tl(`jv.rep.v.${k}`));
     const rows = [
-        ['Status', both(x => x.status[0]), both(x => x.status[1]), rep.same_status ? 'same' : 'changed'],
-        ['Path', 'as recorded', rep.same_path ? 'the same steps' : 'another path', rep.same_path ? 'same' : 'changed'],
-        ['Attempts in the run', both(x => x.attempts_run[0]), both(x => x.attempts_run[1]), 'improved'],
-        ['Attempts at the step', both(x => x.attempts_at_step[0]), both(x => x.attempts_at_step[1]), 'improved'],
-        ['Outcome contracts checked', both(x => x.contracts_checked[0]), both(x => x.contracts_checked[1]), 'improved'],
-        ['Agent time at the step', both(x => Math.round(x.agent_ms_at_step[0] / 60000)) + ' min', both(x => Math.round(x.agent_ms_at_step[1] / 60000)) + ' min', 'improved'],
-        ['Who decided', both(x => x.who_decided.join(', ') || 'nobody'), both(x => x.who_decided.join(', ') || 'nobody'), 'same'],
-        ['Times of people', 'as recorded', 'held as recorded', '—'],
-    ];
+        [tl('jv.rep.status'), both(x => x.status[0]), both(x => x.status[1]), rep.same_status ? 'same' : 'changed'],
+        [tl('jv.rep.path'), tl('jv.rep.as_recorded'), tl(rep.same_path ? 'jv.rep.same_steps' : 'jv.rep.another_path'), rep.same_path ? 'same' : 'changed'],
+        [tl('jv.rep.attempts_run'), both(x => x.attempts_run[0]), both(x => x.attempts_run[1]), 'improved'],
+        [tl('rec.measure.attempts'), both(x => x.attempts_at_step[0]), both(x => x.attempts_at_step[1]), 'improved'],
+        [tl('jv.rep.contracts'), both(x => x.contracts_checked[0]), both(x => x.contracts_checked[1]), 'improved'],
+        [tl('jv.rep.agent_time'), tl('unit.min_short', { n: both(x => Math.round(x.agent_ms_at_step[0] / 60000)) }), tl('unit.min_short', { n: both(x => Math.round(x.agent_ms_at_step[1] / 60000)) }), 'improved'],
+        [tl('jv.rep.who'), both(x => x.who_decided.join(', ') || tl('jv.rep.nobody')), both(x => x.who_decided.join(', ') || tl('jv.rep.nobody')), 'same'],
+        [tl('jv.rep.times'), tl('jv.rep.as_recorded'), tl('jv.rep.held'), '—'],
+    ].map(x => [...x.slice(0, 3), x[3], v(x[3])]);
     const keys = Object.keys(r.effect.before || {});
     return `<div class="pin">
-        <div class="rph"><span class="big" aria-hidden="true">${r.rank}</span><h2 id="rp-title">${esc(r.title)}</h2><button type="button" class="px" id="rp-close" aria-label="Close the recommendation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
-        <p class="find">Candidate: ${esc(rep.candidate || '')}. Replayed on the ${runs.length === 1 ? 'run' : runs.length + ' runs'} concerned with ai: "recorded": nothing calls a model, the people’s decisions are held.</p>
-        <div><h3><button type="button" class="gw" data-term="counterfactual-replay">The replay report</button> (section 20.3)</h3><table class="rep"><thead><tr><th scope="col">Compared</th><th scope="col">Recorded</th><th scope="col">Candidate</th><th scope="col">Verdict</th></tr></thead><tbody>${rows.map(x => `<tr><th scope="row">${esc(x[0])}</th><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="v-${tok(x[3])}">${esc(x[3])}</td></tr>`).join('')}</tbody></table></div>
-        <div><h3>On the measures</h3><table class="rep"><thead><tr><th scope="col"></th><th scope="col">Recorded</th><th scope="col">With the change</th></tr></thead><tbody>${keys.map(k => `<tr><th scope="row">${esc(k)}</th><td class="big">${esc(r.effect.before[k])}</td><td class="big${r.effect.before[k] !== r.effect.after[k] ? ' chg' : ''}">${esc(r.effect.after[k])}</td></tr>`).join('')}</tbody></table>
-        <p class="hint">${rep.regressions && rep.regressions.length ? `${rep.regressions.length} regression(s): the replay would exit 2.` : 'No regression: the replay would exit 0.'} The replay supplies the step’s recorded result; the attempts and the agent time come from the recorded attempts. Reports: examples/…/recommendations/${esc((runs[0] || {}).report || 'replay')}.</p></div>
-        <p><button type="button" class="ebtn" data-rcf>‹ Back to the recommendation</button></p>
+        <div class="rph"><span class="big" aria-hidden="true">${r.rank}</span><h2 id="rp-title">${esc(r.title)}</h2><button type="button" class="px" id="rp-close" aria-label="${esc(tl('jv.panel.close'))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+        <p class="find">${esc(tl('jv.rep.candidate', { candidate: rep.candidate || '', n: runs.length }))}</p>
+        <div><h3><button type="button" class="gw" data-term="counterfactual-replay">${esc(tl('jv.rep.report'))}</button> ${esc(tl('jv.rep.section'))}</h3><table class="rep"><thead><tr><th scope="col">${esc(tl('jv.rep.compared'))}</th><th scope="col">${esc(tl('jv.rep.recorded'))}</th><th scope="col">${esc(tl('jv.rep.candidate_col'))}</th><th scope="col">${esc(tl('jv.rep.verdict'))}</th></tr></thead><tbody>${rows.map(x => `<tr><th scope="row">${esc(x[0])}</th><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="v-${tok(x[3])}">${esc(x[4])}</td></tr>`).join('')}</tbody></table></div>
+        <div><h3>${esc(tl('jv.rep.measures'))}</h3><table class="rep"><thead><tr><th scope="col"></th><th scope="col">${esc(tl('jv.rep.recorded'))}</th><th scope="col">${esc(tl('jv.cf.changed'))}</th></tr></thead><tbody>${keys.map(k => `<tr><th scope="row">${esc(k)}</th><td class="big">${esc(r.effect.before[k])}</td><td class="big${r.effect.before[k] !== r.effect.after[k] ? ' chg' : ''}">${esc(r.effect.after[k])}</td></tr>`).join('')}</tbody></table>
+        <p class="hint">${esc(rep.regressions && rep.regressions.length ? tl('jv.rep.regressions', { n: rep.regressions.length }) : tl('jv.rep.no_regression'))} ${esc(tl('jv.rep.supplies', { report: (runs[0] || {}).report || 'replay' }))}</p></div>
+        <p><button type="button" class="ebtn" data-rcf>‹ ${esc(tl('jv.rep.back'))}</button></p>
     </div>`;
 }
 
@@ -1854,7 +1896,7 @@ function highlight(id, on) {
     if (!on) { tip.classList.remove('on'); return; }
     const m = RS.marks.find(x => x.r.id === id); if (!m || m.el.hidden) return;
     const r = m.r;
-    tip.innerHTML = `<b>${r.rank} · ${esc(r.title)}</b>Impact ${r.impact} · effort ${r.effort} · ${r.customers.length} customer${r.customers.length === 1 ? '' : 's'}${r.owner ? ' · ' + esc(r.owner) : ''}<i>Enter opens it. Arrow keys move to the next mark.</i>`;
+    tip.innerHTML = `<b>${r.rank} · ${esc(r.title)}</b>${esc(tl('jv.recs.tip', { impact: TL.plain(r.impact), effort: r.effort, n: r.customers.length }))}${r.owner ? ' · ' + esc(r.owner) : ''}<i>${esc(tl('jv.recs.tip.keys'))}</i>`;
     tip.style.left = Math.max(60, Math.min(m.tx + 24, 720 - 330)) + 'px'; tip.style.top = Math.max(34, m.ty - 100) + 'px'; tip.classList.add('on');
 }
 $('LR').addEventListener('keydown', e => {
@@ -1900,7 +1942,7 @@ $('rpanel').addEventListener('click', e => {
 });
 $('rpanel').addEventListener('change', e => {
     if (e.target.id !== 'rp-reason') return;
-    const v = viewer(); v.status[RS.open] = e.target.value ? 'dismissed: ' + e.target.value.toLowerCase() : undefined; keep(v); render();
+    const v = viewer(); v.status[RS.open] = e.target.value ? 'dismissed: ' + e.target.value : undefined; keep(v); render();
     const s = $('rp-reason'); if (s) s.focus({ preventScroll: true });
 });
 /** Keys of the tab: Escape closes the panel (or the before and after) and gives the focus back; T toggles before and after */
@@ -1934,34 +1976,34 @@ function gotoLevel(lv) {
 // In the browser it makes the HTML edition directly, offered as a link; the PDF and the DOCX come from the command line.
 let lastBrand = null, xOpener = null, xUrl = null;
 const xdlgOpen = () => !$('xdlg').hidden;
-const SECTIONS = [['summary', 'Summary', '1 p.'], ['glance', 'The journey at a glance', '1 p.'], ['voices', 'In their own words', '4 p.'], ['work', 'The work behind the journey', '1 p.'], ['analysis', 'Analysis', '2–3 p.'], ['recs', 'Recommendations', '1–2 p.'], ['appendix', 'Compliance and evidence', '1–2 p.'], ['glossary', 'Glossary, method, sources', '1 p.']];
+const SECTIONS = [['summary', 'dossier.ch.summary', '1'], ['glance', 'dossier.ch.glance', '1'], ['voices', 'dossier.ch.voices', '4'], ['work', 'dossier.ch.work', '1'], ['analysis', 'dossier.ch.analysis', '2–3'], ['recs', 'dossier.ch.recommendations', '1–2'], ['appendix', 'jv.x.compliance', '1–2'], ['glossary', 'jv.x.glossary', '1']];
 function openExport(from) {
     xOpener = from || $('b-export');
     const x = $('xdlg'), j = J(), inst = j ? j.instances : [];
     const canBuild = !!(RECORD && window.AWA_DOSSIER && window.AWA_DOSSIER_HTML);
     x.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="xd-h" aria-describedby="xd-d">
-      <div class="dh"><h2 id="xd-h">Export the dossier</h2><span id="xd-d">one document of the journeys, the work and what to change</span><span style="flex:1"></span><button type="button" class="px" id="xd-x" aria-label="Close the dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+      <div class="dh"><h2 id="xd-h">${esc(tl('jv.x.h'))}</h2><span id="xd-d">${esc(tl('jv.x.d'))}</span><span style="flex:1"></span><button type="button" class="px" id="xd-x" aria-label="${esc(tl('jv.x.close'))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
       <div class="db"><div>
-        <fieldset><legend>Audience</legend><div class="xseg"><label><input type="radio" name="xaud" value="client">Client</label><label><input type="radio" name="xaud" value="professional" checked>Professional</label></div>
-          <p class="dhint" id="xd-aud">Professional: with internal cost, the agents’ internals (models, contracts, guardrails) and every customer. A client edition leaves those out and keeps one customer’s journey.</p></fieldset>
-        <fieldset><legend>Scope</legend><div class="two">
-          <label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Journey</span><select id="xd-j">${S.journeys.map((jj, k) => `<option value="${k}"${k === st.j ? ' selected' : ''}>Journey: ${esc(jj.name)}</option>`).join('')}</select></label>
-          <label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Customers</span><select id="xd-c">${xCustomers(inst, '', false)}</select></label>
-          <span class="rsel" style="display:flex;align-items:center;font-size:14px;color:var(--soft)">Period: ${esc(periodText())}</span>
-          <span class="rsel" style="display:flex;align-items:center;font-size:14px;color:var(--soft)">Workflows: all ${S.workflows.length}</span></div></fieldset>
-        <fieldset><legend>Sections</legend><div class="secs">${SECTIONS.map(([id, name, pp]) => `<label><input type="checkbox" data-xsec="${id}" checked>${esc(name)} <span style="margin-left:auto;color:var(--mute)">${pp}</span></label>`).join('')}</div></fieldset>
+        <fieldset><legend>${esc(tl('jv.x.audience'))}</legend><div class="xseg"><label><input type="radio" name="xaud" value="client">${esc(tl('html.meta.client'))}</label><label><input type="radio" name="xaud" value="professional" checked>${esc(tl('jv.x.professional'))}</label></div>
+          <p class="dhint" id="xd-aud">${esc(tl('jv.x.aud.professional'))}</p></fieldset>
+        <fieldset><legend>${esc(tl('jv.x.scope'))}</legend><div class="two">
+          <label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(tl('jv.fact.journey'))}</span><select id="xd-j">${S.journeys.map((jj, k) => `<option value="${k}"${k === st.j ? ' selected' : ''}>${esc(tl('jv.recs.journey', { name: jj.name }))}</option>`).join('')}</select></label>
+          <label><span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(tl('html.col.customers'))}</span><select id="xd-c">${xCustomers(inst, '', false)}</select></label>
+          <span class="rsel" style="display:flex;align-items:center;font-size:14px;color:var(--soft);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tl('jv.x.period', { period: periodText() }))}</span>
+          <span class="rsel" style="display:flex;align-items:center;font-size:14px;color:var(--soft)">${esc(tl('jv.x.workflows', { n: S.workflows.length }))}</span></div></fieldset>
+        <fieldset><legend>${esc(tl('jv.x.sections'))}</legend><div class="secs">${SECTIONS.map(([id, name, pp]) => `<label><input type="checkbox" data-xsec="${id}" checked>${esc(tl(name))} <span style="margin-left:auto;color:var(--mute);white-space:nowrap">${esc(tl('jv.x.pages', { n: pp }))}</span></label>`).join('')}</div></fieldset>
         <div class="three">
-          <fieldset><legend>Brand</legend><select id="xd-b"><option value="view">${esc(lastBrand ? lastBrand.name || 'This brand' : 'AWA (default)')}</option>${lastBrand ? '<option value="awa">AWA</option>' : ''}</select></fieldset>
-          <fieldset><legend>Language</legend><select id="xd-l"><option>English</option></select></fieldset>
-          <fieldset><legend>Format</legend><div class="fmt"><label><input type="checkbox" data-xfmt="html" checked>HTML</label><label><input type="checkbox" data-xfmt="pdf" checked>PDF</label><label><input type="checkbox" data-xfmt="docx" checked>DOCX</label></div></fieldset>
+          <fieldset><legend>${esc(tl('jv.x.brand'))}</legend><select id="xd-b"><option value="view">${esc(lastBrand ? lastBrand.name || tl('jv.x.this_brand') : tl('jv.x.awa_default'))}</option>${lastBrand ? '<option value="awa">AWA</option>' : ''}</select></fieldset>
+          <fieldset><legend>${esc(tl('ui.language'))}</legend><select id="xd-l">${I18N.available().map(l => `<option value="${l}" lang="${l}"${l === LANG ? ' selected' : ''}>${esc(I18N.NAMES[l])}</option>`).join('')}</select></fieldset>
+          <fieldset><legend>${esc(tl('jv.x.format'))}</legend><div class="fmt"><label><input type="checkbox" data-xfmt="html" checked>HTML</label><label><input type="checkbox" data-xfmt="pdf" checked>PDF</label><label><input type="checkbox" data-xfmt="docx" checked>DOCX</label></div></fieldset>
         </div>
-        <fieldset><legend>Personas</legend><p class="dhint" id="xd-p" style="margin:0">The narrator picks the most different journeys: one that went the whole way, and one that is stuck. The journey’s options can name others (dossier.personas).</p></fieldset>
+        <fieldset><legend>${esc(tl('jv.x.personas'))}</legend><p class="dhint" id="xd-p" style="margin:0">${esc(tl('jv.x.personas.text'))}</p></fieldset>
       </div><div>
-        <span class="xlg" id="xd-prev">Preview</span><div class="pages" id="xd-pages" aria-hidden="true"></div>
-        <span class="xlg" style="margin-top:16px">Accessibility check, before export</span><ul class="a11y" id="xd-a11y"></ul>
+        <span class="xlg" id="xd-prev">${esc(tl('jv.x.preview'))}</span><div class="pages" id="xd-pages" aria-hidden="true"></div>
+        <span class="xlg" style="margin-top:16px">${esc(tl('jv.x.a11y'))}</span><ul class="a11y" id="xd-a11y"></ul>
         <div class="res" id="xd-res" hidden role="status"></div>
       </div></div>
-      <div class="df"><p>A person approves before the dossier is issued (separation of duties: not the one who exported it).</p><button type="button" class="ebtn" id="xd-cancel">Cancel</button><button type="button" class="ebtn pri" id="xd-go"${canBuild ? '' : ' aria-describedby="xd-why"'}>Export and ask for approval</button></div>
+      <div class="df"><p>${esc(tl('jv.x.approval'))}</p><button type="button" class="ebtn" id="xd-cancel">${esc(tl('jv.x.cancel'))}</button><button type="button" class="ebtn pri" id="xd-go"${canBuild ? '' : ' aria-describedby="xd-why"'}>${esc(tl('jv.x.go'))}</button></div>
     </div>`;
     x.hidden = false;
     xPreview();
@@ -1969,21 +2011,21 @@ function openExport(from) {
 }
 /** The choices of the Customers list, by subject key: a client edition is for one customer, chosen here, never one picked in its place */
 function xCustomers(inst, pick, client) {
-    const first = client ? `<option value="">Customers: choose the one this edition is for</option>` : `<option value="">Customers: all ${inst.length}</option>`;
-    return first + inst.map(c => `<option value="${esc(c.id)}"${c.id === pick ? ' selected' : ''}>${esc(c.name)} only</option>`).join('');
+    const first = `<option value="">${esc(client ? tl('jv.x.customers.choose') : tl('jv.x.customers.all', { n: inst.length }))}</option>`;
+    return first + inst.map(c => `<option value="${esc(c.id)}"${c.id === pick ? ' selected' : ''}>${esc(tl('jv.x.customers.only', { name: c.name }))}</option>`).join('');
 }
 function xSettings() {
     const aud = (document.querySelector('#xdlg input[name="xaud"]:checked') || {}).value || 'professional';
     const pick = $('xd-c').value;
     const customer = aud === 'client' ? (pick || null) : null;
-    return { edition: aud, customer, journey: +$('xd-j').value, sections: [...document.querySelectorAll('#xdlg [data-xsec]:checked')].map(c => c.dataset.xsec), formats: [...document.querySelectorAll('#xdlg [data-xfmt]:checked')].map(c => c.dataset.xfmt), brand: $('xd-b').value };
+    return { edition: aud, customer, journey: +$('xd-j').value, lang: $('xd-l').value || LANG, sections: [...document.querySelectorAll('#xdlg [data-xsec]:checked')].map(c => c.dataset.xsec), formats: [...document.querySelectorAll('#xdlg [data-xfmt]:checked')].map(c => c.dataset.xfmt), brand: $('xd-b').value };
 }
 /** The dossier as the settings say: its model, or null when the view holds no record */
 function xModel(s) {
     if (!RECORD || !window.AWA_DOSSIER) return null;
     if (s.edition === 'client' && !s.customer) return null;
     const jk = RECORD.journeys.findIndex(x => x.definition.name === S.journeys[s.journey].name);
-    return window.AWA_DOSSIER.build(RECORD, OPTIONS, { edition: s.edition, customer: s.customer, journey: Math.max(0, jk), recommendations: RECS || undefined, source: query.get('data') || $('source').textContent || null });
+    return window.AWA_DOSSIER.build(RECORD, OPTIONS, { edition: s.edition, customer: s.customer, lang: s.lang, journey: Math.max(0, jk), recommendations: RECS || undefined, source: query.get('data') || $('source').textContent || null });
 }
 function xPreview() {
     // the Customers list follows the journey chosen, and says what a client edition needs
@@ -1992,52 +2034,52 @@ function xPreview() {
     if ($('xd-c').dataset.for !== mode) { $('xd-c').innerHTML = xCustomers(inst, keep, aud === 'client'); $('xd-c').value = inst.some(c => c.id === keep) ? keep : ''; $('xd-c').dataset.for = mode; }
     const s = xSettings();
     const choose = s.edition === 'client' && !s.customer;
-    $('xd-aud').textContent = s.edition === 'client' ? `Client: one customer’s own journey, in their words; no internal cost, no agents’ internals, no other customer.${choose ? ' Choose the customer in Customers.' : ''}` : 'Professional: with internal cost, the agents’ internals (models, contracts, guardrails) and every customer. A client edition leaves those out and keeps one customer’s journey.';
+    $('xd-aud').textContent = s.edition === 'client' ? tl('jv.x.aud.client') + (choose ? ' ' + tl('jv.x.aud.choose') : '') : tl('jv.x.aud.professional');
     $('xd-go').setAttribute('aria-disabled', String(choose));
     if (choose) $('xd-go').setAttribute('aria-describedby', 'xd-aud'); else if ($('xd-go').getAttribute('aria-describedby') === 'xd-aud') $('xd-go').removeAttribute('aria-describedby');
     let m = null, problem = '';
     try { m = xModel(s); } catch (error) { problem = error.message; }
     const pages = s.edition === 'client' ? ['n', 'p', 'n', 'p', 'p', 'p', 'p'] : ['n', 'p', 'p', 'p', 'n', 'p', 'n', 'p', 'p', 'p', 'p', 'p', 'p', 'p'];
-    $('xd-prev').textContent = `Preview${m ? ` · ${m.personas.map(p => p.name).join(' and ')}` : ''}`;
+    $('xd-prev').textContent = tl('jv.x.preview') + (m ? ` · ${TL.list(m.personas.map(p => p.name))}` : '');
     $('xd-pages').innerHTML = pages.map(k => `<span class="pg${k === 'n' ? ' n' : ''}"><i></i><u></u><s></s></span>`).join('');
-    if (m) $('xd-p').textContent = `${m.personas.map(p => p.name).join(' and ')}: chosen by the narrator (${m.personas.map(p => p.role).join('; ')}). The journey’s options can name others (dossier.personas).`;
+    if (m) $('xd-p').textContent = tl('jv.x.personas.chosen', { names: TL.list(m.personas.map(p => p.name)), roles: m.personas.map(p => p.role).join('; ') });
     const D = window.AWA_DOSSIER, theme = D ? D.theme(s.brand === 'view' ? lastBrand : null) : null;
     // the pages in the colours of the brand the dossier takes
     if (theme) for (const [k, v] of [['paper', theme.paper], ['night', theme.night], ['accent', theme.accent], ['accent-night', theme.acc_n], ['rule', theme.rule], ['tint', theme.tint], ['night3', theme.night3]]) $('xd-pages').style.setProperty(`--pg-${k}`, v);
     const pair = theme ? Math.min(D.contrast(theme.ink3, theme.paper), D.contrast(theme.wait, theme.paper), D.contrast(theme.accent, theme.paper)).toFixed(2) : '';
     const checks = m ? [
-        ['Headings in order', `${m.contents.length} chapters, no level skipped`],
-        ['Figures with alternatives', 'every chart has alt text, a summary and its table'],
-        ['Tables with headers', 'header cells with scope; header rows repeat in the PDF and the DOCX'],
-        ['Contrast', `lowest text pair ${pair}:1 on paper`],
-        ['Language and title', `en · “${m.meta.title}”`],
-        ['Reading order', `references follow their sentence (${m.stats.sentences} sentences, ${m.stats.references} references)`],
+        [tl('jv.x.check.headings'), tl('jv.x.check.headings.v', { n: m.contents.length })],
+        [tl('jv.x.check.figures'), tl('jv.x.check.figures.v')],
+        [tl('jv.x.check.tables'), tl('jv.x.check.tables.v')],
+        [tl('jv.x.check.contrast'), tl('jv.x.check.contrast.v', { pair: pair ? TL.plain(Number(pair)) : pair })],
+        [tl('jv.x.check.language'), `${m.lang} · ${tl('story.quoted', { text: m.meta.title })}`],
+        [tl('jv.x.check.order'), tl('jv.x.check.order.v', { sentences: m.stats.sentences, references: m.stats.references })],
     ] : [];
-    $('xd-a11y').innerHTML = checks.map(([a, b]) => `<li><span aria-hidden="true">✓</span><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('') + (m ? '' : choose && RECORD ? `<li><span aria-hidden="true">!</span><span>A customer to choose</span><span id="xd-why">A client edition is for one customer: choose them in Customers.</span></li>` : `<li><span aria-hidden="true">!</span><span>No record here</span><span id="xd-why">${esc(problem || 'This view was given a prepared story, not its record. Make the dossier from the record with the command line.')}</span></li>`);
+    $('xd-a11y').innerHTML = checks.map(([a, b]) => `<li><span aria-hidden="true">✓</span><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('') + (m ? '' : choose && RECORD ? `<li><span aria-hidden="true">!</span><span>${esc(tl('jv.x.choose'))}</span><span id="xd-why">${esc(tl('jv.x.choose.why'))}</span></li>` : `<li><span aria-hidden="true">!</span><span>${esc(tl('jv.x.no_record'))}</span><span id="xd-why">${esc(problem || tl('jv.x.no_record.why'))}</span></li>`);
 }
 function xCommands(s) {
     const data = query.get('data') || '<journeys.json>', opts = query.get('options');
-    const args = `--edition ${s.edition}${s.customer ? ` --customer ${s.customer}` : ''}`;
+    const args = `--edition ${s.edition}${s.customer ? ` --customer ${s.customer}` : ''}${s.lang && s.lang !== 'en' ? ` --lang ${s.lang}` : ''}`;
     const other = s.formats.filter(f => f !== 'html').join(',') || 'pdf,docx';
     return [`awa dossier --file ${data}${opts ? ` --options ${opts}` : ''} ${args} --format ${other} --out dossier`, `node tools/dossier/dossier.mjs --record ${data}${opts ? ` --options ${opts}` : ''} ${args} --format ${other} --out dossier`];
 }
 function xExport() {
     const s = xSettings(), res = $('xd-res');
-    if (s.edition === 'client' && !s.customer) { res.hidden = false; res.textContent = 'A client edition is for one customer: choose them in Customers, then export.'; $('xd-c').focus({ preventScroll: true }); return; }
+    if (s.edition === 'client' && !s.customer) { res.hidden = false; res.textContent = tl('jv.x.choose.first'); $('xd-c').focus({ preventScroll: true }); return; }
     let m = null;
-    try { m = xModel(s); } catch (error) { res.hidden = false; res.textContent = `The dossier could not be made: ${error.message}`; return; }
+    try { m = xModel(s); } catch (error) { res.hidden = false; res.textContent = tl('jv.x.failed', { error: error.message }); return; }
     const cmds = xCommands(s);
     if (xUrl) { try { URL.revokeObjectURL(xUrl); } catch { /* nothing to free */ } xUrl = null; }
     let link = '';
     if (m && s.formats.includes('html')) {
         const html = window.AWA_DOSSIER_HTML.render(m, { theme: window.AWA_DOSSIER.theme(s.brand === 'view' && lastBrand && !/^https?:/.test(lastBrand.logo || '') ? lastBrand : (s.brand === 'view' && lastBrand ? { ...lastBrand, logo: '' } : null)), sections: s.sections });
         try { xUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' })); } catch { xUrl = null; }
-        const name = `${m.meta.journey.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${m.edition}.html`;
-        link = xUrl ? `<p style="margin:8px 0 0"><a href="${xUrl}" download="${esc(name)}" target="_blank" rel="noopener" id="xd-link">Open the HTML edition</a> · ${esc(name)}, ${(html.length / 1024).toFixed(0)} kB, one file that works offline</p>` : '<p>This page cannot offer a file here. Use the command below.</p>';
+        const name = `${m.meta.journey.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${m.edition}${m.lang && m.lang !== 'en' ? '.' + m.lang : ''}.html`;
+        link = xUrl ? `<p style="margin:8px 0 0"><a href="${xUrl}" download="${esc(name)}" target="_blank" rel="noopener" id="xd-link">${esc(tl('jv.x.open_html'))}</a> · ${esc(tl('jv.x.file', { name, kb: (html.length / 1024).toFixed(0) }))}</p>` : `<p>${esc(tl('jv.x.no_file'))}</p>`;
         window.AWA_last_dossier = html;                                    // for tests and for a page that embeds the view
     }
     res.hidden = false;
-    res.innerHTML = `<b>${m ? 'Made, awaiting approval' : 'Make it from the record'}</b>${link}<p style="margin:10px 0 0">PDF and DOCX, from the command line:</p><code>${esc(cmds[0])}</code><code>${esc(cmds[1])}</code><p class="dhint">The dossier workflow (tools/dossier/dossier.awa.json) has a person approve it before it is issued; its run is journalled.</p>`;
+    res.innerHTML = `<b>${esc(tl(m ? 'jv.x.made' : 'jv.x.make'))}</b>${link}<p style="margin:10px 0 0">${esc(tl('jv.x.cli'))}</p><code>${esc(cmds[0])}</code><code>${esc(cmds[1])}</code><p class="dhint">${esc(tl('jv.x.workflow'))}</p>`;
     const l = $('xd-link'); (l || res).focus && (l || $('xd-go')).focus({ preventScroll: true });
 }
 function closeExport() { const x = $('xdlg'); if (x.hidden) return; x.hidden = true; x.innerHTML = ''; if (xOpener && xOpener.isConnected) xOpener.focus({ preventScroll: true }); xOpener = null; }
@@ -2060,6 +2102,35 @@ $('xdlg').addEventListener('click', e => {
 });
 $('xdlg').addEventListener('change', () => { xPreview(); $('xd-res').hidden = true; });
 window.AWA_export = { open: openExport, close: closeExport, export: () => xExport() };
+
+// ---------------------------------------------------------------- the language: the switcher in the bar, and everything said again in the language chosen
+function setLang(lang, { address = true } = {}) {
+    LANG = I18N.choose(lang); TL = I18N.translator(LANG);
+    I18N.setPage(LANG, { address });
+    GLOSSARY = window.AWA_GLOSSARY ? window.AWA_GLOSSARY.in(LANG) : GLOSSARY;
+    I18N.translateDom($('fit'), tl);
+    if (langSwitch) langSwitch.update({ lang: LANG, label: tl('ui.language') });
+    if (gloss.open) renderGlossary();
+    if (!S || !rendered) return;
+    // the story says its sentences again: a record is built again, a prepared story takes its translations
+    if (BASE) { S = localized(BASE, 'story'); RECS_GIVEN = localized(BASE, 'recommendations'); }
+    else if (RECORD) S = window.AWA_build_story(RECORD, { ...OPTIONS, lang: LANG });
+    computeRecs();
+    for (const level of LEVELS) delete built[level];
+    lastCap = '';
+    const exporting = xdlgOpen();
+    if (exporting) closeExport();
+    render();
+    if (exporting) openExport();
+}
+let langSwitch = null;
+try {
+    langSwitch = I18N.switcher({ lang: LANG, label: tl('ui.language'), onChange: l => setLang(l) });
+    $('lang-slot').appendChild(langSwitch);
+} catch (error) { console.warn(`The language switcher could not be shown: ${error.message}`); }
+setLang(LANG, { address: I18N.named() });
+window.AWA_set_lang = (lang, opts) => setLang(lang, { address: false, ...(opts || {}) });   // for a page that embeds the view
+window.AWA_lang = () => LANG;
 })();
 </script>
 </body>

@@ -25,15 +25,20 @@ awa dossier --file examples/life-insurance-savings/journeys.json \
   --options examples/life-insurance-savings/views/story-options.json \
   --edition client --customer ENR-26001 --format html,pdf,docx --out lea
 
+# the same client edition in French: --lang en (default), fr, de or lb
+awa dossier --file examples/life-insurance-savings/journeys.json \
+  --options examples/life-insurance-savings/views/story-options.json \
+  --edition client --customer ENR-26001 --lang fr --format html,pdf,docx --out lea.fr
+
 # from the repository, with the same options
-node tools/dossier/dossier.mjs --record <journeys.json> --options <story-options.json> --format html,pdf,docx --out <path>
+node tools/dossier/dossier.mjs --record <journeys.json> --options <story-options.json> --format html,pdf,docx [--lang de] --out <path>
 ```
 
 A client edition is for one customer, named by `--customer` with their subject key or their name. Without it, or with a key or name that matches no customer (or a name two customers share), the dossier is not made: the error says what is wrong and lists the record's subject keys to choose from. The customers' names stay out of the error.
 
 The HTML edition needs nothing else. The PDF needs Playwright with Chromium (`npm install playwright && npx playwright install chromium`); the DOCX draws its charts with Chromium when Playwright is there, and holds the data tables alone when it is not. The evidence report beside the record (`evidence/evidence-report.json`) is read for the appendix when it is there; `--evidence <file>` names another.
 
-In the journey view, **Export dossier** opens the export dialog: it makes the HTML edition in the browser, offered as a link, and gives the command for the PDF and the DOCX. The Client choice asks for a customer in the Customers list before it exports. The MCP server's `make_dossier` tool returns the HTML edition of a portfolio given inline; its input schema requires `customer` with `edition: "client"`, and a customer that matches none gives an error result with the subject keys to choose from.
+In the journey view, **Export dossier** opens the export dialog: it makes the HTML edition in the browser, offered as a link, and gives the command for the PDF and the DOCX, in the language chosen in its Language list (the view's own by default). The Client choice asks for a customer in the Customers list before it exports. The MCP server's `make_dossier` tool returns the HTML edition of a portfolio given inline, in the language its `lang` names; its input schema requires `customer` with `edition: "client"`, and a customer that matches none gives an error result with the subject keys to choose from.
 
 `node tools/dossier/make-dossiers.mjs` writes the dossiers committed with the examples:
 
@@ -41,6 +46,7 @@ In the journey view, **Export dossier** opens the export dialog: it makes the HT
 |---|---|---|
 | Electricity onboarding | professional | `examples/electricity-onboarding/dossier/new-customer-onboarding.professional.{html,pdf,docx}` |
 | Life insurance savings | client, for Léa Muller, under the Valoria Life brand | `examples/life-insurance-savings/dossier/lea-muller.client.{html,pdf,docx}` |
+| Life insurance savings | the same client edition, in French | `examples/life-insurance-savings/dossier/lea-muller.client.fr.{html,pdf,docx}` |
 | Life insurance savings | professional | `examples/life-insurance-savings/dossier/workplace-pension-savings.professional.{html,pdf,docx}` |
 
 ## A layout that fits the record
@@ -84,6 +90,28 @@ The narrator picks the most different journeys: one that went the whole way, and
 | `facts` | `[{ "label": "Plan", "value": "{plan}" }]`: the facts beside a persona's name |
 | `promise` | `"P21D"`, or `false`: the time the journey promises, drawn on the cover (by default the service level of the workflow that starts the journey) |
 
+## In other languages
+
+The dossier speaks English, French, German and Luxembourgish (`--lang`, the export dialog's Language list, `make_dossier`'s `lang`, or the options' `"lang"`). Its chapters, figures, findings, recommendations, tables and the narrator's sentences come from the views' catalogues ([tools/visualization, Languages](../visualization/README.md#languages)); numbers, dates and money are written as `fr-LU`, `de-LU` and `lb-LU` write them; the PDF and the HTML carry the language (`/Lang (fr)`, `<html lang="fr">`) and the DOCX its locale (`fr-LU`). The names in the record stay as written.
+
+The customers speak in sentences a language can make from the record. English turns a touchpoint's name into a verb ("Applies on the web form" becomes "I applied on the web form"). Other languages take the touchpoint's words from the options' `dossier.say`, in their `translations`, and otherwise name the moment ("j'ai vécu le moment « … »"). In German and Luxembourgish the verb comes second after a time, so their words start with the verb and the subject comes first without a time:
+
+```json
+"dossier": {
+  "say": { "funds-proposed": "I received an investment proposal for a {risk_profile} profile" },
+  "translations": {
+    "fr": { "subject": ["affilié", "affiliés"], "say": { "funds-proposed": "j'ai reçu une proposition de placement pour un profil {risk_profile}" },
+            "values": { "balanced": "équilibré" } },
+    "de": { "say": { "funds-proposed": "erhielt ich einen Anlagevorschlag für das Profil „{risk_profile}“" } },
+    "lb": { "say": { "funds-proposed": "hunn ech eng Propos fir eng Uleeung mam Profil „{risk_profile}“ kritt" } }
+  }
+}
+```
+
+gives "Fünf Minuten später erhielt ich einen Anlagevorschlag für das Profil „ausgewogen“." and, without a time, "Ich erhielt …". `values` gives the words for a value of the record's data in that language. Every sentence keeps the journal references of the English one: the same records, in other words. The two examples' options carry their words in the three languages; the French client edition of Léa Muller is committed beside the English one, seven A4 pages like it.
+
+The print layout makes room for longer words: a page title wider than its line is set smaller, a heading above a table stays on one line, the summary's findings get smaller until the first recommendations fit below them, a table of stages is pulled up or set tighter before it reaches the folio, and the appendix's colophon keeps to the left column when the sources need the right one. English is laid out as it always was (the committed English dossiers are the same bytes), and the check lays out every dossier in every language.
+
 ## The workflow that makes it
 
 `dossier.awa.json` is the dossier as an AWA workflow, as the design's board "How AWA makes the dossier" draws it: collect the record, compute the measures, then in parallel the narrator agent, the recommendation rules and the replays, then compose with the brand under an accessibility check (an output guardrail that sends a failing composition back), a person reviews and approves (not the one who asked for it, by the deployment's separation of duties), and export. The narrator works under an outcome contract with three postconditions: every sentence cites a journal record (`uncited_sentences == 0`), no feeling the record does not state (`unsupported_feelings == 0`), no other customer named in a client edition (`other_customers_named == 0`); a story that fails is refused and written again, and the second refusal goes to a person.
@@ -101,10 +129,10 @@ awa run tools/dossier/dossier.awa.json --simulate --outputs tools/dossier/dossie
 ```bash
 cd tools/dossier && npm install && cd ../..      # axe-core, pinned, for the accessibility rules
 node tools/dossier/dossier.check.mjs              # add --rebuild to write the dossiers again and compare the bytes
-node tools/dossier/dossier.check.mjs --layout     # the print layout alone, in a few seconds
+node tools/dossier/dossier.check.mjs --layout     # the print layout alone, in every language
 ```
 
-The check lays out each print edition again as `make-dossiers.mjs` does and reads every page in Chromium: each line of text and each chart label is a box, and it fails when two texts intersect (an element marked `data-layer` is layered on purpose), when a text lies on a chart's mark, when an element with a fixed size or hidden overflow holds more than its size, when a chart label leaves its chart, and when text leaves the page or enters the bands of the running head and the folio. It also opens each HTML edition in Chromium at 1440 and 400 px and runs axe-core (WCAG 2.2 A and AA rules) from `node_modules`, never from a network; it measures the contrast of every text against what is behind it, follows the keyboard from the skip link, opens a chart's table from the keyboard, checks that nothing animates under `prefers-reduced-motion` or with the Motion switch off, and that nothing scrolls sideways at 400 px. It reads each PDF (page count, tags, language, title shown, bookmarks, figures with alternative text, table header cells) and each DOCX (heading styles, the voice style, alt text on every chart, header rows, language, title, page numbers), and has LibreOffice render the DOCX when it is installed. `sdk/typescript/tests/dossier.test.ts` checks the content: every chapter is there, every figure equals what `awa-kpis.js` computes, every sentence of a story has a reference that exists in the record, and a client edition leaves out what it should: for every customer of the electricity and life insurance examples, every sentence of a client edition rests on journal records of the customer's own journey, none of them a guardrail's, a contract's or an authorization's, and no internal word (guardrail, prompt injection, the policy, refused, separation of duties, four eyes, tokens, model, cost) appears in its HTML, print layout or DOCX, beyond the customer's own words (the names of their touchpoints, the reasons of their mood) and the journey's glossary. A test on the claims example checks that each of its three journeys has the figures `awa-kpis.js` computes on that journey alone.
+The check lays out each print edition again as `make-dossiers.mjs` does, in English, French, German and Luxembourgish, and reads every page in Chromium: each line of text and each chart label is a box, and it fails when two texts intersect (an element marked `data-layer` is layered on purpose), when a text lies on a chart's mark, when an element with a fixed size or hidden overflow holds more than its size, when a chart label leaves its chart, and when text leaves the page or enters the bands of the running head and the folio. It also opens each HTML edition in Chromium at 1440 and 400 px and runs axe-core (WCAG 2.2 A and AA rules) from `node_modules`, never from a network; it measures the contrast of every text against what is behind it, follows the keyboard from the skip link, opens a chart's table from the keyboard, checks that nothing animates under `prefers-reduced-motion` or with the Motion switch off, and that nothing scrolls sideways at 400 px. It reads each PDF (page count, tags, language, title shown, bookmarks, figures with alternative text, table header cells) and each DOCX (heading styles, the voice style, alt text on every chart, header rows, language, title, page numbers), and has LibreOffice render the DOCX when it is installed. `sdk/typescript/tests/dossier.test.ts` checks the content: every chapter is there, every figure equals what `awa-kpis.js` computes, every sentence of a story has a reference that exists in the record, and a client edition leaves out what it should: for every customer of the electricity and life insurance examples, every sentence of a client edition rests on journal records of the customer's own journey, none of them a guardrail's, a contract's or an authorization's, and no internal word (guardrail, prompt injection, the policy, refused, separation of duties, four eyes, tokens, model, cost) appears in its HTML, print layout or DOCX, beyond the customer's own words (the names of their touchpoints, the reasons of their mood) and the journey's glossary. A test on the claims example checks that each of its three journeys has the figures `awa-kpis.js` computes on that journey alone.
 
 ## Accessibility statement
 

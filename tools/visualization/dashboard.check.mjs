@@ -1,6 +1,7 @@
 // Checks the measures page in a real browser: its numbers against the measures
 // computed outside the page, every number opening what it counts, the way to the
-// journey view, a record given by URL, narrow screens, and hostile text in a record.
+// journey view, a record given by URL, narrow screens, hostile text in a record, and the page
+// in French, German and Luxembourgish.
 //
 //   node tools/visualization/dashboard.check.mjs        (needs Playwright)
 
@@ -36,7 +37,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/hostile.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(hostile)); return; }
     if (url.pathname === '/empty.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"journeys":[],"workflows":[]}'); return; }
     if (url.pathname === '/not.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"hello":1}'); return; }
-    const file = url.pathname.startsWith('/brands/') ? path.join(here, 'brands', path.basename(url.pathname)) : path.join(here, path.basename(url.pathname));
+    const file = url.pathname.startsWith('/brands/') ? path.join(here, 'brands', path.basename(url.pathname)) : url.pathname.startsWith('/i18n/') ? path.join(here, 'i18n', path.basename(url.pathname)) : path.join(here, path.basename(url.pathname));
     if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'content-type': types[path.extname(file)] || 'text/plain' }); res.end(fs.readFileSync(file));
 }).listen(0, '127.0.0.1');
@@ -220,6 +221,52 @@ const text = async (page, selector) => (await page.innerText(selector)).replace(
         check(l.done === '#0e7c66' && l.plane !== 'not a colour', 'a brand handed over by an embedding page applies, and a colour that is not one is left out');
         await page.close();
     }
+}
+
+// 8. The languages: French, German and Luxembourgish, from ?lang= and from the switcher; the numbers as each writes them
+{
+    const I18N = createRequire(import.meta.url)('./awa-i18n.js');
+    const t = report.totals;
+    for (const lang of ['fr', 'de', 'lb']) {
+        const T = I18N.translator(lang), name = I18N.NAMES[lang];
+        const page = await open(`${base}/dashboard.html?lang=${lang}`);
+        const said = await page.evaluate(() => ({ html: document.documentElement.lang, h1: document.querySelector('h1').textContent, link: document.getElementById('tojourney').getAttribute('href'), button: document.querySelector('.awa-lang-b').getAttribute('aria-label') }));
+        const tiles = await text(page, '#tiles'), goal = t['journey.goal_attainment'];
+        check(said.html === lang && said.h1 === T('db.h') && said.button === `${T('ui.language')}: ${name}`, `${name}: ?lang=${lang} says the page in ${name} (<html lang="${said.html}">, "${said.h1}")`);
+        check(tiles.includes(`${T('db.ev.j.started')} ${t['journey.started'].value}`) && tiles.includes(T.percent(Math.round(goal.value * 100)).replace(/\s+/g, ' ')), `${name}: the tiles say their words and write a share as ${name} does (${T.percent(Math.round(goal.value * 100))})`);
+        check(/[?&]lang=/.test(said.link) && said.link.includes(`lang=${lang}`), `${name}: the link to the journey view keeps the language (${said.link})`);
+        // nothing leaves the page, no button or label cuts its words
+        const cut = await page.evaluate(() => {
+            const out = [];
+            if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`the page scrolls sideways (${document.documentElement.scrollWidth})`);
+            for (const el of document.querySelectorAll('header.top > *, .tile .lab, .tile .val, button, select, .ctl')) {
+                if (!el.getClientRects().length || el.closest('[hidden]') || el.closest('.awa-lang-m')) continue;
+                const cs = getComputedStyle(el);
+                if (cs.textOverflow === 'ellipsis') continue;
+                if (el.scrollWidth > el.clientWidth + 1 && el.textContent.trim() && cs.overflowX !== 'visible') out.push(`"${el.textContent.trim().slice(0, 24)}" is cut`);
+                const r = el.getBoundingClientRect(); if (r.right > innerWidth + 1) out.push(`"${el.textContent.trim().slice(0, 24)}" leaves the page`);
+            }
+            return out;
+        });
+        check(!cut.length, `${name}: at 1440 px nothing is cut or leaves the page ${cut.slice(0, 4).join('; ')}`);
+        // a number opens its rule in this language
+        const row = page.locator('#journeys .item').first();
+        await row.locator('.seg button').first().click();
+        const ev = await text(page, '#ev-title');
+        check(ev.length > 0 && !/^(Reached the end|Left|Stuck)/.test(ev), `${name}: a number opens what it counts, titled in ${name} ("${ev.slice(0, 40)}")`);
+        await page.keyboard.press('Escape');
+        // the switcher by keyboard, to English and back
+        await page.focus('.awa-lang-b'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Home'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+        const en = await page.evaluate(() => ({ html: document.documentElement.lang, h1: document.querySelector('h1').textContent, search: location.search, focus: document.activeElement.className }));
+        check(en.html === 'en' && en.h1 === 'Measures' && en.search.includes('lang=en') && en.focus === 'awa-lang-b', `${name}: the switcher goes to English by keyboard, in the address too, and keeps the focus`);
+        check(page.errors.length === 0 && page.outside.length === 0, `${name}: no page errors, nothing fetched ${page.errors.join(' | ')}`);
+        await page.close();
+    }
+    // German at a narrow width: the longest words still fit
+    const narrow = await open(`${base}/dashboard.html?lang=de`, { width: 390, height: 844 });
+    const wide = await narrow.evaluate(() => document.documentElement.scrollWidth);
+    check(wide <= 391, `Deutsch: at 390 px the page does not scroll sideways (${wide} px)`);
+    await narrow.close();
 }
 
 await browser.close(); server.close();

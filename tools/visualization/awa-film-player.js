@@ -11,7 +11,9 @@
 (function () {
 'use strict';
 const WIDE = { w: 1920, h: 1136, stage: [24, 80, 1440, 900] }, NARROW_BELOW = 1100;
-const ACTOR = { customer: 'Customer', partner: 'Partner', system: 'System', agent: 'AI agent', person: 'Person', guardrail: 'Guardrail', refused: 'Refused', journey: 'Journey' };
+const ACTORS = ['customer', 'partner', 'system', 'agent', 'person', 'guardrail', 'refused', 'journey'];
+/** The player's words, in the film's language (awa-i18n.js); English when the page has no catalogue */
+const tl = (key, params) => { const I = window.AWA_I18N; return I ? I.t(I.choose(film && film.lang), key, params) : key; };
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tok = v => String(v ?? '').replace(/[^A-Za-z0-9_-]/g, '');
 const mmss = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -151,7 +153,7 @@ function show(k) {
     $('film-chips').innerHTML = now ? now.now.chips.map(([t, tone]) => `<span class="ft-${tok(tone)}">${esc(t)}</span>`).join('') : '';
     $('film-counts').hidden = !counts;
     if (counts) $('film-counts').lastElementChild.innerHTML = counts.counts.map(([l, v]) => `<p><span>${esc(l)}</span><b class="fh">${esc(v)}</b></p>`).join('');
-    const line = (l, n) => `<div${n >= 0 ? ` class="new" style="--n:${n}"` : ''}><b class="fa-${tok(l.actor)}">${esc(ACTOR[l.actor] || l.actor)}</b><i>${esc(l.when)}</i><span>${esc(l.text)}</span></div>`;
+    const line = (l, n) => `<div${n >= 0 ? ` class="new" style="--n:${n}"` : ''}><b class="fa-${tok(l.actor)}">${esc(ACTORS.includes(l.actor) ? tl(`player.actor.${l.actor}`) : l.actor)}</b><i>${esc(l.when)}</i><span>${esc(l.text)}</span></div>`;
     const before = film.scenes.slice(0, k).flatMap(x => x.lines), fresh = s.lines;
     $('film-record').innerHTML = [...before.slice(-14).map(l => line(l, -1)), ...fresh.map((l, n) => line(l, forward ? n : -1))].join('');
 }
@@ -165,7 +167,7 @@ function sweep() {
 function controls() {
     const ended = at >= film.duration_ms, b = $('film-play');
     const state = playing ? 'pause' : ended ? 'again' : 'play';
-    if (b.dataset.state !== state) { b.dataset.state = state; b.innerHTML = { pause: PAUSE, again: AGAIN, play: PLAY }[state]; b.setAttribute('aria-label', { pause: 'Pause', again: 'Play again', play: 'Play' }[state]); }
+    if (b.dataset.state !== state) { b.dataset.state = state; b.innerHTML = { pause: PAUSE, again: AGAIN, play: PLAY }[state]; b.setAttribute('aria-label', tl(`player.${state}`)); }
     $('film-start').hidden = playing || at > 0;
     $('film-seek').value = Math.round(at); $('film-seek').setAttribute('aria-valuetext', `${mmss(at)} of ${mmss(film.duration_ms)}`);
     $('film-time').textContent = `${mmss(at)} / ${mmss(film.duration_ms)}`;
@@ -198,16 +200,18 @@ function keys(e) {
 /** Opens a film over the journey view. play: starts at once; otherwise it waits on its title card */
 function open(storyboard, { play: start = false } = {}) {
     if (!storyboard || !Array.isArray(storyboard.scenes) || !storyboard.scenes.length) throw new Error('This is not a film.');
+    const I = window.AWA_I18N;
+    if (I && storyboard.lang && I.choose(storyboard.lang) !== I.choose(document.documentElement.lang)) console.warn(`The film is in ${storyboard.lang}, the page in ${document.documentElement.lang}`);
     if (film) close();
     film = storyboard; at = 0; shown = -1; opener = document.activeElement;
     if (!$('film-css')) { const css = document.createElement('style'); css.id = 'film-css'; css.textContent = CSS; document.head.append(css); }
-    root = document.createElement('div'); root.id = 'film'; root.setAttribute('role', 'region'); root.setAttribute('aria-label', `Film: ${film.title}`);
-    root.innerHTML = `<div id="film-in"><div id="film-head"><span id="film-brand" class="fh"></span><span id="film-title"></span><nav id="film-chapters" aria-label="Chapters">${film.chapters.map((c, n) => `<button type="button" data-n="${n}">${esc(c.name)}</button>`).join('')}</nav></div>
+    root = document.createElement('div'); root.id = 'film'; root.setAttribute('role', 'region'); root.setAttribute('aria-label', tl('player.label', { title: film.title })); root.lang = film.lang || 'en';
+    root.innerHTML = `<div id="film-in"><div id="film-head"><span id="film-brand" class="fh"></span><span id="film-title"></span><nav id="film-chapters" aria-label="${esc(tl('html.chapters'))}">${film.chapters.map((c, n) => `<button type="button" data-n="${n}">${esc(c.name)}</button>`).join('')}</nav></div>
 <div id="film-shield"></div><div id="film-tiles" hidden></div>
 <div id="film-cap"><span id="film-step" class="fm"></span><span id="film-say" aria-live="polite"></span></div>
-<aside id="film-rail"><div id="film-now"><span class="lab">Now</span><span id="film-who" class="fh"></span><span id="film-what"></span><div id="film-chips"></div></div><div style="padding:12px 16px 4px"><span class="lab">The record, as it was written</span></div><div id="film-record"></div><div id="film-counts"><span class="lab">In numbers</span><div></div></div></aside>
-<div id="film-card"><span id="film-tag"></span><h1 id="film-h" class="fh"></h1><p id="film-text"></p><div id="film-points"></div><button type="button" id="film-start">${PLAY}<span>Play the film</span></button></div>
-<div id="film-bar"><button type="button" id="film-play"></button><input id="film-seek" type="range" min="0" max="${Number(film.duration_ms) || 0}" step="100" value="0" aria-label="Position in the film"><span id="film-time" class="fm"></span><button type="button" id="film-open" title="Leave the film and read the record from here">Open this moment</button><button type="button" id="film-full" aria-label="Full screen" title="Full screen">${FULL}</button><button type="button" id="film-close" aria-label="Close the film" title="Close the film">${SHUT}</button></div></div>`;
+<aside id="film-rail"><div id="film-now"><span class="lab">${esc(tl('player.now'))}</span><span id="film-who" class="fh"></span><span id="film-what"></span><div id="film-chips"></div></div><div style="padding:12px 16px 4px"><span class="lab">${esc(tl('player.record'))}</span></div><div id="film-record"></div><div id="film-counts"><span class="lab">${esc(tl('print.bp.numbers'))}</span><div></div></div></aside>
+<div id="film-card"><span id="film-tag"></span><h1 id="film-h" class="fh"></h1><p id="film-text"></p><div id="film-points"></div><button type="button" id="film-start">${PLAY}<span>${esc(tl('player.start'))}</span></button></div>
+<div id="film-bar"><button type="button" id="film-play"></button><input id="film-seek" type="range" min="0" max="${Number(film.duration_ms) || 0}" step="100" value="0" aria-label="${esc(tl('player.seek'))}"><span id="film-time" class="fm"></span><button type="button" id="film-open" title="${esc(tl('player.open.title'))}">${esc(tl('player.open'))}</button><button type="button" id="film-full" aria-label="${esc(tl('player.full'))}" title="${esc(tl('player.full'))}">${FULL}</button><button type="button" id="film-close" aria-label="${esc(tl('player.close'))}" title="${esc(tl('player.close'))}">${SHUT}</button></div></div>`;
     document.body.append(root);
     $('film-brand').textContent = ($('brandmark') && $('brandmark').title) || 'AWA';
     $('film-title').textContent = film.title;

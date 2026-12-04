@@ -13,6 +13,8 @@
 | `recommendation-replay.mjs` | Measures the effect of a recommendation by counterfactual replay, where a replay can, and stores the reports with the example |
 | `awa-film.js`, `awa-film-player.js` | A journey told as a film: the storyboard written from the record, and its player in the journey view ([Film](#film)) |
 | `awa-dossier.js`, `awa-dossier-html.js`, `awa-dossier-print.js`, `awa-dossier-docx.js`, `awa-dossier-node.js` | The dossier of a journey: its content, and its HTML, PDF (print layout) and DOCX writers ([tools/dossier](../dossier/README.md)) |
+| `awa-i18n.js`, `i18n/` | The languages of the views and the dossier: English, French, German and Luxembourgish, one catalogue each, and how numbers, dates and plurals are written in each ([Languages](#languages)) |
+| `i18n.check.mjs` | Checks the catalogues against the English one ([Languages](#languages)) |
 | `brands/` | AWA's own design tokens (`awa.DESIGN.md`) and a fictional company's brand to start from (Valoria Life, light and dark) |
 
 ## Replay
@@ -294,3 +296,86 @@ const film = storyboard(build_story(record, options), { record, customer: 'APP-2
 | `simulated` | Says on the cards that the record is simulated |
 
 The MCP server's `show_film` plays the same film in a conversation. The film is drawn by the viewer's browser: there is no video file. To record an MP4 of a live execution, use [tools/video](../video/README.md).
+
+## Languages
+
+The journey view, the measures page, the replay, the film, the glossary and the dossier speak English, French, German and Luxembourgish. The words of the views are messages in a catalogue, one file per language in `i18n/` (`en.js` is the source); `awa-i18n.js` reads them and writes numbers, dates, lists and plurals as each language does. What a record holds (the names of journeys, stages, steps and customers, the values in its data) is shown as written, in every language.
+
+### Choosing a language
+
+A view takes the first of these that it speaks: `?lang=` in its address, the options' `"lang"`, the browser's languages, English. The switcher in the top bar lists each language in its own name (English, Français, Deutsch, Lëtzebuergesch); it opens with Enter, Space or the arrow keys, Home and End go to the first and the last, Escape closes it and gives the focus back. A choice is kept in the address (`?lang=fr`), so a deep link (`journey.html?lang=de#run/1/1/0/12`) opens the same place in the same language, and the links from the measures page to the journey view carry it. `<html lang>` follows the language, so a screen reader reads each in its own voice.
+
+### Messages
+
+A message is a text with named values, as in ICU MessageFormat:
+
+| Form | Example |
+|---|---|
+| A value | `'{name}: {journey}'` |
+| A plural, by `Intl.PluralRules` | `'{n, plural, one {# journey} other {# journeys}}'`; `=0`, `=2` name a number exactly |
+| A choice | `'{status, select, completed {reached the end} other {left}}'` |
+| A number in the language's way | `'{n, number}'` |
+
+A key says where a message is used: `jv.` the journey view, `db.` the measures page, `rp.` the replay, `film.` and `player.` the film, `story.` the sentences of the journey story, `rec.` the recommendations, `dossier.`, `html.`, `print.` and `docx.` the dossier, `kpi.` the rule of each measure, `gloss.` the glossary, `w.` the words the MCP widgets add. A key missing from a language falls back to English, and `AWA_I18N.missing()` lists the keys that did.
+
+```js
+const I18N = require('./awa-i18n.js');            // in a page: window.AWA_I18N
+const T = I18N.translator('de');
+T('film.point.moments', { n: 3 });                // "3 Momente"
+T.percent(12);                                    // "12 %"
+T.money(1234.5, 'EUR', 2);                        // "1.234,50 €"
+T.date('2026-03-02T09:00:00Z', 'long_day');       // "2. März"
+I18N.localize(options, 'fr');                     // the options with their French "translations" taken in
+```
+
+Numbers and dates come from `Intl` with the locales `en-GB`, `fr-LU`, `de-LU` and `lb-LU`. Where a runtime has no data for one (Chromium has no `lb-LU` dates or numbers), the closest it has is used (`lb`, then `de-LU`, then `de`), and Luxembourgish months and weekdays come from AWA's own table; `I18N.fallbacks()` says what was used. A number inside a sentence is written with the language's decimal sign and no grouping (`2,5`); English keeps writing numbers exactly as before.
+
+### What the options say in other languages
+
+The journey's options carry their own words in other languages beside the English ones, in a `translations` member of any object: a glossary entry, a recommendation rule, the wording of a built-in recommendation, a band of a workflow, the dossier's words. `I18N.localize` takes them in for the language shown; a word without a translation stays in English.
+
+```json
+{ "id": "art-111bis", "term": "Art. 111bis LIR", "definition": "The article of the Luxembourg income tax law …",
+  "translations": { "fr": { "definition": "L'article de la loi luxembourgeoise concernant l'impôt sur le revenu …", "aliases": ["prévoyance-vieillesse"] } } }
+```
+
+A prepared story (the claims sample, or a story an MCP server built) comes in English with what differs in each other language (`I18N.overlay(english, french)`), so that a page can change its language without the record: `journey-story.js` carries `window.AWA_STORY_I18N`, written by `examples/claims-journey/make-story.mjs` beside `story.json` (`story.i18n.json`), and the MCP server sends the same with each result. The sample's own event sentences are data, with their translations, in `examples/claims-journey/story-sentences.json`.
+
+### Adding a language
+
+1. Copy `i18n/fr.js` to `i18n/<code>.js`, set `lang` and `name` (the language's name in itself), and translate every message, keeping each `{value}` and every plural form the language needs.
+2. Add the code to `LANGS`, `NAMES` and `LOCALES` in `awa-i18n.js`, with the closest locales in `CLOSEST`.
+3. Load the file in `journey.html`, `dashboard.html` and `replay.html` beside the others, and add it to the `GRAMMAR` and `INTERNAL` tables of `awa-dossier.js` (how the customers' sentences are put together, German and Luxembourgish putting the verb second after a time; and the words a client edition leaves out).
+4. Run `node tools/visualization/i18n.check.mjs`, then the views' checks.
+
+### The catalogue check
+
+```bash
+node tools/visualization/i18n.check.mjs
+```
+
+checks every catalogue against the English one: every message parses; every English key is in every language (or in its `fallback` list, by choice); no key is one English does not have; the glossary's terms and groups are in every language; a message has the same values as the English one (a value may be `{x}` where English has `{x_lower}`: German keeps capitals); every plural has the forms the language needs; and every English key is asked for by the code (by its name, or by a prefix a template completes). It also says which locale each language gets from this runtime's `Intl`. `journey.check.mjs` and `dashboard.check.mjs` open the views in each language and check that nothing is cut, lies on anything else or leaves the page (German's long words included), the switcher by keyboard, `<html lang>`, the glossary searched in each language, and deep links.
+
+### Luxembourgish
+
+The Luxembourgish catalogue follows the orthography of the 2019 reform and is to be reviewed by a native speaker before it is published. These are the words we were least sure of:
+
+| English | Luxembourgish here | Why we are unsure |
+|---|---|---|
+| journey | Parcours, plural Parcoure | French loan in common use; Rees or Wee are possible |
+| stage | Etapp | Phas is also heard |
+| guardrail | Leitplank | a calque of the German |
+| outcome contract | Resultatskontrakt | a coined compound |
+| policy (authorization) | Richtlinn | Politik or Reegelwierk are possible |
+| separation of duties, four eyes | Funktiounstrennung, Véier-Aen-Prinzip | administrative compounds after the German |
+| evidence report | Nowäisbericht | a coined compound |
+| run | Duerchlaf, plural Duerchleef | the plural form |
+| mood | Stëmmung | |
+| left (a journey) | ofgesprongen | colloquial; ofgebrach is used for "abandoned" |
+| decision, recommendation | Decisioun, Recommandatioun | French loans in administrative use |
+| household | Stot, plural Stéit | the plural form |
+| "On a Monday morning", "the next evening" | E Méindeg moies, Den nächsten Owend | the article before a weekday follows the n-rule (En Dënschdeg) |
+| "On 3 March" | Um 3. Mäerz | Den 3. Mäerz is the more usual date form, but its n-rule depends on the number |
+
+French is written in a professional register (vous), with the no-break spaces of French typography, which the catalogue adds when it loads; German addresses the reader as Sie and keeps "Customer Journey" for journey (shortened to "Journey" where the top bar has no room).
+

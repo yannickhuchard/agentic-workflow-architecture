@@ -27,6 +27,12 @@ export function example_story() {
     if (!story) story = read(path.join(EXAMPLE_DIR, 'story.json'));
     return story;
 }
+let translations;
+/** What the example's story says in French, German and Luxembourgish (examples/claims-journey/story.i18n.json, written by make-story.mjs) */
+export function example_translations() {
+    if (!translations) { try { translations = read(path.join(EXAMPLE_DIR, 'story.i18n.json')); } catch (error) { translations = {}; } }
+    return translations;
+}
 let portfolio;
 /** The example's records as the host exported them: what the measures are computed from */
 export function example_portfolio() {

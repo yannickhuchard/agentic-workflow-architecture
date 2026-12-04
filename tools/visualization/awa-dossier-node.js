@@ -90,10 +90,10 @@ async function chartImages(browser, html) {
         out[key] = { png: await el.screenshot({ animations: 'disabled' }), width: Math.round(box.width), height: Math.round(box.height), alt: alt.trim() };
     };
     await shoot('cover', 'svg.cover-lines');
-    const figs = await page.locator('figure.chart').evaluateAll(fs => fs.map(f => f.querySelector('h3').textContent));
-    const pick = (key, test) => { const i = figs.findIndex(test); return i < 0 ? null : shoot(key, `figure.chart >> nth=${i}`, '[role="img"]'); };
-    await pick('who', t => t === 'Who does what');
-    await pick('funnel', t => /^A ·/.test(t)); await pick('time', t => /^B ·/.test(t)); await pick('mood', t => /^C ·/.test(t)); await pick('people', t => /^D ·/.test(t)); await pick('tokens', t => /^E ·/.test(t));
+    // each chart by its key (data-chart), whatever the language of its title
+    const figs = await page.locator('figure.chart').evaluateAll(fs => fs.map(f => f.dataset.chart || ''));
+    const pick = key => { const i = figs.indexOf(key); return i < 0 ? null : shoot(key, `figure.chart >> nth=${i}`, '[role="img"]'); };
+    for (const key of ['who', 'funnel', 'time', 'mood', 'people', 'tokens']) await pick(key);
     await shoot('recs', 'svg.mini-map');
     await page.close();
     return out;
@@ -121,17 +121,17 @@ async function printLayout(page, model, theme) {
 }
 
 /** The model of a dossier and its theme, from a record (a file or an object), the journey's options and the edition */
-function buildModel({ record, optionsFile, edition = 'professional', customer, evidence, source }) {
+function buildModel({ record, optionsFile, edition = 'professional', customer, evidence, source, lang }) {
     const rec = typeof record === 'string' ? JSON.parse(fs.readFileSync(record, 'utf8')) : record;
     const { options, brand } = readOptions(optionsFile);
     const evFile = evidence || (typeof record === 'string' ? path.join(path.dirname(record), 'evidence/evidence-report.json') : null);
     const ev = evFile && fs.existsSync(evFile) ? JSON.parse(fs.readFileSync(evFile, 'utf8')) : null;
-    return { model: D.build(rec, options, { edition, customer, evidence: ev, source }), theme: D.theme(brand) };
+    return { model: D.build(rec, options, { edition, customer, evidence: ev, source, lang }), theme: D.theme(brand) };
 }
 
 /** Build a dossier and write the formats asked for. Returns { model, files } */
-async function makeDossier({ record, optionsFile, edition = 'professional', customer, evidence, source, formats = ['html'], out }) {
-    const { model, theme } = buildModel({ record, optionsFile, edition, customer, evidence, source });
+async function makeDossier({ record, optionsFile, edition = 'professional', customer, evidence, source, lang, formats = ['html'], out }) {
+    const { model, theme } = buildModel({ record, optionsFile, edition, customer, evidence, source, lang });
     const files = {};
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const html = HTML.render(model, { theme });

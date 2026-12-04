@@ -97,3 +97,7 @@ export const brand = z.union([
     bounded(z.record(z.string(), z.unknown()), LIMITS.brand_bytes, 'The brand').describe('A brand.json: { "name", "logo", "logo_dark", "colors": { "primary", "surface", "on-surface", ... }, "typography": { "heading", "body" }, "rounded": { "md", "lg" }, "mode": "dark" | "light" | "auto" }.'),
 ]).describe('Optional. A company\'s brand for the view: its colours, fonts, corner radius, name and logo, in the DESIGN.md format or as a brand.json. A logo must be a data: URL (image/png, image/svg+xml, image/jpeg, image/webp), since the view reaches no network. Colours are read as hex, rgb() or hsl(); the colours of states keep their hue and are adjusted for contrast.');
 export { iso_duration, iso_time };
+
+/** The language a widget and a dossier say their words in; the story's own names and the record's values stay as written */
+export const lang = z.enum(['en', 'fr', 'de', 'lb'])
+    .describe('The language of the view\'s words: en (English, the default), fr (French), de (German) or lb (Luxembourgish). Without it, a widget follows the host\'s locale when it is one of these. The names in the documents and the records are shown as written.');

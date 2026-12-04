@@ -152,8 +152,10 @@ describe('The views that come with the SDK', () => {
         expect(page).not.toContain('src="awa-brand.js"');
         expect(page).not.toContain('</script><script>alert(1)');
         expect(page).toContain('\\u003c/script>\\u003cscript>alert(1)');
-        expect(page.match(/<script>/g)).toHaveLength(4);          // the brand module, the measures, the record, the page's own
-        expect(page.match(/<\/script>/g)).toHaveLength(4);
+        // the brand module, the languages (awa-i18n.js and the words of en, fr, de, lb), the measures, the record, the page's own
+        expect(page.match(/<script>/g)).toHaveLength(9);
+        expect(page.match(/<\/script>/g)).toHaveLength(9);
+        expect(page).toContain('root.AWA_I18N = api');
     });
 
     it('is served by the server', async () => {

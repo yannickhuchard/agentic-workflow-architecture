@@ -2,12 +2,12 @@
   "subject_name": ["applicant.first_name", "applicant.last_name"],
   "bands": {
     "Electricity Customer Onboarding": [
-      { "row": 0, "label": "Application and verification" },
-      { "row": 4, "label": "Energy choices and grid export" },
-      { "row": 7, "label": "Contract, switch and activation" }
+      { "row": 0, "label": "Application and verification", "translations": {"fr": {"label": "Demande et vérification"}, "de": {"label": "Antrag und Prüfung"}, "lb": {"label": "Ufro a Kontroll"}} },
+      { "row": 4, "label": "Energy choices and grid export", "translations": {"fr": {"label": "Choix énergétiques et injection dans le réseau"}, "de": {"label": "Energiewahl und Netzeinspeisung"}, "lb": {"label": "Energiewiel an Aspeisung an d'Netz"}} },
+      { "row": 7, "label": "Contract, switch and activation", "translations": {"fr": {"label": "Contrat, changement de fournisseur et activation"}, "de": {"label": "Vertrag, Lieferantenwechsel und Aktivierung"}, "lb": {"label": "Kontrakt, Wiessel vum Fournisseur an Aktivéierung"}} }
     ],
     "Grid Export Registration": [
-      { "row": 0, "label": "Installation check and grid operator" }
+      { "row": 0, "label": "Installation check and grid operator", "translations": {"fr": {"label": "Contrôle de l'installation et gestionnaire de réseau"}, "de": {"label": "Anlagenprüfung und Netzbetreiber"}, "lb": {"label": "Kontroll vun der Installatioun an Netzbedreiwer"}} }
     ]
   },
   "layouts": {
@@ -71,28 +71,65 @@
     }
   },
   "glossary": [
-    {"id": "metering-point", "term": "Metering point", "definition": "The point where the grid measures the electricity a home takes and gives back; a supplier needs it to supply the home.", "see": "https://github.com/yannickhuchard/agentic-workflow-architecture/blob/main/examples/electricity-onboarding/INTEGRATION.md#lookup_metering_point", "aliases": ["metering point id", "meter", "Look up metering point"]},
-    {"id": "ean-code", "term": "EAN code", "definition": "In many European markets, the 18-digit number that names a metering point; this example calls it metering_point_id, and a utility maps it to the number its market uses.", "see": "Example", "aliases": ["EAN", "GSRN"]},
-    {"id": "prosumer", "term": "Prosumer", "definition": "A customer who also produces electricity at home, for example with solar panels, and sends what they do not use to the grid.", "see": "Example", "aliases": ["home generation", "producer"]},
-    {"id": "export-tariff", "term": "Export tariff", "definition": "The price per kWh the supplier pays a prosumer for the electricity the home sends to the grid.", "see": "Example", "aliases": ["feed-in tariff"]},
-    {"id": "grid-export-registration", "term": "Grid export registration", "definition": "The child workflow that checks the installation's documents, gets the grid operator's approval and registers the export meter and tariff.", "see": "Example", "aliases": ["Register grid export", "grid export"]},
-    {"id": "supplier-switch", "term": "Supplier switch", "definition": "The move of a home's supply from its current supplier to the new one, which the registry of metering points carries out and confirms.", "see": "Example", "aliases": ["switch", "Request supplier switch", "Switch completed"]},
-    {"id": "direct-debit-mandate", "term": "Direct debit mandate", "definition": "The customer's signed permission for the supplier to collect each bill from their bank account.", "see": "Example", "aliases": ["mandate", "direct debit"]},
-    {"id": "commissioning-report", "term": "Commissioning report", "definition": "The installer's report that a home installation, such as solar panels, was set up and tested, with its serial numbers and rated capacity.", "see": "https://github.com/yannickhuchard/agentic-workflow-architecture/blob/main/examples/electricity-onboarding/INTEGRATION.md", "aliases": ["installer certificate"]}
+    {"id": "metering-point", "term": "Metering point", "definition": "The point where the grid measures the electricity a home takes and gives back; a supplier needs it to supply the home.", "see": "https://github.com/yannickhuchard/agentic-workflow-architecture/blob/main/examples/electricity-onboarding/INTEGRATION.md#lookup_metering_point", "aliases": ["metering point id", "meter", "Look up metering point"],
+      "translations": {
+        "fr": {"term": "Point de comptage", "definition": "Le point où le réseau mesure l'électricité qu'un logement prélève et réinjecte ; un fournisseur en a besoin pour alimenter le logement.", "aliases": ["point de livraison", "compteur", "Metering point", "Look up metering point"]},
+        "de": {"term": "Zählpunkt", "definition": "Der Punkt, an dem das Netz den Strom misst, den ein Haushalt bezieht und zurückgibt; ein Lieferant braucht ihn, um den Haushalt zu beliefern.", "aliases": ["Zähler", "Metering point", "Look up metering point"]},
+        "lb": {"term": "Zielpunkt", "definition": "De Punkt, wou d'Netz de Stroum moosst, deen e Stot hëlt an zréckgëtt; e Fournisseur brauch en, fir de Stot ze beliwweren.", "aliases": ["Compteur", "Metering point", "Look up metering point"]}}},
+    {"id": "ean-code", "term": "EAN code", "definition": "In many European markets, the 18-digit number that names a metering point; this example calls it metering_point_id, and a utility maps it to the number its market uses.", "see": "Example", "aliases": ["EAN", "GSRN"],
+      "translations": {
+        "fr": {"term": "Code EAN", "definition": "Sur de nombreux marchés européens, le numéro à 18 chiffres qui désigne un point de comptage ; cet exemple l'appelle metering_point_id, et un fournisseur le fait correspondre au numéro de son marché.", "see": "Exemple"},
+        "de": {"term": "EAN-Code", "definition": "In vielen europäischen Märkten die 18-stellige Nummer, die einen Zählpunkt bezeichnet; dieses Beispiel nennt sie metering_point_id, und ein Versorger ordnet ihr die Nummer seines Marktes zu.", "see": "Beispiel"},
+        "lb": {"term": "EAN-Code", "definition": "A ville europäesche Mäert déi 18-zifferech Nummer, déi en Zielpunkt bezeechent; dëst Beispill nennt se metering_point_id, an e Fournisseur ordent hir d'Nummer vu sengem Maart zou.", "see": "Beispill"}}},
+    {"id": "prosumer", "term": "Prosumer", "definition": "A customer who also produces electricity at home, for example with solar panels, and sends what they do not use to the grid.", "see": "Example", "aliases": ["home generation", "producer"],
+      "translations": {
+        "fr": {"term": "Prosommateur", "definition": "Un client qui produit aussi de l'électricité chez lui, par exemple avec des panneaux solaires, et envoie au réseau ce qu'il n'utilise pas.", "see": "Exemple", "aliases": ["autoproduction", "producteur", "prosumer"]},
+        "de": {"term": "Prosumer", "definition": "Ein Kunde, der zu Hause auch Strom erzeugt, etwa mit Solarmodulen, und ins Netz einspeist, was er nicht verbraucht.", "see": "Beispiel", "aliases": ["Eigenerzeugung", "Erzeuger"]},
+        "lb": {"term": "Prosumer", "definition": "E Client, deen doheem och Stroum produzéiert, zum Beispill mat Solarpanneauen, an dat, wat e net verbraucht, an d'Netz schéckt.", "see": "Beispill", "aliases": ["Eegeproduktioun", "Produzent"]}}},
+    {"id": "export-tariff", "term": "Export tariff", "definition": "The price per kWh the supplier pays a prosumer for the electricity the home sends to the grid.", "see": "Example", "aliases": ["feed-in tariff"],
+      "translations": {
+        "fr": {"term": "Tarif d'injection", "definition": "Le prix par kWh que le fournisseur paie à un prosommateur pour l'électricité que le logement envoie au réseau.", "see": "Exemple", "aliases": ["tarif de rachat"]},
+        "de": {"term": "Einspeisetarif", "definition": "Der Preis pro kWh, den der Lieferant einem Prosumer für den Strom zahlt, den der Haushalt ins Netz einspeist.", "see": "Beispiel", "aliases": ["Einspeisevergütung"]},
+        "lb": {"term": "Aspeisungstarif", "definition": "De Präis pro kWh, deen de Fournisseur engem Prosumer fir de Stroum bezilt, deen de Stot an d'Netz schéckt.", "see": "Beispill", "aliases": ["Aspeisungsvergütung"]}}},
+    {"id": "grid-export-registration", "term": "Grid export registration", "definition": "The child workflow that checks the installation's documents, gets the grid operator's approval and registers the export meter and tariff.", "see": "Example", "aliases": ["Register grid export", "grid export"],
+      "translations": {
+        "fr": {"term": "Enregistrement de l'injection", "definition": "Le workflow enfant qui contrôle les documents de l'installation, obtient l'accord du gestionnaire de réseau et enregistre le compteur et le tarif d'injection.", "see": "Exemple", "aliases": ["Register grid export", "injection"]},
+        "de": {"term": "Anmeldung der Netzeinspeisung", "definition": "Der Kind-Workflow, der die Unterlagen der Anlage prüft, die Zustimmung des Netzbetreibers einholt und den Einspeisezähler und -tarif registriert.", "see": "Beispiel", "aliases": ["Register grid export", "Einspeisung"]},
+        "lb": {"term": "Umeldung vun der Aspeisung", "definition": "Den Ënnerworkflow, deen d'Dokumenter vun der Installatioun kontrolléiert, d'Accord vum Netzbedreiwer kritt an den Aspeisungscompteur an -tarif registréiert.", "see": "Beispill", "aliases": ["Register grid export", "Aspeisung"]}}},
+    {"id": "supplier-switch", "term": "Supplier switch", "definition": "The move of a home's supply from its current supplier to the new one, which the registry of metering points carries out and confirms.", "see": "Example", "aliases": ["switch", "Request supplier switch", "Switch completed"],
+      "translations": {
+        "fr": {"term": "Changement de fournisseur", "definition": "Le passage de la fourniture d'un logement de son fournisseur actuel au nouveau, que le registre des points de comptage effectue et confirme.", "see": "Exemple", "aliases": ["switch", "Request supplier switch", "Switch completed"]},
+        "de": {"term": "Lieferantenwechsel", "definition": "Der Wechsel der Belieferung eines Haushalts vom bisherigen zum neuen Lieferanten, den das Zählpunktregister durchführt und bestätigt.", "see": "Beispiel", "aliases": ["Wechsel", "Switch", "Request supplier switch", "Switch completed"]},
+        "lb": {"term": "Wiessel vum Fournisseur", "definition": "De Wiessel vun der Beliwwerung vun engem Stot vum aktuelle Fournisseur op deen neien, deen de Register vun den Zielpunkten duerchféiert a confirméiert.", "see": "Beispill", "aliases": ["Wiessel", "Switch", "Request supplier switch", "Switch completed"]}}},
+    {"id": "direct-debit-mandate", "term": "Direct debit mandate", "definition": "The customer's signed permission for the supplier to collect each bill from their bank account.", "see": "Example", "aliases": ["mandate", "direct debit"],
+      "translations": {
+        "fr": {"term": "Mandat de prélèvement", "definition": "L'autorisation signée par laquelle le client permet au fournisseur de prélever chaque facture sur son compte bancaire.", "see": "Exemple", "aliases": ["mandat", "domiciliation", "prélèvement"]},
+        "de": {"term": "Lastschriftmandat", "definition": "Die unterschriebene Erlaubnis des Kunden, dass der Lieferant jede Rechnung von seinem Bankkonto einzieht.", "see": "Beispiel", "aliases": ["Mandat", "Lastschrift"]},
+        "lb": {"term": "Domiciliatiounsmandat", "definition": "Déi ënnerschriwwen Erlaabnis vum Client, datt de Fournisseur all Rechnung vu sengem Bankkonto ofhieft.", "see": "Beispill", "aliases": ["Mandat", "Domiciliatioun"]}}},
+    {"id": "commissioning-report", "term": "Commissioning report", "definition": "The installer's report that a home installation, such as solar panels, was set up and tested, with its serial numbers and rated capacity.", "see": "https://github.com/yannickhuchard/agentic-workflow-architecture/blob/main/examples/electricity-onboarding/INTEGRATION.md", "aliases": ["installer certificate"],
+      "translations": {
+        "fr": {"term": "Rapport de mise en service", "definition": "Le rapport de l'installateur attestant qu'une installation domestique, comme des panneaux solaires, a été montée et testée, avec ses numéros de série et sa puissance nominale.", "aliases": ["certificat de l'installateur"]},
+        "de": {"term": "Inbetriebnahmeprotokoll", "definition": "Der Bericht des Installateurs, dass eine Hausanlage, etwa Solarmodule, aufgebaut und geprüft wurde, mit ihren Seriennummern und ihrer Nennleistung.", "aliases": ["Installateurbescheinigung"]},
+        "lb": {"term": "Bericht vun der Inbetriebnam", "definition": "De Bericht vum Installateur, datt eng Hausinstallatioun, wéi Solarpanneauen, opgebaut a getest gouf, mat hire Seriennummeren an hirer Nennleeschtung.", "aliases": ["Bescheinegung vum Installateur"]}}}
   ],
   "recommendations": {
     "materiality": { "cost_per_journey": 1.0 },
     "wording": {
-      "silence-switch": { "action": "Add a touchpoint “Switch update”: a short message on day 7 of the switch, and at once when the registry is late. The letters agent writes it under the existing guardrail." },
-      "handover-first-failure": { "title": "Hand an unreadable document to a person at the first failure" },
-      "routing-allowed": { "action": "Offer a task only to the people the policy allows: credit referrals to credit officers, and grid approvals to an engineer who neither resolved the file nor approved it already." },
-      "wait-plan-confirmed": { "title": "Call before the plan offer lapses, on day 7", "action": "Bring the phone call forward: wait 7 days for “plan.confirmed” before Confirm plan by phone, not 14." },
-      "remind-earlier": { "action": "Send the reminder after 3 days, and let it say exactly which document is missing." },
-      "chase-switch-completed": { "title": "Chase the registry before the switch times out", "action": "Add a timer on the switch wait at day 14 that opens a task for the switching team to chase the registry, before the 21-day deadline." },
-      "cost-verify-documents": { "title": "Try a lighter model for clear document checks" }
+      "silence-switch": { "action": "Add a touchpoint “Switch update”: a short message on day 7 of the switch, and at once when the registry is late. The letters agent writes it under the existing guardrail.", "translations": {"fr": {"action": "Ajouter un point de contact « Point sur le changement » : un court message au 7e jour du changement, et aussitôt quand le registre est en retard. L'agent des courriers l'écrit sous le garde-fou existant."}, "de": {"action": "Einen Kontaktpunkt „Stand des Wechsels“ hinzufügen: eine kurze Nachricht am 7. Tag des Wechsels und sofort, wenn das Register im Verzug ist. Der Briefe-Agent schreibt sie unter der bestehenden Leitplanke."}, "lb": {"action": "E Kontaktpunkt „Stand vum Wiessel“ derbäisetzen: e kuerze Message um 7. Dag vum Wiessel, an direkt, wann de Register ze spéit ass. Den Agent fir d'Bréiwer schreift en ënner der Leitplank, déi et scho gëtt."}} },
+      "handover-first-failure": { "title": "Hand an unreadable document to a person at the first failure", "translations": {"fr": {"title": "Confier un document illisible à une personne dès le premier échec"}, "de": {"title": "Ein unlesbares Dokument beim ersten Fehlschlag an eine Person übergeben"}, "lb": {"title": "En onliesbaart Dokument beim éischte Feeler un eng Persoun iwwerginn"}} },
+      "routing-allowed": { "action": "Offer a task only to the people the policy allows: credit referrals to credit officers, and grid approvals to an engineer who neither resolved the file nor approved it already.", "translations": {"fr": {"action": "Ne proposer une tâche qu'aux personnes que la politique autorise : les dossiers de crédit aux chargés de crédit, et les accords réseau à un ingénieur qui n'a ni traité le dossier ni déjà donné son accord."}, "de": {"action": "Eine Aufgabe nur den Personen anbieten, die die Richtlinie zulässt: Kreditfälle an Kreditsachbearbeiter und Netzfreigaben an einen Ingenieur, der den Vorgang weder bearbeitet noch bereits freigegeben hat."}, "lb": {"action": "Eng Aufgab nëmmen de Persounen ubidden, déi d'Richtlinn erlaabt: Kreditdossieren un d'Kreditberoder, an Netzfräigaben un en Ingenieur, deen den Dossier weder bearbecht nach scho fräiginn huet."}} },
+      "wait-plan-confirmed": { "title": "Call before the plan offer lapses, on day 7", "action": "Bring the phone call forward: wait 7 days for “plan.confirmed” before Confirm plan by phone, not 14.", "translations": {"fr": {"title": "Appeler avant que l'offre n'expire, au 7e jour", "action": "Avancer l'appel téléphonique : attendre 7 jours, et non 14, « plan.confirmed » avant Confirm plan by phone."}, "de": {"title": "Anrufen, bevor das Tarifangebot verfällt, am 7. Tag", "action": "Den Anruf vorziehen: 7 statt 14 Tage auf „plan.confirmed“ warten, bevor Confirm plan by phone folgt."}, "lb": {"title": "Uruffen, ier d'Tarifoffer ofleeft, um 7. Dag", "action": "Den Uruff virzéien: 7 amplaz 14 Deeg op „plan.confirmed“ waarden, ier Confirm plan by phone kënnt."}} },
+      "remind-earlier": { "action": "Send the reminder after 3 days, and let it say exactly which document is missing.", "translations": {"fr": {"action": "Envoyer le rappel au bout de 3 jours, en indiquant exactement quel document manque."}, "de": {"action": "Die Erinnerung nach 3 Tagen senden und genau sagen lassen, welche Unterlage fehlt."}, "lb": {"action": "D'Erënnerung no 3 Deeg schécken, a genee soe loossen, wéi en Dokument feelt."}} },
+      "chase-switch-completed": { "title": "Chase the registry before the switch times out", "action": "Add a timer on the switch wait at day 14 that opens a task for the switching team to chase the registry, before the 21-day deadline.", "translations": {"fr": {"title": "Relancer le registre avant que le changement n'expire", "action": "Ajouter une minuterie sur l'attente du changement au 14e jour, qui ouvre une tâche pour que l'équipe changement relance le registre, avant l'échéance de 21 jours."}, "de": {"title": "Beim Register nachhaken, bevor der Wechsel abläuft", "action": "Am 14. Tag der Wartezeit auf den Wechsel einen Timer setzen, der eine Aufgabe für das Wechselteam öffnet, beim Register nachzuhaken, vor der Frist von 21 Tagen."}, "lb": {"title": "Beim Register nofroen, ier de Wiessel ofleeft", "action": "Um 14. Dag vum Waarden op de Wiessel en Timer setzen, deen eng Aufgab fir d'Wiessel-Team opmécht, fir beim Register nozefroen, virun der Frist vun 21 Deeg."}} },
+      "cost-verify-documents": { "title": "Try a lighter model for clear document checks", "translations": {"fr": {"title": "Essayer un modèle plus léger pour les contrôles de documents clairs"}, "de": {"title": "Ein leichteres Modell für eindeutige Dokumentprüfungen versuchen"}, "lb": {"title": "E méi liichte Modell fir kloer Dokumentkontrolle probéieren"}} }
     },
     "rules": [
       { "id": "payment-plan", "title": "Offer a payment plan before declining", "kind": "experience", "stage": "application", "owner": "Credit team", "effort": 3, "rules": ["R8"],
+        "translations": {
+          "fr": {"title": "Proposer un plan de paiement avant de refuser", "owner": "Équipe crédit", "finding": "{names} : refusé pour une dette d'énergie au-dessus de la limite et informé par courrier. Le parcours s'arrête là ; c'est le seul client perdu à l'étape Application.", "action": "Au-delà de la limite de dette, proposer un plan de paiement avec un chargé de crédit avant la lettre de refus.", "effect": {"text": "Non mesurable par rejeu : le chemin est nouveau. Le mener comme un pilote et mesurer les clients qui partent à l'étape Application."}},
+          "de": {"title": "Vor einer Ablehnung eine Ratenzahlung anbieten", "owner": "Kreditteam", "finding": "{names}: wegen Energieschulden über der Grenze abgelehnt und per Post informiert. Die Customer Journey endet dort, der einzige in „Application“ verlorene Kunde.", "action": "Über der Schuldengrenze vor dem Ablehnungsschreiben eine Ratenzahlung mit einem Kreditsachbearbeiter anbieten.", "effect": {"text": "Durch Nachspielen nicht messbar: Der Weg ist neu. Als Pilot durchführen und die Kunden messen, die in „Application“ aussteigen."}},
+          "lb": {"title": "Virun engem Refus e Bezuelplang ubidden", "owner": "Kreditteam", "finding": "{names}: wéinst Energieschold iwwer der Limitt refuséiert a mat der Post informéiert. De Parcours hält do op; dat ass deen eenzege Client, deen an „Application“ verluer gaangen ass.", "action": "Iwwer der Scholdelimitt, virum Refusbréif, e Bezuelplang mat engem Kreditberoder ubidden.", "effect": {"text": "Net duerch Nospille moossbar: De Wee ass nei. Als Pilot maachen an d'Clienten moossen, déi an „Application“ ofspréngen."}}
+        },
         "for": "customer",
         "when": { "all": [ { "field": "status", "eq": "abandoned" }, { "field": "stage", "eq": "application" }, { "field": "data.outstanding_debt_eur", "gt": 1000 } ] },
         "finding": "{names}: declined on an energy debt above the limit and told by post. The journey ends there, the only customer lost at Application.",
@@ -112,6 +149,92 @@
       { "label": "Where", "value": "{supply_address.city}" },
       { "label": "Plan", "value": "{plan}, {source_offered}" },
       { "label": "Use", "value": "{annual_consumption_kwh} kWh a year" }
-    ]
+    ],
+    "translations": {
+      "fr": {
+        "subject": ["foyer", "foyers"],
+        "lead": "{Count} foyers, du formulaire web à une fourniture d'électricité active : leurs propres récits, le travail des agents, des personnes et des systèmes qui les sous-tend, ce que montre l'enregistrement et ce qu'il faut changer.",
+        "say": {
+          "applies": "j'ai fait ma demande sur le formulaire web",
+          "documents-requested": "on m'a demandé des documents",
+          "documents-uploaded": "j'ai déposé les documents",
+          "reminded": "on m'a rappelé les documents manquants",
+          "declined": "j'ai reçu la lettre de refus",
+          "plan-recommended": "j'ai reçu une recommandation : l'offre {plan}, environ {estimated_annual_cost_eur} euros par an",
+          "plan-confirmed": "j'ai confirmé l'offre",
+          "plan-by-phone": "j'ai choisi une offre au téléphone",
+          "contract-sent": "j'ai reçu le contrat à signer",
+          "contract-signed": "j'ai signé le contrat",
+          "welcomed": "j'ai reçu l'e-mail de bienvenue : la fourniture a commencé, avec l'offre que j'avais choisie"
+        },
+        "facts": [{"label": "Où", "value": "{supply_address.city}"}, {"label": "Offre", "value": "{plan}, {source_offered}"}, {"label": "Consommation", "value": "{annual_consumption_kwh} kWh par an"}],
+        "values": {
+          "fixed_12": "à prix fixe sur 12 mois",
+          "prosumer": "prosommateur",
+          "time_of_use": "heures pleines et creuses",
+          "variable": "à prix variable",
+          "renewable_100": "100 % renouvelable",
+          "local_community": "communauté énergétique locale",
+          "low_carbon_mix": "mix bas carbone",
+          "standard_mix": "mix standard"
+        }
+      },
+      "de": {
+        "subject": ["Haushalt", "Haushalte"],
+        "lead": "{Count} Haushalte, vom Webformular bis zur aktiven Stromlieferung: ihre eigenen Geschichten, die Arbeit von Agenten, Menschen und Systemen dahinter, was das Protokoll zeigt und was zu ändern ist.",
+        "say": {
+          "applies": "stellte ich meinen Antrag über das Webformular",
+          "documents-requested": "wurde ich um Unterlagen gebeten",
+          "documents-uploaded": "lud ich die Unterlagen hoch",
+          "reminded": "wurde ich an fehlende Unterlagen erinnert",
+          "declined": "erhielt ich das Ablehnungsschreiben",
+          "plan-recommended": "erhielt ich eine Empfehlung: den Tarif „{plan}“, etwa {estimated_annual_cost_eur} Euro im Jahr",
+          "plan-confirmed": "bestätigte ich den Tarif",
+          "plan-by-phone": "wählte ich am Telefon einen Tarif",
+          "contract-sent": "erhielt ich den Vertrag zur Unterschrift",
+          "contract-signed": "unterschrieb ich den Vertrag",
+          "welcomed": "erhielt ich die Willkommens-E-Mail: Ich werde beliefert, mit dem Tarif, den ich gewählt hatte"
+        },
+        "facts": [{"label": "Wo", "value": "{supply_address.city}"}, {"label": "Tarif", "value": "{plan}, {source_offered}"}, {"label": "Verbrauch", "value": "{annual_consumption_kwh} kWh im Jahr"}],
+        "values": {
+          "fixed_12": "Festpreis 12 Monate",
+          "prosumer": "Prosumer",
+          "time_of_use": "zeitvariabel",
+          "variable": "variabel",
+          "renewable_100": "100 % erneuerbar",
+          "local_community": "lokale Energiegemeinschaft",
+          "low_carbon_mix": "kohlenstoffarmer Mix",
+          "standard_mix": "Standardmix"
+        }
+      },
+      "lb": {
+        "subject": ["Stot", "Stéit"],
+        "lead": "{Count} Stéit, vum Webformulaire bis zu enger aktiver Stroumliwwerung: hir eege Geschichten, d'Aarbecht vun Agenten, Mënschen a Systemer dohannert, wat d'Protokoll weist a wat z'änneren ass.",
+        "say": {
+          "applies": "hunn ech meng Ufro iwwer de Webformulaire gemaach",
+          "documents-requested": "gouf ech no Dokumenter gefrot",
+          "documents-uploaded": "hunn ech d'Dokumenter eropgelueden",
+          "reminded": "gouf ech un d'Dokumenter erënnert, déi gefeelt hunn",
+          "declined": "hunn ech de Refusbréif kritt",
+          "plan-recommended": "hunn ech eng Recommandatioun kritt: den Tarif „{plan}“, ongeféier {estimated_annual_cost_eur} Euro d'Joer",
+          "plan-confirmed": "hunn ech den Tarif confirméiert",
+          "plan-by-phone": "hunn ech um Telefon en Tarif gewielt",
+          "contract-sent": "hunn ech de Kontrakt fir z'ënnerschreiwe kritt",
+          "contract-signed": "hunn ech de Kontrakt ënnerschriwwen",
+          "welcomed": "hunn ech d'Wëllkomm-E-Mail kritt: Ech gi beliwwert, mam Tarif, deen ech gewielt hat"
+        },
+        "facts": [{"label": "Wou", "value": "{supply_address.city}"}, {"label": "Tarif", "value": "{plan}, {source_offered}"}, {"label": "Verbrauch", "value": "{annual_consumption_kwh} kWh d'Joer"}],
+        "values": {
+          "fixed_12": "Fixpräis 12 Méint",
+          "prosumer": "Prosumer",
+          "time_of_use": "no Zäit variabel",
+          "variable": "variabel",
+          "renewable_100": "100 % erneierbar",
+          "local_community": "lokal Energiegemeinschaft",
+          "low_carbon_mix": "kuelestoffaarme Mix",
+          "standard_mix": "Standardmix"
+        }
+      }
+    }
   }
 }

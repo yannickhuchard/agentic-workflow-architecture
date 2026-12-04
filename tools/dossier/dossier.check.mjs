@@ -5,6 +5,8 @@
 //   print layout: rendered again in Chromium; no text over other text or over a chart's marks, no text wider or taller
 //         than its box, no chart label outside its chart, nothing off the page or in the bands of the running head and folio
 //   PDF:  page count, tagged, title, language, bookmarks, figures with alternative text, tables with header cells
+//   languages: the print layout of every dossier in English, French, German and Luxembourgish; Léa's client edition in
+//         French is checked like the English ones, in its own language
 //   DOCX: headings, alt text, header rows, language and title, and, when LibreOffice is installed, that it renders
 // and that make-dossiers.mjs writes the same bytes again (with --rebuild).
 //
@@ -30,6 +32,10 @@ const DOSSIERS = [
     { file: 'examples/life-insurance-savings/dossier/lea-muller.client', pages: [6, 9], theme: 'light', example: 'life-insurance-savings', edition: 'client', customer: 'ENR-26001', client: true, others: JSON.parse(fs.readFileSync(path.join(root, 'examples/life-insurance-savings/journeys.json'), 'utf8')).journeys[0].instances.map(i => i.instance.data.employee).filter(e => e.first_name !== 'Léa').flatMap(e => [`${e.first_name} ${e.last_name}`, e.first_name]) },
     { file: 'examples/life-insurance-savings/dossier/workplace-pension-savings.professional', pages: [14, 18], theme: 'light', example: 'life-insurance-savings', edition: 'professional' },
 ];
+// Léa's client edition in French, beside the English one
+DOSSIERS.splice(2, 0, { ...DOSSIERS[1], file: 'examples/life-insurance-savings/dossier/lea-muller.client.fr', lang: 'fr', locale: 'fr-LU' });
+const LANGS = ['en', 'fr', 'de', 'lb'];
+const I18N = require(path.resolve(here, '../visualization/awa-i18n.js'));
 
 let axe = null;
 for (const from of [here, root, process.cwd()]) { try { axe = fs.readFileSync(createRequire(path.join(from, 'x.js')).resolve('axe-core/axe.min.js'), 'utf8'); break; } catch { /* look further */ } }
@@ -108,9 +114,11 @@ const layoutProblems = page => page.evaluate(() => {
 });
 {
     const browser = await chromium.launch();
-    for (const d of DOSSIERS) {
-        const dir = path.join(root, 'examples', d.example), name = path.basename(d.file) + ' (print)';
-        const { model, theme } = buildModel({ record: path.join(dir, 'journeys.json'), optionsFile: path.join(dir, 'views/story-options.json'), edition: d.edition, customer: d.customer, source: `examples/${d.example}/journeys.json` });
+    // every dossier in every language: the words of French, German and Luxembourgish are longer than English ones
+    for (const d of DOSSIERS.filter(x => !x.lang)) for (const lang of LANGS) {
+        const dir = path.join(root, 'examples', d.example), name = `${path.basename(d.file)} (print, ${lang})`;
+        globalThis.AWA_I18N_QUIET = true;
+        const { model, theme } = buildModel({ record: path.join(dir, 'journeys.json'), optionsFile: path.join(dir, 'views/story-options.json'), edition: d.edition, customer: d.customer, source: `examples/${d.example}/journeys.json`, lang });
         const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
         await printLayout(page, model, theme);
         const res = await layoutProblems(page);
@@ -150,12 +158,12 @@ for (const d of DOSSIERS) {
             order: [...document.querySelectorAll('h1,h2,h3,h4')].map(h => Number(h.tagName[1])), wide: document.documentElement.scrollWidth, imgs: [...document.querySelectorAll('svg[role="img"], [role="img"]')].every(n => n.getAttribute('aria-label') || n.getAttribute('aria-labelledby')) }));
         const skips = basics.order.filter((l, i) => i && l > basics.order[i - 1] + 1);
         if (width === 1440) {
-            check(basics.lang === 'en' && basics.title && basics.main && basics.banner && basics.nav && basics.h1 === 1, `${name}: lang, title, landmarks (banner, navigation, main) and one h1`);
+            check(basics.lang === (d.lang || 'en') && basics.title && basics.main && basics.banner && basics.nav && basics.h1 === 1, `${name}: lang (${basics.lang}), title, landmarks (banner, navigation, main) and one h1`);
             check(!skips.length, `${name}: headings in order, no level skipped (${basics.order.length} headings)`);
             check(basics.imgs, `${name}: every figure has a text alternative`);
             await page.keyboard.press('Tab'); await page.waitForTimeout(400);
             const first = await page.evaluate(() => ({ text: document.activeElement.textContent, outline: getComputedStyle(document.activeElement).outlineStyle, top: document.activeElement.getBoundingClientRect().top }));
-            check(/Skip/.test(first.text) && first.top >= 0, `${name}: the first Tab reaches the skip link, which shows`);
+            check(first.text.includes(I18N.t(d.lang || 'en', 'html.skip')) && first.top >= 0, `${name}: the first Tab reaches the skip link, which shows`);
             const btn = page.locator('[data-table]').first();
             if (await btn.count()) {
                 await btn.focus(); await page.keyboard.press('Enter');
@@ -198,7 +206,7 @@ for (const d of DOSSIERS) {
     try { info = execFileSync('pdfinfo', [file], { encoding: 'utf8' }); } catch { note('pdfinfo is not installed: the page count is read from the file'); }
     const pages = info ? Number(/Pages:\s+(\d+)/.exec(info)[1]) : (s.match(/\/Type \/Page\b/g) || []).length;
     check(pages >= d.pages[0] && pages <= d.pages[1], `${name}: ${pages} A4 pages`);
-    check(/\/Lang \(en\)/.test(s) && /\/MarkInfo << \/Type \/MarkInfo \/Marked true >>|\/Marked true/.test(s) && /\/StructTreeRoot/.test(s), `${name}: tagged (MarkInfo, structure tree) with its language (en)`);
+    check(new RegExp(`/Lang \\(${d.lang || 'en'}\\)`).test(s) && /\/MarkInfo << \/Type \/MarkInfo \/Marked true >>|\/Marked true/.test(s) && /\/StructTreeRoot/.test(s), `${name}: tagged (MarkInfo, structure tree) with its language (${d.lang || 'en'})`);
     check(/\/Outlines/.test(s) && /\/DisplayDocTitle true/.test(s) && (!info || /Title:\s+\S/.test(info)), `${name}: bookmarks, and the title shown in place of the file name`);
     const streams = inflateStreams(buf).join('\n');
     const figures = (s.match(/\/S \/Figure/g) || []).length, alts = (s.match(/\/Alt \(/g) || []).length + (s.match(/\/Alt <FEFF/g) || []).length;
@@ -219,7 +227,7 @@ for (const d of DOSSIERS) {
     const pics = (doc.match(/<wp:docPr [^>]*>/g) || []);
     check(pics.length > 0 && pics.every(p => /descr="[^"]{12,}"/.test(p)), `${name}: ${pics.length} charts, each with alt text`);
     check((doc.match(/<w:tblHeader\/>/g) || []).length >= 4, `${name}: table header rows marked to repeat`);
-    check(/<w:lang w:val="en-GB"/.test(parts['word/styles.xml']) && /<dc:language>en-GB<\/dc:language>/.test(parts['docProps/core.xml']) && /<dc:title>[^<]+<\/dc:title>/.test(parts['docProps/core.xml']), `${name}: language and title set`);
+    check(parts['word/styles.xml'].includes(`<w:lang w:val="${d.locale || 'en-GB'}"`) && parts['docProps/core.xml'].includes(`<dc:language>${d.locale || 'en-GB'}</dc:language>`) && /<dc:title>[^<]+<\/dc:title>/.test(parts['docProps/core.xml']), `${name}: language (${d.locale || 'en-GB'}) and title set`);
     check(/ PAGE /.test(parts['word/footer1.xml']) && !!parts['word/header1.xml'], `${name}: a page header and page numbers`);
     if (d.client) { const named = d.others.filter(o => new RegExp(`\\b${o}\\b`).test(doc.replace(/<[^>]+>/g, ' '))); check(!named.length, `${name}: names no other customer`); }
     if (soffice) {
