@@ -6,7 +6,7 @@ Every package connects the same AWA MCP server ([`apps/mcp-server`](../../apps/m
 
 ## What you get
 
-Nine tools, the same in every assistant:
+Ten tools, the same in every assistant:
 
 | Tool | What it does | View |
 |---|---|---|
