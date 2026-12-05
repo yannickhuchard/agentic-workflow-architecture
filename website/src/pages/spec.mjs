@@ -51,24 +51,33 @@ ${conformance}${changes}</div></div>`,
 
 export function aepList(c) {
   const t = c.t;
-  return `<div class="card pad"><ul class="aep">${c.data.proposals.map((p) => `<li><a class="num" href="${c.url(`/community/proposals/${p.n}`)}">AEP ${p.n}</a><span${c.lang !== 'en' ? ' lang="en"' : ''}>${esc(p.title)}</span><span class="status ${p.status}">${esc(t(`community.aepStatus.${p.status}`))}</span></li>`).join('')}</ul></div>`;
+  const titles = (c.data.proposalTitlesIn && c.data.proposalTitlesIn[c.lang]) || null;
+  return `<div class="card pad"><ul class="aep">${c.data.proposals.map((p) => `<li><a class="num" href="${c.url(`/community/proposals/${p.n}`)}">AEP ${p.n}</a><span${c.lang !== 'en' && !(titles && titles[p.n]) ? ' lang="en"' : ''}>${esc((titles && titles[p.n]) || p.title)}</span><span class="status ${p.status}">${esc(t(`community.aepStatus.${p.status}`))}</span></li>`).join('')}</ul></div>`;
 }
 
 /** A repository document, rendered: a local table of contents, a note when the page's language is not English */
 export function docPage(c, { file, path: p, section, crumbs, kind = 'doc', title, intro = '', transform, description, banner = '' }) {
   const t = c.t;
-  const { html, toc, title: docTitle } = renderMarkdown(file, { REPO: c.REPO, url: c.url, transform });
+  const { html, toc, title: docTitle, translation } = renderMarkdown(file, { REPO: c.REPO, url: c.url, transform, lang: c.lang });
   const name = title || docTitle;
-  const en = c.lang !== 'en';
+  const en = c.lang !== 'en' && !translation;
+  const note = en ? `<p class="doc-note">${ic('globe', 16)}<span>${esc(t('common.englishOnly'))}</span></p>` : translation ? translationNote(c, translation) : '';
   const side = toc.length > 2 ? `<nav class="sidenav toc" aria-label="${esc(t('common.onThisPage'))}">${toc.map((x) => `<a class="d${x.depth}" href="#${x.id}"${en ? ' lang="en"' : ''}>${esc(x.text)}</a>`).join('')}</nav>` : '<span></span>';
   const jump = toc.length > 2 ? `<nav class="jump" aria-label="${esc(t('common.jumpTo'))}">${toc.filter((x) => x.depth === 2).map((x) => `<a href="#${x.id}"${en ? ' lang="en"' : ''}>${esc(x.text)}</a>`).join('')}</nav>` : '';
   return {
     kind, section, title: name, description: description || c.fill(t('common.docDescription'), { title: name }), solidHeader: true,
     body: `<div class="page-head"><div class="wrap">${crumbsHtml(c, [...crumbs, [name, '']])}${banner}<h1${en && !title ? ' lang="en"' : ''}>${esc(name)}</h1>${intro}</div></div>
-<div class="wrap withside">${side}<div>${en ? `<p class="doc-note">${ic('globe', 16)}<span>${esc(t('common.englishOnly'))}</span></p>` : ''}${jump}
+<div class="wrap withside">${side}<div>${note}${jump}
 <article class="prose"${en ? ' lang="en"' : ''}>${html}</article>
-<div class="doc-foot"><a class="btn s" href="${GITHUB}/blob/main/${file}" rel="noopener"><span>${esc(t('common.onGitHub'))}</span>${ic('ext', 16)}</a><a class="btn g" href="#top"><span>${esc(t('common.backToTop'))}</span></a></div></div></div>`,
+<div class="doc-foot"><a class="btn s" href="${GITHUB}/blob/main/${translation ? translation.file : file}" rel="noopener"><span>${esc(t('common.onGitHub'))}</span>${ic('ext', 16)}</a><a class="btn g" href="#top"><span>${esc(t('common.backToTop'))}</span></a></div></div></div>`,
   };
+}
+
+/** Under a translated document: the English is the reference, and says so when it has changed since */
+function translationNote(c, translation) {
+  const t = c.t, english = c.urlIn('en', c.path);
+  const say = c.fill(t(translation.stale ? 'common.translationStale' : 'common.translationNote'), { english });
+  return `<p class="doc-note${translation.stale ? ' stale' : ''}">${ic('globe', 16)}<span>${inline(say)}</span></p>`;
 }
 
 function crumbsHtml(c, items) {
@@ -78,21 +87,25 @@ function crumbsHtml(c, items) {
 export function specRead(c) {
   const t = c.t;
   return docPage(c, { file: 'docs/specification.md', section: 'spec', crumbs: [[t('nav.spec'), c.url('/spec')]], banner: versionBanner(c), title: t('spec.h1'),
-    transform: (s) => s.replace(/^\*\*Version [^\n]*\n/m, '').replace(/## Table of contents[\s\S]*?(?=\n## 1\. )/, '') });
+    // the version line and the table of contents, in any language: the side menu replaces the one, the banner the other
+    transform: (s) => s.replace(/^\*\*[^\n]*\d+\.\d+[^\n]*\*\*\n/m, '').replace(/^## (?!1\. )[^\n]*\n[\s\S]*?(?=\n## 1\. )/m, '') });
 }
 
 export function conformancePage(c) {
   const t = c.t, S = c.data.spec, P = 'spec.conf';
-  const { html } = renderMarkdown('docs/specification.md', { REPO: c.REPO, url: c.url, transform: (s) => s.slice(s.indexOf('## Appendix A.'), s.indexOf('## Appendix B.')) });
-  const en = c.lang !== 'en' ? ' lang="en"' : '';
+  // Appendix A, in the page's language: its heading is "## <word> A." in every language
+  const appendix = (s) => { const a = /^## \S+ A\. /m.exec(s), b = /^## \S+ B\. /m.exec(s); return a && b ? s.slice(a.index, b.index) : ''; };
+  const { html, translation } = renderMarkdown('docs/specification.md', { REPO: c.REPO, url: c.url, transform: appendix, lang: c.lang });
+  const en = c.lang !== 'en' && !translation ? ' lang="en"' : '';
+  const levels = (c.data.specIn && c.data.specIn[c.lang] && c.data.specIn[c.lang].levels) || S.levels, levelsEn = levels === S.levels && c.lang !== 'en' ? ' lang="en"' : '';
   const tsPy = S.impl.filter((x) => x.all);
   return {
     kind: 'doc', section: 'spec', title: t(`${P}.title`), description: t(`${P}.lead`), solidHeader: true,
     body: `${pageHead(c, { crumbs: [[t('nav.spec'), c.url('/spec')], [t(`${P}.title`), '']], h1: t(`${P}.h1`), lead: c.fill(t(`${P}.lead`), { n: c.num(S.levels.length) }) })}
 <div class="wrap"><section class="block" aria-labelledby="levels-h"><h2 id="levels-h" class="sr">${esc(t(`${P}.levelsH`))}</h2><div class="card"><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(t(`${P}.levelsH`))}"><table><thead><tr><th scope="col">${esc(t(`${P}.level`))}</th><th scope="col">${esc(t(`${P}.does`))}</th><th scope="col">${esc(t(`${P}.sections`))}</th>${tsPy.map((x) => `<th scope="col">${esc(x.name.replace(/ \(.*\)/, ''))}</th>`).join('')}</tr></thead>
-<tbody>${S.levels.map((l) => `<tr><td><code>${l.level}</code></td><td${en}>${inline(l.text.replace(/`/g, '`'))}</td><td>${l.sections.split(/,\s*/).map((n) => { const k = n.split(' ')[0]; return S.anchors[k] ? `<a href="${c.url('/spec/read')}#${S.anchors[k]}">${esc(n)}</a>` : esc(n); }).join(', ')}</td>${tsPy.map(() => `<td class="ta-center"><span aria-hidden="true">✓</span><span class="sr">${esc(t(`${P}.passes`))}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>
+<tbody>${levels.map((l) => `<tr><td><code>${l.level}</code></td><td${levelsEn}>${inline(l.text.replace(/`/g, '`'))}</td><td>${l.sections.split(/,\s*/).map((n) => { const k = n.split(' ')[0]; return S.anchors[k] ? `<a href="${c.url('/spec/read')}#${S.anchors[k]}">${esc(n)}</a>` : esc(n); }).join(', ')}</td>${tsPy.map(() => `<td class="ta-center"><span aria-hidden="true">✓</span><span class="sr">${esc(t(`${P}.passes`))}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>
 <section class="block" id="claim" aria-labelledby="claim-h"><div class="split even"><div class="head"><h2 id="claim-h">${esc(t(`${P}.claimH`))}</h2><p>${esc(t(`${P}.claimP`))}</p></div><ol class="numlist">${t(`${P}.claimSteps`).map((x) => `<li><span>${inline(x, c.link)}</span></li>`).join('')}</ol></div></section>
-<section class="block" aria-labelledby="suite-h"><h2 id="suite-h">${esc(t(`${P}.suiteH`))}</h2>${c.lang !== 'en' ? `<p class="doc-note">${ic('globe', 16)}<span>${esc(t('common.englishOnly'))}</span></p>` : ''}<article class="prose"${en}>${html.replace(/<h2[^>]*>[\s\S]*?<\/h2>/, '')}</article></section></div>`,
+<section class="block" aria-labelledby="suite-h"><h2 id="suite-h">${esc(t(`${P}.suiteH`))}</h2>${c.lang === 'en' ? '' : translation ? translationNote(c, translation) : `<p class="doc-note">${ic('globe', 16)}<span>${esc(t('common.englishOnly'))}</span></p>`}<article class="prose"${en}>${html.replace(/<h2[^>]*>[\s\S]*?<\/h2>/, '')}</article></section></div>`,
   };
 }
 

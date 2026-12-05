@@ -27,7 +27,7 @@ What the build copies from the repository:
 - the committed dossiers and evidence reports into `public/downloads/<example>/`;
 - `docs/specification.md` and the JSON Schemas into `public/spec/`.
 
-The specification, the compliance guide, the interchange note, the governance, the roadmap and the proposals are rendered from their Markdown, with GitHub's heading anchors, so that links into them keep working; their links point to the page of the site that renders the target, or to the file on GitHub. They stay in English: in the other languages, the page around them is translated and a note says so.
+The specification, the compliance guide, the interchange note, the governance, the roadmap and the proposals are rendered from their Markdown, with GitHub's heading anchors, so that links into them keep working; their links point to the page of the site that renders the target, or to the file on GitHub. In French, German and Luxembourgish, the page renders the document's translation from `docs/translations/<lang>/` (see "Translated documents" below), with a note that the English text is the reference.
 
 ## Figures
 
@@ -36,7 +36,7 @@ No figure is typed. `src/lib/data.mjs` computes them at build time:
 - the measures of each example with `tools/visualization/awa-kpis.js` over `examples/*/journeys.json`, always with their count ("6 of 8", "94 of 98");
 - the recommendations with `awa-recommendations.js`, and each film's length with `awa-film.js`, as the journey view makes them;
 - the guardrail moment, the person who decided, and the contract of "Verify documents" from the electricity example's record, deployment and workflow;
-- the sections, appendices, conformance levels and implementations from `docs/specification.md`; the proposals from `docs/proposals/README.md`; the roadmap's date from `ROADMAP.md`; the nine tools from the guide to assistants; sizes and page counts from the files themselves.
+- the sections, appendices, conformance levels and implementations from `docs/specification.md`; the proposals from `docs/proposals/README.md`; the roadmap's date from `ROADMAP.md`; the tools from the guide to assistants; sizes and page counts from the files themselves.
 
 Numbers, money, sizes and dates are formatted with `Intl` in the page's language (`src/lib/format.mjs`).
 
@@ -76,6 +76,10 @@ It checks, for every page: no console error and no content security policy viola
 4. Build and run the checks: German, the longest, sets the widths the layout has to hold.
 
 The German and Luxembourgish copy is a complete draft that waits for a native speaker's review (Luxembourgish especially); each file says so in its `_status`.
+
+## Translated documents
+
+The pages that render the repository's Markdown documents (the specification, the EU AI Act guide, the interchange note, governance, the roadmap, the proposals, the blog) show their translation where `docs/translations/<lang>/` has one ([`docs/translations/README.md`](../docs/translations/README.md)); otherwise the English, with a note. A translation keeps the English structure, and its headings take the English anchors, so `#9-execution-journal` is the same place in every language. The build refuses a translation whose structure differs (`node website/scripts/check-translation.mjs` says how), and a translated page says when the English has changed since it was made.
 
 ## Images
 

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Marked } from 'marked';
 import { esc, ic } from './html.mjs';
+import { readTranslation, frontMatter } from './translations.mjs';
 
 export const GITHUB = 'https://github.com/yannickhuchard/agentic-workflow-architecture';
 
@@ -25,21 +26,28 @@ export function slug(text) {
 }
 
 /**
- * render(file, { REPO, url(sitePath), skipTitle, from, to }) → { html, toc, title }
- * url(sitePath) turns a site path into the address for the page's language.
+ * render(file, { REPO, url(sitePath), skipTitle, transform, lang }) → { html, toc, title, front, translation }
+ * url(sitePath) turns a site path into the address for the page's language. With a lang other than English and a
+ * translation of the file (translations.mjs), the translation is rendered, its headings with the English anchors.
  */
-export function renderMarkdown(file, { REPO, url, skipTitle = true, transform } = {}) {
-  let text = fs.readFileSync(path.join(REPO, file), 'utf8');
-  let front = {};
-  const fm = /^---\n([\s\S]*?)\n---\n/.exec(text);
-  if (fm) {
-    for (const line of fm[1].split('\n')) { const m = /^(\w+):\s*"?(.*?)"?$/.exec(line); if (m) front[m[1]] = m[2]; }
-    text = text.slice(fm[0].length);
+export function renderMarkdown(file, { REPO, url, skipTitle = true, transform, lang } = {}) {
+  const translation = readTranslation(REPO, lang, file);
+  if (translation) {
+    // the anchors of the English headings, in order: the translation's headings take them one for one
+    const english = render(file, { REPO, url, skipTitle, transform });
+    const rendered = render(file, { REPO, url, skipTitle, transform, source: translation.text, ids: english.ids });
+    const englishFront = english.front;
+    return { ...rendered, front: { ...englishFront, ...translation.front }, title: translation.front.title || rendered.title, translation };
   }
+  return render(file, { REPO, url, skipTitle, transform });
+}
+
+function render(file, { REPO, url, skipTitle = true, transform, source, ids: given }) {
+  let { front, body: text } = frontMatter(source ?? fs.readFileSync(path.join(REPO, file), 'utf8'));
   if (transform) text = transform(text);
   const dir = path.posix.dirname(file);
   const used = new Map();
-  const toc = [];
+  const toc = [], ids = [];
   let title = front.title || '';
 
   const link = (href) => {
@@ -60,9 +68,11 @@ export function renderMarkdown(file, { REPO, url, skipTitle = true, transform } 
       heading({ tokens, depth }) {
         const inner = this.parser.parseInline(tokens);
         const plain = inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-        if (depth === 1) { title = title || plain; if (skipTitle) return ''; }
         let id = slug(plain);
         const n = used.get(id) || 0; used.set(id, n + 1); if (n) id = `${id}-${n}`;
+        if (given) id = given[ids.length] || id;
+        ids.push(id);
+        if (depth === 1) { title = title || plain; if (skipTitle) return ''; }
         if (depth === 2 || depth === 3) toc.push({ depth, id, text: plain });
         const level = Math.min(6, depth);
         return `<h${level} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${inner}</h${level}>\n`;
@@ -90,5 +100,5 @@ export function renderMarkdown(file, { REPO, url, skipTitle = true, transform } 
   let html = marked.parse(text);
   // tables keep no inline styles: the content security policy allows none on these pages
   html = html.replace(/ style="text-align:(left|right|center)"/g, ' class="ta-$1"');
-  return { html, toc, title, front };
+  return { html, toc, title, front, ids };
 }

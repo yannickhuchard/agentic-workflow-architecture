@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import { loadData } from './src/lib/data.mjs';
 import { LANGS, COLLAPSE, documentFor, urlFor, SITE } from './src/lib/layout.mjs';
+import { checkAll } from './src/lib/translations.mjs';
 import { fill } from './src/lib/html.mjs';
 import { formatters } from './src/lib/format.mjs';
 import { PAGES } from './src/pages/index.mjs';
@@ -116,6 +117,15 @@ for (const [id, ev] of Object.entries(data.evidence)) if (ev.files) for (const f
 copy(path.join(REPO, 'docs/specification.md'), 'spec/specification.md');
 for (const s of data.spec.schemas) copy(path.join(REPO, 'spec/json-schema', s.file), `spec/schemas/${s.file}`);
 
+// ---------------------------------------------------------------- translations of the documents: each keeps its English structure
+{
+  const differing = checkAll(REPO);
+  if (Object.keys(differing).length) {
+    for (const [file, problems] of Object.entries(differing)) console.error(`${file}:\n  ${problems.slice(0, 20).join('\n  ')}`);
+    throw new Error(`${Object.keys(differing).length} translation(s) differ from their English structure (node website/scripts/check-translation.mjs)`);
+  }
+}
+
 // ---------------------------------------------------------------- pages
 const pageList = [];
 const routes = new Set(PAGES.flatMap((P) => (P.paths ? P.paths(data) : [P.path])));
@@ -126,7 +136,7 @@ for (const L of LANGS) {
   for (const P of PAGES) {
     for (const p of (P.paths ? P.paths(data) : [P.path])) {
       if (p === '/404' && L.code !== 'en') continue; // one page not found, in the four languages
-      const c = { lang: L.code, L, t, fill, data, posters, anchors, assets, url: (x) => urlFor(L.code, x), routes, REPO, tl: (lang, k) => CONTENT[lang][k], ...f };
+      const c = { lang: L.code, L, t, fill, data, posters, anchors, assets, url: (x) => urlFor(L.code, x), routes, REPO, tl: (lang, k) => CONTENT[lang][k], path: p, urlIn: (lang, x) => urlFor(lang, x), ...f };
       c.link = (h) => { const [p0, hash] = String(h).split('#'); return routes.has(p0) ? urlFor(L.code, p0) + (hash ? `#${hash}` : '') : h; };
       const page = P.page(c, p);
       c.page = { path: p, ...page };

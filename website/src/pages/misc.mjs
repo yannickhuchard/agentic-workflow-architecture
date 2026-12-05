@@ -6,6 +6,7 @@ import { pageHead, sectionHead } from '../lib/components.mjs';
 import { GROUPS, docPage } from './spec.mjs';
 import { LANGS, urlFor, MCP } from '../lib/layout.mjs';
 import { renderMarkdown } from '../lib/markdown.mjs';
+import { readTranslation } from '../lib/translations.mjs';
 
 export function whyPage(c) {
   const t = c.t, P = 'why', S = c.data.spec;
@@ -54,7 +55,7 @@ export function blogIndex(c) {
   return {
     kind: 'blog', section: null, title: t('blog.title'), description: t('blog.lead'), solidHeader: true,
     body: `${pageHead(c, { crumbs: [[t('blog.title'), '']], h1: t('blog.h1'), lead: t('blog.lead') })}
-<div class="wrap narrow"><div class="stack lg">${posts.map((p) => `<article class="card pad stack"><span class="muted">${esc(c.date(p.date))}</span><h2 class="h3"${c.lang !== 'en' ? ' lang="en"' : ''}><a href="${c.url(`/blog/${p.slug}`)}">${esc(p.title)}</a></h2></article>`).join('')}</div></div>`,
+<div class="wrap narrow"><div class="stack lg">${posts.map((p) => `<article class="card pad stack"><span class="muted">${esc(c.date(p.date))}</span>${((tr) => `<h2 class="h3"${c.lang !== 'en' && !tr ? ' lang="en"' : ''}><a href="${c.url(`/blog/${p.slug}`)}">${esc((tr && tr.front.title) || p.title)}</a></h2>`)(readTranslation(c.REPO, c.lang, p.file))}</article>`).join('')}</div></div>`,
   };
 }
 
