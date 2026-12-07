@@ -1,4 +1,5 @@
 import { randomUUID as uuidv4 } from 'crypto';
+import fs from 'fs';
 import { Activity, Edge, Workflow } from '../src/types';
 import { Actor } from '../src/runtime/actors/actor';
 
@@ -85,3 +86,6 @@ export function scripted(script: Record<string, Script | Script[]> = {}) {
 }
 
 export const silent_logger = { log_execution: async () => { } };
+
+/** A text file of the repository with LF line endings, as the repository holds it, whatever the checkout wrote (core.autocrlf on Windows) */
+export const read_text = (file: string) => fs.readFileSync(file, 'utf-8').replace(/\r\n/g, '\n');

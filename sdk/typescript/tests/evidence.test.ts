@@ -19,7 +19,7 @@ import { FileJournalStore } from '../src/runtime/journal';
 import { createServer } from '../src/server';
 import { set_journey_runtime } from '../src/server/routes/journeys';
 import { evidenceCommand } from '../src/cli/commands/evidence';
-import { activity, edge, silent_logger, workflow } from './helpers';
+import { activity, edge, silent_logger, workflow, read_text } from './helpers';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const EXAMPLE = path.join(ROOT, 'examples/claims-journey');
@@ -221,8 +221,8 @@ describe('The worked example in examples/claims-settlement/evidence', () => {
         input.as_of = '2026-11-26T09:00:00.000Z';
         const report = compute_evidence(input);
         expect(JSON.parse(JSON.stringify(report))).toEqual(JSON.parse(fs.readFileSync(path.join(dir, 'evidence-report.json'), 'utf-8')));
-        expect(render_evidence_markdown(report)).toBe(fs.readFileSync(path.join(dir, 'evidence-report.md'), 'utf-8'));
-        expect(render_evidence_html(report)).toBe(fs.readFileSync(path.join(dir, 'evidence-report.html'), 'utf-8'));
+        expect(render_evidence_markdown(report)).toBe(read_text(path.join(dir, 'evidence-report.md')));
+        expect(render_evidence_html(report)).toBe(read_text(path.join(dir, 'evidence-report.html')));
         expect(unresolved_citations(report, input)).toEqual([]);
         const part = (id: string) => report.parts.find(p => p.id === id)!;
         expect(part('guardrails').summary).toMatchObject({ by_action: { redact: 2, escalate: 2 }, by_stage: { input: 2, output: 2 } });

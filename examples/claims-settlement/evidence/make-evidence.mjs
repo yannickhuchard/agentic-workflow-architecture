@@ -15,7 +15,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { syncBuiltinESMExports } from 'module';
 import { execFileSync } from 'child_process';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sdk = path.resolve(here, '../../../sdk/typescript');
@@ -38,7 +38,7 @@ syncBuiltinESMExports();
 let seed = 7;
 Math.random = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 
-const { WorkflowEngine, parse_document, FileJournalStore, principal_named } = await import(path.join(sdk, 'dist/index.mjs'));
+const { WorkflowEngine, parse_document, FileJournalStore, principal_named } = await import(pathToFileURL(path.join(sdk, 'dist/index.mjs')).href);
 
 const workflow = parse_document(JSON.parse(fs.readFileSync(path.join(here, '../claims-settlement.awa.json'), 'utf-8')));
 const deployment = JSON.parse(fs.readFileSync(path.join(here, 'deployment.json'), 'utf-8'));

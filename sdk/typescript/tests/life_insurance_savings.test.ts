@@ -14,6 +14,7 @@ import { check_documents } from '../src/cli/commands/validate';
 import { load_deployment } from '../src/cli/deployment';
 import { read_evidence_input } from '../src/runtime/evidence_sources';
 import { JournalEvent } from '../src/runtime/journal';
+import { read_text } from './helpers';
 
 const EXAMPLE = path.resolve(__dirname, '../../../examples/life-insurance-savings');
 const file = (name: string) => path.join(EXAMPLE, name);
@@ -213,8 +214,8 @@ describe('The life insurance savings example: what make-runs.mjs committed', () 
         const input = await read_evidence_input([file('journeys.json')]);
         const report = sdk.compute_evidence(input);
         expect(JSON.parse(JSON.stringify(report))).toEqual(read('evidence/evidence-report.json'));
-        expect(sdk.render_evidence_markdown(report)).toBe(fs.readFileSync(file('evidence/evidence-report.md'), 'utf-8'));
-        expect(sdk.render_evidence_html(report)).toBe(fs.readFileSync(file('evidence/evidence-report.html'), 'utf-8'));
+        expect(sdk.render_evidence_markdown(report)).toBe(read_text(file('evidence/evidence-report.md')));
+        expect(sdk.render_evidence_html(report)).toBe(read_text(file('evidence/evidence-report.html')));
         expect(sdk.unresolved_citations(report, input)).toEqual([]);
     });
 
@@ -238,8 +239,8 @@ describe('The life insurance savings example: what make-runs.mjs committed', () 
 
     it('the BPMN and DMN documents are what awa export bpmn writes', async () => {
         const result = await sdk.export_bpmn(WORKFLOW_FILES.map(read));
-        expect(result.bpmn).toBe(fs.readFileSync(file('bpmn/life-insurance-savings.bpmn'), 'utf-8'));
-        expect(result.dmn).toBe(fs.readFileSync(file('bpmn/life-insurance-savings.dmn'), 'utf-8'));
+        expect(result.bpmn).toBe(read_text(file('bpmn/life-insurance-savings.bpmn')));
+        expect(result.dmn).toBe(read_text(file('bpmn/life-insurance-savings.dmn')));
     });
 });
 
@@ -303,6 +304,9 @@ describe('The live demonstration (demo/live.mjs)', () => {
         expect(JSON.parse(text.split('\n')[0])).toMatchObject({ kind: 'ready' });
         const exit = new Promise<number | null>(resolve => child.on('exit', code => resolve(code)));
         child.kill('SIGINT');
-        expect(await exit).toBe(0);
+        // Windows has no signals between processes: kill() ends the child at once, without running its SIGINT
+        // handler, so there only the start and the first action are checked
+        if (process.platform === 'win32') await exit;
+        else expect(await exit).toBe(0);
     }, 30000);
 });

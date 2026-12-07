@@ -85,8 +85,11 @@ test('simulate_workflow executes nothing a document names: no command, no HTTP, 
     const dir = temp(t), marker = path.join(dir, 'pwned');
     const { hits, url } = await listener(t);
     const document = with_role(dangerous_workflow(marker, url), url);
-    const cwd = temp(t), previous = process.cwd();
-    process.chdir(cwd); t.after(() => process.chdir(previous));
+    // Leave the folder before it is removed: Windows refuses to remove a process's working directory
+    const previous = process.cwd();
+    t.after(() => process.chdir(previous));
+    const cwd = temp(t);
+    process.chdir(cwd);
     for (const key of ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL']) { const before = process.env[key]; process.env[key] = key === 'OLLAMA_BASE_URL' ? url : 'test-key-not-real'; t.after(() => { if (before === undefined) delete process.env[key]; else process.env[key] = before; }); }
     const { seen, restore } = tripwires(t);
 

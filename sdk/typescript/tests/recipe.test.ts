@@ -6,7 +6,7 @@ import { compile_recipe, required_levels } from '../src/runtime/recipe';
 import { parse_journal } from '../src/runtime/journal';
 import { parse_document } from '../src/validator';
 import { OutcomeContractSchema } from '../src/types';
-import { activity, edge, workflow, scripted, silent_logger } from './helpers';
+import { activity, edge, workflow, scripted, silent_logger, read_text } from './helpers';
 
 const quiet = { sleep: async () => { }, execution_logger: silent_logger };
 
@@ -121,6 +121,6 @@ describe('Recipe compiler', () => {
         const dir = path.resolve(__dirname, '../../../examples/claims-settlement');
         const wf = parse_document(JSON.parse(fs.readFileSync(path.join(dir, 'claims-settlement.awa.json'), 'utf-8')));
         const events = parse_journal(fs.readFileSync(path.join(dir, 'runs/completed.journal.jsonl'), 'utf-8'));
-        expect(compile_recipe(wf, events) + '\n').toBe(fs.readFileSync(path.join(dir, 'RECIPE.md'), 'utf-8'));
+        expect(compile_recipe(wf, events) + '\n').toBe(read_text(path.join(dir, 'RECIPE.md')));
     });
 });
