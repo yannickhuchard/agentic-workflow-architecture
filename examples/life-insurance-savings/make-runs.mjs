@@ -22,7 +22,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { syncBuiltinESMExports } from 'module';
 import { execFileSync } from 'child_process';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sdk_dir = path.resolve(here, '../../sdk/typescript');
@@ -40,7 +40,7 @@ syncBuiltinESMExports();
 let seed = 11;
 Math.random = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 
-const sdk = await import(path.join(sdk_dir, 'dist/index.mjs'));
+const sdk = await import(pathToFileURL(path.join(sdk_dir, 'dist/index.mjs')).href);
 const { load_example, scripted_actors, in_process_executors, watching_journal, play_together, check_expectations, DEMO_SECRETS, WORKFLOW_FILES } = await import('./scenarios/play.mjs');
 const { create_adapters } = await import('./adapters/mock-server.mjs');
 

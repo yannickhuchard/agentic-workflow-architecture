@@ -35,7 +35,7 @@
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { load_example, scripted_actors, scripted_decisions, watching_journal, play, DEMO_SECRETS } from '../scenarios/play.mjs';
 import { start_adapters } from '../adapters/mock-server.mjs';
 
@@ -355,7 +355,7 @@ export async function start_demo({ sdk, port = 4600, adapters_port = 4545, speed
 // --- As a command ------------------------------------------------------------------------------
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const option = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
-    const sdk = await import(path.resolve(here, '../../../sdk/typescript/dist/index.mjs'));
+    const sdk = await import(pathToFileURL(path.resolve(here, '../../../sdk/typescript/dist/index.mjs')).href);
     const demo = await start_demo({
         sdk, port: Number(option('port', 4600)), adapters_port: Number(option('adapters-port', 4545)),
         speed: Number(option('speed', 1)), scenario: option('scenario', MAIN_SCENARIO),

@@ -17,12 +17,14 @@ const ROOT = REPOSITORY_ROOT;
 const PLUGIN = path.join(ROOT, 'plugins/awa-code');
 const at = (...parts) => path.join(ROOT, ...parts);
 const json = file => JSON.parse(fs.readFileSync(at(file), 'utf8'));
-const text = file => fs.readFileSync(at(file), 'utf8');
+/** A text file with the LF line endings the repository holds, whatever the checkout wrote (core.autocrlf on Windows) */
+const lf = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const text = file => lf(at(file));
 /** The public address every package points at (npm run hosted:set) */
 const HOSTED_URL = json('apps/mcp-server/clients/remote-connector.json').hosted_url;
 
 function frontmatter(file) {
-    const match = /^---\n([\s\S]*?)\n---\n/.exec(fs.readFileSync(file, 'utf8'));
+    const match = /^---\n([\s\S]*?)\n---\n/.exec(lf(file));
     assert.ok(match, `${file} has no frontmatter`);
     return Object.fromEntries(match[1].split('\n').map(line => /^([A-Za-z-]+):\s*(.*)$/.exec(line)).filter(Boolean).map(m => [m[1], m[2]]));
 }
@@ -126,7 +128,7 @@ test('the AWA skill: its front matter, the files it names, and examples that val
 test('the command skills call tools the server has', async () => {
     const tools = await server_tools();
     for (const skill of ['validate', 'show', 'simulate', 'example']) {
-        const body = fs.readFileSync(path.join(PLUGIN, 'skills', skill, 'SKILL.md'), 'utf8');
+        const body = lf(path.join(PLUGIN, 'skills', skill, 'SKILL.md'));
         const named = [...body.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map(m => m[1]).filter(n => /^(validate|show|simulate|load)_/.test(n));
         assert.ok(named.length, `${skill} names no tool`);
         for (const name of named) assert.ok(tools.includes(name), `${skill} names ${name}, which the server does not have`);

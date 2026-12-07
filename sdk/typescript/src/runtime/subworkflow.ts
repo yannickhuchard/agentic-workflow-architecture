@@ -589,7 +589,14 @@ export class SubworkflowCalls {
 
     /** The journal of a child run at any depth */
     async events(run_id: UUID): Promise<JournalEvent[]> {
-        return this.has_run(run_id) ? this.engine.journal().read(run_id) : [];
+        if (!this.has_run(run_id)) return [];
+        // A child run records through its own journal writer: wait until what it recorded has reached the store,
+        // or the last events can be missing where the store is slow to write (a file journal on Windows)
+        for (const child of this.live.values()) {
+            if (child.getRunId() === run_id) await child.flush();
+            else await child.getSubworkflowEvents(run_id);
+        }
+        return this.engine.journal().read(run_id);
     }
 
     /** The states of the children kept, at any depth, and of those that settled since last asked (24.8) */
