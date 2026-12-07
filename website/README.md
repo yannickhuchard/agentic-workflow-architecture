@@ -107,3 +107,9 @@ npx firebase-tools@15.35.0 deploy --only hosting --project agentic-workflow-arch
 ```
 
 from the repository root, signed in as an owner of the project. The workflow `.github/workflows/deploy-mcp.yml` does the same on every push to `main` that touches `website/`. Nothing is built at deployment: what is committed is what is served.
+
+Before it uploads anything, Firebase runs the `predeploy` hook of `firebase.json`, [`predeploy.mjs`](predeploy.mjs), which needs no dependency: it stops the deployment when a text file of `website/public` has a carriage return, or when an inline script of a page (or the inline stylesheet of the site's pages) has no hash in the Hosting headers. `.gitattributes` keeps `website/` and `firebase.json` in LF on every checkout, `core.autocrlf` on Windows included, and the build turns the CRLF of a source it inlines into LF. If the hook stops a deployment, restore the site as committed:
+
+```bash
+git -c core.autocrlf=false checkout -- website/public firebase.json
+```

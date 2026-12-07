@@ -1,0 +1,4 @@
+# The website is served as committed. A checkout that turned its LF into CRLF (core.autocrlf on Windows) would build
+# and deploy other bytes, and inline scripts whose hashes are no longer in the Content-Security-Policy of firebase.json.
+website/** text=auto eol=lf
+firebase.json text eol=lf

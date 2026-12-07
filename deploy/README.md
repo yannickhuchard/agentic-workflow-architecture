@@ -81,7 +81,7 @@ npx firebase-tools@15.35.0 deploy --only hosting --project "$PROJECT_ID" --non-i
 
 ## The website
 
-Firebase Hosting serves `website/public`, the site built by [`website/build.mjs`](../website/README.md) in English, French, German and Luxembourgish, with the views at `/views/`, the examples' records at `/data/` and their dossiers and evidence reports at `/downloads/`. The built site is committed, so deploying it needs no build:
+Firebase Hosting serves `website/public`, the site built by [`website/build.mjs`](../website/README.md) in English, French, German and Luxembourgish, with the views at `/views/`, the examples' records at `/data/` and their dossiers and evidence reports at `/downloads/`. The built site is committed, so deploying it needs no build; Firebase first runs `website/predeploy.mjs`, which stops the deployment when the site's files are not the committed bytes (CRLF from a Windows checkout) or an inline script has no hash in the headers:
 
 ```bash
 npx firebase-tools@15.35.0 deploy --only hosting --project agentic-workflow-architecture
