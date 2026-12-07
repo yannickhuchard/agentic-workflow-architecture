@@ -1,6 +1,6 @@
 ---
 translation_of: docs/proposals/README.md
-source_sha256: 57efce8766ff2fcb8a9babdf700f1adc6c00e55dd7a52b09b5a97aac62fb768e
+source_sha256: 284aaced032a5cb6c41e0a0e671ad585e64c95f702b3f02c125164aa6192d5f6
 ---
 # AWA Enhancement Proposals
 
@@ -43,3 +43,4 @@ Korrekturen am Wortlaut, die die Bedeutung einer Regel erhalten, SDK-Funktionen,
 | 0002 | [Der Prüfpunkt der Leitplanke `tool_result`](0002-guardrail-stage-tool-result.md) | `implemented` | 31.3, 31.5, 17.3 |
 | 0003 | [Der Start eines Kind-Durchlaufs gehört zu seiner Aufrufaktivität](0003-child-run-start-authorization.md) | `implemented` | 24.2, 30.4 |
 | 0004 | [Ein Kind-Durchlauf, der aus einem dauerhaften Grund fehlgeschlagen ist, wird nicht erneut gestartet](0004-permanent-causes-of-child-failures.md) | `implemented` | 9.3, 10.1, 24.3 |
+| 0005 | [Momente der Wahrheit und Szenen](0005-moments-of-truth-and-scenes.md) | `implemented` | 19.2, 19.8 |

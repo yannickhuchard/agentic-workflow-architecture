@@ -39,7 +39,7 @@ await server.connect(a); await client.connect(b);
 
 const tools = (await client.listTools()).tools;
 const resources = (await client.listResources()).resources;
-const EXPECTED_TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier'];
+const EXPECTED_TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier', 'plan_illustrations'];
 check(JSON.stringify(tools.map(t => t.name)) === JSON.stringify(EXPECTED_TOOLS), `the server lists ${EXPECTED_TOOLS.length} tools: ${tools.map(t => t.name).join(', ')}`);
 check(tools.every(t => t.annotations?.readOnlyHint === true && t.annotations.destructiveHint === false && t.annotations.openWorldHint === false), 'every tool is annotated read-only, not destructive, closed world');
 check(tools.every(t => t.inputSchema?.additionalProperties === false), 'every tool has a strict input schema');

@@ -239,13 +239,13 @@ A binding in `context_bindings`: `context_id`, `access_mode` required; `required
 | Field | Meaning |
 |---|---|
 | `subject` | `name` (what travels: customer, order) and `key` (the property that identifies one in event and run data) |
-| `stages[]` | `id` (slug, required), `name` (required), `description`, `workflows` (UUIDs, informative), `on_enter.start_workflow`, `complete_when` (expression over the journey's data), `max_duration` (past it the journey is stalled), `owner` (who acts when it stalls), `transitions` (`[{ "to", "condition", "is_default" }]`; absent: the next stage; empty: the journey completes) |
+| `stages[]` | `id` (slug, required), `name` (required), `description`, `workflows` (UUIDs, informative), `on_enter.start_workflow`, `complete_when` (expression over the journey's data), `max_duration` (past it the journey is stalled), `owner` (who acts when it stalls), `transitions` (`[{ "to", "condition", "is_default" }]`; absent: the next stage; empty: the journey completes), `scene` (what a person would see there; informative) |
 | `triggers[]` | `event` (required), `starts_journey` (at least one trigger needs it), `enter_stage`, `start_workflow` |
 | `goals[]` | `id`, `name`, `expression`: reaching one is recorded once |
 | `exits[]` | `event`, `outcome` (`completed`, `abandoned`), `reason`. An exit cancels the journey's runs still under way |
 | `collect` | Run data properties copied into the journey's data when a run ends (absent: all) |
 | `artefacts[]` | `id` (slug), `name`, `kind` (business concept: `contract`, `attestation`, `invoice`, `receipt`, `certificate`, `quote`, `form`, `evidence`, `notice`, `order`, `report`, `survey`), `description` |
-| `touchpoints[]` | `id` (slug), `name`, `direction` (`inbound`, `outbound`), `channel` (`web`, `email`, `phone`, `sms`, `app`, `post`, `api`, `in_person`, or another word), `on` (exactly one of `event`, `activity` name, `tool` name) required; `party` (default `subject`), `technology`, `exchanges` (`[{ "artefact", "reference" }]`, reference a path in the occasion's data) |
+| `touchpoints[]` | `id` (slug), `name`, `direction` (`inbound`, `outbound`), `channel` (`web`, `email`, `phone`, `sms`, `app`, `post`, `api`, `in_person`, or another word), `on` (exactly one of `event`, `activity` name, `tool` name) required; `party` (default `subject`), `technology`, `exchanges` (`[{ "artefact", "reference" }]`, reference a path in the occasion's data), `moment_of_truth` (default `false`) and `scene`, both informative (AEP 0005) |
 | `sentiment` | `min` (-2), `max` (2), `initial` (0), `carry_over` (true), `rules[]`: `on` (`event`, `touchpoint`, `goal_reached`, `stage_completed`, `stalled`, `run_failed`, `waited`), narrowed by `event`, `touchpoint`, `goal`, `stage`; `longer_than` for `waited`; either `change` (inferred) or `measure` (`path`, `from: [low, high]`, measured); `reason` |
 
 ## Two forms of document, and extensions

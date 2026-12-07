@@ -1477,6 +1477,7 @@ function filmOf(given = {}) {
     return window.AWA_FILM.storyboard(S, {
         lang: LANG, journey: given.journey ?? (here ? J().id : undefined), customer: given.customer ?? (one && !given.journey ? I().id : undefined), seconds: given.seconds,
         record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: given.simulated ?? /simulat|sample|example/i.test($('source').textContent),
+        ...(given.illustrations ? { illustrations: given.illustrations } : {}),
     });
 }
 function openFilm() {
@@ -1486,7 +1487,7 @@ function openFilm() {
 $('b-film').onclick = openFilm;
 // For a page or a recorder that plays the film itself (tools/video/film.mjs): ready() once the record the address
 // asks for is shown (not the sample shown meanwhile), error() if it could not be loaded,
-// play({ journey?, customer?, seconds?, simulated? }) opens the film, plays it and returns its storyboard
+// play({ journey?, customer?, seconds?, simulated?, illustrations? }) opens the film, plays it and returns its storyboard
 let FILM_LOADED = false, FILM_ERROR = null;
 window.AWA_film = { ready: () => !!(FILM_LOADED && S && S.journeys && S.journeys.length && window.AWA_FILM && window.AWA_FILM_PLAYER), error: () => FILM_ERROR, play: given => { const film = filmOf(given); window.AWA_FILM_PLAYER.open(film, { play: true }); return film; } };
 /** The journey on one page, drawn from the record itself */

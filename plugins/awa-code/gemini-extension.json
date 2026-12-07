@@ -1,6 +1,6 @@
 {
   "name": "awa",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Validate, view and simulate Agentic Workflow Architecture (AWA) workflows and customer journeys with the AWA MCP server. Simulation only.",
   "mcpServers": {
     "awa": {

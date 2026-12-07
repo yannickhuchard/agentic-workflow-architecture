@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: 15c052f49b7a189e89bcceb016c5039b3747a734cb2cc781c6a8e6db9085d220
+source_sha256: c613b7c2a3a84fffff406481720c83a38f2ad046d3466bdd3dab1516b06f7adf
 ---
 # Spécification AWA
 
@@ -1256,6 +1256,7 @@ Une définition de parcours est conforme à `spec/json-schema/journey.schema.jso
 | `complete_when` | Une condition (section 6) sur les données du parcours. L’étape est terminée lorsqu’elle devient vraie |
 | `max_duration` | Une durée (13.5). Une étape qui dure plus longtemps est **bloquée** |
 | `owner` | Qui doit agir lorsque le parcours est bloqué dans cette étape : une équipe, un rôle ou une personne, tels que l’organisation les nomme. `journey.stalled` le porte |
+| `scene` | Ce qu’une personne verrait dans cette étape, avec les mots de l’organisation : le lieu, les personnes et ce qu’elles font. Informatif (19.8) |
 | `transitions` | Une liste de `{to, condition, is_default}`. Lorsque l’étape se termine, la première dont la `condition` est vraie désigne l’étape suivante ; à défaut, celle marquée `is_default`, ou une sans condition |
 
 Lorsqu’une étape se termine et qu’elle n’a pas de propriété `transitions`, le parcours passe à l’étape suivante de la liste. Lorsque `transitions` est présente et vide, ou que l’étape est la dernière, le parcours est `completed`. Lorsque des transitions existent et qu’aucune ne s’applique, le parcours reste dans l’étape ; il ne devine pas.
@@ -1341,10 +1342,14 @@ Un **point de contact** est un moment de contact :
 | `technology` | Le système qui le porte : « Portail client », « Paiements (JSON-RPC) » |
 | `on` | Ce qui le fait se produire. Exactement l’un de : `event` (un type d’événement métier), `activity` (le nom d’une activité qui se termine dans une exécution du parcours), `tool` (le nom d’un outil qu’appelle une exécution du parcours, section 17) |
 | `exchanges` | Ce qui est échangé : une liste de `{artefact, reference}`. `reference` est un chemin dans les données de l’occasion (le `data` de l’événement, la sortie de l’activité, le résultat de l’outil) qui identifie le document particulier |
+| `moment_of_truth` | `true` lorsque ce contact décide de la manière dont la partie juge l’organisation, comme recevoir une offre ou un refus. Par défaut `false`. Informatif |
+| `scene` | Ce qu’une personne verrait lors de ce contact, avec les mots de l’organisation. Informatif |
 
 Lorsque l’occasion se présente, l’hôte enregistre `journey.touchpoint` avec `touchpoint_id`, `name`, `party`, `direction`, `channel`, `technology` et `artefacts` : pour chaque échange, l’`id`, le `name` et le `kind` de l’artefact, ainsi que la valeur de `reference` lorsqu’elle a été trouvée. Un point de contact réalisé par une exécution porte le `run_id` de cette exécution, et un point de contact réalisé par un appel d’outil porte le `link` de l’appel (17.5) : depuis un point du parcours du client, un lecteur atteint la technologie qui l’a servi.
 
 Un point de contact `event` de direction `inbound` est réalisé par un événement venu de l’extérieur ; de direction `outbound`, par un événement qu’une exécution publie.
+
+La `scene` d’une étape ou d’un point de contact et le `moment_of_truth` d’un point de contact sont informatifs : un hôte ne les lit pas, et ils ne changent rien à ce qu’il fait ni à ce qu’il enregistre. Ils sont là pour les personnes et pour les outils qui présentent un parcours. Une visualisation DEVRAIT donner plus de place à un moment de vérité qu’aux autres contacts. Un outil PEUT dessiner une image d’une étape ou d’un contact à partir de sa `scene` ; une image générée par un modèle est une illustration, pas un enregistrement : partout où elle est montrée, elle DOIT être signalée comme générée par IA, elle NE DOIT PAS représenter un client réel, et un rapport de preuves (section 32) NE DOIT PAS la contenir.
 
 ### 19.9 Humeur
 
@@ -3253,6 +3258,7 @@ Lanceurs : `sdk/typescript/tests/conformance.test.ts`, `sdk/python/tests/test_c
 - Un hôte de parcours conserve son état de manière durable et se rétablit après un redémarrage (19.10).
 - Niveaux de conformité `routing` (section 12) et `knowledge` (section 15), chacun avec des cas indépendants du langage.
 - Une étape peut nommer son responsable (`owner`), transmis par `journey.stalled` ; un hôte détient son état sauvegardé de manière exclusive (19.2, 19.10).
+- Une étape et un point de contact peuvent décrire leur `scene`, et un point de contact peut être un `moment_of_truth` : des propriétés informatives pour les personnes et les visualisations ; une image qu’un modèle en tire est signalée comme générée par IA et reste hors des rapports de preuves (19.2, 19.8, AEP 0005).
 - Mesures des parcours et des workflows, calculées à partir de l’enregistrement, avec le niveau de conformité `measures` (section 21).
 - Les liaisons de contexte sont appliquées : une activité reçoit les contextes qu’elle est liée à lire et aucun autre, et une écriture nécessite une liaison qui l’autorise (section 22, niveau `contexts`). **Un workflow qui lie un contexte requis que rien n’a écrit échoue désormais avec `CONTEXT_MISSING`** là où il s’exécutait auparavant.
 - Les niveaux de service sont comparés au temps que prend le travail, et les avertissements et les dépassements sont journalisés ; `breach_action: fail` arrête le travail encore attendu (section 23, niveau `service_levels`).

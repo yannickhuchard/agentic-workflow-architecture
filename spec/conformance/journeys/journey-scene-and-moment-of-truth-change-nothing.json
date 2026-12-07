@@ -1,0 +1,176 @@
+{
+  "id": "journey-scene-and-moment-of-truth-change-nothing",
+  "level": "journeys",
+  "spec": "19.8",
+  "description": "A stage's scene and a touchpoint's scene and moment_of_truth are informative: a host accepts them, and the record is the one it makes without them.",
+  "start": "2026-01-05T09:00:00Z",
+  "workflows": [
+    {
+      "id": "a6d94091-2ff7-5bc7-8ded-8aea833b36f7",
+      "name": "Claim",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "c39eca3d-f0f6-5bf6-b894-4b1ea3d180ce",
+          "name": "Register",
+          "role_id": "9817c697-5b1b-5f3a-815d-cca00bc9539b",
+          "actor_type": "application"
+        },
+        {
+          "id": "ad940f31-fc12-5279-b63d-556349d46dc5",
+          "name": "Settle",
+          "role_id": "9817c697-5b1b-5f3a-815d-cca00bc9539b",
+          "actor_type": "application"
+        }
+      ],
+      "edges": [
+        {
+          "id": "51a8d20c-3b10-56f7-b979-0f07f966ca5b",
+          "source_id": "c39eca3d-f0f6-5bf6-b894-4b1ea3d180ce",
+          "target_id": "ad940f31-fc12-5279-b63d-556349d46dc5"
+        }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "e8c2a45b-c91b-558a-a7aa-b29c44ba0111",
+      "name": "Claim",
+      "version": "1.0.0",
+      "subject": {
+        "name": "customer",
+        "key": "customer_id"
+      },
+      "stages": [
+        {
+          "id": "open",
+          "name": "Open",
+          "workflows": [
+            "a6d94091-2ff7-5bc7-8ded-8aea833b36f7"
+          ],
+          "complete_when": "paid == true",
+          "transitions": [],
+          "scene": "A claims handler checks a damaged car with its driver"
+        }
+      ],
+      "triggers": [
+        {
+          "event": "claim.submitted",
+          "starts_journey": true,
+          "start_workflow": "a6d94091-2ff7-5bc7-8ded-8aea833b36f7"
+        }
+      ],
+      "artefacts": [
+        {
+          "id": "claim-form",
+          "name": "Claim form",
+          "kind": "form"
+        },
+        {
+          "id": "receipt",
+          "name": "Payment receipt",
+          "kind": "receipt"
+        }
+      ],
+      "touchpoints": [
+        {
+          "id": "reported",
+          "name": "Reports the claim",
+          "direction": "inbound",
+          "channel": "web",
+          "technology": "Customer portal",
+          "on": {
+            "event": "claim.submitted"
+          },
+          "exchanges": [
+            {
+              "artefact": "claim-form"
+            }
+          ],
+          "scene": "A driver fills in the claim form on a phone at the roadside"
+        },
+        {
+          "id": "settled",
+          "name": "Is told the claim is settled",
+          "direction": "outbound",
+          "channel": "email",
+          "technology": "Email gateway",
+          "on": {
+            "activity": "Settle"
+          },
+          "exchanges": [
+            {
+              "artefact": "receipt",
+              "reference": "receipt_id"
+            }
+          ],
+          "moment_of_truth": true,
+          "scene": "At home in the evening, the driver reads that the claim is paid"
+        }
+      ]
+    }
+  ],
+  "actors": {
+    "Register": {
+      "output": {
+        "claim_id": "CLM-1"
+      }
+    },
+    "Settle": {
+      "output": {
+        "paid": true,
+        "receipt_id": "RC-7"
+      }
+    }
+  },
+  "steps": [
+    {
+      "publish": {
+        "type": "claim.submitted",
+        "data": {
+          "customer_id": "c-1"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "instances": [
+      {
+        "journey": "Claim",
+        "events": [
+          "journey.event_received",
+          "journey.touchpoint",
+          "journey.run_started",
+          "journey.touchpoint",
+          "journey.run_ended"
+        ],
+        "events_count": {
+          "journey.touchpoint": 2
+        },
+        "events_contain": [
+          {
+            "type": "journey.touchpoint",
+            "data": {
+              "touchpoint_id": "reported",
+              "party": "subject",
+              "direction": "inbound",
+              "channel": "web",
+              "technology": "Customer portal"
+            }
+          },
+          {
+            "type": "journey.touchpoint",
+            "has": [
+              "run_id"
+            ],
+            "data": {
+              "touchpoint_id": "settled",
+              "direction": "outbound"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

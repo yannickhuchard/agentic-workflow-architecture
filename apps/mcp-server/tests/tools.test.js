@@ -18,7 +18,7 @@ async function refuses(promise, pattern, message) {
     assert.match(text, /Invalid arguments|Input validation/, message);
     assert.match(text, pattern, message);
 }
-const TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier'];
+const TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier', 'plan_illustrations'];
 
 test('discovery: tools, annotations, security schemes, widget metadata and resources', async t => {
     const client = await connect(t);
@@ -36,7 +36,7 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
     const raw = await client.request({ method: 'tools/list' }, z.object({ tools: z.array(z.looseObject({})) }));
     for (const tool of raw.tools) assert.deepEqual(tool.securitySchemes, [{ type: 'noauth' }], `${tool.name} declares no top-level security scheme`);
     const uris = Object.values(WIDGETS).map(w => w.uri);
-    for (const name of TOOLS.filter(n => n !== 'validate_document' && n !== 'make_dossier')) {
+    for (const name of TOOLS.filter(n => !['validate_document', 'make_dossier', 'plan_illustrations'].includes(n))) {
         const meta = tools.find(x => x.name === name)._meta;
         assert.ok(uris.includes(meta.ui.resourceUri));
         assert.equal(meta['openai/outputTemplate'], meta.ui.resourceUri);
@@ -45,6 +45,7 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
     }
     assert.equal(tools.find(x => x.name === 'validate_document')._meta.ui, undefined);
     assert.equal(tools.find(x => x.name === 'make_dossier')._meta.ui, undefined);
+    assert.equal(tools.find(x => x.name === 'plan_illustrations')._meta.ui, undefined);
 
 
     const { resources } = await client.listResources();
@@ -359,7 +360,7 @@ test('a brand: a DESIGN.md text or a brand.json goes to the view as given, check
     assert.equal(broken.isError, true); assert.match(text_of(broken), /could not be read/);
     await refuses(call(client, 'show_dashboard', { use_claims_example: true, brand: { __proto__: null, constructor: 1 } }), /constructor/);
     const { tools } = await client.listTools();
-    for (const name of TOOLS.filter(n => n !== 'validate_document' && n !== 'make_dossier')) {
+    for (const name of TOOLS.filter(n => !['validate_document', 'make_dossier', 'plan_illustrations'].includes(n))) {
         const tool = tools.find(x => x.name === name);
         assert.ok(tool.inputSchema.properties.brand && /DESIGN\.md/.test(tool.description), `${name} takes a brand and says so`);
         assert.deepEqual(tool.annotations, { title: tool.title, readOnlyHint: true, destructiveHint: false, openWorldHint: false });

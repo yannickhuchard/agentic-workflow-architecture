@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: 15c052f49b7a189e89bcceb016c5039b3747a734cb2cc781c6a8e6db9085d220
+source_sha256: c613b7c2a3a84fffff406481720c83a38f2ad046d3466bdd3dab1516b06f7adf
 ---
 # AWA-Spezifikatioun
 
@@ -1256,6 +1256,7 @@ Eng Parcoursdefinitioun entsprécht `spec/json-schema/journey.schema.json`:
 | `complete_when` | Eng Konditioun (Abschnitt 6) iwwer d'Date vum Parcours. D'Etapp ass ofgeschloss, wa se wouer gëtt |
 | `max_duration` | Eng Dauer (13.5). Eng Etapp, déi méi laang dauert, ass **blockéiert** |
 | `owner` | Wien handele muss, wann de Parcours an dëser Etapp blockéiert: eng Equipe, eng Roll oder eng Persoun, sou wéi d'Organisatioun se nennt. `journey.stalled` dréit dës Angab |
+| `scene` | Wat eng Persoun an dëser Etapp gesi géif, mat de Wierder vun der Organisatioun: d’Plaz, d’Leit an dat, wat se maachen. Informativ (19.8) |
 | `transitions` | Eng Lëscht vu `{to, condition, is_default}`. Wann d'Etapp ofgeschloss ass, nennt déi éischt, där hir `condition` wouer ass, déi nächst Etapp; soss déi, déi als `is_default` markéiert ass, oder eng ouni Konditioun |
 
 Wann eng Etapp ofgeschloss ass an et keng Eegenschaft `transitions` huet, geet de Parcours op déi nächst Etapp an der Lëscht. Wann `transitions` do an eidel ass, oder wann d'Etapp déi lescht ass, ass de Parcours `completed`. Wann et Iwwergäng gëtt an der keen zoutrëfft, bleift de Parcours an der Etapp; do gëtt net geroden.
@@ -1341,10 +1342,14 @@ E **Kontaktpunkt** ass e Kontaktmoment:
 | `technology` | De System, deen en dréit: „Clientsportal“, „Bezuelungen (JSON-RPC)“ |
 | `on` | Wat en ausléist. Genee eent vun: `event` (en Typ vu Geschäftsevenement), `activity` (den Numm vun enger Aktivitéit, déi an engem Duerchlaf vum Parcours ofgeschloss gëtt), `tool` (den Numm vun engem Tool, dat en Duerchlaf vum Parcours opréift, Abschnitt 17) |
 | `exchanges` | Wat iwwerginn gëtt: eng Lëscht vu `{artefact, reference}`. `reference` ass e Pad an den Date vum Uloss (d'`data` vum Evenement, den Output vun der Aktivitéit, d'Resultat vum Tool), deen dat bestëmmt Dokument identifizéiert |
+| `moment_of_truth` | `true`, wann dëse Kontakt entscheet, wéi d’Partei d’Organisatioun beurteelt, zum Beispill wann se eng Offer oder e Refus kritt. Standard `false`. Informativ |
+| `scene` | Wat eng Persoun bei dësem Kontakt gesi géif, mat de Wierder vun der Organisatioun. Informativ |
 
 Wann den Uloss geschitt, zeechent den Host `journey.touchpoint` op, mat `touchpoint_id`, `name`, `party`, `direction`, `channel`, `technology` an `artefacts`: fir all Austausch d'`id`, den `name` an de `kind` vum Artefakt, an de Wäert vun der `reference`, wou ee fonnt gouf. E Kontaktpunkt, deen duerch en Duerchlaf realiséiert gëtt, dréit d'`run_id` vun deem Duerchlaf, an een, deen duerch en Tool-Opruff realiséiert gëtt, dréit de `link` vum Opruff (17.5): Vun engem Punkt um Parcours vum Client aus erreecht e Lieser d'Technologie, déi en zerwéiert huet.
 
 E Kontaktpunkt vum Typ `event` mat der Richtung `inbound` gëtt duerch en Evenement vu bausse realiséiert; mat der Richtung `outbound` duerch en Evenement, dat en Duerchlaf publizéiert.
+
+D’`scene` vun enger Etapp oder engem Kontaktpunkt an de `moment_of_truth` vun engem Kontaktpunkt sinn informativ: en Host liest se net, a si änneren näischt un deem, wat en mécht oder ophëlt. Si sinn do fir d’Leit a fir d’Tools, déi e Parcours presentéieren. Eng Visualiséierung SOLL engem Moment vun der Wourecht méi Plaz ginn wéi deenen anere Kontakter. En Tool KANN aus der `scene` e Bild vun enger Etapp oder engem Kontakt zeechnen; e Bild, dat e Modell generéiert, ass eng Illustratioun, keng Opzeechnung: iwwerall, wou et gewise gëtt, MUSS et als vun enger KI generéiert markéiert sinn, et DÄERF NET en echte Client duerstellen, an en Nowäisbericht (Sektioun 32) DÄERF et NET enthalen.
 
 ### 19.9 Stëmmung
 
@@ -3253,6 +3258,7 @@ Runners: `sdk/typescript/tests/conformance.test.ts`, `sdk/python/tests/test_conf
 - En Host vu Parcoure hält säin Zoustand dauerhaft a stellt sech no engem Neistart erëm hier (19.10).
 - Konformitéitsstufen `routing` (Abschnitt 12) a `knowledge` (Abschnitt 15), all mat sproochonofhängegen Testfäll.
 - Eng Etapp kann hire Responsabelen (`owner`) nennen, deen `journey.stalled` matdréit; en Host hält säi gespäicherten Zoustand exklusiv (19.2, 19.10).
+- Eng Etapp an e Kontaktpunkt kënnen hir `scene` beschreiwen, an e Kontaktpunkt kann e `moment_of_truth` sinn: informativ Eegeschafte fir d’Leit a fir d’Visualiséierungen; e Bild, dat e Modell doraus zeechent, gëtt als vun enger KI generéiert markéiert a bleift aus den Nowäisberichter eraus (19.2, 19.8, AEP 0005).
 - Kennzuele vu Parcoure a Workflows, aus der Opzeechnung berechent, mat der Konformitéitsstuf `measures` (Abschnitt 21).
 - Kontextbindunge ginn duerchgesat: Eng Aktivitéit kritt d'Kontexter, fir déi se zum Liese gebonnen ass, a keng aner, an e Schreiwe brauch eng Bindung, déi et erlaabt (Abschnitt 22, Stuf `contexts`). **E Workflow, deen e obligatoresche Kontext bënnt, an deen nach näischt geschriwwen huet, schléit elo mat `CONTEXT_MISSING` feel**, wou e virdru gelaf ass.
 - Service-Level gi mat der Zäit verglach, déi d'Aarbecht dauert, a Warnungen a Verstéiss ginn an de Journal geschriwwen; `breach_action: fail` stoppt Aarbecht, op déi nach gewaart gëtt (Abschnitt 23, Stuf `service_levels`).

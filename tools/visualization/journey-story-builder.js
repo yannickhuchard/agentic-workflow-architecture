@@ -470,7 +470,9 @@ function build_story(sample, options) {
             // A reference names one thing: a number or a text. A list or a record in its place is left out
             const named_one = ref => typeof ref === 'number' || (typeof ref === 'string' && !ref.includes('[object Object]'));
             const artefacts = (d.artefacts || []).map(a => (a.reference === undefined || named_one(a.reference) ? a : (({ reference, ...rest }) => rest)(a)));
-            const tp = { name: d.name, party: d.party, direction: d.direction, channel: d.channel, technology: d.technology || '', artefacts, link: d.link };
+            // A moment of truth (AEP 0005): the definition says which contacts decide how the party judges the organisation
+            const defined = (definition.touchpoints || []).find(t => (d.touchpoint_id !== undefined && t.id === d.touchpoint_id) || (d.touchpoint_id === undefined && t.name === d.name));
+            const tp = { name: d.name, party: d.party, direction: d.direction, channel: d.channel, technology: d.technology || '', artefacts, link: d.link, ...(defined && defined.moment_of_truth === true ? { truth: true } : {}) };
             const things = tp.artefacts.map(a => `${a.name.toLowerCase()}${a.reference ? ` ${a.reference}` : ''}`).join(', ');
             let beat = d.event_id ? beats.find(b => b.event_id === d.event_id)
                 : d.party === 'subject' ? beats.find(b => b.run === contact.r && b.t === contact.t && b.step !== undefined && !b.tp) : undefined;

@@ -1,6 +1,6 @@
 {
   "name": "awa-mcp-server",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "MCP server and MCP Apps widgets for Agentic Workflow Architecture (AWA): validate, view and simulate workflows and customer journeys. Simulation only.",
   "type": "module",

@@ -82,6 +82,7 @@ test('every skill of the plugin has a name and a description; the AWA skill is t
     assert.deepEqual(skills.sort(), ['agentic-workflow-architecture', 'example', 'film', 'show', 'simulate', 'validate']);
     // The film command carries the recorder of the repository, word for word
     assert.equal(text('plugins/awa-code/skills/film/scripts/film.mjs'), text('tools/video/film.mjs'), 'copy tools/video/film.mjs to plugins/awa-code/skills/film/scripts/film.mjs');
+    assert.equal(text('plugins/awa-code/skills/film/scripts/illustrate.mjs'), text('tools/video/illustrate.mjs'), 'copy tools/video/illustrate.mjs to plugins/awa-code/skills/film/scripts/illustrate.mjs');
     for (const skill of skills) {
         const meta = frontmatter(path.join(PLUGIN, 'skills', skill, 'SKILL.md'));
         assert.equal(meta.name, skill);
@@ -179,7 +180,7 @@ test('every plugin package points at the hosted address', () => {
 
 test('each stdio configuration starts the server and lists every tool', async () => {
     const tools = await server_tools();
-    assert.equal(tools.length, 10);
+    assert.equal(tools.length, 11);
     // The plugin packages reach the hosted server; these configurations still start it from a clone
     const entries = [
         ['Cursor project (.cursor/mcp.json)', json('.cursor/mcp.json').mcpServers.awa, { workspaceFolder: ROOT }],

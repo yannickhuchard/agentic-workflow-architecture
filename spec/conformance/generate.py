@@ -1166,6 +1166,20 @@ def journey_cases() -> list[dict]:
                                                                                                             "artefacts": [{"id": "receipt", "name": "Payment receipt", "kind": "receipt", "reference": "RC-7"}]}}]}]}
     j.emit()
 
+    # A stage's scene and a touchpoint's scene and moment_of_truth are informative: the same record as without them (19.8, AEP 0005)
+    SCENES = dict(artefacts=TOUCH["artefacts"],
+                  touchpoints=[{**TOUCH["touchpoints"][0], "scene": "A driver fills in the claim form on a phone at the roadside"},
+                               {**TOUCH["touchpoints"][1], "moment_of_truth": True, "scene": "At home in the evening, the driver reads that the claim is paid"}])
+    j = J("journey-scene-and-moment-of-truth-change-nothing", "19.8", "A stage's scene and a touchpoint's scene and moment_of_truth are informative: a host accepts them, and the record is the one it makes without them.")
+    wf = claim(j, wait=False); j.journey("Claim", one_stage(wf, scene="A claims handler checks a damaged car with its driver"), starts(wf), **SCENES)
+    j.actors = {"Register": {"output": {"claim_id": "CLM-1"}}, "Settle": {"output": {"paid": True, "receipt_id": "RC-7"}}}
+    j.publish("claim.submitted")
+    j.expect = {"instances": [{"journey": "Claim", "events": ["journey.event_received", "journey.touchpoint", "journey.run_started", "journey.touchpoint", "journey.run_ended"],
+                               "events_count": {"journey.touchpoint": 2},
+                               "events_contain": [{"type": "journey.touchpoint", "data": {"touchpoint_id": "reported", "party": "subject", "direction": "inbound", "channel": "web", "technology": "Customer portal"}},
+                                                  {"type": "journey.touchpoint", "has": ["run_id"], "data": {"touchpoint_id": "settled", "direction": "outbound"}}]}]}
+    j.emit()
+
     # ---- mood (19.9) ----
     def mood(rules, **extra): return {"sentiment": {"rules": rules, **extra}}
     j = J("mood-moves-by-inferred-rule", "19.9", "A rule with change moves the estimate, and the change is recorded as inferred with the rule's reason.")

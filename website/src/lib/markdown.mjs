@@ -19,7 +19,7 @@ export const RENDERED = {
   'docs/proposals/README.md': '/community/proposals',
   'blog/awa-legacy-to-agentic.md': '/blog/awa-legacy-to-agentic',
 };
-for (const n of ['0001', '0002', '0003', '0004']) RENDERED[`docs/proposals/${n}`] = `/community/proposals/${n}`;
+for (const n of ['0001', '0002', '0003', '0004', '0005']) RENDERED[`docs/proposals/${n}`] = `/community/proposals/${n}`;
 
 export function slug(text) {
   return text.toLowerCase().trim().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');

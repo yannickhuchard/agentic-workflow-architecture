@@ -48,6 +48,9 @@ public class JourneyStage extends AwaObject {
     /** Who must act when the journey stalls in this stage: a team, a role or a person. */
     private String owner;
 
+    /** What a person would see in this stage, in the organisation's words. Informative (19.2) */
+    private String scene;
+
     /**
      * Where the journey goes when the stage completes. Absent: the next stage in the list.
      * Empty: the journey completes here.
