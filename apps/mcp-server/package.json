@@ -1,12 +1,16 @@
 {
   "name": "awa-mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "MCP server and MCP Apps widgets for Agentic Workflow Architecture (AWA): validate, view and simulate workflows and customer journeys. Simulation only.",
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=20" },
-  "bin": { "awa-mcp": "src/start.js" },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "awa-mcp": "src/start.js"
+  },
   "scripts": {
     "start": "node src/start.js",
     "start:stdio": "node src/start.js --stdio",

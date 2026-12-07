@@ -17,7 +17,7 @@ const inline_style = css => `<style>${css.replace(/<\/style/gi, '<\\/style')}</s
  * Turn an HTML file and the local scripts it refers to into one self-contained document.
  *
  * @param options.html     path of the HTML file
- * @param options.drop     file names of <script src> to leave out (sample data, for example)
+ * @param options.drop     file names of <script src> or <link rel=stylesheet> to leave out (sample data, the fonts)
  * @param options.prelude  JavaScript files to run first, at the start of <head>. Default: the script that closes the network
  * @param options.styles   CSS files to add at the end of <head>
  * @param options.scripts  JavaScript files to add at the end of <body>, in order
@@ -37,6 +37,20 @@ export function bundle_widget({ html, drop = [], prelude = [NETWORK_OFF], styles
         if (drop.includes(path.basename(file))) return '';
         if (path.basename(path.dirname(file)) === 'i18n') { catalogues.push(file); return `\u0000catalogue:${catalogues.length - 1}\u0000`; }
         return inline_script(fs.readFileSync(file, 'utf8'));
+    });
+    // Local style sheets (awa-fonts.css) are inlined too, with the files they name as data; a sheet in drop is left out
+    document = document.replace(/<link\b(?=[^>]*\brel=["']?stylesheet)[^>]*\bhref=(["'])([^"']+)\1[^>]*>/gi, (tag, quote, href) => {
+        if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) throw new Error(`${path.basename(html)} is not self-contained: it links a style sheet from ${href}`);
+        const file = path.resolve(directory, href);
+        if (!file.startsWith(directory + path.sep)) throw new Error(`${path.basename(html)} links a style sheet outside its directory: ${href}`);
+        if (drop.includes(path.basename(file))) return '';
+        const css = fs.readFileSync(file, 'utf8').replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (all, q, ref) => {
+            if (/^data:/i.test(ref)) return all;
+            const asset = path.resolve(path.dirname(file), ref);
+            if (!asset.startsWith(directory + path.sep) || !/\.woff2$/i.test(asset)) throw new Error(`${path.basename(file)} names ${ref}: only fonts beside the views can be inlined`);
+            return `url(data:font/woff2;base64,${fs.readFileSync(asset).toString('base64')})`;
+        });
+        return inline_style(css);
     });
     if (catalogues.length) {
         const code = document + scripts.map(file => fs.readFileSync(file, 'utf8')).join('\n');
@@ -92,7 +106,7 @@ export const WIDGETS = {
     journeys: {
         uri: 'ui://awa/journeys-v5.html',
         description: 'Customer journeys at four heights: all journeys, one journey on calendar time, one customer\'s journey with mood, touchpoints and what changed hands, and the workflow run behind any moment, also told as a film. Shows simulated or exported records; it executes nothing.',
-        bundle: { html: view('journey.html'), drop: ['journey-story.js', 'journey-story-builder.js', 'awa-map.js', 'dashboard-sample.js', 'awa-kpis.js', 'awa-recommendations.js', 'awa-dossier.js', 'awa-dossier-html.js'], styles: [own('journey.css')], scripts: [own('host-bridge.js'), own('journey-bridge.js')] },
+        bundle: { html: view('journey.html'), drop: ['awa-fonts.css', 'journey-story.js', 'journey-story-builder.js', 'awa-map.js', 'dashboard-sample.js', 'awa-kpis.js', 'awa-recommendations.js', 'awa-dossier.js', 'awa-dossier-html.js'], styles: [own('journey.css')], scripts: [own('host-bridge.js'), own('journey-bridge.js')] },
     },
     workflow: {
         uri: 'ui://awa/workflow-graph-v3.html',
@@ -107,7 +121,7 @@ export const WIDGETS = {
     dashboard: {
         uri: 'ui://awa/dashboard-v3.html',
         description: 'The measures of journeys and workflows (AWA specification section 21): who is stuck and who is to act, what became of the journeys that started, how each workflow\'s runs went, where the time goes, and counts over time. Every rate is shown with its count, and any number opens the customers or runs behind it. Shows simulated or exported records; it executes nothing.',
-        bundle: { html: view('dashboard.html'), drop: ['dashboard-sample.js'], scripts: [own('host-bridge.js'), own('dashboard-bridge.js')] },
+        bundle: { html: view('dashboard.html'), drop: ['awa-fonts.css', 'dashboard-sample.js'], scripts: [own('host-bridge.js'), own('dashboard-bridge.js')] },
     },
     map: {
         uri: 'ui://awa/map-v1.html',

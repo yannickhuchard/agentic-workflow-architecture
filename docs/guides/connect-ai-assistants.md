@@ -92,7 +92,7 @@ The repository is a Claude Code plugin marketplace ([`.claude-plugin/marketplace
 
 4. Run `/reload-plugins`, or start a new session.
 5. Run `/mcp`. You should see `plugin:awa:awa` connected, with 10 tools.
-6. Try it: `/awa:example` opens the claims example and its dashboard; `/awa:validate path/to/workflow.awa.json` checks a file of yours; `/awa:show` and `/awa:simulate` show and simulate a workflow. You can also simply ask, for example "Validate examples/claims-settlement/claims-settlement.awa.json".
+6. Try it: `/awa:example` opens the claims example and its dashboard; `/awa:validate path/to/workflow.awa.json` checks a file of yours; `/awa:show` and `/awa:simulate` show and simulate a workflow; `/awa:film` tells a journey as a film, in the conversation or as an MP4 video made on your computer. You can also simply ask, for example "Validate examples/claims-settlement/claims-settlement.awa.json".
 
 **From your clone.** `/plugin marketplace add ~/agentic-workflow-architecture` adds the same marketplace from a folder; the plugin still connects to the hosted server.
 
@@ -118,7 +118,7 @@ An MCP Bundle is a single `.mcpb` file holding the server and everything it need
    npm run bundle:mcpb
    ```
 
-   It writes `apps/mcp-server/dist/awa-workflows-0.1.0.mcpb` (about 30 MB) and prints `the server starts over stdio, lists 10 tools`.
+   It writes `apps/mcp-server/dist/awa-workflows-0.2.0.mcpb` (about 30 MB) and prints `the server starts over stdio, lists 10 tools`.
 2. Double-click the file, or drag it into the Claude Desktop window, or open **Settings**, **Extensions**, **Advanced settings**, **Install Extension** and choose it. (In newer versions, Extensions is under **Settings**, **Desktop app**, **Manage**.)
 3. Review the details and select **Install**.
 4. In a conversation, select the **+** button below the message box, then **Connectors**: **AWA Workflows & Journeys** is listed with its 10 tools.
@@ -321,7 +321,7 @@ ChatGPT, claude.ai and Le Chat need a public HTTPS address. A tunnel lends one t
    On Windows PowerShell: `$env:AWA_MCP_PUBLIC_URL="https://<your tunnel host>/mcp"; npm start`.
 
    It prints `AWA MCP server serving https://<your tunnel host>/mcp`. The server still listens on your computer only; it now also answers requests addressed to the tunnel's host name.
-3. Check from a browser: `https://<your tunnel host>/health` answers `{"status":"ok","server":"awa-mcp-server","version":"0.1.0","mode":"public"}`.
+3. Check from a browser: `https://<your tunnel host>/health` answers `{"status":"ok","server":"awa-mcp-server","version":"0.2.0","mode":"public"}`.
 4. Give the assistant `https://<your tunnel host>/mcp`.
 
 Anyone who knows the address can call the tools while the tunnel runs. They only simulate and store nothing, but stop the tunnel when you are done.

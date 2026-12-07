@@ -271,12 +271,14 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             simulated_tool_results: S.simulated_tool_results.optional(),
             then_wait: S.iso_duration.optional().describe('Simulated time to let pass after the last event, so that deadlines run out and stalled journeys show.'),
             pricing: S.pricing.optional(),
+            return_record: z.boolean().optional().describe('Also return the record of the simulation, a portfolio export, in structuredContent.portfolio: to save as a file for the film as a video (tools/video/film.mjs), the dossier or the views. Use it only when the user wants the record itself.'),
             brand: S.brand.optional(), lang: S.lang.optional(),
         },
         async args => {
             const branded = brand_of(args.brand);
             const { story, result } = await play(args);
             return journeys_result(story, result.played, {
+                ...(args.return_record ? { portfolio: result.portfolio } : {}),
                 ...(result.stopped ? { stopped: result.stopped } : {}),
                 ...(result.commands_not_called.length ? { commands_not_called: result.commands_not_called } : {}),
                 runs: result.portfolio.journeys.flatMap(j => j.instances.flatMap(i => i.instance.runs.map(r => ({ journey: String(j.definition.name).slice(0, 120), subject: String(i.instance.subject_key).slice(0, 80), workflow: String(r.workflow_name).slice(0, 120), status: String(r.status).slice(0, 40) })))).slice(0, 200),

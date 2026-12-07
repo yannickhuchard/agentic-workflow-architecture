@@ -205,7 +205,7 @@ It comes packaged for each assistant:
 
 | Assistant | Package |
 |---|---|
-| Claude Code | Plugin [`plugins/awa-code`](plugins/awa-code) in this repository's marketplace: the server, the [AWA skill](skills/agentic-workflow-architecture/SKILL.md) and the `/awa:validate`, `/awa:show`, `/awa:simulate` and `/awa:example` commands |
+| Claude Code | Plugin [`plugins/awa-code`](plugins/awa-code) in this repository's marketplace: the server, the [AWA skill](skills/agentic-workflow-architecture/SKILL.md) and the `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example` and `/awa:film` commands |
 | Claude Desktop | MCP Bundle built with `npm run bundle:mcpb`, or the configuration file |
 | claude.ai, ChatGPT, Le Chat | Custom connector to the server's address (today through a tunnel) |
 | Codex, ChatGPT desktop app | [`plugins/awa`](plugins/awa), the package for the ChatGPT plugin directory, in the local marketplace |

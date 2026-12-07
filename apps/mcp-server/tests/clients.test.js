@@ -79,7 +79,9 @@ test('the Claude Code plugin and marketplace name files that exist', () => {
 
 test('every skill of the plugin has a name and a description; the AWA skill is the repository\'s, word for word', () => {
     const skills = fs.readdirSync(path.join(PLUGIN, 'skills'));
-    assert.deepEqual(skills.sort(), ['agentic-workflow-architecture', 'example', 'show', 'simulate', 'validate']);
+    assert.deepEqual(skills.sort(), ['agentic-workflow-architecture', 'example', 'film', 'show', 'simulate', 'validate']);
+    // The film command carries the recorder of the repository, word for word
+    assert.equal(text('plugins/awa-code/skills/film/scripts/film.mjs'), text('tools/video/film.mjs'), 'copy tools/video/film.mjs to plugins/awa-code/skills/film/scripts/film.mjs');
     for (const skill of skills) {
         const meta = frontmatter(path.join(PLUGIN, 'skills', skill, 'SKILL.md'));
         assert.equal(meta.name, skill);

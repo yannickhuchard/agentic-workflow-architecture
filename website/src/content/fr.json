@@ -484,7 +484,7 @@
       "claudecode": {
         "name": "Claude Code",
         "steps": ["Ajoutez la marketplace et installez le plugin, depuis GitHub : aucun clone n’est nécessaire.", "Lancez `/reload-plugins`, ou ouvrez une nouvelle session.", "Lancez `/mcp` : `plugin:awa:awa` est connecté, avec dix outils.", "Essayez `/awa:example`, ou demandez : « Valide ce workflow. »"],
-        "note": "Le plugin apporte le serveur, la skill AWA et quatre commandes : `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
+        "note": "Le plugin apporte le serveur, la skill AWA et cinq commandes : `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, et `/awa:film`, qui écrit aussi le film d’un parcours en vidéo MP4 sur votre ordinateur."
       },
       "desktop": {
         "name": "Claude Desktop",

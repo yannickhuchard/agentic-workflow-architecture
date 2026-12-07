@@ -1,3 +1,37 @@
+# Making videos
+
+Two recorders live here:
+
+- **`film.mjs`** makes the film of any journey record as an MP4: the film the journey view plays with its **Film** button and the MCP tool `show_film` shows in a conversation. Nothing to script: the storyboard is written from the record.
+- **`record.mjs`** records a live AWA execution in the AWA Studio frame, following a script of cards, chapters and scenes (below).
+
+## The film of a journey record, as an MP4
+
+```bash
+node tools/video/film.mjs --file portfolio.json --out film.mp4
+```
+
+```bash
+node tools/video/film.mjs --example electricity --lang fr --out film-fr.mp4
+```
+
+| Option | What |
+|---|---|
+| `--file <file or https address>` | A portfolio export, the JSON written by `awa journey export`. The MCP tool `simulate_journey` returns one with `return_record: true` |
+| `--example claims\|electricity\|life` | One of AWA's fictional examples, read from the website, instead of `--file` |
+| `--journey <name>`, `--customer <name or id>` | Whom the film follows. Default: the customer with the most to show |
+| `--lang en\|fr\|de\|lb`, `--seconds 60..300` | The film's language and the length aimed at (default 150 s) |
+| `--brand <DESIGN.md or brand.json>`, `--options <options.json>` | A company's colours, fonts and logo; the journey's options |
+| `--theme dark\|light`, `--fps 25`, `--out film.mp4` | The look, the frame rate and the file |
+| `--views <folder or address>` | Where the views come from. Default: `tools/visualization` beside this file, else `https://agentic-workflow-architecture.web.app/views/` |
+| `--browser chromium\|chrome\|msedge` | Playwright's Chromium, or a browser already installed |
+
+How it works: the journey view runs in a browser driven by Playwright, at 1920 × 1080. The recorder installs a clock in the page and moves it one frame at a time; CSS animations are set to the same time. Each frame is therefore the film at exactly its instant, and the video is smooth however slow the computer. The frames go straight into ffmpeg (H.264, `yuv420p`, `faststart`), without being written to disk. A 150-second film takes a few minutes.
+
+The record, the brand and the options are handed to the page by the recorder: they never leave the computer, even when the views come from the website. Needs Node.js 18 or later, ffmpeg on the PATH and Playwright (`npm install playwright`, then `npx playwright install chromium`, or `--browser chrome` or `msedge`). The plugin `plugins/awa-code` carries a copy as `skills/film/scripts/film.mjs`, used by `/awa:film`; a test keeps the two the same.
+
+The page exposes `window.AWA_film`: `ready()` once a record is shown, and `play({ journey, customer, seconds, simulated })`, which opens the film, plays it and returns its storyboard.
+
 # Recording a demonstration video
 
 These two files record a live AWA execution as a video: the real journey view and measures page, the record as the host writes it, the measures computed from it, and a caption, in one 1920 × 1080 frame. The stage can also hold a document: the pages of a PDF turning, or an HTML page such as the dossier the journey view has just made.

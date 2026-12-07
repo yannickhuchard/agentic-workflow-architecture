@@ -28,7 +28,9 @@ const FINAL = path.join(HERE, 'public');
 const sha = (buf, n = 10) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, n);
 const b64 = (buf) => crypto.createHash('sha256').update(buf).digest('base64');
 const write = (rel, content) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); };
-const copy = (from, rel) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(from, f); };
+// Text files are copied with LF line ends, so that a checkout with CRLF (Windows) builds the same site and the same script hashes
+const TEXT = /\.(html|js|mjs|css|json|md|txt|svg|xml|csv)$/i;
+const copy = (from, rel) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); if (TEXT.test(from)) fs.writeFileSync(f, fs.readFileSync(from, 'utf8').replace(/\r\n/g, '\n')); else fs.copyFileSync(from, f); };
 function hashed(rel, content) { const ext = path.extname(rel); const name = `${rel.slice(0, -ext.length)}.${sha(content)}${ext}`; write(name, content); return name; }
 
 // ---------------------------------------------------------------- content: four languages, the same keys

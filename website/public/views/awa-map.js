@@ -38,9 +38,23 @@ function from_journey(journey, workflows, instances, words) {
             if (e.type === 'journey.touchpoint' && e.data) vote('t:' + e.data.touchpoint_id, index.get(e.stage_id));
             if (e.type === 'journey.goal_reached' && e.data) vote('g:' + (e.data.goal_id || e.data.goal), index.get(e.stage_id));
         }
-        // Work belongs to the stage it was done in, up to the instant that ended the stage
-        const at = time => { const s = list(instance && instance.stage_history).find(h => h.entered_at <= time && (!h.left_at || h.left_at >= time)); return s && index.get(s.stage_id); };
-        for (const run of list(runs)) for (const e of list(run.events)) if (e.type === 'activity.started') vote(`a:${run.workflow_id}:${e.node_name}`, at(e.time));
+        // Work belongs to the stage it started in. Work that starts at the instant one stage ends and the next begins
+        // belongs to the next one, and a stage left the instant it was entered holds none. Work whose result carried the
+        // journey through several stages at once belongs to the stage that result led to
+        const history = list(instance && instance.stage_history);
+        const at = time => { const s = history.find(h => h.entered_at <= time && (!h.left_at || h.left_at > time)); return s && index.get(s.stage_id); };
+        const passed = time => history.filter(h => h.left_at === time).length;
+        for (const run of list(runs)) {
+            const started = new Map();
+            for (const e of list(run.events)) {
+                if (e.type === 'activity.started') started.set(e.node_name, e.time);
+                if (e.type === 'activity.completed' && started.has(e.node_name)) {
+                    const from = started.get(e.node_name), moved = passed(e.time) > 1 && history.some(h => h.left_at === e.time && h.entered_at <= from);
+                    vote(`a:${run.workflow_id}:${e.node_name}`, at(moved ? e.time : from)); started.delete(e.node_name);
+                }
+            }
+            for (const [name, time] of started) vote(`a:${run.workflow_id}:${name}`, at(time));          // still running when the record was taken
+        }
     }
 
     const lanes = new Map(), put = (lane, i, text) => {

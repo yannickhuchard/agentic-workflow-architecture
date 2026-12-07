@@ -37,6 +37,19 @@ test('bundle_widget refuses anything that would load from elsewhere', t => {
     assert.doesNotThrow(() => assert_self_contained(page('<img src="data:image/png;base64,AAAA"><a href="#">x</a><svg xmlns="http://www.w3.org/2000/svg"></svg>')));
 });
 
+test('bundle_widget inlines a local style sheet and its fonts as data, or leaves it out', t => {
+    const dir = temp(t);
+    fs.mkdirSync(path.join(dir, 'fonts'));
+    fs.writeFileSync(path.join(dir, 'fonts', 'f.woff2'), Buffer.from([1, 2, 3]));
+    fs.writeFileSync(path.join(dir, 'f.css'), "@font-face{font-family:F;src:url('fonts/f.woff2') format('woff2')}");
+    const file = path.join(dir, 'v.html'); fs.writeFileSync(file, page('<link rel="stylesheet" href="f.css">'));
+    const html = bundle_widget({ html: file });
+    assert.ok(html.includes("url(data:font/woff2;base64,AQID) format('woff2')") && !html.includes('<link'), 'the sheet and its font are inlined');
+    assert.equal(bundle_widget({ html: file, drop: ['f.css'] }).includes('font-face'), false, 'a dropped sheet is left out');
+    fs.writeFileSync(path.join(dir, 'f.css'), "body{background:url('../a.png')}");
+    assert.throws(() => bundle_widget({ html: file }), /only fonts beside the views/);
+});
+
 test('every widget is one self-contained document built from its view, with the bridge and without sample data', () => {
     for (const [name, widget] of Object.entries(WIDGETS)) {
         const html = widget_html(name);

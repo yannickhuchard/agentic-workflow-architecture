@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="awa-fonts.css">
 <title>AWA Journeys</title>
 <!--
   AWA journey view: several journeys, the customers in each, one customer's
@@ -1470,14 +1471,22 @@ function show(data, source, keep, trusted, extra) {
     render();
 }
 window.AWA_show = show; // for embedding: a host hands the view a record or a story
-/** The film of what the view shows: of the customer being read, or of the one with the most to show */
+/** The storyboard of a film: of the customer being read, or of the one with the most to show; `given` chooses instead */
+function filmOf(given = {}) {
+    const here = !st.recs && st.level !== 'atlas', one = here && st.level !== 'journey', opt = OPT(), said = opt.dossier && opt.dossier.subject;
+    return window.AWA_FILM.storyboard(S, {
+        lang: LANG, journey: given.journey ?? (here ? J().id : undefined), customer: given.customer ?? (one && !given.journey ? I().id : undefined), seconds: given.seconds,
+        record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: given.simulated ?? /simulat|sample|example/i.test($('source').textContent),
+    });
+}
 function openFilm() {
     if (!S || !window.AWA_FILM || !window.AWA_FILM_PLAYER) return;
-    const here = !st.recs && st.level !== 'atlas', one = here && st.level !== 'journey', opt = OPT(), said = opt.dossier && opt.dossier.subject;
-    const film = window.AWA_FILM.storyboard(S, { lang: LANG, journey: here ? J().id : undefined, customer: one ? I().id : undefined, record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: /simulat|sample|example/i.test($('source').textContent) });
-    window.AWA_FILM_PLAYER.open(film, { play: true });
+    window.AWA_FILM_PLAYER.open(filmOf(), { play: true });
 }
 $('b-film').onclick = openFilm;
+// For a page or a recorder that plays the film itself (tools/video/film.mjs): ready() once a record is shown,
+// play({ journey?, customer?, seconds?, simulated? }) opens the film, plays it and returns its storyboard
+window.AWA_film = { ready: () => !!(S && S.journeys && S.journeys.length && window.AWA_FILM && window.AWA_FILM_PLAYER), play: given => { const film = filmOf(given); window.AWA_FILM_PLAYER.open(film, { play: true }); return film; } };
 /** The journey on one page, drawn from the record itself */
 $('b-map').onclick = () => {
     const d = document.createElement('dialog'), box = document.createElement('div'), shut = document.createElement('button');

@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "awa",
   "displayName": "AWA Workflows & Journeys",
-  "version": "0.1.0",
-  "description": "Validate, view and simulate Agentic Workflow Architecture (AWA) workflows and customer journeys: the AWA MCP server with its 10 tools, the AWA skill, and the /awa:validate, /awa:show, /awa:simulate and /awa:example commands. Simulation only: no tool, model or production system is called.",
+  "version": "0.2.0",
+  "description": "Validate, view and simulate Agentic Workflow Architecture (AWA) workflows and customer journeys: the AWA MCP server with its 10 tools, the AWA skill, and the /awa:validate, /awa:show, /awa:simulate, /awa:example and /awa:film commands (the film of a journey, also as an MP4 video made on your computer). Simulation only: no tool, model or production system is called.",
   "author": {
     "name": "Yannick Huchard",
     "url": "https://github.com/yannickhuchard"

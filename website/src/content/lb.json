@@ -485,7 +485,7 @@
       "claudecode": {
         "name": "Claude Code",
         "steps": ["Setzt de Marketplace derbäi an installéiert de Plugin, direkt vu GitHub: kee Klon néideg.", "Féiert `/reload-plugins` aus, oder start eng nei Sessioun.", "Féiert `/mcp` aus: `plugin:awa:awa` ass verbonnen, mat zéng Tools.", "Probéiert `/awa:example`, oder frot: „Préif dëse Workflow.“"],
-        "note": "De Plugin bréngt de Server, den AWA-Skill a véier Befeeler mat: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
+        "note": "De Plugin bréngt de Server, den AWA-Skill a fënnef Befeeler mat: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, an `/awa:film`, deen de Film vun enger Journey och als MP4-Video op Ärem Computer schreift."
       },
       "desktop": {
         "name": "Claude Desktop",
