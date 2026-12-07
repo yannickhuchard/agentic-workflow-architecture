@@ -62,7 +62,7 @@
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' 'sha256-Hyn7DXuEhwSG01Vu0eKx2tba5s72z2/nUwplfhIxcms=' 'sha256-JGxA3oOjaW4i6K8LsG566DOxGmjoaUgyG62En/8x7oY=' 'sha256-aGGkjjdasHFFlWBhxFcxJb6wLz1zh5zFyq7dGsF4bjU=' 'sha256-yTELkvOGux0iNpZglhbyg+Va6TO4diNiBFI3J0CMGK8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; frame-src 'self' blob:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+            "value": "default-src 'self'; script-src 'self' 'sha256-BMr89TiTA4AD/zk3a+alZWhjjHTkpif3RDrWkAjiXhA=' 'sha256-JGxA3oOjaW4i6K8LsG566DOxGmjoaUgyG62En/8x7oY=' 'sha256-aGGkjjdasHFFlWBhxFcxJb6wLz1zh5zFyq7dGsF4bjU=' 'sha256-yTELkvOGux0iNpZglhbyg+Va6TO4diNiBFI3J0CMGK8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; frame-src 'self' blob:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
           },
           {
             "key": "Cache-Control",
