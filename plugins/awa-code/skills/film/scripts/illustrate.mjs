@@ -52,12 +52,13 @@ function args() {
 async function illustrator(lang) {
     const local = path.resolve(here, '../visualization');
     if (fs.existsSync(path.join(local, 'awa-illustrate.js'))) return createRequire(import.meta.url)(path.join(local, 'awa-illustrate.js'));
-    const dir = path.join(os.tmpdir(), 'awa-illustrate-views');
-    fs.mkdirSync(path.join(dir, 'i18n'), { recursive: true });
+    // A private folder made for this run (mkdtemp: owned by this user, mode 0700), never a fixed shared path
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'awa-illustrate-'));
+    fs.mkdirSync(path.join(dir, 'i18n'), { mode: 0o700 });
     for (const rel of ['awa-i18n.js', 'awa-illustrate.js', 'i18n/en.js', ...(lang && lang !== 'en' ? [`i18n/${lang}.js`] : [])]) {
         const answer = await fetch(new URL(rel, HOSTED));
         if (!answer.ok) fail(`Could not fetch ${new URL(rel, HOSTED)}: ${answer.status}.`);
-        fs.writeFileSync(path.join(dir, rel), Buffer.from(await answer.arrayBuffer()));
+        fs.writeFileSync(path.join(dir, rel), Buffer.from(await answer.arrayBuffer()), { mode: 0o600, flag: 'wx' });
     }
     return createRequire(import.meta.url)(path.join(dir, 'awa-illustrate.js'));
 }
