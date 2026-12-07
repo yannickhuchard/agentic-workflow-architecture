@@ -85,6 +85,16 @@ async function main() {
     const source = views_source(o.views === true ? undefined : o.views);
     // The record, the brand and the options, read here: from this computer, or once from the address given
     const read = async name => (/^https:\/\//.test(name) ? Buffer.from(await (await fetch(name)).arrayBuffer()) : fs.readFileSync(name));
+    const ASSET = /\.(svg|png|jpe?g|webp|gif|json|md|css|woff2?)$/i;
+    async function beside(rel) {
+        if (!ASSET.test(rel)) return null;
+        for (const base of [o.brand, o.options].filter(Boolean)) {
+            if (/^https:\/\//.test(base)) { const answer = await fetch(new URL(rel, base)).catch(() => null); if (answer && answer.ok) return Buffer.from(await answer.arrayBuffer()); continue; }
+            const folder = path.resolve(path.dirname(base)), file = path.resolve(folder, rel);
+            if (file.startsWith(folder + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) return fs.readFileSync(file);
+        }
+        return null;
+    }
     const own = { '/__awa/record.json': await read(o.file), ...(o.options ? { '/__awa/options.json': await read(o.options) } : {}), ...(o.brand ? { [`/__awa/brand${path.extname(o.brand)}`]: await read(o.brand) } : {}) };
 
     const { chromium } = playwright();
@@ -99,6 +109,11 @@ async function main() {
             if (url.origin !== ORIGIN) return route.abort();
             const local = own[url.pathname];
             if (local) return route.fulfill({ status: 200, contentType: TYPES[path.extname(url.pathname)] || 'application/octet-stream', body: local });
+            if (url.pathname.startsWith('/__awa/')) {
+                // A file the brand or the options name beside themselves, such as a logo: from their folder or their address
+                const found = await beside(decodeURIComponent(url.pathname.slice('/__awa/'.length)));
+                return found ? route.fulfill({ status: 200, contentType: TYPES[path.extname(url.pathname)] || 'application/octet-stream', body: found }) : route.fulfill({ status: 404, body: '' });
+            }
             if (!url.pathname.startsWith('/views/')) return route.fulfill({ status: 404, body: '' });
             const rel = decodeURIComponent(url.pathname.slice('/views/'.length));
             if (source.folder) {
@@ -115,10 +130,15 @@ async function main() {
         const query = new URLSearchParams({ data: '/__awa/record.json', ...(o.lang ? { lang: o.lang } : {}), ...(o.options ? { options: '/__awa/options.json' } : {}), ...(o.brand ? { brand: `/__awa/brand${path.extname(o.brand)}` } : {}) });
         await page.goto(`${ORIGIN}/views/journey.html?${query}`);
         try {
-            await page.waitForFunction(() => window.AWA_film && window.AWA_film.ready(), null, { timeout: 60_000, polling: 250 });
+            // ready() once the record given is shown, error() if the view could not load it
+            await page.waitForFunction(() => window.AWA_film && (window.AWA_film.ready() || (window.AWA_film.error && window.AWA_film.error())), null, { timeout: 60_000, polling: 250 });
         } catch {
-            throw new Error(`The journey view did not show the record${problems.length ? ': ' + problems.join('; ') : ''}. Is ${o.file} a portfolio export ("awa journey export")?`);
+            problems.push('the view did not finish loading in 60 seconds');
         }
+        const failed = await page.evaluate(() => (window.AWA_film && window.AWA_film.error && window.AWA_film.error()) || null).catch(() => null);
+        if (failed) problems.unshift(failed);
+        if (!(await page.evaluate(() => !!(window.AWA_film && window.AWA_film.ready())).catch(() => false)))
+            throw new Error(`The journey view did not show the record${problems.length ? ': ' + problems.join('; ') : ''}. Is ${o.file} a portfolio export ("awa journey export")?`);
 
         // From here the page's clock moves only when the recorder moves it
         await page.clock.install();

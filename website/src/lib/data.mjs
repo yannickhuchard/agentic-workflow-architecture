@@ -13,6 +13,8 @@ export function loadData(REPO) {
   REPO = path.resolve(REPO);
   const VIS = path.join(REPO, 'tools/visualization');
   const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+  // The size a file has in the repository, with LF line ends: a checkout with CRLF (Windows) gives the same pages
+  const size = (abs) => (/\.(html|json|md|txt|csv|js|svg)$/i.test(abs) ? Buffer.byteLength(fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n')) : fs.statSync(abs).size);
   const json = (p) => JSON.parse(read(p));
   const exists = (p) => fs.existsSync(path.join(REPO, p));
 
@@ -81,7 +83,7 @@ export function loadData(REPO) {
     examples[E.id] = {
       ...E,
       recordPath, optionsPath,
-      record_bytes: fs.statSync(path.join(REPO, recordPath)).size,
+      record_bytes: size(path.join(REPO, recordPath)),
       journeys: record.journeys.map((J) => J.definition.name),
       workflows: record.workflows.length,
       stages: stagesOf.reduce((a, b) => a + b, 0),
@@ -196,7 +198,7 @@ export function loadData(REPO) {
   const evidence = {};
   for (const [id, dir] of [['electricity-onboarding', 'examples/electricity-onboarding/evidence'], ['life-insurance-savings', 'examples/life-insurance-savings/evidence'], ['claims', 'examples/claims-settlement/evidence']]) {
     const files = ['evidence-report.html', 'evidence-report.json', 'evidence-report.md'].filter((f) => exists(`${dir}/${f}`));
-    evidence[id] = { dir, files: files.map((f) => ({ name: f, bytes: fs.statSync(path.join(REPO, dir, f)).size, format: f.split('.').pop() })) };
+    evidence[id] = { dir, files: files.map((f) => ({ name: f, bytes: size(path.join(REPO, dir, f)), format: f.split('.').pop() })) };
   }
   {
     const rep = json('examples/electricity-onboarding/evidence/evidence-report.json');
@@ -219,7 +221,7 @@ export function loadData(REPO) {
       if (!m) continue;
       const key = `${m[2]}:${m[1]}`;
       editions[key] = editions[key] || { edition: m[2], name: m[1], files: {} };
-      editions[key].files[m[3]] = { file: f, bytes: fs.statSync(path.join(REPO, dir, f)).size };
+      editions[key].files[m[3]] = { file: f, bytes: size(path.join(REPO, dir, f)) };
     }
     dossiers[E.id] = Object.values(editions).sort((a, b) => (a.edition === 'professional' ? -1 : 1) - (b.edition === 'professional' ? -1 : 1)).map((e) => ({ ...e, dir }));
   }
@@ -245,7 +247,7 @@ export function loadData(REPO) {
   const projections = ['openapi', 'graphql', 'avro', 'ddl', 'xsd'].filter((d) => exists(`spec/${d}`));
   const schemas = fs.readdirSync(path.join(REPO, 'spec/json-schema')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const s = json(`spec/json-schema/${f}`);
-    return { file: f, title: s.title || f.replace('.schema.json', ''), description: s.description || '', bytes: fs.statSync(path.join(REPO, 'spec/json-schema', f)).size };
+    return { file: f, title: s.title || f.replace('.schema.json', ''), description: s.description || '', bytes: size(path.join(REPO, 'spec/json-schema', f)) };
   });
   // the anchors of the numbered headings, as GitHub and the rendered page make them
   const anchors = {};

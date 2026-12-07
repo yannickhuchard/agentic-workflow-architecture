@@ -38,7 +38,8 @@ export function bundle_widget({ html, drop = [], prelude = [NETWORK_OFF], styles
         if (path.basename(path.dirname(file)) === 'i18n') { catalogues.push(file); return `\u0000catalogue:${catalogues.length - 1}\u0000`; }
         return inline_script(fs.readFileSync(file, 'utf8'));
     });
-    // Local style sheets (awa-fonts.css) are inlined too, with the files they name as data; a sheet in drop is left out
+    // Local style sheets are inlined too, with the files they name as data; a sheet in drop is left out. The widgets
+    // drop awa-fonts.css: a host's policy allows no fonts (no font-src), so the views fall back to the system's typefaces
     document = document.replace(/<link\b(?=[^>]*\brel=["']?stylesheet)[^>]*\bhref=(["'])([^"']+)\1[^>]*>/gi, (tag, quote, href) => {
         if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) throw new Error(`${path.basename(html)} is not self-contained: it links a style sheet from ${href}`);
         const file = path.resolve(directory, href);
@@ -126,7 +127,7 @@ export const WIDGETS = {
     map: {
         uri: 'ui://awa/map-v1.html',
         description: 'A customer journey on one page: its stages side by side, who does what in each (customer, AI agents, people, systems, partners), milestones and ways out.',
-        bundle: { html: view('map.html'), scripts: [own('host-bridge.js'), own('map-bridge.js')] },
+        bundle: { html: view('map.html'), drop: ['awa-fonts.css'], scripts: [own('host-bridge.js'), own('map-bridge.js')] },
     },
 };
 
