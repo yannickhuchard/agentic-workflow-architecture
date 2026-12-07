@@ -174,10 +174,11 @@ async function main() {
         await page.clock.pauseAt(new Date(Date.now() + 60_000));
         const film = await page.evaluate(given => {
             const film = window.AWA_film.play(given);
-            return { title: film.title, journey: film.journey, customer: film.customer, duration_ms: film.duration_ms };
+            return { title: film.title, journey: film.journey, customer: film.customer, illustrated: !!film.illustrated, duration_ms: film.duration_ms };
         }, { journey: o.journey, customer: o.customer, seconds: o.seconds ? Number(o.seconds) : undefined, simulated: o.simulated === true ? true : undefined, ...(pictures ? { illustrations: pictures.manifest } : {}) });
         const step = 1000 / o.fps, frames = Math.ceil((film.duration_ms + 1000) / step);
         console.log(`${film.title}: ${Math.round(film.duration_ms / 1000)} s, ${frames} frames at ${o.fps} per second, to ${o.out}`);
+        if (pictures && !film.illustrated) console.warn(`Left out: the pictures of ${o.illustrations} are of the journey ${pictures.manifest.journey}, not of ${film.journey}.`);
 
         encoder = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'mjpeg', '-i', '-',
             '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', o.out], { stdio: ['pipe', 'inherit', 'inherit'] });

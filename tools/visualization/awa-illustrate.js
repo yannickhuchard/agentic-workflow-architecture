@@ -75,9 +75,13 @@ function plan(def, options = {}) {
     const persona = clean(options.persona) || `a fictional ${noun}, an ordinary adult, the same person in every picture`;
     const about = `"${clean(def.name)}"${def.description ? ` (${clean(def.description).replace(/[.!?…]+$/, '')})` : ''}`;
     const max = Math.max(2, Math.min(24, Number(options.max) || 12));
-    const items = [];
+    const items = [], used = new Set();
     const add = (kind, ref, extra) => {
-        const id = kind === 'persona' ? 'persona' : `${kind}-${slug(ref)}`;
+        // ids differing only in case, punctuation or past 48 characters (step_a, step-a) still name their own file
+        const base = kind === 'persona' ? 'persona' : `${kind}-${slug(ref)}`;
+        let id = base;
+        for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+        used.add(id);
         items.push({ id, kind, ...(ref ? { ref } : {}), ...extra, file: `${id}.${ext}` });
     };
     add('persona', null, {

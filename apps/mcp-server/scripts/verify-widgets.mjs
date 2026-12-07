@@ -96,6 +96,7 @@ const CALLS = {
     map_example: ['show_map', { use_claims_example: true, journey: 'Motor Claim' }],
     map_hostile: ['show_map', { map: { title: `T ${HOSTILE}`, description: HOSTILE, stages: [`S ${HOSTILE}`.slice(0, 80)], lanes: [{ name: `L ${HOSTILE}`.slice(0, 80), cells: [HOSTILE] }], sections: [{ title: HOSTILE, text: `- ${HOSTILE}` }] } }],
     dossier_example: ['make_dossier', { use_claims_example: true }],
+    illustrations_example: ['plan_illustrations', { use_claims_example: true, journey_name: 'Motor Claim', lang: 'fr' }],
     dashboard_branded: ['show_dashboard', { use_claims_example: true, brand: valoria_design }],
     journeys_branded: ['load_claims_example', { brand: JSON.parse(JSON.stringify(valoria_json)) }],
     run_branded: ['simulate_workflow', { workflow: settlement, simulated_outputs: settlement_outputs, let_waits_time_out: true, brand: JSON.parse(JSON.stringify(valoria_json)) }],
@@ -119,6 +120,7 @@ for (const [key, [name, input]] of Object.entries(CALLS)) R[key] = await client.
 check(Object.values(R).every(r => !r.isError), `every tool answers without error (${Object.keys(CALLS).length} calls covering all ${EXPECTED_TOOLS.length} tools)`);
 for (const [key, r] of Object.entries(R)) if (r.isError) console.log(`      ${key}: ${r.content[0].text}`);
 check(new Set(Object.values(CALLS).map(c => c[0])).size === EXPECTED_TOOLS.length, 'each tool is called at least once');
+{ const p = R.illustrations_example.structuredContent; check(p && p.awa_illustrations_plan === 1 && p.items.length >= 2 && p.items[0].kind === 'persona' && p.items.every(i => i.prompt && i.caption) && /IA/.test(p.label), `plan_illustrations plans ${p?.items?.length} pictures of the claims journey, the persona first, each labelled as made by AI`); }
 check(R.validate_ok.structuredContent.valid === true && R.validate_bad.structuredContent.valid === false && R.validate_bad.structuredContent.problems.length >= 3, `validate_document accepts a valid workflow and reports ${R.validate_bad.structuredContent.problems.length} problems of a broken one in words`);
 check(R.run.structuredContent.status === 'completed' && R.run.structuredContent.simulated === true && R.run.structuredContent.path.length >= 8 && R.run.structuredContent.decisions.length === 1, `simulate_workflow completes the scripted run: ${R.run.structuredContent.path.length} nodes on the path, 1 decision, cost ${R.run.structuredContent.cost?.amount} ${R.run.structuredContent.cost?.currency}`);
 check(R.run_unscripted.structuredContent.status === 'failed' && /simulated_outputs/.test(R.run_unscripted.structuredContent.hint || ''), 'an unscripted run stops and says which outputs to supply');

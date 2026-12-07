@@ -39,3 +39,15 @@ test('one source only, and the bundled example works', async t => {
     const example = await call(client, 'plan_illustrations', { use_claims_example: true });
     assert.equal(example.structuredContent.journey_name, 'Motor Claim');
 });
+
+test('stage ids that read alike still get a file each', async t => {
+    const client = await connect(t);
+    const journey = read(ELECTRICITY), long = 'a'.repeat(60);
+    journey.stages = journey.stages.slice(0, 2).map(s => ({ ...s }));
+    Object.assign(journey.stages[0], { id: 'step_a' }); Object.assign(journey.stages[1], { id: 'step-a' });
+    journey.stages.push({ ...journey.stages[1], id: `${long}1`, name: 'L1' }, { ...journey.stages[1], id: `${long}2`, name: 'L2' });
+    const plan = (await call(client, 'plan_illustrations', { journey, max: 24 })).structuredContent;
+    const files = plan.items.map(i => i.file);
+    assert.equal(new Set(files).size, files.length, files.join(', '));
+    assert.equal(new Set(plan.items.map(i => i.id)).size, plan.items.length);
+});
