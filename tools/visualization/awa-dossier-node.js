@@ -24,6 +24,63 @@ function readOptions(file) {
     return { options, brand };
 }
 
+/** A picture's type and size, read from its bytes (PNG, JPEG or WebP): { mime, width, height }, or null */
+function imageInfo(buf) {
+    if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47 && buf.toString('latin1', 12, 16) === 'IHDR') return { mime: 'image/png', width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+        for (let i = 2; i + 9 < buf.length;) {
+            if (buf[i] !== 0xff) { i++; continue; }
+            const marker = buf[i + 1];
+            if (marker === 0xff) { i++; continue; }
+            if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+            const len = buf.readUInt16BE(i + 2);
+            if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { mime: 'image/jpeg', width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+            i += 2 + len;
+        }
+        return null;
+    }
+    if (buf.length > 30 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') {
+        const kind = buf.toString('latin1', 12, 16);
+        if (kind === 'VP8X') return { mime: 'image/webp', width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+        if (kind === 'VP8 ') return { mime: 'image/webp', width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+        if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return { mime: 'image/webp', width: 1 + (b & 0x3fff), height: 1 + ((b >> 14) & 0x3fff) }; }
+    }
+    return null;
+}
+
+/**
+ * An illustrations folder (made by tools/video/illustrate.mjs): illustrations.json and the AI pictures it names. Returns the
+ * manifest with each item's picture as a data: URL (src), its type and its size, for build(). An item whose file is not in
+ * the folder is left out with a warning; a file whose SHA-256 is not the manifest's is an error, so that a dossier made
+ * from the folder is the same every time.
+ */
+function readIllustrations(dir, { warn = message => console.warn(`Warning: ${message}`) } = {}) {
+    const file = path.join(dir, 'illustrations.json');
+    if (!fs.existsSync(file)) throw new Error(`The illustrations folder ${dir} has no illustrations.json`);
+    let man;
+    try { man = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { throw new Error(`${file} is not JSON: ${e.message}`); }
+    if (!man || man.awa_illustrations !== 1) throw new Error(`${file}: "awa_illustrations" must be 1`);
+    if (typeof man.journey !== 'string' || !man.journey) throw new Error(`${file}: "journey" names the journey definition the pictures illustrate`);
+    if (!Array.isArray(man.items)) throw new Error(`${file}: "items" is a list`);
+    const items = [];
+    man.items.forEach((it, i) => {
+        const where = `illustrations.json, item ${i + 1}${it && typeof it.id === 'string' ? ` (${it.id})` : ''}`;
+        if (!it || typeof it !== 'object') throw new Error(`${where}: an item is an object`);
+        if (!['persona', 'stage', 'touchpoint'].includes(it.kind)) throw new Error(`${where}: "kind" is persona, stage or touchpoint`);
+        if (it.kind !== 'persona' && (typeof it.ref !== 'string' || !it.ref)) throw new Error(`${where}: a ${it.kind} picture names its ${it.kind} in "ref"`);
+        if (typeof it.file !== 'string' || !it.file || path.isAbsolute(it.file) || it.file.split(/[\\/]/).includes('..')) throw new Error(`${where}: "file" is the name of a file in the folder`);
+        if (typeof it.caption !== 'string' || !it.caption.trim()) throw new Error(`${where}: "caption" is required: it is the picture's text alternative`);
+        const f = path.join(dir, it.file);
+        if (!fs.existsSync(f)) { warn(`${where}: ${it.file} is not in ${dir}; the dossier is made without it`); return; }
+        const buf = fs.readFileSync(f), sha = crypto.createHash('sha256').update(buf).digest('hex');
+        if (typeof it.sha256 !== 'string' || it.sha256.toLowerCase() !== sha) throw new Error(`${where}: the SHA-256 of ${it.file} is ${sha}, the manifest says ${typeof it.sha256 === 'string' ? it.sha256 : 'none'}`);
+        const info = imageInfo(buf);
+        if (!info || !info.width || !info.height) throw new Error(`${where}: ${it.file} is not a PNG, JPEG or WebP picture`);
+        items.push({ ...it, src: `data:${info.mime};base64,${buf.toString('base64')}`, mime: info.mime, width: info.width, height: info.height });
+    });
+    return { ...man, items };
+}
+
 /** The PDF Chromium writes, with its dates and its document identifier made the same every time */
 function steadyPdf(buf, asOf) {
     let s = buf.toString('latin1');
@@ -120,18 +177,30 @@ async function printLayout(page, model, theme) {
     return html;
 }
 
-/** The model of a dossier and its theme, from a record (a file or an object), the journey's options and the edition */
-function buildModel({ record, optionsFile, edition = 'professional', customer, evidence, source, lang }) {
+/**
+ * The model of a dossier and its theme, from a record (a file or an object), the journey's options and the edition.
+ * illustrations: an illustrations folder (or a manifest already read by readIllustrations): its AI pictures of the journey
+ * go in the professional and the client editions; without it the dossier is what it always was.
+ */
+function buildModel({ record, optionsFile, edition = 'professional', customer, evidence, source, lang, illustrations, warn }) {
     const rec = typeof record === 'string' ? JSON.parse(fs.readFileSync(record, 'utf8')) : record;
     const { options, brand } = readOptions(optionsFile);
     const evFile = evidence || (typeof record === 'string' ? path.join(path.dirname(record), 'evidence/evidence-report.json') : null);
     const ev = evFile && fs.existsSync(evFile) ? JSON.parse(fs.readFileSync(evFile, 'utf8')) : null;
-    return { model: D.build(rec, options, { edition, customer, evidence: ev, source, lang }), theme: D.theme(brand) };
+    const say = warn || (message => console.warn(`Warning: ${message}`));
+    const ill = typeof illustrations === 'string' ? readIllustrations(illustrations, { warn: say }) : illustrations || null;
+    const model = D.build(rec, options, { edition, customer, evidence: ev, source, lang, ...(ill ? { illustrations: ill } : {}) });
+    if (ill) {
+        const J = rec.journeys[0].definition, shown = model.illustrations ? model.illustrations.plates.length + (model.illustrations.persona ? 1 : 0) : 0;
+        if (ill.journey !== J.id && ill.journey !== J.name) say(`the illustrations are of the journey ${ill.journey}, not of ${J.id} (${J.name}): the dossier has none`);
+        else if (shown < ill.items.length) say(`${ill.items.length - shown} of the ${ill.items.length} illustrations name no stage or touchpoint of ${J.name}: they are left out`);
+    }
+    return { model, theme: D.theme(brand) };
 }
 
 /** Build a dossier and write the formats asked for. Returns { model, files } */
-async function makeDossier({ record, optionsFile, edition = 'professional', customer, evidence, source, lang, formats = ['html'], out }) {
-    const { model, theme } = buildModel({ record, optionsFile, edition, customer, evidence, source, lang });
+async function makeDossier({ record, optionsFile, edition = 'professional', customer, evidence, source, lang, illustrations, warn, formats = ['html'], out }) {
+    const { model, theme } = buildModel({ record, optionsFile, edition, customer, evidence, source, lang, illustrations, warn });
     const files = {};
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const html = HTML.render(model, { theme });
@@ -156,4 +225,4 @@ async function makeDossier({ record, optionsFile, edition = 'professional', cust
 }
 
 
-module.exports = { makeDossier, buildModel, printLayout, readOptions, steadyPdf, fixOutline };
+module.exports = { makeDossier, buildModel, printLayout, readOptions, readIllustrations, imageInfo, steadyPdf, fixOutline };

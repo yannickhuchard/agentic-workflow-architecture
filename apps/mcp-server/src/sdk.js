@@ -41,6 +41,13 @@ export function film_module() {
     return film;
 }
 
+let illustrate;
+/** tools/visualization/awa-illustrate.js: the plan of the pictures that illustrate a journey (AEP 0005) */
+export function illustrate_module() {
+    if (!illustrate) { i18n_module(); illustrate = createRequire(import.meta.url)(path.join(VIEWS_DIR, 'awa-illustrate.js')); }
+    return illustrate;
+}
+
 let map;
 /** tools/visualization/awa-map.js: a journey on one page */
 export function map_module() {

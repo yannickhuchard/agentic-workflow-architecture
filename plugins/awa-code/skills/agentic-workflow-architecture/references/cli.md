@@ -75,7 +75,7 @@ Every subcommand takes `--dir <dir>` (default `.awa`) or `--store <url>` (a shar
 |---|---|
 | `awa measures` | `--dir`, `--file <portfolio>`, `--from`, `--to`, `--journey <id>`, `--workflow <id>`, `--json`, `--openmetrics`, `--html <file>` (one self-contained page), `--list` (the 56 measures and their rules) |
 | `awa evidence <sources...>` | Sources: runtime directories, folders of journals, `.jsonl` journals, portfolios. `--from`, `--to`, `--workflow <id or name...>`, `--as-of <instant>` (the same records always give the same report), `--format json\|md\|html` (default `md`), `-o` |
-| `awa dossier` | `--file <portfolio>`, `--options <file>` (the journey view's options), `--edition professional\|client`, `--customer <key or name>` (client edition), `--evidence <file>` (an evidence report in JSON), `--format html,pdf,docx` (PDF and charts in DOCX need Playwright with Chromium), `--out <path without extension>` |
+| `awa dossier` | `--file <portfolio>`, `--options <file>` (the journey view's options), `--edition professional\|client`, `--customer <key or name>` (client edition), `--evidence <file>` (an evidence report in JSON), `--illustrations <folder>` (AI pictures collected by `tools/video/illustrate.mjs`, never in the evidence report), `--format html,pdf,docx` (PDF and charts in DOCX need Playwright with Chromium), `--out <path without extension>` |
 | `awa recipe <workflow> [journal]` | `-o <file>`, `--no-definition`, `--no-payloads` |
 | `awa replay <workflow> <journal>` | `--candidate <file>` (keep node ids), `--ai live\|recorded`, `-p, --providers`, `-k, --key`, `-o`, `--json`, `--journal-out <file>` |
 | `awa eval build <journals...>` | `-o <dataset.jsonl>` |

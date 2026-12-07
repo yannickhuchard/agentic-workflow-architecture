@@ -48,6 +48,13 @@ public class Touchpoint extends AwaObject {
     /** What changes hands. */
     private List<Exchange> exchanges;
 
+    /** This contact decides how the party judges the organisation. Informative (19.8) */
+    @JsonProperty("moment_of_truth")
+    private Boolean momentOfTruth;
+
+    /** What a person would see at this contact, in the organisation's words. Informative (19.8) */
+    private String scene;
+
     public enum Direction {
         /** The party acts towards the organisation. */
         @JsonProperty("inbound") INBOUND,

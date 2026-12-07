@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "awa-workflows",
   "display_name": "AWA Workflows & Journeys",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Validate, view and simulate Agentic Workflow Architecture (AWA) workflows and customer journeys. Simulation only: no tool, model or production system is called.",
   "long_description": "Work with documents of the open standard Agentic Workflow Architecture (AWA). Validate a workflow or journey and read its problems in plain words. See a workflow as a graph with its actors, decisions, events and the data that moves between activities. Simulate a run and replay it step by step. Play business events through customer journeys. Open a dashboard of measures. Tell a journey as a short film, draw it on one page like a whiteboard, and make its dossier. The views speak English, French, German and Luxembourgish. A fictional insurance example is included. Everything runs on your computer and is a simulation: no tool binding, command, HTTP call, model or production system is ever called. Documents are passed inline in the conversation; nothing is stored between calls.",
   "author": {
@@ -37,7 +37,8 @@
     { "name": "show_dashboard", "description": "The measures of journeys and workflows: who is stuck, who is to act, outcomes, rework, waiting, cost" },
     { "name": "show_film", "description": "Tell a customer journey as a short film, played in the journey view from its record" },
     { "name": "show_map", "description": "Show a customer journey on one page" },
-    { "name": "make_dossier", "description": "The dossier of a journey as one HTML document: customers' stories in their own voice, analysis, recommendations" }
+    { "name": "make_dossier", "description": "The dossier of a journey as one HTML document: customers' stories in their own voice, analysis, recommendations" },
+    { "name": "plan_illustrations", "description": "Plan the pictures of a journey for its film and dossier: a fictional persona, each stage, each moment of truth. Draws nothing" }
   ],
   "keywords": ["awa", "workflow", "customer-journey", "simulation", "process", "mcp"],
   "license": "Apache-2.0",

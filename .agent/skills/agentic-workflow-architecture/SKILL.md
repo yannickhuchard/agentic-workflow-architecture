@@ -35,7 +35,7 @@ Then call the command line as `node sdk/typescript/dist/cli/index.js <command>` 
 
 The Python SDK installs from the same clone with `pip install -e sdk/python` (extras: `web` for `awa serve`, `grpc`, `postgres`, `contracts`). The package you import and its command are both named `awa`, like the TypeScript command, so keep the two in separate environments.
 
-The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give assistants ten tools that validate, show and simulate documents: see "Views and the MCP server" below.
+The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give assistants eleven tools that validate, show and simulate documents and plan the pictures of a journey: see "Views and the MCP server" below.
 
 ## Decide what to do
 
@@ -58,6 +58,7 @@ The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give as
 | Show journeys, a run, recommendations, a brand | `journey.html`, `replay.html`, `dashboard.html` with `?data=`, `?options=`, `?brand=` | `references/journeys-and-measures.md` |
 | Hand over a document of a journey | `awa dossier --file <portfolio> --options <options> --format html,pdf,docx` | `references/journeys-and-measures.md` |
 | Present a journey as a film or a video | The journey view's Film button or `show_film`; an MP4 with `node tools/video/film.mjs --file <portfolio> --out film.mp4` | `tools/video/README.md` |
+| Illustrate a journey in its film or dossier | Mark `moment_of_truth` and write `scene`s; `plan_illustrations` or `illustrate.mjs plan`, draw with the host's image model, `illustrate.mjs collect`, then `--illustrations <folder>` | "Illustrating a journey" below, `references/journeys-and-measures.md` |
 | Show compliance evidence | `awa evidence <sources> --format html -o evidence.html` | `references/trust-and-compliance.md` |
 | Import from or export to BPMN, DMN, Serverless Workflow | `awa import bpmn`, `awa export bpmn`, `awa export serverless-workflow` | `references/cli.md` |
 | Find an example to copy from | Pick by feature | `references/examples.md` |
@@ -286,7 +287,16 @@ The TypeScript `awa` command; `references/cli.md` lists every option and the dif
 - `tools/visualization/index.html`: a workflow definition in 2D or 3D.
 - Each page opens from the file system with its sample. The journey view and the measures page take a record through "Open a record"; the replay takes a workflow and a journal dropped on it. A page that fetches files by address (`?data=`, `?options=`, `?brand=`) needs them served over HTTP from the same origin; `awa serve` serves the views under `/views`.
 
-The MCP server works entirely in simulation and takes documents inline: `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard`, `show_film` (a journey told as a short film, when someone wants a video, a demo or a story), `show_map` (a journey on one page, like a whiteboard), `make_dossier`. The tools that show a view take `lang` (en, fr, de, lb). `simulate_journey` with `return_record: true` also returns the record of the simulation, a portfolio export, to save as a file: `node tools/video/film.mjs --file <it> --out film.mp4` makes the film an MP4 video on the user's computer (it needs ffmpeg and Playwright, and `--example claims` films a bundled example); in the plugin, `/awa:film` does the same. In Claude Code, the plugin installs from a built clone with `/plugin marketplace add ./` and `/plugin install awa@agentic-workflow-architecture`; `docs/guides/connect-ai-assistants.md` gives the steps for Claude Desktop, claude.ai, ChatGPT, Codex, Cursor, Mistral and Gemini CLI. When the server is connected, prefer its tools for validating and showing; when it is not, use the command line.
+The MCP server works entirely in simulation and takes documents inline: `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard`, `show_film` (a journey told as a short film, when someone wants a video, a demo or a story), `show_map` (a journey on one page, like a whiteboard), `make_dossier`, `plan_illustrations` (the pictures of a journey to draw, see below). The tools that show a view take `lang` (en, fr, de, lb). `simulate_journey` with `return_record: true` also returns the record of the simulation, a portfolio export, to save as a file: `node tools/video/film.mjs --file <it> --out film.mp4` makes the film an MP4 video on the user's computer (it needs ffmpeg and Playwright, and `--example claims` films a bundled example); in the plugin, `/awa:film` does the same. In Claude Code, the plugin installs from a built clone with `/plugin marketplace add ./` and `/plugin install awa@agentic-workflow-architecture`; `docs/guides/connect-ai-assistants.md` gives the steps for Claude Desktop, claude.ai, ChatGPT, Codex, Cursor, Mistral and Gemini CLI. When the server is connected, prefer its tools for validating and showing; when it is not, use the command line.
+
+**Illustrating a journey.** A touchpoint may say `"moment_of_truth": true` (a contact that decides how the party judges the organisation) and a stage or a touchpoint may carry a `scene` (what a person would see there, in the organisation's words). Both are informative: a host ignores them (AEP 0005). Pictures cost money per image: make them only when the user asks.
+
+1. Plan: `plan_illustrations`, or `node tools/video/illustrate.mjs plan --file <journey or portfolio> --out plan.json`. A portrait of a fictional persona, one picture per stage and one per moment of truth (up to three suggested, flagged `inferred`, when none is marked), each with its file name, its caption and an English prompt. Nothing is drawn.
+2. Draw: with the host's own image model when it has one (ChatGPT's in ChatGPT), one picture per prompt, the same persona in each, saved under its file name in one folder. Without one, give the user the prompts.
+3. Collect: `node tools/video/illustrate.mjs collect <folder> --plan plan.json` writes `illustrations.json` with each file's SHA-256.
+4. Use: `node tools/video/film.mjs --file <portfolio> --illustrations <folder>`, or `awa dossier --file <portfolio> --illustrations <folder>`.
+
+Tell the user the pictures are generated by AI; the film and the dossier mark each one so. A picture never shows a real customer, and an evidence report never contains one.
 
 ## Conformance
 

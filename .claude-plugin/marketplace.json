@@ -10,7 +10,7 @@
     {
       "name": "awa",
       "source": "./plugins/awa-code",
-      "description": "The AWA MCP server (10 tools: validate, show and simulate workflows and journeys, the claims example, the measures dashboard, the film, the map, the dossier), the AWA skill and the /awa:validate, /awa:show, /awa:simulate, /awa:example and /awa:film commands; /awa:film also writes the film as an MP4 video on your computer. Connects to the hosted AWA MCP server.",
+      "description": "The AWA MCP server (11 tools: validate, show and simulate workflows and journeys, the claims example, the measures dashboard, the film, the map, the dossier, the plan of a journey's pictures), the AWA skill and the /awa:validate, /awa:show, /awa:simulate, /awa:example and /awa:film commands; /awa:film also writes the film as an MP4 video on your computer. Connects to the hosted AWA MCP server.",
       "category": "development",
       "tags": [
         "awa",

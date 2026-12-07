@@ -59,3 +59,17 @@ test('the player is a script that browsers can read', () => {
     const file = new URL('../../../tools/visualization/awa-film-player.js', import.meta.url);
     assert.doesNotThrow(() => new Script(fs.readFileSync(file, 'utf8')));
 });
+
+test('pictures are shown only in the film of the journey they were drawn for, which the film tells when none is asked', () => {
+    const claims = read('examples/claims-journey/journeys.json'), claims_story = story_builder()(claims, {});
+    const purchase = claims_story.journeys.find(j => j.name === 'Policy Purchase');
+    const pictures = journey => ({ journey, items: [{ kind: 'persona', src: '/p.jpg', caption: 'Persona' }, { kind: 'stage', ref: purchase.stages[0].id, src: '/s.jpg', caption: 'Stage' }] });
+    const own = storyboard(claims_story, { record: claims, illustrations: pictures(purchase.id) });
+    assert.equal(own.journey, 'Policy Purchase');
+    assert.equal(own.illustrated, true);
+    const other = storyboard(claims_story, { record: claims, journey: 'Motor Claim', illustrations: pictures(purchase.id) });
+    assert.equal(other.journey, 'Motor Claim');
+    assert.equal(other.illustrated, undefined);
+    assert.ok(!other.scenes.some(s => s.pic || s.inset), 'no picture of another journey');
+    assert.equal(storyboard(claims_story, { record: claims, illustrations: { items: pictures(purchase.id).items } }).illustrated, undefined, 'a manifest that names no journey');
+});

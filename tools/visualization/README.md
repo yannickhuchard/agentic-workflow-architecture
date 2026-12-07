@@ -14,6 +14,7 @@
 | `awa-fonts.css`, `fonts/` | The views' typefaces, Space Grotesk and Inter (SIL Open Font License 1.1, `fonts/LICENSE.md`), linked by the journey view, the measures page and the map. A widget of the MCP server inlines them as data, or leaves them out |
 | `awa-film.js`, `awa-film-player.js` | A journey told as a film: the storyboard written from the record, and its player in the journey view ([Film](#film)) |
 | `awa-dossier.js`, `awa-dossier-html.js`, `awa-dossier-print.js`, `awa-dossier-docx.js`, `awa-dossier-node.js` | The dossier of a journey: its content, and its HTML, PDF (print layout) and DOCX writers ([tools/dossier](../dossier/README.md)) |
+| `awa-illustrate.js` | The plan of the pictures that illustrate a journey (AEP 0005): a portrait of a fictional persona, one picture per stage and one per moment of truth, each with its file name, its caption and an English prompt. It draws nothing; `tools/video/illustrate.mjs` writes the plan and collects the pictures for the film and the dossier ([tools/video](../video/README.md)), and the MCP server's `plan_illustrations` returns it |
 | `awa-i18n.js`, `i18n/` | The languages of the views and the dossier: English, French, German and Luxembourgish, one catalogue each, and how numbers, dates and plurals are written in each ([Languages](#languages)) |
 | `i18n.check.mjs` | Checks the catalogues against the English one ([Languages](#languages)) |
 | `brands/` | AWA's own design tokens (`awa.DESIGN.md`) and a fictional company's brand to start from (Valoria Life, light and dark) |

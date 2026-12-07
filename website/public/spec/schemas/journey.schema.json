@@ -119,6 +119,10 @@
           "owner": {
             "type": "string",
             "description": "Who must act when the journey stalls in this stage: a team, a role or a person"
+          },
+          "scene": {
+            "type": "string",
+            "description": "What a person would see in this stage, in the organisation's words: the place, the people and what they do. Informative: a host does not read it (19.2, 19.8)"
           }
         }
       }
@@ -304,6 +308,15 @@
                 }
               }
             }
+          },
+          "moment_of_truth": {
+            "type": "boolean",
+            "default": false,
+            "description": "This contact decides how the party judges the organisation, such as receiving an offer or a refusal. Informative (19.8)"
+          },
+          "scene": {
+            "type": "string",
+            "description": "What a person would see at this contact, in the organisation's words. Informative (19.8)"
           }
         }
       }

@@ -29,6 +29,8 @@ export const JourneyStageSchema = z.object({
     max_duration: Duration.optional(),
     /** Who must act when the journey stalls in this stage: a team, a role or a person, as the organisation names them */
     owner: z.string().optional(),
+    /** What a person would see in this stage, in the organisation's words. Informative: the host does not read it (19.2) */
+    scene: z.string().optional(),
     /** Where the journey goes when the stage completes. Absent: the next stage in the list. Empty: the journey completes here. */
     transitions: z.array(z.object({ to: z.string(), condition: z.string().optional(), is_default: z.boolean().default(false) })).optional(),
 });
@@ -67,6 +69,10 @@ export const TouchpointSchema = z.object({
         .refine(on => [on.event, on.activity, on.tool].filter(Boolean).length === 1, 'A touchpoint names exactly one of event, activity or tool'),
     /** What changes hands. `reference` is a path in the data of the occasion that identifies the particular document. */
     exchanges: z.array(z.object({ artefact: Slug, reference: z.string().optional() })).default([]),
+    /** This contact decides how the party judges the organisation. Informative: the host does not read it (19.8) */
+    moment_of_truth: z.boolean().optional(),
+    /** What a person would see at this contact, in the organisation's words. Informative (19.8) */
+    scene: z.string().optional(),
 });
 export type Touchpoint = z.infer<typeof TouchpointSchema>;
 

@@ -17,6 +17,7 @@ const BASE = {
     show_film: {},
     show_map: {},
     make_dossier: {},
+    plan_illustrations: {},
 };
 
 /** A value just past the bound the published schema declares for a property, or undefined when it declares none */
@@ -83,6 +84,7 @@ test('every tool answers within its time at the input limits', async t => {
         show_dashboard: played,
         show_film: played,
         make_dossier: { portfolio },
+        plan_illustrations: { portfolio },
     };
     for (const [name, args] of Object.entries(calls)) {
         const started = Date.now();

@@ -75,6 +75,8 @@ class JourneyStage(_Model):
     max_duration: str | None = Field(default=None, pattern=_DURATION)
     # Who must act when the journey stalls in this stage: a team, a role or a person
     owner: str | None = None
+    # What a person would see in this stage, in the organisation's words. Informative (19.2)
+    scene: str | None = None
     # Where the journey goes when the stage completes. Absent: the next stage in the list. Empty: the journey completes here.
     transitions: list[StageTransition] | None = None
 
@@ -117,6 +119,10 @@ class Touchpoint(_Model):
     on: TouchpointOccasion
     # What changes hands. `reference` is a path in the data of the occasion that identifies the particular document.
     exchanges: list[TouchpointExchange] = Field(default_factory=list)
+    # This contact decides how the party judges the organisation. Informative: the host does not read it (19.8)
+    moment_of_truth: bool | None = None
+    # What a person would see at this contact, in the organisation's words. Informative (19.8)
+    scene: str | None = None
 
 
 class SentimentMeasure(_Model):

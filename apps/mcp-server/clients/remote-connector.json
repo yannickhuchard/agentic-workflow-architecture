@@ -15,7 +15,8 @@
     "show_dashboard",
     "show_film",
     "show_map",
-    "make_dossier"
+    "make_dossier",
+    "plan_illustrations"
   ],
   "clients": {
     "ChatGPT": "Plugins, plus button, Add custom MCP server: paste the address, no authentication",

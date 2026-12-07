@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: 15c052f49b7a189e89bcceb016c5039b3747a734cb2cc781c6a8e6db9085d220
+source_sha256: c613b7c2a3a84fffff406481720c83a38f2ad046d3466bdd3dab1516b06f7adf
 ---
 # AWA-Spezifikation
 
@@ -1257,6 +1257,7 @@ Eine Definition einer Customer Journey entspricht `spec/json-schema/journey.sche
 | `complete_when` | Eine Bedingung (Abschnitt 6) über den Daten der Customer Journey. Die Phase ist abgeschlossen, wenn sie wahr wird |
 | `max_duration` | Eine Dauer (13.5). Eine Phase, die länger dauert, ist **gestockt** |
 | `owner` | Wer handeln muss, wenn die Customer Journey in dieser Phase stockt: ein Team, eine Rolle oder eine Person, so wie die Organisation sie benennt. `journey.stalled` trägt diese Angabe |
+| `scene` | Was eine Person in dieser Phase sähe, in den Worten der Organisation: der Ort, die Personen und was sie tun. Informativ (19.8) |
 | `transitions` | Eine Liste von `{to, condition, is_default}`. Wird die Phase abgeschlossen, benennt der erste Eintrag, dessen `condition` wahr ist, die nächste Phase; andernfalls derjenige, der mit `is_default` markiert ist, oder einer ohne Bedingung |
 
 Wird eine Phase abgeschlossen und hat sie keine Eigenschaft `transitions`, geht die Customer Journey zur nächsten Phase der Liste über. Ist `transitions` vorhanden und leer oder ist die Phase die letzte, ist die Customer Journey `completed`. Gibt es Übergänge und trifft keiner zu, bleibt die Customer Journey in der Phase; sie rät nicht.
@@ -1342,10 +1343,14 @@ Ein **Kontaktpunkt** ist ein Kontaktmoment:
 | `technology` | Das System, das ihn trägt: „Kundenportal“, „Zahlungen (JSON-RPC)“ |
 | `on` | Was ihn auslöst. Genau eines von: `event` (ein Typ von Geschäftsereignis), `activity` (der Name einer Aktivität, die in einem Durchlauf der Customer Journey abgeschlossen wird), `tool` (der Name eines Tools, das ein Durchlauf der Customer Journey aufruft, Abschnitt 17) |
 | `exchanges` | Was übergeben wird: eine Liste von `{artefact, reference}`. `reference` ist ein Pfad in den Daten des Anlasses (den `data` des Ereignisses, der Ausgabe der Aktivität, dem Ergebnis des Tools), der das konkrete Dokument identifiziert |
+| `moment_of_truth` | `true`, wenn dieser Kontakt entscheidet, wie die Partei die Organisation beurteilt, etwa beim Erhalt eines Angebots oder einer Ablehnung. Standard `false`. Informativ |
+| `scene` | Was eine Person bei diesem Kontakt sähe, in den Worten der Organisation. Informativ |
 
 Tritt der Anlass ein, verzeichnet der Host `journey.touchpoint` mit `touchpoint_id`, `name`, `party`, `direction`, `channel`, `technology` und `artefacts`: für jeden Austausch die `id`, den `name` und die `kind` des Artefakts sowie den Wert von `reference`, sofern einer gefunden wurde. Ein durch einen Durchlauf verwirklichter Kontaktpunkt trägt die `run_id` dieses Durchlaufs, und einer, der durch einen Tool-Aufruf verwirklicht wurde, trägt den `link` des Aufrufs (17.5): Von einem Punkt auf der Customer Journey des Kunden aus erreicht man die Technologie, die ihn bedient hat.
 
 Ein `event`-Kontaktpunkt mit der Richtung `inbound` wird durch ein Ereignis von außen verwirklicht; mit der Richtung `outbound` durch ein Ereignis, das ein Durchlauf veröffentlicht.
+
+Die `scene` einer Phase oder eines Kontaktpunkts und der `moment_of_truth` eines Kontaktpunkts sind informativ: Ein Host liest sie nicht, und sie ändern nichts an dem, was er tut oder aufzeichnet. Sie sind für Menschen und für die Werkzeuge da, die eine Customer Journey darstellen. Eine Visualisierung SOLLTE einem Moment der Wahrheit mehr Raum geben als den anderen Kontakten. Ein Werkzeug KANN aus der `scene` ein Bild einer Phase oder eines Kontakts zeichnen; ein von einem Modell erzeugtes Bild ist eine Illustration, keine Aufzeichnung: Wo immer es gezeigt wird, MUSS es als von KI erzeugt gekennzeichnet sein, es DARF NICHT einen realen Kunden darstellen, und ein Nachweisbericht (Abschnitt 32) DARF es NICHT enthalten.
 
 ### 19.9 Stimmung
 
@@ -3254,6 +3259,7 @@ Runner: `sdk/typescript/tests/conformance.test.ts`, `sdk/python/tests/test_confo
 - Ein Host von Customer Journeys hält seinen Zustand dauerhaft und stellt ihn nach einem Neustart wieder her (19.10).
 - Konformitätsstufen `routing` (Abschnitt 12) und `knowledge` (Abschnitt 15), jede mit sprachunabhängigen Fällen.
 - Eine Phase kann ihre verantwortliche Stelle (`owner`) nennen, die von `journey.stalled` mitgeführt wird; ein Host hält seinen gespeicherten Zustand exklusiv (19.2, 19.10).
+- Eine Phase und ein Kontaktpunkt können ihre `scene` beschreiben, und ein Kontaktpunkt kann ein `moment_of_truth` sein: informative Eigenschaften für Menschen und Visualisierungen; ein Bild, das ein Modell daraus zeichnet, wird als von KI erzeugt gekennzeichnet und bleibt aus Nachweisberichten heraus (19.2, 19.8, AEP 0005).
 - Kennzahlen von Customer Journeys und Workflows, aus der Aufzeichnung berechnet, mit Konformitätsstufe `measures` (Abschnitt 21).
 - Kontextbindungen werden durchgesetzt: Eine Aktivität erhält die Kontexte, zu deren Lesen sie gebunden ist, und keine anderen, und ein Schreibvorgang braucht eine Bindung, die ihn erlaubt (Abschnitt 22, Stufe `contexts`). **Ein Workflow, der einen erforderlichen Kontext bindet, den nichts geschrieben hat, schlägt nun mit `CONTEXT_MISSING` fehl**, wo er früher lief.
 - Service-Levels werden mit der Zeit verglichen, die die Arbeit braucht, und Warnungen und Verletzungen werden ins Journal geschrieben; `breach_action: fail` stoppt Arbeit, auf die noch gewartet wird (Abschnitt 23, Stufe `service_levels`).
