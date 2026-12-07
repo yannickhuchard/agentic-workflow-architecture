@@ -24,6 +24,8 @@ export const TRANSLATED_LANGS = ['fr', 'de', 'lb'];
 export const translationFile = (lang, file) => `docs/translations/${lang}/${file}`;
 
 export const sha256 = (text) => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+// A document as committed: a checkout on Windows may turn its line endings into CRLF
+const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 
 /** The front matter of a Markdown text, and the text after it */
 export function frontMatter(text) {
@@ -39,8 +41,8 @@ export function readTranslation(REPO, lang, file) {
   if (!lang || lang === 'en') return null;
   const at = path.join(REPO, translationFile(lang, file));
   if (!fs.existsSync(at)) return null;
-  const { front, body } = frontMatter(fs.readFileSync(at, 'utf8'));
-  const english = fs.readFileSync(path.join(REPO, file), 'utf8');
+  const { front, body } = frontMatter(read(at));
+  const english = read(path.join(REPO, file));
   return { text: body, front, file: translationFile(lang, file), stale: front.source_sha256 !== sha256(english) };
 }
 
@@ -108,10 +110,10 @@ export function checkAll(REPO) {
     if (!TRANSLATED_LANGS.includes(lang)) problems.push(`${lang} is not a language of the site`);
     const english = path.join(REPO, file);
     if (!fs.existsSync(english)) { found[rel] = [`no English document at ${file}`]; continue; }
-    const { front } = frontMatter(fs.readFileSync(at, 'utf8'));
+    const { front } = frontMatter(read(at));
     if (front.translation_of !== file) problems.push(`translation_of says "${front.translation_of || ''}", the file translates ${file}`);
     if (!/^[0-9a-f]{64}$/.test(front.source_sha256 || '')) problems.push('source_sha256 is missing');
-    problems.push(...compare(fs.readFileSync(english, 'utf8'), fs.readFileSync(at, 'utf8')));
+    problems.push(...compare(read(english), read(at)));
     if (problems.length) found[rel] = problems;
   }
   return found;

@@ -43,7 +43,7 @@ export function renderMarkdown(file, { REPO, url, skipTitle = true, transform, l
 }
 
 function render(file, { REPO, url, skipTitle = true, transform, source, ids: given }) {
-  let { front, body: text } = frontMatter(source ?? fs.readFileSync(path.join(REPO, file), 'utf8'));
+  let { front, body: text } = frontMatter((source ?? fs.readFileSync(path.join(REPO, file), 'utf8')).replace(/\r\n/g, '\n'));
   if (transform) text = transform(text);
   const dir = path.posix.dirname(file);
   const used = new Map();

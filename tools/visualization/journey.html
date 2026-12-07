@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="awa-fonts.css">
 <title>AWA Journeys</title>
 <!--
   AWA journey view: several journeys, the customers in each, one customer's
@@ -1470,14 +1471,24 @@ function show(data, source, keep, trusted, extra) {
     render();
 }
 window.AWA_show = show; // for embedding: a host hands the view a record or a story
-/** The film of what the view shows: of the customer being read, or of the one with the most to show */
+/** The storyboard of a film: of the customer being read, or of the one with the most to show; `given` chooses instead */
+function filmOf(given = {}) {
+    const here = !st.recs && st.level !== 'atlas', one = here && st.level !== 'journey', opt = OPT(), said = opt.dossier && opt.dossier.subject;
+    return window.AWA_FILM.storyboard(S, {
+        lang: LANG, journey: given.journey ?? (here ? J().id : undefined), customer: given.customer ?? (one && !given.journey ? I().id : undefined), seconds: given.seconds,
+        record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: given.simulated ?? /simulat|sample|example/i.test($('source').textContent),
+    });
+}
 function openFilm() {
     if (!S || !window.AWA_FILM || !window.AWA_FILM_PLAYER) return;
-    const here = !st.recs && st.level !== 'atlas', one = here && st.level !== 'journey', opt = OPT(), said = opt.dossier && opt.dossier.subject;
-    const film = window.AWA_FILM.storyboard(S, { lang: LANG, journey: here ? J().id : undefined, customer: one ? I().id : undefined, record: RECORD || undefined, recommendations: RECS || undefined, subject: said, simulated: /simulat|sample|example/i.test($('source').textContent) });
-    window.AWA_FILM_PLAYER.open(film, { play: true });
+    window.AWA_FILM_PLAYER.open(filmOf(), { play: true });
 }
 $('b-film').onclick = openFilm;
+// For a page or a recorder that plays the film itself (tools/video/film.mjs): ready() once the record the address
+// asks for is shown (not the sample shown meanwhile), error() if it could not be loaded,
+// play({ journey?, customer?, seconds?, simulated? }) opens the film, plays it and returns its storyboard
+let FILM_LOADED = false, FILM_ERROR = null;
+window.AWA_film = { ready: () => !!(FILM_LOADED && S && S.journeys && S.journeys.length && window.AWA_FILM && window.AWA_FILM_PLAYER), error: () => FILM_ERROR, play: given => { const film = filmOf(given); window.AWA_FILM_PLAYER.open(film, { play: true }); return film; } };
 /** The journey on one page, drawn from the record itself */
 $('b-map').onclick = () => {
     const d = document.createElement('dialog'), box = document.createElement('div'), shut = document.createElement('button');
@@ -1566,14 +1577,14 @@ options_ready.then(() => {
         const poll = async () => {
             try {
                 const text = JSON.stringify(await fetch_record(url));
-                if (text !== last) { const first = !last; last = text; show(JSON.parse(text), tl('jv.source.live', { time: new Date().toLocaleTimeString(TL.locale) }), !first); }
-            } catch (error) { console.error(error); if (!last) message(tl('jv.msg.unreachable', { url, error: error.message })); else $('source').textContent = tl('jv.source.lost'); }
+                if (text !== last) { const first = !last; last = text; show(JSON.parse(text), tl('jv.source.live', { time: new Date().toLocaleTimeString(TL.locale) }), !first); FILM_LOADED = true; }
+            } catch (error) { console.error(error); if (!last) { FILM_ERROR = error.message; message(tl('jv.msg.unreachable', { url, error: error.message })); } else $('source').textContent = tl('jv.source.lost'); }
         };
         poll(); setInterval(poll, Math.max(500, Number(query.get('poll')) || 3000));
     } else if (query.get('data')) {
-        fetch_record(query.get('data')).then(data => { show(data, query.get('data')); }).catch(error => message(tl('jv.msg.cannot_load', { url: query.get('data'), error: error.message })));
-    } else if (S) { BASE = { story: S, lang: S.lang || 'en', translations: window.AWA_STORY_I18N || null, recommendations: null, sample: true }; S = localized(BASE, 'story'); RECORD = window.AWA_PORTFOLIO || null; computeRecs(); place(); $('source').textContent = tl('jv.source.sample'); render(); }
-    else message(tl('jv.msg.none'));
+        fetch_record(query.get('data')).then(data => { show(data, query.get('data')); FILM_LOADED = true; }).catch(error => { FILM_ERROR = error.message; message(tl('jv.msg.cannot_load', { url: query.get('data'), error: error.message })); });
+    } else if (S) { BASE = { story: S, lang: S.lang || 'en', translations: window.AWA_STORY_I18N || null, recommendations: null, sample: true }; S = localized(BASE, 'story'); RECORD = window.AWA_PORTFOLIO || null; computeRecs(); place(); $('source').textContent = tl('jv.source.sample'); render(); FILM_LOADED = true; }
+    else { FILM_ERROR = 'no record'; message(tl('jv.msg.none')); }
 });
 
 // ---------------------------------------------------------------- the Recommendations tab (design boards 12 to 12d)

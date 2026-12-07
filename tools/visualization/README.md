@@ -11,6 +11,7 @@
 | `awa-glossary.js` | The terms the journey view's glossary explains ([Glossary](#glossary)) |
 | `awa-recommendations.js` | The recommendations of a record: twelve rules over the measures and the journal, and the journey's own ([Recommendations](#recommendations)) |
 | `recommendation-replay.mjs` | Measures the effect of a recommendation by counterfactual replay, where a replay can, and stores the reports with the example |
+| `awa-fonts.css`, `fonts/` | The views' typefaces, Space Grotesk and Inter (SIL Open Font License 1.1, `fonts/LICENSE.md`), linked by the journey view, the measures page and the map. A widget of the MCP server inlines them as data, or leaves them out |
 | `awa-film.js`, `awa-film-player.js` | A journey told as a film: the storyboard written from the record, and its player in the journey view ([Film](#film)) |
 | `awa-dossier.js`, `awa-dossier-html.js`, `awa-dossier-print.js`, `awa-dossier-docx.js`, `awa-dossier-node.js` | The dossier of a journey: its content, and its HTML, PDF (print layout) and DOCX writers ([tools/dossier](../dossier/README.md)) |
 | `awa-i18n.js`, `i18n/` | The languages of the views and the dossier: English, French, German and Luxembourgish, one catalogue each, and how numbers, dates and plurals are written in each ([Languages](#languages)) |
@@ -295,7 +296,7 @@ const film = storyboard(build_story(record, options), { record, customer: 'APP-2
 | `seconds` | The length aimed at, 60 to 300 (default 150) |
 | `simulated` | Says on the cards that the record is simulated |
 
-The MCP server's `show_film` plays the same film in a conversation. The film is drawn by the viewer's browser: there is no video file. To record an MP4 of a live execution, use [tools/video](../video/README.md).
+The MCP server's `show_film` plays the same film in a conversation. The film is drawn by the viewer's browser. To make it an MP4 video, `node tools/video/film.mjs --file <record> --out film.mp4` renders it frame by frame ([tools/video](../video/README.md)); to record a live execution, use `tools/video/record.mjs`.
 
 ## Map: a journey on one page
 

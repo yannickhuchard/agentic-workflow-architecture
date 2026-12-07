@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "awa-workflows",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Validate, view and simulate Agentic Workflow Architecture (AWA) workflows and customer journeys. Simulation only: no tool, model or production system is called.",
   "author": {
     "name": "Yannick Huchard",
@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "AWA Workflows & Journeys",
         "shortDescription": "Simulate workflows & journeys",
-        "longDescription": "Work with documents of the open standard Agentic Workflow Architecture (AWA). Validate a workflow or journey document and read its problems in plain words. See a workflow as a graph with its actors (people, AI agents, robots, applications), decisions, events and the data that moves between activities. Simulate a run and replay it step by step: path, decisions, waits, simulated tool calls, failures. Play business events through customer journeys and follow each customer across stages, touchpoints and mood. Open a dashboard of measures: who is stuck and who is to act, completion and goal attainment per journey, success, rework, waiting and cost per workflow, each rate with its count. A bundled fictional insurance example is included. Limits: everything is a simulation. No tool binding, command, HTTP call, model or production system is ever called, and a simulated result is not a forecast. Documents are passed inline in the conversation; nothing is stored between calls and there is no account.",
+        "longDescription": "Work with documents of the open standard Agentic Workflow Architecture (AWA). Validate a workflow or journey document and read its problems in plain words. See a workflow as a graph with its actors (people, AI agents, robots, applications), decisions, events and the data that moves between activities. Simulate a run and replay it step by step: path, decisions, waits, simulated tool calls, failures. Play business events through customer journeys and follow each customer across stages, touchpoints and mood. Open a dashboard of measures: who is stuck and who is to act, completion and goal attainment per journey, success, rework, waiting and cost per workflow, each rate with its count. Tell a journey as a short film, one customer moment by moment, or draw it on one page like a whiteboard, and make its dossier. The views speak English, French, German and Luxembourgish. A bundled fictional insurance example is included. Limits: everything is a simulation. No tool binding, command, HTTP call, model or production system is ever called, and a simulated result is not a forecast. Documents are passed inline in the conversation; nothing is stored between calls and there is no account.",
         "developerName": "Yannick Huchard",
         "category": "Developer Tools",
         "capabilities": [
@@ -98,7 +98,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "First release: validation of AWA workflow and journey documents, a workflow graph with the data that moves, simulated workflow runs with replay, simulated customer journeys, and a bundled fictional claims example. Simulation only; nothing is stored."
+        "release_notes": "0.2.0: a journey told as a short film (show_film), a journey on one page (show_map), the dossier of a journey (make_dossier), and the views in English, French, German and Luxembourgish. Simulation only; nothing is stored."
       }
     }
   }

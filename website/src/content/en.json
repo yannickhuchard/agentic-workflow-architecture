@@ -718,7 +718,7 @@
           "Run `/mcp`: `plugin:awa:awa` is connected, with ten tools.",
           "Try `/awa:example`, or ask: “Validate this workflow.”"
         ],
-        "note": "The plugin brings the server, the AWA skill and four commands: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`."
+        "note": "The plugin brings the server, the AWA skill and five commands: `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, and `/awa:film`, which also writes the film of a journey as an MP4 video on your computer."
       },
       "desktop": {
         "name": "Claude Desktop",

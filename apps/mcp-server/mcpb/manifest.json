@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "awa-workflows",
   "display_name": "AWA Workflows & Journeys",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Validate, view and simulate Agentic Workflow Architecture (AWA) workflows and customer journeys. Simulation only: no tool, model or production system is called.",
-  "long_description": "Work with documents of the open standard Agentic Workflow Architecture (AWA). Validate a workflow or journey and read its problems in plain words. See a workflow as a graph with its actors, decisions, events and the data that moves between activities. Simulate a run and replay it step by step. Play business events through customer journeys. Open a dashboard of measures. A fictional insurance example is included. Everything runs on your computer and is a simulation: no tool binding, command, HTTP call, model or production system is ever called. Documents are passed inline in the conversation; nothing is stored between calls.",
+  "long_description": "Work with documents of the open standard Agentic Workflow Architecture (AWA). Validate a workflow or journey and read its problems in plain words. See a workflow as a graph with its actors, decisions, events and the data that moves between activities. Simulate a run and replay it step by step. Play business events through customer journeys. Open a dashboard of measures. Tell a journey as a short film, draw it on one page like a whiteboard, and make its dossier. The views speak English, French, German and Luxembourgish. A fictional insurance example is included. Everything runs on your computer and is a simulation: no tool binding, command, HTTP call, model or production system is ever called. Documents are passed inline in the conversation; nothing is stored between calls.",
   "author": {
     "name": "Yannick Huchard",
     "url": "https://github.com/yannickhuchard"

@@ -211,6 +211,13 @@ test('simulate_journey and show_journeys: events move journeys; nothing starts w
 
     const shown = await call(client, 'show_journeys', args);
     assert.equal(shown.structuredContent.journeys[0].customers.length, 2);
+    assert.equal(s.portfolio, undefined, 'the record is returned only when asked for');
+
+    // The record, returned to be saved, is a portfolio export: shown again as given, it gives the same journeys
+    const kept = (await call(client, 'simulate_journey', { ...args, return_record: true })).structuredContent.portfolio;
+    assert.ok(kept.journeys[0].instances.length === 2 && kept.workflows.length === 1);
+    const again = await call(client, 'show_journeys', { portfolio: JSON.parse(JSON.stringify(kept)) });
+    assert.deepEqual(again.structuredContent.journeys[0].customers.map(c => c.name), ['Ada', 'Ben']);
 
     const nothing = await call(client, 'show_journeys', { journeys: [purchase_journey()], workflows: [purchase()], events: [{ type: 'quote.accepted', data: { customer_id: 'c-1' } }] });
     assert.equal(nothing.structuredContent.journeys.length, 0); assert.match(text_of(nothing), /No journey has started/);
