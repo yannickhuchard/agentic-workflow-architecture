@@ -1,0 +1,80 @@
+{
+  "name": "kwame-refund-stalled",
+  "title": "Kwame sends a blender back within the 14 days and keeps the receipt; the returns centre never logs it, and his refund is still not paid at the end of November",
+  "summary": "Kwame Mensah, 46, a chef, buys a 900 W blender for 129 EUR on the website, finds it too loud for his small flat, and asks to return it three days after delivery: a change of mind within the 14 days to withdraw. He gets a prepaid label and drops the parcel at a Larkline parcel point the next day, with a receipt. Larkline delivers it to the returns centre three days later, but the centre never checks it in, and the refund waits for the check-in. Twelve days after his request he writes to ask where his refund is; the service assistant answers honestly from the tracking and the policy, and closes the case. Two days later the 14 days of the request pass, then the return's own 14-day wait: a returns associate is asked to trace the parcel, and nobody does within five days. At the end of November his journey has been stalled in Returns, refunds and service for days.",
+  "starts": "2026-10-19T09:00:00Z",
+  "order": {
+    "order_id": "ORD-61006",
+    "customer": {"customer_id": "C-61006", "first_name": "Kwame", "last_name": "Mensah", "age": 46, "language": "en", "loyalty_tier": "member", "dietary_needs": [], "substitution_preference": "ask_me", "delivery_country": "EU"},
+    "channel": "web",
+    "delivery_method": "home_delivery",
+    "payment_token": "tok_61006",
+    "lines": [
+      {"line_id": "L1", "sku": "TS-BLEND-900", "name": "Pro blender 900 W", "quantity": 1, "unit_price_eur": 129}
+    ]
+  },
+  "world": {
+    "fraud": {"fraud_score": 0.09, "signals": [], "address_mismatch": false},
+    "allocation": {"fulfilment_source": "warehouse", "short": []},
+    "record": {"delivered_at": "2026-10-21T11:30:00Z", "paid_eur": 129, "return": {"return_id": "RET-61006", "label_id": "LBL-61006", "status": "awaiting_check_in"}},
+    "return_tracking": {"status": "delivered", "events": [{"at": "2026-10-25T10:15:00Z", "event": "dropped off at a Larkline parcel point", "receipt": "DRP-61006"}, {"at": "2026-10-28T08:40:00Z", "event": "delivered to the Tessaly returns centre, Eastgate"}]}
+  },
+  "actors": {
+    "Assess return request": {
+      "output": {
+        "return_category": "change_of_mind", "within_withdrawal_period": true,
+        "policy_clause": "Returns policy 2.1: the right to withdraw within 14 days of delivery, without giving a reason; the refund is paid within 14 days of the request, once the item is received or the customer shows proof of sending it.",
+        "refund_amount_eur": 129, "paid_amount_eur": 129, "refund_exceeds_paid": false, "evidence_sufficient": false,
+        "explanation": "A change of mind three days after delivery, within the 14 days: the blender comes back by post with a prepaid label, and 129 EUR are refunded.",
+        "confidence": 0.92
+      },
+      "agent": {"confidence": 0.92, "rationale": "The dates put the request within the 14 days; nothing is damaged, so the item comes back."}
+    },
+    "Understand and answer": {
+      "calls": [
+        {"tool": "get_order", "as": "the_order", "arguments": {"order_id": "{{order_id}}"}},
+        {"tool": "track_shipment", "as": "tracking", "arguments": {"shipment_id": "LBL-61006"}}
+      ],
+      "output": {
+        "intent": "refund_status",
+        "answer": "Your return was dropped at a Larkline parcel point on 25 October, and Larkline delivered it to our returns centre on 28 October. It has not been checked in yet, and the refund of 129.00 EUR follows the check-in; our policy pays it by 7 November. I have flagged your parcel to the returns centre.",
+        "facts_cited": 4, "commitments_beyond_policy": 0, "refund_overdue": false, "confidence": 0.83
+      },
+      "agent": {"confidence": 0.83, "rationale": "The refund is not yet overdue under the policy's 14 days; the answer gives the dates on record and the date the policy sets."}
+    }
+  },
+  "steps": [
+    {"at": "2026-10-21T11:30:00Z", "say": "The courier hands Kwame the blender", "publish": "parcel.delivered", "source": "/carrier/larkline", "data": {"delivered": true, "days_late": 0, "handover": "delivered_to_door", "proof_of_delivery": "POD-61006"}},
+    {"at": "2026-10-24T19:00:00Z", "say": "Kwame asks to return the blender on the website: too loud for his flat", "publish": "return.requested", "source": "/web/returns", "data": {"return_reason": "change_of_mind", "return_lines": [{"line_id": "L1", "sku": "TS-BLEND-900", "quantity": 1}], "return_message": "It is much louder than I expected for my small flat. I would like to send it back; it is unused and in its box.", "photos": [], "return_open": true}},
+    {"at": "2026-10-25T10:15:00Z", "say": "Kwame drops the parcel at a Larkline parcel point and keeps the receipt", "publish": "return.dropped_off", "source": "/carrier/larkline", "data": {"return_dropped_off": true, "drop_off_receipt": "DRP-61006"}},
+    {"at": "2026-11-04T06:00:00Z", "say": "The 14 days to send the order back are over; Kwame's return is still open", "publish": "return_window.closed", "source": "/oms/calendar", "data": {"return_window_closed": true}},
+    {"at": "2026-11-05T12:00:00Z", "say": "Kwame writes to ask where his refund is", "publish": "service.contacted", "source": "/web/contact", "data": {"service_channel": "email", "service_message": "I sent the blender back on 25 October and I have the receipt. Where is my refund?", "problem_open": true}},
+    {"at": "2026-11-08T09:00:00Z", "say": "Fourteen days after the label, the returns centre has still not logged the parcel", "tick": true},
+    {"at": "2026-11-14T09:00:00Z", "say": "Six days pass and nobody has traced the parcel", "tick": true},
+    {"at": "2026-11-25T09:00:00Z", "say": "Kwame's journey has been in Returns, refunds and service for more than 30 days", "tick": true},
+    {"at": "2026-11-30T09:00:00Z", "say": "The end of November: Kwame's refund is still not paid", "tick": true}
+  ],
+  "expect": {
+    "runs": {"Order and Payment": ["completed"], "Fulfilment and Delivery": ["completed"], "Return and Refund": ["waiting_human"], "Customer Service Case": ["completed"]},
+    "journey_status": "active",
+    "journey_stage": "aftercare",
+    "stalled": true,
+    "goals": ["in-hand"],
+    "data": {"return_open": true, "problem_open": false},
+    "records": [
+      {"type": "decision.evaluated", "node_name": "Return route", "data": {"outputs": {"return_route": "return_by_post"}}},
+      {"type": "activity.completed", "node_name": "Issue return label"},
+      {"type": "decision.evaluated", "node_name": "Case route", "data": {"outputs": {"case_route": "answered"}}},
+      {"type": "event.timed_out", "node_name": "Return received"},
+      {"type": "sla.breached", "node_name": "Trace the return"}
+    ],
+    "absent": [
+      {"type": "activity.started", "node_name": "Issue refund"}
+    ],
+    "journey_records": [
+      {"type": "journey.stalled"},
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "drops-return"}},
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "service-answer"}}
+    ]
+  }
+}

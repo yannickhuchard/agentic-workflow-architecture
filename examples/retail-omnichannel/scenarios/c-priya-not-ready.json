@@ -1,0 +1,49 @@
+{
+  "name": "priya-not-ready",
+  "title": "Priya comes to collect at the promised time, the order is not ready, and she cancels: the charge is refunded and the items go back on the shelf",
+  "summary": "Priya Raman, 41, an architect and a gold member, orders a kettle, two picture frames and a candle in the app for click-and-collect at Tessaly Riverside, 'ready in two hours'. The store is short-staffed and nobody picks it: two hours pass and the service level is breached. Priya arrives at the collection desk at the promised time and the order is not there. She leaves; twenty minutes later Diego picks it, her card is charged and the 'ready to collect' SMS goes out, after she has gone. From home she cancels in the app. The cancellation is the journey's exit: the host withdraws the fulfilment run, and compensation undoes what it did in reverse order: the 86.99 EUR captured are refunded and the items go back on sale.",
+  "starts": "2026-10-08T15:05:00Z",
+  "order": {
+    "order_id": "ORD-61003",
+    "customer": {"customer_id": "C-61003", "first_name": "Priya", "last_name": "Raman", "age": 41, "language": "en", "loyalty_tier": "gold", "dietary_needs": [], "substitution_preference": "ask_me", "delivery_country": "EU"},
+    "channel": "app",
+    "delivery_method": "click_and_collect",
+    "store_id": "ST-RIVERSIDE",
+    "payment_token": "tok_61003",
+    "lines": [
+      {"line_id": "L1", "sku": "TS-KETTLE-17", "name": "Stainless steel kettle 1.7 L", "quantity": 1, "unit_price_eur": 39.99},
+      {"line_id": "L2", "sku": "TS-FRAME-A4", "name": "Oak picture frame A4", "quantity": 2, "unit_price_eur": 14.5},
+      {"line_id": "L3", "sku": "TS-CANDLE-FIG", "name": "Three-wick candle, fig", "quantity": 1, "unit_price_eur": 18}
+    ]
+  },
+  "world": {
+    "fraud": {"fraud_score": 0.05, "signals": [], "address_mismatch": false},
+    "allocation": {"fulfilment_source": "store", "short": []}
+  },
+  "steps": [
+    {"at": "2026-10-08T17:10:00Z", "say": "Two hours pass and nobody has picked Priya's order", "tick": true},
+    {"at": "2026-10-08T17:15:00Z", "say": "Priya arrives at the collection desk at the promised time: the order is not ready", "publish": "collection.not_ready", "source": "/store/riverside/collection-desk", "data": {"collection_attempted": true}},
+    {"at": "2026-10-08T17:35:00Z", "say": "Diego, store associate, picks the order, late", "complete": "Pick in store", "by": "diego", "output": {"order_id": "ORD-61003", "store_id": "ST-RIVERSIDE", "picked": true, "picked_count": 4, "collection_shelf": "C-03", "note": "Picked late: two associates off sick and a delivery to unload."}},
+    {"at": "2026-10-08T17:50:00Z", "say": "Priya, back home, cancels the order in the app", "publish": "order.cancelled_by_customer", "source": "/app", "data": {"cancellation_reason": "I came at the time you promised, waited twenty minutes and left. I bought a kettle elsewhere."}}
+  ],
+  "expect": {
+    "runs": {"Order and Payment": ["completed"], "Fulfilment and Delivery": ["cancelled"], "Return and Refund": [], "Customer Service Case": []},
+    "journey_status": "abandoned",
+    "journey_stage": "fulfilment",
+    "goals": [],
+    "records": [
+      {"type": "sla.breached", "node_name": "Pick in store"},
+      {"type": "activity.completed", "node_name": "Capture payment"},
+      {"type": "activity.completed", "node_name": "Notify ready for collection"},
+      {"type": "activity.compensated", "node_name": "Refund captured payment"},
+      {"type": "activity.compensated", "node_name": "Return items to stock"},
+      {"type": "tool.completed", "node_name": "Refund captured payment", "data": {"tool": "refund_payment", "result": {"amount_eur": 86.99}}},
+      {"type": "run.cancelled", "data": {"compensation": {"attempted": 2, "succeeded": 2}}}
+    ],
+    "journey_records": [
+      {"type": "journey.abandoned", "data": {"reason": "Cancelled by the customer"}},
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "not-ready"}},
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "ready"}}
+    ]
+  }
+}

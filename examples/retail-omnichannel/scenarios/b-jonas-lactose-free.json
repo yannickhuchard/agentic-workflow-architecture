@@ -1,0 +1,73 @@
+{
+  "name": "jonas-lactose-free",
+  "title": "Jonas needs lactose-free: the agent's first substitute breaks its contract, the second does not, and Jonas declines it anyway",
+  "summary": "Jonas Lindqvist, 45, a secondary-school teacher who cannot digest lactose, orders on the website before work for click-and-collect at Tessaly Riverside. His bank asks him to confirm the payment in its app, which he does. His lactose-free yoghurt is out of stock in the store. The substitution assistant's first answer proposes ordinary natural yoghurt, the cheapest of the same size: its outcome contract rejects it, since the substitute conflicts with the dietary need on his profile, and the agent tries again with a lactose-free Greek-style yoghurt. Jonas would rather go without: he declines, the line is removed and he is not charged for it. Diego, store associate, picks the rest in an hour and a quarter; Jonas collects it on his way home.",
+  "starts": "2026-10-06T07:25:00Z",
+  "order": {
+    "order_id": "ORD-61002",
+    "customer": {"customer_id": "C-61002", "first_name": "Jonas", "last_name": "Lindqvist", "age": 45, "language": "en", "loyalty_tier": "silver", "dietary_needs": ["lactose_free"], "substitution_preference": "ask_me", "delivery_country": "EU"},
+    "channel": "web",
+    "delivery_method": "click_and_collect",
+    "store_id": "ST-RIVERSIDE",
+    "payment_token": "tok_61002",
+    "lines": [
+      {"line_id": "L1", "sku": "TS-YOG-LF-500", "name": "Lactose-free natural yoghurt 500 g", "quantity": 2, "unit_price_eur": 2.49},
+      {"line_id": "L2", "sku": "TS-BREAD-RYE", "name": "Rye sourdough loaf", "quantity": 1, "unit_price_eur": 3.2},
+      {"line_id": "L3", "sku": "TS-COF-BEANS-1KG", "name": "Tessaly espresso beans 1 kg", "quantity": 1, "unit_price_eur": 14.9}
+    ]
+  },
+  "world": {
+    "payment": {"status": "challenge_required"},
+    "fraud": {"fraud_score": 0.08, "signals": [], "address_mismatch": false},
+    "allocation": {"fulfilment_source": "store", "short": ["L1"]}
+  },
+  "actors": {
+    "Propose substitutions": {
+      "attempts": [
+        {
+          "output": {
+            "proposals": [{"line_id": "L1", "original_sku": "TS-YOG-LF-500", "substitute_sku": "TS-YOG-NAT-500", "substitute_name": "Natural yoghurt 500 g", "unit_price_eur": 1.79, "original_unit_price_eur": 2.49, "reason": "The same size and 70 cents cheaper."}],
+            "lines_unanswered": 0, "price_increases": 0, "dietary_conflicts": 1, "confidence": 0.82
+          },
+          "agent": {"confidence": 0.82, "rationale": "The closest yoghurt in stock by size and price."}
+        },
+        {
+          "output": {
+            "proposals": [{"line_id": "L1", "original_sku": "TS-YOG-LF-500", "substitute_sku": "TS-YOG-LFG-450", "substitute_name": "Lactose-free Greek-style yoghurt 450 g", "unit_price_eur": 2.39, "original_unit_price_eur": 2.49, "reason": "Lactose-free like the one ordered; 50 g smaller and 10 cents cheaper."}],
+            "lines_unanswered": 0, "price_increases": 0, "dietary_conflicts": 0, "confidence": 0.86
+          },
+          "agent": {"confidence": 0.86, "rationale": "Only lactose-free candidates are kept: the customer's profile excludes lactose."}
+        }
+      ]
+    }
+  },
+  "steps": [
+    {"at": "2026-10-06T07:26:00Z", "say": "Jonas confirms the payment in his bank app", "publish": "payment.authenticated", "source": "/issuer/3ds", "data": {"authenticated": true}},
+    {"at": "2026-10-06T07:40:00Z", "say": "Jonas declines the substitute: he would rather go without", "publish": "substitution.answered", "source": "/web/substitutions", "data": {"substitution_answers": [{"line_id": "L1", "accepted": false}], "changes": [{"line_id": "L1", "action": "remove"}]}},
+    {"at": "2026-10-06T08:55:00Z", "say": "Diego, store associate, picks Jonas's order and puts it on the collection shelf", "complete": "Pick in store", "by": "diego", "output": {"order_id": "ORD-61002", "store_id": "ST-RIVERSIDE", "picked": true, "picked_count": 2, "collection_shelf": "C-14"}},
+    {"at": "2026-10-06T17:45:00Z", "say": "Jonas collects his order at the collection desk on his way home", "publish": "order.collected", "source": "/store/riverside/collection-desk", "data": {"collected": true, "handover": "collected_in_store"}},
+    {"at": "2026-10-07T09:00:00Z", "say": "Jonas answers the satisfaction survey: 4 out of 5", "publish": "survey.answered", "source": "/survey", "data": {"satisfaction": 4}},
+    {"at": "2026-10-20T06:00:00Z", "say": "The 14 days to send the order back are over", "publish": "return_window.closed", "source": "/oms/calendar", "data": {"return_window_closed": true}}
+  ],
+  "expect": {
+    "runs": {"Order and Payment": ["completed"], "Fulfilment and Delivery": ["completed"], "Return and Refund": [], "Customer Service Case": []},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["in-hand"],
+    "data": {"lines_removed": 1, "order_total_eur": 18.1},
+    "records": [
+      {"type": "event.received", "node_name": "Customer authenticated"},
+      {"type": "contract.checked", "node_name": "Propose substitutions", "attempt": 1, "data": {"passed": false}},
+      {"type": "contract.checked", "node_name": "Propose substitutions", "attempt": 2, "data": {"passed": true}},
+      {"type": "tool.completed", "node_name": "Apply substitution answers", "data": {"tool": "update_order_lines", "result": {"lines_removed": 1}}},
+      {"type": "activity.completed", "node_name": "Pick in store", "data": {"principal": {"id": "diego"}}},
+      {"type": "tool.completed", "node_name": "Capture payment", "data": {"tool": "capture_payment", "result": {"amount_eur": 18.1}}}
+    ],
+    "absent": [
+      {"type": "sla.breached", "node_name": "Pick in store"}
+    ],
+    "journey_records": [
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "collects"}}
+    ]
+  }
+}

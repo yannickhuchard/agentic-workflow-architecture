@@ -1,0 +1,592 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmn:definitions xmlns:dmn="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:awa="https://awa.io/schema/interchange/1.1" id="Definitions_61246002-6e48-597e-aaf3-5f895c2ff1cb" name="Order and Payment" namespace="https://awa.io/workflows/61246002-6e48-597e-aaf3-5f895c2ff1cb">
+  <dmn:decision id="_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c" name="Fraud decision">
+    <dmn:description>Whether an order goes on, is held for a fraud analyst, or is cancelled, from its fraud score and what is known of the account. THE THRESHOLDS ARE EXAMPLES each retailer sets with its acquirer.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c" hitPolicy="FIRST">
+      <dmn:input id="Input_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1" label="Fraud score (0 to 1)">
+        <dmn:inputExpression id="InputExpression_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1" typeRef="number">
+          <dmn:text>fraud_score</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2" label="Order total (EUR)">
+        <dmn:inputExpression id="InputExpression_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2" typeRef="number">
+          <dmn:text>order_total_eur</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3" label="Account age (days)">
+        <dmn:inputExpression id="InputExpression_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3" typeRef="number">
+          <dmn:text>account_age_days</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4" label="Delivery country differs from the card&#39;s">
+        <dmn:inputExpression id="InputExpression_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4" typeRef="boolean">
+          <dmn:text>address_mismatch</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1" name="fraud_outcome" typeRef="string" />
+      <dmn:output id="Output_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2" name="hold_reason" typeRef="string" />
+      <dmn:rule id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1">
+        <dmn:description>Very likely fraud: cancelled</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"3a6a9750-c109-523a-84ed-4f51cdb1d8ea"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1_in_1">
+          <dmn:text>&gt;= 0.9</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1_out_1">
+          <dmn:text>"cancel"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_1_out_2">
+          <dmn:text>"score of 0.9 or more"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2">
+        <dmn:description>Likely fraud: a fraud analyst decides</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"8e0e7d2f-890e-5c34-a7a8-697093872018"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2_in_1">
+          <dmn:text>&gt;= 0.6</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2_out_1">
+          <dmn:text>"review"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_2_out_2">
+          <dmn:text>"score of 0.6 or more"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3">
+        <dmn:description>A large first order from an account opened today</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"8e0e7d2f-890e-5c34-a7a8-697093872018"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3_in_1">
+          <dmn:text>&gt;= 0.3</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3_in_2">
+          <dmn:text>&gt; 1000</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3_in_3">
+          <dmn:text>&lt; 1</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3_out_1">
+          <dmn:text>"review"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_3_out_2">
+          <dmn:text>"large order, new account"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4">
+        <dmn:description>Delivery to another country than the card's, on a large order</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"8e0e7d2f-890e-5c34-a7a8-697093872018"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4_in_2">
+          <dmn:text>&gt; 300</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4_in_4">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4_out_1">
+          <dmn:text>"review"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_4_out_2">
+          <dmn:text>"delivery country differs from the card's"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_5">
+        <dmn:description>Everyone else</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"854082a5-0b6a-5330-a343-e4e60cb60bd0"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_5_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_5_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_5_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_5_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_5_out_1">
+          <dmn:text>"accept"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c_5_out_2">
+          <dmn:text>"none"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc" name="Fulfilment route">
+    <dmn:description>Who picks the order: the warehouse's robots, or a store associate in the store the stock was allocated to.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc" hitPolicy="FIRST">
+      <dmn:input id="Input_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_1" label="Stock allocated to">
+        <dmn:inputExpression id="InputExpression_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_1" typeRef="string">
+          <dmn:text>fulfilment_source</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_1" name="picked_by" typeRef="string" />
+      <dmn:rule id="Rule_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_1">
+        <dmn:description>Warehouse stock: the robots pick</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"68b8857f-24d0-5a30-a9d0-1e04945d6191"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_1_in_1">
+          <dmn:text>"warehouse"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_1_out_1">
+          <dmn:text>"warehouse_robots"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_2">
+        <dmn:description>Store stock: a store associate picks</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"bfd6cbc3-5691-5561-8335-91028a4183fd"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_2_in_1">
+          <dmn:text>"store"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_f773f3e6-ea58-5b42-8d2a-cdc69b7566bc_2_out_1">
+          <dmn:text>"store_associate"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_96408522-0ab8-5614-bbe4-5ef6cd28b29c" name="Late delivery gesture">
+    <dmn:description>The goodwill voucher a late parcel earns, by days late and loyalty tier. THE AMOUNTS ARE EXAMPLES each retailer sets; a goodwill voucher is a gesture, not a legal right.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_96408522-0ab8-5614-bbe4-5ef6cd28b29c" hitPolicy="FIRST">
+      <dmn:input id="Input_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1" label="Days late">
+        <dmn:inputExpression id="InputExpression_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1" typeRef="number">
+          <dmn:text>days_late</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2" label="Loyalty tier">
+        <dmn:inputExpression id="InputExpression_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2" typeRef="string">
+          <dmn:text>loyalty_tier</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1" name="goodwill_voucher_eur" typeRef="number" />
+      <dmn:output id="Output_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2" name="gesture" typeRef="string" />
+      <dmn:rule id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1">
+        <dmn:description>Five days late or more</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"cb2dd0c6-3dda-5d58-b66b-14dd9144d566"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1_in_1">
+          <dmn:text>&gt;= 5</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1_out_1">
+          <dmn:text>15</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_1_out_2">
+          <dmn:text>"voucher"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2">
+        <dmn:description>Two days late or more, gold member</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"cb2dd0c6-3dda-5d58-b66b-14dd9144d566"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2_in_1">
+          <dmn:text>&gt;= 2</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2_in_2">
+          <dmn:text>"gold"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2_out_1">
+          <dmn:text>10</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_2_out_2">
+          <dmn:text>"voucher"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_3">
+        <dmn:description>Two days late or more</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"cb2dd0c6-3dda-5d58-b66b-14dd9144d566"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_3_in_1">
+          <dmn:text>&gt;= 2</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_3_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_3_out_1">
+          <dmn:text>5</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_3_out_2">
+          <dmn:text>"voucher"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_4">
+        <dmn:description>On time, or a day late</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"1ccac4c0-ddb9-5d30-bad1-c7ff6384382f"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_4_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_4_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_4_out_1">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_96408522-0ab8-5614-bbe4-5ef6cd28b29c_4_out_2">
+          <dmn:text>"none"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_28024d20-5bff-503c-90c3-dbc526522cde" name="Return route">
+    <dmn:description>What happens to a return: refunded without asking for the item back, sent back by post, or declined. THE 150 EUR LIMIT IS AN EXAMPLE each retailer sets.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_28024d20-5bff-503c-90c3-dbc526522cde" hitPolicy="FIRST">
+      <dmn:input id="Input_28024d20-5bff-503c-90c3-dbc526522cde_1" label="Case">
+        <dmn:inputExpression id="InputExpression_28024d20-5bff-503c-90c3-dbc526522cde_1" typeRef="string">
+          <dmn:text>return_category</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_28024d20-5bff-503c-90c3-dbc526522cde_2" label="Within the 14 days to withdraw">
+        <dmn:inputExpression id="InputExpression_28024d20-5bff-503c-90c3-dbc526522cde_2" typeRef="boolean">
+          <dmn:text>within_withdrawal_period</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_28024d20-5bff-503c-90c3-dbc526522cde_3" label="Amount to refund (EUR)">
+        <dmn:inputExpression id="InputExpression_28024d20-5bff-503c-90c3-dbc526522cde_3" typeRef="number">
+          <dmn:text>refund_amount_eur</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_28024d20-5bff-503c-90c3-dbc526522cde_4" label="Evidence enough">
+        <dmn:inputExpression id="InputExpression_28024d20-5bff-503c-90c3-dbc526522cde_4" typeRef="boolean">
+          <dmn:text>evidence_sufficient</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_28024d20-5bff-503c-90c3-dbc526522cde_1" name="return_route" typeRef="string" />
+      <dmn:rule id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_1">
+        <dmn:description>Damaged in transit or the wrong item, shown on photos, up to 150 EUR: refunded, the item need not come back</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"223b3a87-a1cd-5977-a3d7-c69e239ce87e"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_1_in_1">
+          <dmn:text>"damaged_in_transit", "wrong_item"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_1_in_3">
+          <dmn:text>&lt;= 150</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_1_in_4">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_1_out_1">
+          <dmn:text>"refund_without_return"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_2">
+        <dmn:description>Damaged, faulty, wrong or not as described: sent back and inspected (legal guarantee of conformity)</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"d2897383-b657-52a6-af45-619c407d0a87"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_2_in_1">
+          <dmn:text>"damaged_in_transit", "faulty", "wrong_item", "not_as_described"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_2_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_2_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_2_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_2_out_1">
+          <dmn:text>"return_and_inspect"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_3">
+        <dmn:description>A change of mind within the 14 days to withdraw: sent back by post</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"d2897383-b657-52a6-af45-619c407d0a87"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_3_in_1">
+          <dmn:text>"change_of_mind"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_3_in_2">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_3_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_3_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_3_out_1">
+          <dmn:text>"return_by_post"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_4">
+        <dmn:description>A change of mind after the 14 days: declined</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"2ca321f9-3cbb-58d6-b472-313b169b235f"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_4_in_1">
+          <dmn:text>"change_of_mind"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_4_in_2">
+          <dmn:text>false</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_4_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_4_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_28024d20-5bff-503c-90c3-dbc526522cde_4_out_1">
+          <dmn:text>"decline"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_104c5701-6255-5d24-95f9-6221d20d7a36" name="Refund approval">
+    <dmn:description>Whether a customer care lead must approve a refund before it is paid. THE 250 EUR LIMIT IS AN EXAMPLE.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_104c5701-6255-5d24-95f9-6221d20d7a36" hitPolicy="FIRST">
+      <dmn:input id="Input_104c5701-6255-5d24-95f9-6221d20d7a36_1" label="Inspection">
+        <dmn:inputExpression id="InputExpression_104c5701-6255-5d24-95f9-6221d20d7a36_1" typeRef="string">
+          <dmn:text>inspection_result</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_104c5701-6255-5d24-95f9-6221d20d7a36_2" label="Amount to refund (EUR)">
+        <dmn:inputExpression id="InputExpression_104c5701-6255-5d24-95f9-6221d20d7a36_2" typeRef="number">
+          <dmn:text>refund_amount_eur</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_104c5701-6255-5d24-95f9-6221d20d7a36_1" name="approval" typeRef="string" />
+      <dmn:rule id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_1">
+        <dmn:description>Used or damaged by the customer: a lead decides</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"d1037e34-cb8a-5313-8c3f-1cd23b91f219"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_1_in_1">
+          <dmn:text>"used_or_damaged_by_customer"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_1_out_1">
+          <dmn:text>"lead"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_2">
+        <dmn:description>Above 250 EUR: a lead approves</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"d1037e34-cb8a-5313-8c3f-1cd23b91f219"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_2_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_2_in_2">
+          <dmn:text>&gt; 250</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_2_out_1">
+          <dmn:text>"lead"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_3">
+        <dmn:description>Everyone else: refunded</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"c6bf6af8-fdc7-5c23-b216-1ba1530bb74a"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_3_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_3_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_104c5701-6255-5d24-95f9-6221d20d7a36_3_out_1">
+          <dmn:text>"none"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_1b1fb9c4-72e5-562c-a03a-6bb87e44244b" name="Case route">
+    <dmn:description>Who settles the case after the agent's answer: nobody more, a customer service adviser, or the loyalty programme. THE GOODWILL AMOUNTS ARE EXAMPLES.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_1b1fb9c4-72e5-562c-a03a-6bb87e44244b" hitPolicy="FIRST">
+      <dmn:input id="Input_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1" label="What the customer asks">
+        <dmn:inputExpression id="InputExpression_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1" typeRef="string">
+          <dmn:text>intent</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2" label="The voucher applies">
+        <dmn:inputExpression id="InputExpression_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2" typeRef="boolean">
+          <dmn:text>voucher_eligible</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3" label="Loyalty tier">
+        <dmn:inputExpression id="InputExpression_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3" typeRef="string">
+          <dmn:text>loyalty_tier</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4" label="Refund overdue">
+        <dmn:inputExpression id="InputExpression_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4" typeRef="boolean">
+          <dmn:text>refund_overdue</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1" name="case_route" typeRef="string" />
+      <dmn:output id="Output_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2" name="goodwill_voucher_eur" typeRef="number" />
+      <dmn:rule id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1">
+        <dmn:description>A parcel not received or damaged: an adviser investigates</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"d128fd92-f2d6-57f7-8407-a96fb595820a"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1_in_1">
+          <dmn:text>"not_received", "damaged"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1_out_1">
+          <dmn:text>"delivery_claim"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_1_out_2">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2">
+        <dmn:description>A voucher that should have applied: given again</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"bc1f996a-5067-51de-a074-ec38269b76a6"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2_in_1">
+          <dmn:text>"voucher_not_applied"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2_in_2">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2_out_1">
+          <dmn:text>"voucher_reissued"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_2_out_2">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3">
+        <dmn:description>A voucher that did not apply, for a gold member: a goodwill voucher of 10 EUR</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"bc1f996a-5067-51de-a074-ec38269b76a6"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3_in_1">
+          <dmn:text>"voucher_not_applied"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3_in_2">
+          <dmn:text>false</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3_in_3">
+          <dmn:text>"gold"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3_out_1">
+          <dmn:text>"goodwill_voucher"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_3_out_2">
+          <dmn:text>10</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4">
+        <dmn:description>A refund overdue: a person settles it</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"28f14a59-9d12-5184-b630-8f60cc84dd3c"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4_in_1">
+          <dmn:text>"refund_status"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4_in_4">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4_out_1">
+          <dmn:text>"person"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_4_out_2">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_5">
+        <dmn:description>Answered</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"a46e2647-f54d-5e7b-be5c-330418ec42b0"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_5_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_5_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_5_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_5_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_5_out_1">
+          <dmn:text>"answered"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_1b1fb9c4-72e5-562c-a03a-6bb87e44244b_5_out_2">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+</dmn:definitions>

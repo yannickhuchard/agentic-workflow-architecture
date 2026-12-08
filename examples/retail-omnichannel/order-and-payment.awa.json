@@ -1,0 +1,1502 @@
+{
+  "$schema": "https://awa.io/schema/awa.schema.json",
+  "id": "61246002-6e48-597e-aaf3-5f895c2ff1cb",
+  "name": "Order and Payment",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "Takes an order placed in the app or on the website: registers it, has the payment authorised (with 3-D Secure when the card issuer asks for it), screens it for fraud with a fraud analyst for the doubtful cases, allocates the stock to a store or the warehouse, and, for a product out of stock, has an AI agent propose substitutes the customer accepts or declines. Nothing is substituted without the customer's consent.",
+  "sla": {
+    "id": "bb84dec1-0c08-5b4d-9d28-d4c399cab21e",
+    "name": "Order confirmed within six hours",
+    "target_time": "PT1H",
+    "max_time": "PT6H",
+    "escalation_policy": {
+      "breach_action": "record",
+      "notify_roles": [
+        "57ad8a05-874e-5156-9371-d4cf3f2ffa4f"
+      ]
+    }
+  },
+  "roles": [
+    {
+      "id": "ee51b428-1bd6-5464-af9b-10cb409b9438",
+      "name": "Order management",
+      "actor_type": "application",
+      "description": "Tessaly's order management system: orders, their lines and their changes."
+    },
+    {
+      "id": "3da2bdd1-f00e-5386-aee3-21ef74900a02",
+      "name": "Payment gateway",
+      "actor_type": "application",
+      "description": "Authorisations with 3-D Secure, captures, voids and refunds, through the acquirer."
+    },
+    {
+      "id": "c2358cdc-fb8d-5910-a259-0268c531af36",
+      "name": "Fraud screening",
+      "actor_type": "application",
+      "description": "Scores an order for payment fraud and gives the signals behind the score."
+    },
+    {
+      "id": "0a84ce4b-d6ab-56ec-8597-b49a34fea2e8",
+      "name": "Fraud case assistant",
+      "actor_type": "ai_agent",
+      "description": "Prepares a fraud analyst's case: explains each signal of a held order in plain words and suggests what to check. Never approves or declines an order.",
+      "capabilities": [
+        "payment fraud signals",
+        "retail orders"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:reasoning",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "b15424bb-810a-5b71-ac22-941f5988148f",
+      "name": "Fraud analyst",
+      "actor_type": "human",
+      "description": "Decides whether a held order is released or cancelled."
+    },
+    {
+      "id": "f9af66ba-6c2a-5d86-96af-672b8f12b996",
+      "name": "Stock allocation",
+      "actor_type": "application",
+      "description": "Allocates an order to a store's stock or to the warehouse, and reports the lines that are short."
+    },
+    {
+      "id": "43ea3802-393c-5ee3-8d7a-801c198ba824",
+      "name": "Substitution assistant",
+      "actor_type": "ai_agent",
+      "description": "Proposes a substitute for a product out of stock: same use, same or lower price, and nothing the customer's dietary needs exclude.",
+      "capabilities": [
+        "grocery and household products",
+        "dietary needs"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:balanced",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "57ad8a05-874e-5156-9371-d4cf3f2ffa4f",
+      "name": "Online customer team",
+      "actor_type": "human",
+      "description": "Chooses substitutes by hand when the substitution assistant cannot."
+    },
+    {
+      "id": "201f6e9a-9096-5357-b55e-e18d0133e636",
+      "name": "Customer messaging",
+      "actor_type": "application",
+      "description": "Sends the customer messages in the app, by e-mail and by SMS."
+    }
+  ],
+  "contexts": [
+    {
+      "id": "aa3708fb-1c53-5627-8f02-a45d6f802d35",
+      "name": "customer_profile",
+      "type": "data",
+      "sync_pattern": "shared_state",
+      "description": "The customer as the agents that serve them need to know them: first name, language, loyalty tier, dietary needs and how they want substitutions handled. No card, no address, no phone number.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "first_name"
+        ],
+        "properties": {
+          "first_name": {
+            "type": "string"
+          },
+          "preferred_language": {
+            "type": "string"
+          },
+          "loyalty_tier": {
+            "type": "string"
+          },
+          "dietary_needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "substitution_preference": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "d940bb52-596b-5aa5-807b-58ff492fbf38",
+      "name": "Order placed",
+      "event_type": "start",
+      "description": "The customer places the order in the app or on the website.",
+      "event_definition": {
+        "name": "order.placed"
+      }
+    },
+    {
+      "id": "42a7e38b-6e5f-5746-a7d1-a2c8a6b49e4c",
+      "name": "Order registered",
+      "event_type": "message",
+      "description": "Tell the journey the order is registered.",
+      "event_definition": {
+        "name": "order.registered",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "order_registered",
+          "order_number",
+          "first_order"
+        ]
+      }
+    },
+    {
+      "id": "b3ce290d-16a2-5b52-bd35-c3586927aa52",
+      "name": "Customer authenticated",
+      "event_type": "message",
+      "description": "Wait for the customer to confirm the payment in their bank app, as the card issuer asked (3-D Secure).",
+      "event_definition": {
+        "name": "payment.authenticated",
+        "correlation_key": "order_id",
+        "timeout": "PT30M",
+        "timeout_edge_id": "b7bbb174-7c98-5bab-9db4-d1aa0d59e41d"
+      }
+    },
+    {
+      "id": "46f29f42-e027-5c59-b9e1-17bda08d61ec",
+      "name": "Payment cleared",
+      "event_type": "message",
+      "description": "Tell the journey the payment is authorised and the order passed the fraud checks.",
+      "event_definition": {
+        "name": "payment.cleared",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "authorisation_id",
+          "fraud_score",
+          "fraud_outcome",
+          "fraud_decision"
+        ]
+      }
+    },
+    {
+      "id": "f456bb2d-b46d-5c90-86ab-6d6d3998922e",
+      "name": "Substitutes answered",
+      "event_type": "message",
+      "description": "Wait for the customer to accept or decline each substitute in the app. Without an answer within two hours the short lines are removed: nothing is substituted without consent.",
+      "event_definition": {
+        "name": "substitution.answered",
+        "correlation_key": "order_id",
+        "timeout": "PT2H",
+        "timeout_edge_id": "aaa5d75a-d301-5572-a856-fc32642cc619"
+      }
+    },
+    {
+      "id": "e7cb1bb4-4673-5369-acec-79f2a72d4593",
+      "name": "Order confirmed",
+      "event_type": "message",
+      "description": "Tell the journey, and the fulfilment, the order is confirmed.",
+      "event_definition": {
+        "name": "order.confirmed",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "order_confirmed",
+          "order_total_eur",
+          "lines",
+          "delivery_method",
+          "fulfilment_source",
+          "store_id",
+          "promised_by",
+          "loyalty_tier",
+          "substitutes_accepted",
+          "lines_removed"
+        ]
+      }
+    },
+    {
+      "id": "5fac033f-ae87-5e83-a9d5-0d42d841cc45",
+      "name": "Payment not completed",
+      "event_type": "message",
+      "description": "Tell the journey the payment was not completed.",
+      "event_definition": {
+        "name": "checkout.abandoned",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "abandon_reason"
+        ]
+      }
+    },
+    {
+      "id": "dfac0813-25f2-5086-87cf-d5ebb3bd2304",
+      "name": "Order cancelled",
+      "event_type": "message",
+      "description": "Tell the journey the order is cancelled after the fraud checks.",
+      "event_definition": {
+        "name": "order.cancelled",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "cancellation_reason"
+        ]
+      }
+    },
+    {
+      "id": "dcd33ace-d589-5527-b8c7-65b7bab7314c",
+      "name": "Confirmed",
+      "event_type": "end"
+    },
+    {
+      "id": "0493aec4-7e19-5115-a12d-26cb61cbb717",
+      "name": "Abandoned",
+      "event_type": "end"
+    },
+    {
+      "id": "99034076-b6ae-5ebe-9b70-6279aa8ea6fe",
+      "name": "Cancelled",
+      "event_type": "end"
+    }
+  ],
+  "activities": [
+    {
+      "id": "324c1d49-603b-5a1a-b5e8-ed4798c0b3e1",
+      "name": "Register order",
+      "role_id": "ee51b428-1bd6-5464-af9b-10cb409b9438",
+      "actor_type": "application",
+      "description": "Register the order and the customer profile the agents read.",
+      "tools": [
+        {
+          "name": "register_order",
+          "description": "Register an order placed in the app or on the website: its lines, the delivery method, the customer's account.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "customer",
+              "lines",
+              "delivery_method"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "customer": {
+                "type": "object"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "line_id",
+                    "sku",
+                    "quantity"
+                  ],
+                  "properties": {
+                    "line_id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "unit_price_eur": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "delivery_method": {
+                "type": "string",
+                "enum": [
+                  "home_delivery",
+                  "click_and_collect"
+                ]
+              },
+              "store_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string"
+              },
+              "delivery_note": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/oms/v1/orders",
+            "headers": {
+              "authorization": "Bearer {{secret:OMS_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT1S"
+      },
+      "context_bindings": [
+        {
+          "context_id": "aa3708fb-1c53-5627-8f02-a45d6f802d35",
+          "access_mode": "write"
+        }
+      ]
+    },
+    {
+      "id": "3f4e4861-11e4-5aa4-82ce-9e601b7cab68",
+      "name": "Authorise payment",
+      "role_id": "3da2bdd1-f00e-5386-aee3-21ef74900a02",
+      "actor_type": "application",
+      "description": "Ask the card issuer to authorise the order's amount. The issuer may ask the customer to confirm in their bank app.",
+      "tools": [
+        {
+          "name": "authorise_payment",
+          "description": "Ask the card issuer to authorise the order's amount; the issuer may ask the customer to confirm in their bank app (3-D Secure, strong customer authentication).",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "amount_eur",
+              "payment_token"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "payment_token": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/payments/rpc",
+            "method": "payments.authorise"
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT2S",
+        "backoff_multiplier": 2
+      }
+    },
+    {
+      "id": "38145f59-c7c2-515c-b599-9a5f588d7b30",
+      "name": "Release the basket",
+      "role_id": "ee51b428-1bd6-5464-af9b-10cb409b9438",
+      "actor_type": "application",
+      "description": "Cancel the order that was not paid; the basket stays in the customer's app so that they can try again.",
+      "tools": [
+        {
+          "name": "cancel_order",
+          "description": "Cancel an order that will not be fulfilled; the basket stays in the customer's app.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "reason"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/oms/v1/orders/{order_id}/cancellation",
+            "headers": {
+              "authorization": "Bearer {{secret:OMS_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "93ca52b2-3287-51f5-b75c-bf41b4eb4fb1",
+      "name": "Screen for fraud",
+      "role_id": "c2358cdc-fb8d-5910-a259-0268c531af36",
+      "actor_type": "application",
+      "description": "Score the order for payment fraud.",
+      "tools": [
+        {
+          "name": "screen_order",
+          "description": "Score an order for payment fraud: a score from 0 to 1 and the signals behind it.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "amount_eur"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number"
+              },
+              "customer_id": {
+                "type": "string"
+              },
+              "delivery_country": {
+                "type": "string"
+              },
+              "card_country": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/fraud/v1/screenings",
+            "headers": {
+              "authorization": "Bearer {{secret:FRAUD_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT1S"
+      }
+    },
+    {
+      "id": "b7d5e4c4-3804-5108-850e-ff615fde9816",
+      "name": "Summarise fraud signals",
+      "role_id": "0a84ce4b-d6ab-56ec-8597-b49a34fea2e8",
+      "actor_type": "ai_agent",
+      "description": "Prepare the fraud analyst's case for a held order: each signal explained in plain words, what is known of the account, and what to check.",
+      "procedure": "Read the order and the account's history with your tools. Explain each signal of the screening in one sentence: what it is and why it matters for this order. Say what the analyst could check. Suggest an action, but never decide: the analyst decides. Say how sure you are.",
+      "tools": [
+        {
+          "name": "get_order",
+          "description": "Read an order: its lines, what was paid, captured and refunded, its shipments and returns, and its history.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "GET",
+            "url": "http://localhost:4570/oms/v1/orders/{order_id}",
+            "headers": {
+              "authorization": "Bearer {{secret:OMS_TOKEN}}"
+            }
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "description": "Read an account's history for a fraud case: its age, its orders, chargebacks and the addresses it delivered to.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "customer_id"
+            ],
+            "properties": {
+              "customer_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "GET",
+            "url": "http://localhost:4570/fraud/v1/customers/{customer_id}/history",
+            "headers": {
+              "authorization": "Bearer {{secret:FRAUD_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "case_summary",
+            "signals_explained",
+            "signals_unexplained",
+            "suggested_action",
+            "confidence"
+          ],
+          "properties": {
+            "case_summary": {
+              "type": "string",
+              "minLength": 80
+            },
+            "signals_explained": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "signals_unexplained": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "suggested_action": {
+              "type": "string",
+              "enum": [
+                "release",
+                "cancel",
+                "contact_customer"
+              ]
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "Every signal is explained",
+            "expression": "signals_unexplained == 0"
+          },
+          {
+            "name": "Sure enough to brief an analyst",
+            "expression": "confidence >= 0.7"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT3M",
+          "max_tokens": 20000,
+          "max_tool_calls": 4
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "430d8e62-0539-5a0a-9535-78ec4a07968a",
+      "name": "Review order for fraud",
+      "role_id": "b15424bb-810a-5b71-ac22-941f5988148f",
+      "actor_type": "human",
+      "description": "A fraud analyst releases or cancels a held order, with the agent's case in front of them.",
+      "sla": {
+        "id": "9e7fe50d-5b3c-58e8-874c-2d79f4a96f3c",
+        "name": "Held orders decided within eight hours",
+        "target_time": "PT2H",
+        "max_time": "PT8H",
+        "escalation_policy": {
+          "breach_action": "record",
+          "notify_roles": [
+            "b15424bb-810a-5b71-ac22-941f5988148f"
+          ]
+        }
+      },
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "fraud_decision",
+            "note"
+          ],
+          "properties": {
+            "fraud_decision": {
+              "type": "string",
+              "enum": [
+                "release",
+                "cancel"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "57b5c0bf-9c5d-5b41-bf5a-1d8a3a4baa4d",
+      "name": "Cancel order",
+      "role_id": "ee51b428-1bd6-5464-af9b-10cb409b9438",
+      "actor_type": "application",
+      "description": "Cancel the order and release the authorisation, so that nothing stays held on the card.",
+      "tools": [
+        {
+          "name": "void_authorisation",
+          "description": "Release an authorisation that will not be captured, so that the amount is no longer held on the customer's card.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "authorisation_id"
+            ],
+            "properties": {
+              "authorisation_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/payments/rpc",
+            "method": "payments.void"
+          }
+        },
+        {
+          "name": "cancel_order",
+          "description": "Cancel an order that will not be fulfilled; the basket stays in the customer's app.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "reason"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/oms/v1/orders/{order_id}/cancellation",
+            "headers": {
+              "authorization": "Bearer {{secret:OMS_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aa75aefd-6338-51c9-8a24-1ecf5234437e",
+      "name": "Allocate stock",
+      "role_id": "f9af66ba-6c2a-5d86-96af-672b8f12b996",
+      "actor_type": "application",
+      "description": "Allocate the lines to the store the customer collects from, or to the warehouse for a home delivery, and list the lines that are short.",
+      "tools": [
+        {
+          "name": "allocate_stock",
+          "description": "Allocate the order's lines to a store or to the warehouse, and say which lines are short.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "lines",
+              "delivery_method"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "line_id",
+                    "sku",
+                    "quantity"
+                  ],
+                  "properties": {
+                    "line_id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "unit_price_eur": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "delivery_method": {
+                "type": "string"
+              },
+              "store_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/inventory/v1/allocations",
+            "headers": {
+              "authorization": "Bearer {{secret:INVENTORY_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1bb25daa-4842-529d-9b64-3210d2fb9494",
+      "name": "Propose substitutions",
+      "role_id": "43ea3802-393c-5ee3-8d7a-801c198ba824",
+      "actor_type": "ai_agent",
+      "description": "Propose a substitute for each short line, or none: the same use, a price no higher than the product ordered, and nothing the customer's dietary needs exclude.",
+      "procedure": "For each short line, find candidates in stock with the catalogue tool, passing the customer's dietary needs. Read the reviews of the candidate you prefer. Choose the closest product of the same use and the same or a lower price; never one whose dietary attributes the customer's needs exclude (a customer who needs lactose-free gets nothing with lactose). When no candidate fits, propose none for that line: it will be refunded. Count the substitutes that cost more than the product ordered and those that conflict with a dietary need: both must be zero. Say how sure you are.",
+      "tools": [
+        {
+          "name": "search_catalogue",
+          "description": "Find products that can stand in for a product out of stock, in stock where the order is fulfilled, with their price and dietary attributes.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "sku"
+            ],
+            "properties": {
+              "sku": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "dietary": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "GET",
+            "url": "http://localhost:4570/catalogue/v1/substitutes/{sku}",
+            "headers": {
+              "x-api-key": "{{secret:CATALOGUE_KEY}}"
+            }
+          }
+        },
+        {
+          "name": "get_product_reviews",
+          "description": "Read customers' reviews of a product: the rating and the text they wrote.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "sku"
+            ],
+            "properties": {
+              "sku": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "GET",
+            "url": "http://localhost:4570/catalogue/v1/products/{sku}/reviews",
+            "headers": {
+              "x-api-key": "{{secret:CATALOGUE_KEY}}"
+            }
+          }
+        }
+      ],
+      "context_bindings": [
+        {
+          "context_id": "aa3708fb-1c53-5627-8f02-a45d6f802d35",
+          "access_mode": "read"
+        }
+      ],
+      "guardrails": [
+        {
+          "id": "1873e04d-5716-5418-82ac-40674c9b28e5",
+          "name": "Instructions inside product reviews",
+          "stages": [
+            "tool_result"
+          ],
+          "check": {
+            "kind": "prompt_injection"
+          },
+          "action": "block",
+          "tools": [
+            "get_product_reviews"
+          ]
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "proposals",
+            "lines_unanswered",
+            "price_increases",
+            "dietary_conflicts",
+            "confidence"
+          ],
+          "properties": {
+            "proposals": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "line_id",
+                  "original_sku"
+                ],
+                "properties": {
+                  "line_id": {
+                    "type": "string"
+                  },
+                  "original_sku": {
+                    "type": "string"
+                  },
+                  "substitute_sku": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "substitute_name": {
+                    "type": "string"
+                  },
+                  "unit_price_eur": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "original_unit_price_eur": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "lines_unanswered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "price_increases": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dietary_conflicts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "Every short line has a substitute or is refunded",
+            "expression": "lines_unanswered == 0"
+          },
+          {
+            "name": "No substitute costs more than the product ordered",
+            "expression": "price_increases == 0"
+          },
+          {
+            "name": "No substitute conflicts with the customer's dietary needs",
+            "expression": "dietary_conflicts == 0"
+          },
+          {
+            "name": "Sure enough to offer",
+            "expression": "confidence >= 0.7"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT2M",
+          "max_tokens": 16000,
+          "max_tool_calls": 8
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "e39e124e-b670-5c72-8f5d-5f2222ee1f64",
+      "name": "Offer substitutes",
+      "role_id": "201f6e9a-9096-5357-b55e-e18d0133e636",
+      "actor_type": "application",
+      "description": "Show the customer each substitute in the app, with its price, to accept or decline line by line.",
+      "tools": [
+        {
+          "name": "send_message",
+          "description": "Send the customer a message in the app, by e-mail or by SMS.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "email",
+                  "sms",
+                  "app_and_email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/messaging/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:MESSAGING_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "08010da1-b3b2-5990-9214-ff1641325686",
+      "name": "Apply substitution answers",
+      "role_id": "ee51b428-1bd6-5464-af9b-10cb409b9438",
+      "actor_type": "application",
+      "description": "Put in the substitutes the customer accepted and remove the lines they declined.",
+      "tools": [
+        {
+          "name": "update_order_lines",
+          "description": "Change the lines of an order before picking: put in the substitutes the customer accepted, remove the lines that cannot be supplied, and give the new total.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "changes"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "line_id",
+                    "action"
+                  ],
+                  "properties": {
+                    "line_id": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "substitute",
+                        "remove"
+                      ]
+                    },
+                    "substitute_sku": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/oms/v1/orders/{order_id}/lines",
+            "headers": {
+              "authorization": "Bearer {{secret:OMS_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b25dc24e-e167-5630-9052-c7066863b232",
+      "name": "Remove short lines",
+      "role_id": "ee51b428-1bd6-5464-af9b-10cb409b9438",
+      "actor_type": "application",
+      "description": "Remove the short lines the customer did not answer for: they are not charged, and nothing is substituted without their consent.",
+      "tools": [
+        {
+          "name": "update_order_lines",
+          "description": "Change the lines of an order before picking: put in the substitutes the customer accepted, remove the lines that cannot be supplied, and give the new total.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "changes"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "line_id",
+                    "action"
+                  ],
+                  "properties": {
+                    "line_id": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "substitute",
+                        "remove"
+                      ]
+                    },
+                    "substitute_sku": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/oms/v1/orders/{order_id}/lines",
+            "headers": {
+              "authorization": "Bearer {{secret:OMS_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "94a505cd-8f6f-54cd-b1af-80b8247a4e5e",
+      "name": "Confirm order",
+      "role_id": "ee51b428-1bd6-5464-af9b-10cb409b9438",
+      "actor_type": "application",
+      "description": "Confirm the order for fulfilment and tell the customer when it will be ready or delivered.",
+      "tools": [
+        {
+          "name": "confirm_order",
+          "description": "Confirm an order for fulfilment, with the time promised for collection or delivery.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "fulfilment_source": {
+                "type": "string"
+              },
+              "store_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The store the customer collects from; null for a delivery from the warehouse."
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/oms/v1/orders/{order_id}/confirmation",
+            "headers": {
+              "authorization": "Bearer {{secret:OMS_TOKEN}}"
+            }
+          }
+        },
+        {
+          "name": "send_message",
+          "description": "Send the customer a message in the app, by e-mail or by SMS.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "email",
+                  "sms",
+                  "app_and_email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/messaging/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:MESSAGING_TOKEN}}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c",
+      "name": "Fraud decision",
+      "description": "Whether an order goes on, is held for a fraud analyst, or is cancelled, from its fraud score and what is known of the account. THE THRESHOLDS ARE EXAMPLES each retailer sets with its acquirer.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "fraud_score",
+            "label": "Fraud score (0 to 1)",
+            "type": "number"
+          },
+          {
+            "name": "order_total_eur",
+            "label": "Order total (EUR)",
+            "type": "number"
+          },
+          {
+            "name": "account_age_days",
+            "label": "Account age (days)",
+            "type": "number"
+          },
+          {
+            "name": "address_mismatch",
+            "label": "Delivery country differs from the card's",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "fraud_outcome",
+            "type": "string"
+          },
+          {
+            "name": "hold_reason",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "Very likely fraud: cancelled",
+            "input_entries": [
+              ">= 0.9",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              "cancel",
+              "score of 0.9 or more"
+            ],
+            "output_edge_id": "3a6a9750-c109-523a-84ed-4f51cdb1d8ea"
+          },
+          {
+            "description": "Likely fraud: a fraud analyst decides",
+            "input_entries": [
+              ">= 0.6",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              "review",
+              "score of 0.6 or more"
+            ],
+            "output_edge_id": "8e0e7d2f-890e-5c34-a7a8-697093872018"
+          },
+          {
+            "description": "A large first order from an account opened today",
+            "input_entries": [
+              ">= 0.3",
+              "> 1000",
+              "< 1",
+              "-"
+            ],
+            "output_entries": [
+              "review",
+              "large order, new account"
+            ],
+            "output_edge_id": "8e0e7d2f-890e-5c34-a7a8-697093872018"
+          },
+          {
+            "description": "Delivery to another country than the card's, on a large order",
+            "input_entries": [
+              "-",
+              "> 300",
+              "-",
+              "true"
+            ],
+            "output_entries": [
+              "review",
+              "delivery country differs from the card's"
+            ],
+            "output_edge_id": "8e0e7d2f-890e-5c34-a7a8-697093872018"
+          },
+          {
+            "description": "Everyone else",
+            "input_entries": [
+              "-",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              "accept",
+              "none"
+            ],
+            "output_edge_id": "854082a5-0b6a-5330-a343-e4e60cb60bd0"
+          }
+        ]
+      },
+      "default_output_edge_id": "8e0e7d2f-890e-5c34-a7a8-697093872018"
+    }
+  ],
+  "edges": [
+    {
+      "id": "8e3acede-d515-55b4-aff7-efc2e7681324",
+      "source_id": "d940bb52-596b-5aa5-807b-58ff492fbf38",
+      "target_id": "324c1d49-603b-5a1a-b5e8-ed4798c0b3e1"
+    },
+    {
+      "id": "91e38d02-0e15-55b9-b951-0ad89ed060a8",
+      "source_id": "324c1d49-603b-5a1a-b5e8-ed4798c0b3e1",
+      "target_id": "42a7e38b-6e5f-5746-a7d1-a2c8a6b49e4c"
+    },
+    {
+      "id": "63d92b12-415b-5de7-b038-72d2370ae54a",
+      "source_id": "42a7e38b-6e5f-5746-a7d1-a2c8a6b49e4c",
+      "target_id": "3f4e4861-11e4-5aa4-82ce-9e601b7cab68"
+    },
+    {
+      "id": "2dbfdabf-5fa7-5943-ae2d-18f80e98e333",
+      "source_id": "3f4e4861-11e4-5aa4-82ce-9e601b7cab68",
+      "target_id": "93ca52b2-3287-51f5-b75c-bf41b4eb4fb1",
+      "condition": "authorisation_status == authorised",
+      "label": "authorised"
+    },
+    {
+      "id": "125b07bb-f2ae-59ec-a594-a0b9f60ee054",
+      "source_id": "3f4e4861-11e4-5aa4-82ce-9e601b7cab68",
+      "target_id": "b3ce290d-16a2-5b52-bd35-c3586927aa52",
+      "condition": "authorisation_status == challenge_required",
+      "label": "the bank asks the customer"
+    },
+    {
+      "id": "b5838c3a-8213-55a3-b579-40e9852b3d91",
+      "source_id": "3f4e4861-11e4-5aa4-82ce-9e601b7cab68",
+      "target_id": "38145f59-c7c2-515c-b599-9a5f588d7b30",
+      "is_default": true,
+      "label": "declined"
+    },
+    {
+      "id": "7b83fd0b-c8b4-57d8-a065-02ddf30b9c7e",
+      "source_id": "b3ce290d-16a2-5b52-bd35-c3586927aa52",
+      "target_id": "93ca52b2-3287-51f5-b75c-bf41b4eb4fb1",
+      "condition": "authenticated == true",
+      "label": "confirmed in the bank app"
+    },
+    {
+      "id": "fbf640cc-405b-526a-840a-0b430db68e2e",
+      "source_id": "b3ce290d-16a2-5b52-bd35-c3586927aa52",
+      "target_id": "38145f59-c7c2-515c-b599-9a5f588d7b30",
+      "is_default": true,
+      "label": "not confirmed"
+    },
+    {
+      "id": "b7bbb174-7c98-5bab-9db4-d1aa0d59e41d",
+      "source_id": "b3ce290d-16a2-5b52-bd35-c3586927aa52",
+      "target_id": "38145f59-c7c2-515c-b599-9a5f588d7b30",
+      "label": "no answer in 30 minutes"
+    },
+    {
+      "id": "2ab1c2cd-9739-5c60-9d2a-891459b4d72b",
+      "source_id": "38145f59-c7c2-515c-b599-9a5f588d7b30",
+      "target_id": "5fac033f-ae87-5e83-a9d5-0d42d841cc45"
+    },
+    {
+      "id": "24f4469d-153d-5ee6-8ee9-1aeee1500277",
+      "source_id": "5fac033f-ae87-5e83-a9d5-0d42d841cc45",
+      "target_id": "0493aec4-7e19-5115-a12d-26cb61cbb717"
+    },
+    {
+      "id": "c33c0a32-7fda-5e1b-93c4-0d62bfc16516",
+      "source_id": "93ca52b2-3287-51f5-b75c-bf41b4eb4fb1",
+      "target_id": "599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c"
+    },
+    {
+      "id": "3a6a9750-c109-523a-84ed-4f51cdb1d8ea",
+      "source_id": "599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c",
+      "target_id": "57b5c0bf-9c5d-5b41-bf5a-1d8a3a4baa4d",
+      "label": "very likely fraud"
+    },
+    {
+      "id": "8e0e7d2f-890e-5c34-a7a8-697093872018",
+      "source_id": "599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c",
+      "target_id": "b7d5e4c4-3804-5108-850e-ff615fde9816",
+      "label": "held"
+    },
+    {
+      "id": "854082a5-0b6a-5330-a343-e4e60cb60bd0",
+      "source_id": "599eea0e-ac2b-5e9a-b0b2-896b5f7e8b0c",
+      "target_id": "46f29f42-e027-5c59-b9e1-17bda08d61ec",
+      "label": "clear"
+    },
+    {
+      "id": "a65a4cd8-0e30-580e-ba90-07343fd2748c",
+      "source_id": "b7d5e4c4-3804-5108-850e-ff615fde9816",
+      "target_id": "430d8e62-0539-5a0a-9535-78ec4a07968a"
+    },
+    {
+      "id": "2d489302-745e-5b23-854c-aec49dfef854",
+      "source_id": "430d8e62-0539-5a0a-9535-78ec4a07968a",
+      "target_id": "46f29f42-e027-5c59-b9e1-17bda08d61ec",
+      "condition": "fraud_decision == release",
+      "label": "released"
+    },
+    {
+      "id": "e87881b1-0435-54c5-856f-6e2cd000deb0",
+      "source_id": "430d8e62-0539-5a0a-9535-78ec4a07968a",
+      "target_id": "57b5c0bf-9c5d-5b41-bf5a-1d8a3a4baa4d",
+      "is_default": true,
+      "label": "cancelled"
+    },
+    {
+      "id": "85b0f607-1e84-5713-98a8-40ffd8bfa347",
+      "source_id": "57b5c0bf-9c5d-5b41-bf5a-1d8a3a4baa4d",
+      "target_id": "dfac0813-25f2-5086-87cf-d5ebb3bd2304"
+    },
+    {
+      "id": "622e54c8-de0a-558c-8e0b-824eb98e3c4c",
+      "source_id": "dfac0813-25f2-5086-87cf-d5ebb3bd2304",
+      "target_id": "99034076-b6ae-5ebe-9b70-6279aa8ea6fe"
+    },
+    {
+      "id": "fa965467-8b5a-5d5a-bf0f-dff61ec04203",
+      "source_id": "46f29f42-e027-5c59-b9e1-17bda08d61ec",
+      "target_id": "aa75aefd-6338-51c9-8a24-1ecf5234437e"
+    },
+    {
+      "id": "7e531f06-36da-5479-b20a-bd35f2428e84",
+      "source_id": "aa75aefd-6338-51c9-8a24-1ecf5234437e",
+      "target_id": "1bb25daa-4842-529d-9b64-3210d2fb9494",
+      "condition": "short_count > 0",
+      "label": "a line is short"
+    },
+    {
+      "id": "0415daef-b770-51fd-aa16-52c25e66fab4",
+      "source_id": "aa75aefd-6338-51c9-8a24-1ecf5234437e",
+      "target_id": "94a505cd-8f6f-54cd-b1af-80b8247a4e5e",
+      "is_default": true,
+      "label": "all in stock"
+    },
+    {
+      "id": "bdb3d15b-e594-57c4-9aa4-f9874d7ded28",
+      "source_id": "1bb25daa-4842-529d-9b64-3210d2fb9494",
+      "target_id": "e39e124e-b670-5c72-8f5d-5f2222ee1f64"
+    },
+    {
+      "id": "12a0295d-4138-5b2b-b5dc-5444e931a2ad",
+      "source_id": "e39e124e-b670-5c72-8f5d-5f2222ee1f64",
+      "target_id": "f456bb2d-b46d-5c90-86ab-6d6d3998922e"
+    },
+    {
+      "id": "82d3e486-f303-5d67-9324-d82756e96c4e",
+      "source_id": "f456bb2d-b46d-5c90-86ab-6d6d3998922e",
+      "target_id": "08010da1-b3b2-5990-9214-ff1641325686"
+    },
+    {
+      "id": "aaa5d75a-d301-5572-a856-fc32642cc619",
+      "source_id": "f456bb2d-b46d-5c90-86ab-6d6d3998922e",
+      "target_id": "b25dc24e-e167-5630-9052-c7066863b232",
+      "label": "no answer in 2 hours"
+    },
+    {
+      "id": "04e39b0f-30a4-5bb8-9f94-1ce2cfff2e2c",
+      "source_id": "08010da1-b3b2-5990-9214-ff1641325686",
+      "target_id": "94a505cd-8f6f-54cd-b1af-80b8247a4e5e"
+    },
+    {
+      "id": "db31081b-56b6-58c2-b87f-312621c7cccf",
+      "source_id": "b25dc24e-e167-5630-9052-c7066863b232",
+      "target_id": "94a505cd-8f6f-54cd-b1af-80b8247a4e5e"
+    },
+    {
+      "id": "8fe8a87d-384a-56b7-81ad-61247bcd63cf",
+      "source_id": "94a505cd-8f6f-54cd-b1af-80b8247a4e5e",
+      "target_id": "e7cb1bb4-4673-5369-acec-79f2a72d4593"
+    },
+    {
+      "id": "6ec62dd6-17a7-5836-a4cd-f50831e34e83",
+      "source_id": "e7cb1bb4-4673-5369-acec-79f2a72d4593",
+      "target_id": "dcd33ace-d589-5527-b8c7-65b7bab7314c"
+    }
+  ]
+}

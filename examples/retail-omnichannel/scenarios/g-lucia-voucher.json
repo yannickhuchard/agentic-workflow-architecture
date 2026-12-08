@@ -1,0 +1,61 @@
+{
+  "name": "lucia-voucher",
+  "title": "Lucía's loyalty voucher does not apply to her basket; the assistant explains why without promising anything, and a gold member is given a goodwill voucher",
+  "summary": "Lucía Fernández, 63, a retired librarian and a gold member of the loyalty programme, orders tea, honey, a merino scarf and a 20 EUR gift card for her granddaughter, 64.20 EUR, with her voucher LOY-10-60: 10 EUR off from 60 EUR. The voucher is not taken off and she writes to customer service, sure she was overcharged. The assistant checks the voucher's conditions: gift cards do not count towards the 60 EUR, and without the gift card her basket is 44.20 EUR. It explains this plainly and promises nothing; the decision table gives a gold member a goodwill voucher of 10 EUR, which the loyalty programme issues. The parcel arrives two days after the order and she rates the service 5 out of 5.",
+  "starts": "2026-10-23T17:40:00Z",
+  "order": {
+    "order_id": "ORD-61007",
+    "customer": {"customer_id": "C-61007", "first_name": "Lucía", "last_name": "Fernández", "age": 63, "language": "es", "loyalty_tier": "gold", "dietary_needs": [], "substitution_preference": "ask_me", "delivery_country": "EU"},
+    "channel": "web",
+    "delivery_method": "home_delivery",
+    "payment_token": "tok_61007",
+    "voucher_code": "LOY-10-60",
+    "lines": [
+      {"line_id": "L1", "sku": "TS-GIFTCARD-20", "name": "Tessaly gift card 20 EUR", "quantity": 1, "unit_price_eur": 20},
+      {"line_id": "L2", "sku": "TS-TEA-GREEN", "name": "Green tea, 100 bags", "quantity": 1, "unit_price_eur": 6.2},
+      {"line_id": "L3", "sku": "TS-HONEY-500", "name": "Acacia honey 500 g", "quantity": 1, "unit_price_eur": 7.4},
+      {"line_id": "L4", "sku": "TS-SCARF-MER", "name": "Merino scarf, slate", "quantity": 1, "unit_price_eur": 30.6}
+    ]
+  },
+  "world": {
+    "fraud": {"fraud_score": 0.04, "signals": [], "address_mismatch": false},
+    "allocation": {"fulfilment_source": "warehouse", "short": []},
+    "account_age_days": 2900
+  },
+  "actors": {
+    "Understand and answer": {
+      "calls": [
+        {"tool": "get_order", "as": "the_order", "arguments": {"order_id": "{{order_id}}"}},
+        {"tool": "check_voucher", "as": "voucher", "arguments": {"voucher_code": "{{voucher_code}}", "order_id": "{{order_id}}"}}
+      ],
+      "output": {
+        "intent": "voucher_not_applied",
+        "answer": "Thank you for writing, and I understand the surprise. Your voucher LOY-10-60 takes 10 EUR off from 60 EUR of goods, and gift cards do not count towards the 60 EUR. Without the 20 EUR gift card your basket comes to 44.20 EUR, so the voucher could not apply; it stays valid until 31 December for another order.",
+        "voucher_eligible": false, "facts_cited": 4, "commitments_beyond_policy": 0, "confidence": 0.9
+      },
+      "agent": {"confidence": 0.9, "plan": ["Read the order", "Check the voucher's conditions against the basket", "Explain what applies and what does not"],
+        "rationale": "The loyalty programme's answer shows the gift card is excluded; the answer explains the rule and leaves any gesture to the table."}
+    }
+  },
+  "steps": [
+    {"at": "2026-10-23T19:05:00Z", "say": "Lucía writes to customer service: her 10 EUR voucher was not taken off", "publish": "service.contacted", "source": "/web/contact", "data": {"service_channel": "email", "service_message": "I used my voucher LOY-10-60 and my order is over 60 EUR, but the 10 EUR were not taken off. Please correct it.", "problem_open": true}},
+    {"at": "2026-10-25T11:50:00Z", "say": "The courier hands Lucía her parcel", "publish": "parcel.delivered", "source": "/carrier/larkline", "data": {"delivered": true, "days_late": 0, "handover": "delivered_to_door", "proof_of_delivery": "POD-61007"}},
+    {"at": "2026-10-26T09:30:00Z", "say": "Lucía answers the satisfaction survey: 5 out of 5", "publish": "survey.answered", "source": "/survey", "data": {"satisfaction": 5}},
+    {"at": "2026-11-08T06:00:00Z", "say": "The 14 days to send the order back are over", "publish": "return_window.closed", "source": "/oms/calendar", "data": {"return_window_closed": true}}
+  ],
+  "expect": {
+    "runs": {"Order and Payment": ["completed"], "Fulfilment and Delivery": ["completed"], "Return and Refund": [], "Customer Service Case": ["completed"]},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["in-hand"],
+    "records": [
+      {"type": "tool.completed", "node_name": "Understand and answer", "data": {"tool": "check_voucher", "result": {"eligible": false, "eligible_amount_eur": 44.2}}},
+      {"type": "decision.evaluated", "node_name": "Case route", "data": {"outputs": {"case_route": "goodwill_voucher", "goodwill_voucher_eur": 10}}},
+      {"type": "activity.completed", "node_name": "Reissue voucher"}
+    ],
+    "journey_records": [
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "service-answer"}},
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "voucher-reissued"}}
+    ]
+  }
+}

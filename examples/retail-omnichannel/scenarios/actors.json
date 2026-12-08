@@ -1,0 +1,248 @@
+{
+  "about": "What the scripted actors of this example do, by activity name: the tools they call, the time they take and what they return. A scenario overrides an entry, or one attempt of it, under its own `actors`. Read by scenarios/play.mjs, which fills the {{path}} placeholders from the activity's input, the results of the calls and the scenario. `takes` is the business time the work takes; `delay_ms` is how long a live demonstration would let it take.",
+  "activities": {
+    "Register order": {
+      "takes": "PT5S", "delay_ms": 500,
+      "calls": [{ "tool": "register_order", "as": "registered", "arguments": { "order_id": "{{order_id}}", "customer": "{{customer}}", "lines": "{{lines}}", "delivery_method": "{{delivery_method}}", "store_id": "{{store_id}}", "channel": "{{channel}}", "delivery_note": "{{delivery_note}}" } }],
+      "output": { "order_registered": true, "order_number": "{{registered.order_number}}", "order_total_eur": "{{registered.order_total_eur}}", "account_age_days": "{{registered.account_age_days}}", "first_order": "{{registered.first_order}}", "loyalty_tier": "{{customer.loyalty_tier}}" },
+      "writes": {
+        "customer_profile": { "first_name": "{{customer.first_name}}", "preferred_language": "{{customer.language}}", "loyalty_tier": "{{customer.loyalty_tier}}", "dietary_needs": "{{customer.dietary_needs}}", "substitution_preference": "{{customer.substitution_preference}}" }
+      }
+    },
+    "Authorise payment": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [{ "tool": "authorise_payment", "as": "authorisation", "arguments": { "order_id": "{{order_id}}", "amount_eur": "{{order_total_eur}}", "payment_token": "{{payment_token}}" } }],
+      "output": { "authorisation_status": "{{authorisation.status}}", "authorisation_id": "{{authorisation.authorisation_id}}", "card_country": "{{authorisation.card_country}}" }
+    },
+    "Release the basket": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "cancel_order", "as": "cancelled", "arguments": { "order_id": "{{order_id}}", "reason": "payment not completed" } }],
+      "output": { "abandon_reason": "The payment was not confirmed in the bank app, so the order was not placed; the basket is kept in the app." }
+    },
+    "Screen for fraud": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "screen_order", "as": "screening", "arguments": { "order_id": "{{order_id}}", "amount_eur": "{{order_total_eur}}", "customer_id": "{{customer.customer_id}}", "delivery_country": "{{customer.delivery_country}}", "card_country": "{{card_country}}" } }],
+      "output": { "fraud_score": "{{screening.fraud_score}}", "fraud_signals": "{{screening.signals}}", "address_mismatch": "{{screening.address_mismatch}}", "screening_id": "{{screening.screening_id}}" }
+    },
+    "Summarise fraud signals": {
+      "takes": "PT1M", "delay_ms": 2000,
+      "calls": [
+        { "tool": "get_order", "as": "the_order", "arguments": { "order_id": "{{order_id}}" } },
+        { "tool": "get_customer_history", "as": "history", "arguments": { "customer_id": "{{customer.customer_id}}" } }
+      ],
+      "output": {
+        "case_summary": "Order {{order_id}} for {{order_total_eur}} EUR was held with a fraud score of {{fraud_score}}. The account is {{history.account_age_days}} days old with {{history.orders}} earlier orders and {{history.chargebacks}} chargebacks.",
+        "signals_explained": "{{fraud_signals}}", "signals_unexplained": 0, "suggested_action": "contact_customer", "confidence": 0.8
+      },
+      "agent": { "tier": "reasoning", "input_tokens": 2600, "output_tokens": 320, "confidence": 0.8,
+        "plan": ["Read the order", "Read the account's history", "Explain each signal", "Suggest what to check"],
+        "rationale": "Each signal is explained with the facts of the account; the analyst decides." }
+    },
+    "Cancel order": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [
+        { "tool": "void_authorisation", "as": "void", "arguments": { "authorisation_id": "{{authorisation_id}}", "reason": "order cancelled after the fraud checks" } },
+        { "tool": "cancel_order", "as": "cancelled", "arguments": { "order_id": "{{order_id}}", "reason": "fraud checks" } }
+      ],
+      "output": { "cancellation_reason": "Cancelled after the fraud checks; the authorisation is released and nothing is charged.", "void_status": "{{void.status}}" }
+    },
+    "Allocate stock": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "allocate_stock", "as": "allocation", "arguments": { "order_id": "{{order_id}}", "lines": "{{lines}}", "delivery_method": "{{delivery_method}}", "store_id": "{{store_id}}" } }],
+      "output": { "fulfilment_source": "{{allocation.fulfilment_source}}", "store_id": "{{allocation.store_id}}", "location": "{{allocation.location}}", "short_lines": "{{allocation.short_lines}}", "short_count": "{{allocation.short_count}}" }
+    },
+    "Propose substitutions": {
+      "takes": "PT40S", "delay_ms": 2200,
+      "calls": [
+        { "tool": "search_catalogue", "each": "short_lines", "as": "candidates", "arguments": { "sku": "{{item.sku}}", "location": "{{location}}", "dietary": "{{_contexts.customer_profile.dietary_needs}}" } }
+      ],
+      "output": {
+        "proposals": { "$map": "short_lines", "to": { "line_id": "{{item.line_id}}", "original_sku": "{{item.sku}}", "substitute_sku": null, "reason": "No product of the same use within the price and the dietary needs." } },
+        "lines_unanswered": 0, "price_increases": 0, "dietary_conflicts": 0, "confidence": 0.8
+      },
+      "agent": { "tier": "balanced", "input_tokens": 1800, "output_tokens": 260, "confidence": 0.8,
+        "plan": ["Find candidates for each short line", "Keep those within the price and the dietary needs", "Propose the closest, or none"],
+        "rationale": "No candidate fits, so the line will be refunded rather than substituted." }
+    },
+    "Offer substitutes": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [{ "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "app", "template": "substitution_offer", "subject": "One of your products is out of stock" } }],
+      "output": { "offer_message_id": "{{sent.message_id}}" }
+    },
+    "Apply substitution answers": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [{ "tool": "update_order_lines", "as": "updated", "arguments": { "order_id": "{{order_id}}", "changes": "{{changes}}" } }],
+      "output": { "order_total_eur": "{{updated.order_total_eur}}", "lines": "{{updated.lines}}", "substitutes_accepted": "{{updated.substitutes_accepted}}", "lines_removed": "{{updated.lines_removed}}" }
+    },
+    "Remove short lines": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [{ "tool": "update_order_lines", "as": "updated", "arguments": { "order_id": "{{order_id}}", "changes": { "$map": "short_lines", "to": { "line_id": "{{item.line_id}}", "action": "remove" } } } }],
+      "output": { "order_total_eur": "{{updated.order_total_eur}}", "lines": "{{updated.lines}}", "substitutes_accepted": 0, "lines_removed": "{{updated.lines_removed}}" }
+    },
+    "Confirm order": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [
+        { "tool": "confirm_order", "as": "confirmation", "arguments": { "order_id": "{{order_id}}", "fulfilment_source": "{{fulfilment_source}}", "store_id": "{{store_id}}" } },
+        { "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "app_and_email", "template": "order_confirmation", "subject": "Your Tessaly order is confirmed" } }
+      ],
+      "output": { "order_confirmed": true, "promised_by": "{{confirmation.promised_by}}", "confirmation_id": "{{confirmation.confirmation_id}}" }
+    },
+    "Pick in warehouse": {
+      "takes": "PT25M", "delay_ms": 1500,
+      "calls": [{ "tool": "create_pick_task", "as": "pick", "arguments": { "order_id": "{{order_id}}", "lines": "{{lines}}" } }],
+      "output": { "order_id": "{{order_id}}", "location": "WH-EASTGATE", "picked": true, "picked_count": "{{pick.picked_count}}", "pick_id": "{{pick.pick_id}}", "parcels": "{{pick.parcels}}" }
+    },
+    "Capture payment": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "capture_payment", "as": "capture", "arguments": { "authorisation_id": "{{authorisation_id}}", "amount_eur": "{{order_total_eur}}", "order_id": "{{order_id}}" } }],
+      "output": { "order_id": "{{order_id}}", "capture_id": "{{capture.capture_id}}", "captured_eur": "{{capture.amount_eur}}" }
+    },
+    "Notify ready for collection": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "sms", "template": "ready_for_collection", "subject": "Your order is ready to collect" } }],
+      "output": { "collection_code": "{{sent.collection_code}}", "ready_for_collection": true, "ready_message_id": "{{sent.message_id}}" }
+    },
+    "Book carrier": {
+      "takes": "PT5S", "delay_ms": 700,
+      "calls": [{ "tool": "book_shipment", "as": "shipment", "arguments": { "order_id": "{{order_id}}", "parcels": "{{parcels|1}}", "service": "next_day" } }],
+      "output": { "shipment_id": "{{shipment.shipment_id}}", "tracking_url": "{{shipment.tracking_url}}", "expected_delivery": "{{shipment.expected_delivery}}" }
+    },
+    "Send dispatch notice": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "email", "template": "dispatch_notice", "subject": "Your parcel is on its way" } }],
+      "output": { "dispatch_message_id": "{{sent.message_id}}" }
+    },
+    "Write delay update": {
+      "takes": "PT30S", "delay_ms": 1600,
+      "calls": [
+        { "tool": "track_shipment", "as": "tracking", "arguments": { "shipment_id": "{{shipment_id}}" } },
+        { "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "email", "template": "delay_update", "subject": "Your parcel is running late" } }
+      ],
+      "output": {
+        "message": "We are sorry: your parcel is late. Larkline Parcels reports it {{tracking.last_event}}, and now expects to deliver it on {{tracking.expected_delivery}}.",
+        "new_date_stated": true, "apology_given": true, "compensation_promised": false, "message_id": "{{sent.message_id}}"
+      },
+      "agent": { "tier": "fast", "input_tokens": 700, "output_tokens": 90, "confidence": 0.92,
+        "plan": ["Read the tracking", "Apologise", "Say where the parcel is", "Give the carrier's new day"],
+        "rationale": "A late customer wants to know where the parcel is and when it comes; any gesture is the table's to decide." }
+    },
+    "Issue goodwill voucher": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [
+        { "tool": "issue_voucher", "as": "voucher", "arguments": { "customer_id": "{{customer.customer_id}}", "amount_eur": "{{goodwill_voucher_eur}}", "reason": "late delivery", "valid_days": 60 } },
+        { "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "email", "template": "goodwill_voucher", "subject": "A voucher for the wait" } }
+      ],
+      "output": { "goodwill_voucher_code": "{{voucher.voucher_code}}" }
+    },
+    "Record handover": {
+      "takes": "PT1S", "delay_ms": 400,
+      "output": { "handed_over": true, "handed_over_at": "{{today}}", "handover": "{{handover|delivery_method}}", "days_late": "{{days_late|0}}", "goodwill_voucher_eur": "{{goodwill_voucher_eur|0}}" }
+    },
+    "Return uncollected order": {
+      "takes": "PT10M", "delay_ms": 800,
+      "calls": [
+        { "tool": "return_to_stock", "as": "restocked", "arguments": { "order_id": "{{order_id}}", "location": "{{store_id}}" } },
+        { "tool": "refund_payment", "as": "refund", "arguments": { "order_id": "{{order_id}}", "amount_eur": "{{captured_eur}}", "reason": "not collected within 7 days", "capture_id": "{{capture_id}}" } }
+      ],
+      "output": { "uncollected_reason": "Not collected within 7 days: back on sale, refunded in full.", "refund_id": "{{refund.refund_id}}" }
+    },
+    "Open lost parcel claim": {
+      "takes": "PT5S", "delay_ms": 600,
+      "calls": [{ "tool": "open_carrier_claim", "as": "claim", "arguments": { "shipment_id": "{{shipment_id}}", "reason": "not delivered within 13 days of dispatch" } }],
+      "output": { "carrier_claim_id": "{{claim.carrier_claim_id}}", "problem_open": true }
+    },
+    "Return items to stock": {
+      "takes": "PT5M", "delay_ms": 600,
+      "calls": [{ "tool": "return_to_stock", "as": "restocked", "arguments": { "order_id": "{{order_id}}", "location": "{{store_id|location}}" } }],
+      "output": { "restocked": true }
+    },
+    "Refund captured payment": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "refund_payment", "as": "refund", "arguments": { "order_id": "{{order_id}}", "amount_eur": "{{captured_eur}}", "reason": "order cancelled before collection", "capture_id": "{{capture_id}}" } }],
+      "output": { "refund_id": "{{refund.refund_id}}", "refunded_eur": "{{refund.amount_eur}}" }
+    },
+    "Open return": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "open_return", "as": "opened", "arguments": { "order_id": "{{order_id}}", "lines": "{{return_lines}}", "reason": "{{return_reason}}" } }],
+      "output": { "return_id": "{{opened.return_id}}", "return_open": true }
+    },
+    "Assess return request": {
+      "takes": "PT45S", "delay_ms": 2200,
+      "calls": [
+        { "tool": "get_order", "as": "the_order", "arguments": { "order_id": "{{order_id}}" } },
+        { "tool": "analyse_photos", "as": "assessment", "arguments": { "photos": "{{photos}}" } }
+      ],
+      "output": {
+        "return_category": "change_of_mind", "within_withdrawal_period": true,
+        "policy_clause": "Returns policy 2.1: the right to withdraw within 14 days of delivery, without giving a reason.",
+        "refund_amount_eur": 0, "paid_amount_eur": 0, "refund_exceeds_paid": false, "evidence_sufficient": false,
+        "explanation": "A change of mind within the 14 days: the item comes back by post and is refunded once received.", "confidence": 0.85
+      },
+      "agent": { "tier": "balanced", "input_tokens": 2400, "output_tokens": 300, "confidence": 0.85,
+        "plan": ["Read the order", "Look at the photos", "Classify the return", "Apply the clause", "Set the amount"],
+        "rationale": "The case and the clause follow from the dates and the photos." }
+    },
+    "Issue return label": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [
+        { "tool": "create_return_label", "as": "label", "arguments": { "order_id": "{{order_id}}", "return_id": "{{return_id}}" } },
+        { "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "email", "template": "return_label", "subject": "Your return label" } }
+      ],
+      "output": { "label_id": "{{label.label_id}}", "drop_off_by": "{{label.drop_off_by}}" }
+    },
+    "Issue refund": {
+      "takes": "PT3S", "delay_ms": 700,
+      "calls": [
+        { "tool": "refund_payment", "as": "refund", "arguments": { "order_id": "{{order_id}}", "amount_eur": "{{refund_amount_eur}}", "reason": "return {{return_id}}" } },
+        { "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "email", "template": "refund_confirmation", "subject": "Your refund" } }
+      ],
+      "output": { "refund_issued": true, "refund_id": "{{refund.refund_id}}", "refund_amount_eur": "{{refund.amount_eur}}", "return_open": false }
+    },
+    "Decline return": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "send_message", "as": "sent", "arguments": { "order_id": "{{order_id}}", "channel": "email", "template": "return_declined", "subject": "About your return" } }],
+      "output": { "decline_reason": "Outside the 14 days to withdraw.", "return_open": false }
+    },
+    "Open case": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "open_case", "as": "case", "arguments": { "order_id": "{{order_id}}", "channel": "{{service_channel}}", "message": "{{service_message}}" } }],
+      "output": { "case_id": "{{case.case_id}}", "contacts_about_order": "{{case.contacts_about_order}}" }
+    },
+    "Understand and answer": {
+      "takes": "PT40S", "delay_ms": 2200,
+      "calls": [{ "tool": "get_order", "as": "the_order", "arguments": { "order_id": "{{order_id}}" } }],
+      "output": {
+        "intent": "where_is_my_order", "answer": "Your order {{the_order.order_number}} is on its way: we will send you the tracking link as soon as it leaves us.",
+        "facts_cited": 1, "commitments_beyond_policy": 0, "confidence": 0.85
+      },
+      "agent": { "tier": "balanced", "input_tokens": 2100, "output_tokens": 220, "confidence": 0.85,
+        "plan": ["Read the order", "Say what the customer asks", "Answer from the record"],
+        "rationale": "The order's status answers the question." }
+    },
+    "Send answer": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "send_reply", "as": "reply", "arguments": { "case_id": "{{case_id}}", "body": "{{answer}}" } }],
+      "output": { "reply_id": "{{reply.reply_id}}" }
+    },
+    "Reship order": {
+      "takes": "PT5S", "delay_ms": 600,
+      "calls": [{ "tool": "reship_order", "as": "reshipment", "arguments": { "order_id": "{{order_id}}", "reason": "parcel not received" } }],
+      "output": { "reshipment_id": "{{reshipment.reshipment_id}}", "reshipment_shipment_id": "{{reshipment.shipment_id}}" }
+    },
+    "Refund the claim": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [{ "tool": "refund_payment", "as": "refund", "arguments": { "order_id": "{{order_id}}", "amount_eur": "{{claim_value_eur}}", "reason": "delivery claim {{case_id}}" } }],
+      "output": { "refund_id": "{{refund.refund_id}}" }
+    },
+    "Reissue voucher": {
+      "takes": "PT3S", "delay_ms": 600,
+      "calls": [{ "tool": "issue_voucher", "as": "voucher", "arguments": { "customer_id": "{{customer.customer_id}}", "amount_eur": "{{goodwill_voucher_eur}}", "reason": "{{case_route}}", "valid_days": 30 } }],
+      "output": { "voucher_code": "{{voucher.voucher_code}}" }
+    },
+    "Close case": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "close_case", "as": "closed", "arguments": { "case_id": "{{case_id}}", "resolution": "{{resolution|claim_decision|case_route}}" } }],
+      "output": { "case_resolved": true, "resolution": "{{resolution|claim_decision|case_route}}", "problem_open": false }
+    }
+  }
+}

@@ -1,0 +1,863 @@
+{
+  "id": "433a9bec-461f-535d-813e-cf11d017c435",
+  "name": "Order to Doorstep",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "A Tessaly customer's order, from the basket in the app or on the website to the end of the 14 days in which they may send it back: the payment and its checks, the stock and the substitutes, click-and-collect or home delivery, a late or damaged parcel, a return and its refund, and customer service.",
+  "subject": {
+    "name": "customer",
+    "key": "order_id"
+  },
+  "collect": [
+    "order_id",
+    "customer",
+    "channel",
+    "delivery_method",
+    "store_id",
+    "lines",
+    "order_total_eur",
+    "voucher_code",
+    "delivery_note",
+    "order_registered",
+    "order_number",
+    "first_order",
+    "authorisation_id",
+    "authenticated",
+    "fraud_score",
+    "fraud_outcome",
+    "fraud_decision",
+    "abandon_reason",
+    "cancellation_reason",
+    "fulfilment_source",
+    "short_count",
+    "substitutes_accepted",
+    "lines_removed",
+    "order_confirmed",
+    "promised_by",
+    "loyalty_tier",
+    "capture_id",
+    "collection_code",
+    "ready_for_collection",
+    "shipment_id",
+    "tracking_url",
+    "expected_delivery",
+    "days_late",
+    "handed_over",
+    "handed_over_at",
+    "handover",
+    "goodwill_voucher_eur",
+    "uncollected_reason",
+    "return_lines",
+    "return_reason",
+    "return_message",
+    "photos",
+    "return_id",
+    "return_open",
+    "return_category",
+    "refund_issued",
+    "refund_amount_eur",
+    "refund_id",
+    "decline_reason",
+    "service_message",
+    "case_id",
+    "case_resolved",
+    "resolution",
+    "problem_open",
+    "return_window_closed",
+    "satisfaction"
+  ],
+  "stages": [
+    {
+      "id": "order",
+      "name": "Browse and order",
+      "description": "The customer fills a basket in the app or on the website, chooses click-and-collect or home delivery, and places the order.",
+      "workflows": [
+        "61246002-6e48-597e-aaf3-5f895c2ff1cb"
+      ],
+      "complete_when": "order_registered == true",
+      "max_duration": "PT1H",
+      "owner": "Digital team",
+      "scene": "Evening, at home: a customer on the sofa scrolls the Tessaly app on a phone, adds oat drink, coffee and a lamp to the basket, picks a delivery slot and taps Pay."
+    },
+    {
+      "id": "payment",
+      "name": "Payment and checks",
+      "description": "The card issuer authorises the payment, asking the customer to confirm in their bank app when it wants to; the order is screened for fraud, and a fraud analyst decides the doubtful ones.",
+      "workflows": [
+        "61246002-6e48-597e-aaf3-5f895c2ff1cb"
+      ],
+      "complete_when": "fraud_outcome == accept || fraud_decision == release",
+      "max_duration": "PT12H",
+      "owner": "Payments and fraud team",
+      "scene": "The phone buzzes: the bank app asks the customer to confirm the payment. Behind the scenes a fraud analyst at a desk with two screens reads a case the assistant prepared."
+    },
+    {
+      "id": "stock",
+      "name": "Stock and substitutions",
+      "description": "The order is allocated to a store or to the warehouse; for a product out of stock, an AI agent proposes a substitute the customer accepts or declines.",
+      "workflows": [
+        "61246002-6e48-597e-aaf3-5f895c2ff1cb"
+      ],
+      "complete_when": "order_confirmed == true",
+      "max_duration": "PT6H",
+      "owner": "Online operations",
+      "scene": "A message in the app: one product is out of stock, here is a substitute at the same price. The customer taps Accept or Decline next to each line."
+    },
+    {
+      "id": "fulfilment",
+      "name": "Picking, collection and delivery",
+      "description": "Robots pick in the warehouse, an associate in the store; the order waits at the collection desk or travels with the carrier to the door.",
+      "workflows": [
+        "56a593f8-a03d-54f7-9bbf-f62b4e4e2713"
+      ],
+      "complete_when": "handed_over == true",
+      "max_duration": "P10D",
+      "owner": "Stores and logistics",
+      "scene": "In the fulfilment centre, robots bring shelves to a packing station; in the store an associate in a green apron fills a crate; a courier carries a parcel up a stairwell."
+    },
+    {
+      "id": "aftercare",
+      "name": "Returns, refunds and service",
+      "description": "The 14 days in which the customer may send the order back: a return and its refund, a question to customer service, a parcel that did not arrive.",
+      "workflows": [
+        "811de03f-5079-5d44-99b6-bf25d615edc0",
+        "3a15637a-b29b-5e35-a189-0552aa6abc9a"
+      ],
+      "complete_when": "handed_over == true && return_window_closed == true && return_open != true && problem_open != true",
+      "max_duration": "P30D",
+      "owner": "Customer care",
+      "transitions": [],
+      "scene": "At the kitchen table, a customer photographs a dented lamp shade and opens the chat; at a parcel point, another hands a taped box over the counter."
+    }
+  ],
+  "triggers": [
+    {
+      "event": "order.placed",
+      "starts_journey": true,
+      "start_workflow": "61246002-6e48-597e-aaf3-5f895c2ff1cb"
+    },
+    {
+      "event": "order.confirmed",
+      "start_workflow": "56a593f8-a03d-54f7-9bbf-f62b4e4e2713"
+    },
+    {
+      "event": "return.requested",
+      "start_workflow": "811de03f-5079-5d44-99b6-bf25d615edc0"
+    },
+    {
+      "event": "service.contacted",
+      "start_workflow": "3a15637a-b29b-5e35-a189-0552aa6abc9a"
+    },
+    {
+      "event": "return_window.closed",
+      "enter_stage": "aftercare"
+    }
+  ],
+  "goals": [
+    {
+      "id": "in-hand",
+      "name": "Delivered or collected",
+      "expression": "handed_over == true"
+    }
+  ],
+  "exits": [
+    {
+      "event": "checkout.abandoned",
+      "outcome": "abandoned",
+      "reason": "Did not complete the payment"
+    },
+    {
+      "event": "order.cancelled",
+      "outcome": "abandoned",
+      "reason": "Cancelled after the fraud checks"
+    },
+    {
+      "event": "order.cancelled_by_customer",
+      "outcome": "abandoned",
+      "reason": "Cancelled by the customer"
+    },
+    {
+      "event": "order.uncollected",
+      "outcome": "abandoned",
+      "reason": "Not collected within 7 days"
+    }
+  ],
+  "artefacts": [
+    {
+      "id": "order",
+      "name": "Order",
+      "kind": "order",
+      "description": "The lines, the delivery method and the total."
+    },
+    {
+      "id": "order-acknowledgement",
+      "name": "Order acknowledgement",
+      "kind": "receipt",
+      "description": "The order number and what was ordered."
+    },
+    {
+      "id": "payment-confirmation",
+      "name": "Payment confirmation",
+      "kind": "attestation",
+      "description": "The customer's confirmation in the bank app (3-D Secure)."
+    },
+    {
+      "id": "cancellation-notice",
+      "name": "Cancellation notice",
+      "kind": "notice",
+      "description": "The order is cancelled, and nothing is charged."
+    },
+    {
+      "id": "substitution-offer",
+      "name": "Substitution offer",
+      "kind": "quote",
+      "description": "For each product out of stock, a substitute and its price, or none."
+    },
+    {
+      "id": "order-confirmation",
+      "name": "Order confirmation",
+      "kind": "receipt",
+      "description": "The confirmed lines, the total and when it will be ready or delivered."
+    },
+    {
+      "id": "collection-notice",
+      "name": "Ready for collection",
+      "kind": "notice",
+      "description": "The order waits at the collection desk; the collection code."
+    },
+    {
+      "id": "dispatch-notice",
+      "name": "Dispatch notice",
+      "kind": "notice",
+      "description": "The parcel is on its way; the tracking link and the expected day."
+    },
+    {
+      "id": "delay-update",
+      "name": "Delay update",
+      "kind": "notice",
+      "description": "The parcel is late, where it is and the new expected day."
+    },
+    {
+      "id": "proof-of-delivery",
+      "name": "Proof of delivery",
+      "kind": "evidence",
+      "description": "The courier's photo, place and time of delivery."
+    },
+    {
+      "id": "voucher",
+      "name": "Voucher",
+      "kind": "certificate",
+      "description": "A loyalty or goodwill voucher."
+    },
+    {
+      "id": "return-request",
+      "name": "Return request",
+      "kind": "form",
+      "description": "The lines, the reason, the customer's message and photos."
+    },
+    {
+      "id": "photos",
+      "name": "Photos of the damage",
+      "kind": "evidence",
+      "description": "What the customer photographed."
+    },
+    {
+      "id": "return-label",
+      "name": "Return label",
+      "kind": "notice",
+      "description": "A prepaid label and the day to drop the parcel by."
+    },
+    {
+      "id": "refund-confirmation",
+      "name": "Refund confirmation",
+      "kind": "receipt",
+      "description": "The amount refunded to the card."
+    },
+    {
+      "id": "service-reply",
+      "name": "Service reply",
+      "kind": "notice",
+      "description": "The answer to the customer's message."
+    },
+    {
+      "id": "survey",
+      "name": "Satisfaction survey",
+      "kind": "survey",
+      "description": "How satisfied the customer is, from 1 to 5."
+    }
+  ],
+  "touchpoints": [
+    {
+      "id": "places-order",
+      "name": "Places the order",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Tessaly app and website",
+      "on": {
+        "event": "order.placed"
+      },
+      "exchanges": [
+        {
+          "artefact": "order",
+          "reference": "order_id"
+        }
+      ],
+      "scene": "A thumb taps Pay under a basket of groceries and a lamp; the app shows the order number."
+    },
+    {
+      "id": "acknowledged",
+      "name": "Receives the order acknowledgement",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Order management and e-mail",
+      "on": {
+        "event": "order.registered"
+      },
+      "exchanges": [
+        {
+          "artefact": "order-acknowledgement",
+          "reference": "order_number"
+        }
+      ]
+    },
+    {
+      "id": "confirms-payment",
+      "name": "Confirms the payment in the bank app",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Card issuer's bank app (3-D Secure)",
+      "on": {
+        "event": "payment.authenticated"
+      },
+      "exchanges": [
+        {
+          "artefact": "payment-confirmation"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "A banking app asks: Confirm the payment of 54.70 EUR to Tessaly? The customer presses their thumb on the sensor."
+    },
+    {
+      "id": "basket-released",
+      "name": "Is told the payment did not go through",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Tessaly app",
+      "on": {
+        "activity": "Release the basket"
+      },
+      "exchanges": [],
+      "moment_of_truth": true,
+      "scene": "The app says the payment was not confirmed and that the basket is kept; the customer frowns at a bank app that will not open."
+    },
+    {
+      "id": "order-cancelled",
+      "name": "Is told the order is cancelled",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Order management and e-mail",
+      "on": {
+        "activity": "Cancel order"
+      },
+      "exchanges": [
+        {
+          "artefact": "cancellation-notice"
+        }
+      ],
+      "moment_of_truth": true
+    },
+    {
+      "id": "substitutes-offered",
+      "name": "Is offered substitutes",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Tessaly app",
+      "on": {
+        "activity": "Offer substitutes"
+      },
+      "exchanges": [
+        {
+          "artefact": "substitution-offer"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "A card in the app: Oat drink 1 L is out of stock. Instead: another brand, same price. Accept or Decline."
+    },
+    {
+      "id": "answers-substitutes",
+      "name": "Accepts or declines each substitute",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Tessaly app",
+      "on": {
+        "event": "substitution.answered"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "order-confirmed",
+      "name": "Receives the order confirmation",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Order management and e-mail",
+      "on": {
+        "activity": "Confirm order"
+      },
+      "exchanges": [
+        {
+          "artefact": "order-confirmation"
+        }
+      ]
+    },
+    {
+      "id": "card-charged",
+      "name": "Is charged",
+      "party": "card issuer",
+      "direction": "outbound",
+      "channel": "api",
+      "technology": "Payment gateway (JSON-RPC)",
+      "on": {
+        "tool": "capture_payment"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "ready",
+      "name": "Is told the order is ready to collect",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "sms",
+      "technology": "Customer messaging (SMS and app)",
+      "on": {
+        "activity": "Notify ready for collection"
+      },
+      "exchanges": [
+        {
+          "artefact": "collection-notice",
+          "reference": "collection_code"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "An SMS: your order is ready at Tessaly Riverside, collection code 4 digits, open until 21:00."
+    },
+    {
+      "id": "not-ready",
+      "name": "Arrives at the store and the order is not ready",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "in_person",
+      "technology": "Tessaly Riverside collection desk",
+      "on": {
+        "event": "collection.not_ready"
+      },
+      "exchanges": [],
+      "moment_of_truth": true,
+      "scene": "At the collection desk at six in the evening, an associate searches the shelf behind the counter and shakes his head; the customer checks the time on her phone."
+    },
+    {
+      "id": "collects",
+      "name": "Collects the order at the store",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "in_person",
+      "technology": "Tessaly Riverside collection desk",
+      "on": {
+        "event": "order.collected"
+      },
+      "exchanges": [],
+      "moment_of_truth": true,
+      "scene": "The associate scans the collection code and lifts two bags onto the counter."
+    },
+    {
+      "id": "cancels",
+      "name": "Cancels the order",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Tessaly app",
+      "on": {
+        "event": "order.cancelled_by_customer"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "carrier-booked",
+      "name": "Is booked with the carrier",
+      "party": "carrier",
+      "direction": "outbound",
+      "channel": "api",
+      "technology": "Larkline Parcels (HTTP)",
+      "on": {
+        "tool": "book_shipment"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "dispatched",
+      "name": "Is told the parcel is on its way",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Customer messaging (e-mail)",
+      "on": {
+        "activity": "Send dispatch notice"
+      },
+      "exchanges": [
+        {
+          "artefact": "dispatch-notice",
+          "reference": "tracking_url"
+        }
+      ]
+    },
+    {
+      "id": "delay-update",
+      "name": "Is told the parcel is late",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Customer messaging (e-mail)",
+      "on": {
+        "activity": "Write delay update"
+      },
+      "exchanges": [
+        {
+          "artefact": "delay-update"
+        }
+      ],
+      "moment_of_truth": true
+    },
+    {
+      "id": "delivered",
+      "name": "Receives the parcel",
+      "party": "carrier",
+      "direction": "inbound",
+      "channel": "in_person",
+      "technology": "Larkline Parcels courier",
+      "on": {
+        "event": "parcel.delivered"
+      },
+      "exchanges": [
+        {
+          "artefact": "proof-of-delivery",
+          "reference": "proof_of_delivery"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "A courier in a yellow jacket rings, hands over a parcel and photographs it in the customer's hands."
+    },
+    {
+      "id": "goodwill-voucher",
+      "name": "Receives a goodwill voucher for the delay",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Loyalty programme and e-mail",
+      "on": {
+        "activity": "Issue goodwill voucher"
+      },
+      "exchanges": [
+        {
+          "artefact": "voucher"
+        }
+      ]
+    },
+    {
+      "id": "requests-return",
+      "name": "Asks for a return",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Tessaly app",
+      "on": {
+        "event": "return.requested"
+      },
+      "exchanges": [
+        {
+          "artefact": "return-request",
+          "reference": "return_reason"
+        },
+        {
+          "artefact": "photos",
+          "reference": "photos"
+        }
+      ]
+    },
+    {
+      "id": "return-label",
+      "name": "Receives a return label",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Larkline Parcels and e-mail",
+      "on": {
+        "activity": "Issue return label"
+      },
+      "exchanges": [
+        {
+          "artefact": "return-label",
+          "reference": "label_id"
+        }
+      ]
+    },
+    {
+      "id": "drops-return",
+      "name": "Drops the return at a parcel point",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "in_person",
+      "technology": "Larkline parcel point",
+      "on": {
+        "event": "return.dropped_off"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "refunded",
+      "name": "Is refunded",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Payment gateway and e-mail",
+      "on": {
+        "activity": "Issue refund"
+      },
+      "exchanges": [
+        {
+          "artefact": "refund-confirmation",
+          "reference": "refund_id"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "A banking notification on the lock screen: Tessaly refund, 89.00 EUR."
+    },
+    {
+      "id": "return-declined",
+      "name": "Is told the return is declined",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Customer messaging (e-mail)",
+      "on": {
+        "activity": "Decline return"
+      },
+      "exchanges": [],
+      "moment_of_truth": true
+    },
+    {
+      "id": "contacts-service",
+      "name": "Writes to customer service",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "chat",
+      "technology": "Tessaly app chat and e-mail",
+      "on": {
+        "event": "service.contacted"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "service-answer",
+      "name": "Receives an answer",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "chat",
+      "technology": "Customer service desk (AI service assistant)",
+      "on": {
+        "activity": "Send answer"
+      },
+      "exchanges": [
+        {
+          "artefact": "service-reply",
+          "reference": "reply_id"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "In the chat window, a reply appears within a minute: it names the delivery photo, the time, and says a colleague will call before noon."
+    },
+    {
+      "id": "adviser-call",
+      "name": "Talks to a customer service adviser",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "phone",
+      "technology": "Customer service telephony",
+      "on": {
+        "activity": "Investigate delivery claim"
+      },
+      "exchanges": [],
+      "moment_of_truth": true,
+      "scene": "An adviser with a headset compares the courier's photo of a blue door with the customer's description of a white one."
+    },
+    {
+      "id": "reshipped",
+      "name": "Is sent the order again",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Order management and e-mail",
+      "on": {
+        "activity": "Reship order"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "claim-refunded",
+      "name": "Is refunded the claim",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Payment gateway and e-mail",
+      "on": {
+        "activity": "Refund the claim"
+      },
+      "exchanges": [
+        {
+          "artefact": "refund-confirmation",
+          "reference": "refund_id"
+        }
+      ]
+    },
+    {
+      "id": "voucher-reissued",
+      "name": "Receives a voucher",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Loyalty programme and e-mail",
+      "on": {
+        "activity": "Reissue voucher"
+      },
+      "exchanges": [
+        {
+          "artefact": "voucher"
+        }
+      ]
+    },
+    {
+      "id": "survey",
+      "name": "Answers the satisfaction survey",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "email",
+      "technology": "Survey e-mail",
+      "on": {
+        "event": "survey.answered"
+      },
+      "exchanges": [
+        {
+          "artefact": "survey",
+          "reference": "satisfaction"
+        }
+      ]
+    }
+  ],
+  "sentiment": {
+    "min": -2,
+    "max": 2,
+    "initial": 0,
+    "rules": [
+      {
+        "on": "touchpoint",
+        "touchpoint": "basket-released",
+        "change": -1,
+        "reason": "the payment did not go through"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "substitutes-offered",
+        "change": -0.25,
+        "reason": "a product was out of stock"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "not-ready",
+        "change": -1,
+        "reason": "came to the store and the order was not ready"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "collects",
+        "change": 0.5,
+        "reason": "has the order"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "delay-update",
+        "change": -0.5,
+        "reason": "the parcel is late"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "delivered",
+        "change": 0.5,
+        "reason": "has the parcel"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "goodwill-voucher",
+        "change": 0.25,
+        "reason": "received a gesture for the delay"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "contacts-service",
+        "change": -0.5,
+        "reason": "had to contact customer service"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "adviser-call",
+        "change": 0.25,
+        "reason": "talked to a person"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "refunded",
+        "change": 0.5,
+        "reason": "was refunded"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "claim-refunded",
+        "change": 0.5,
+        "reason": "was refunded"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "voucher-reissued",
+        "change": 0.25,
+        "reason": "received a voucher"
+      },
+      {
+        "on": "event",
+        "event": "survey.answered",
+        "measure": {
+          "path": "satisfaction",
+          "from": [
+            1,
+            5
+          ]
+        },
+        "reason": "said how satisfied they are in the survey"
+      },
+      {
+        "on": "run_failed",
+        "change": -1,
+        "reason": "a step of the order failed"
+      },
+      {
+        "on": "stalled",
+        "change": -0.5,
+        "reason": "nothing has moved for too long"
+      }
+    ]
+  }
+}

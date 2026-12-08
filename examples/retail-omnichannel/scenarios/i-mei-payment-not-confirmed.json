@@ -1,0 +1,39 @@
+{
+  "name": "mei-payment-not-confirmed",
+  "title": "Mei's bank asks her to confirm the payment in its app; she is on the metro, the notification never comes through, and after 30 minutes the basket is released",
+  "summary": "Mei Chen, 27, a QA engineer, orders a serum and wireless earbuds, 83 EUR, in the Tessaly app on her way home. Her bank asks for a 3-D Secure confirmation in its own app, but she is underground and the notification does not arrive. Thirty minutes later the payment is still not confirmed: the order is released without anything being charged, and the basket stays in her app so that she can try again. She does not, that evening.",
+  "starts": "2026-11-09T21:08:00Z",
+  "order": {
+    "order_id": "ORD-61009",
+    "customer": {"customer_id": "C-61009", "first_name": "Mei", "last_name": "Chen", "age": 27, "language": "en", "loyalty_tier": "member", "dietary_needs": [], "substitution_preference": "ask_me", "delivery_country": "EU"},
+    "channel": "app",
+    "delivery_method": "home_delivery",
+    "payment_token": "tok_61009",
+    "lines": [
+      {"line_id": "L1", "sku": "TS-SERUM-30", "name": "Hyaluronic serum 30 ml", "quantity": 1, "unit_price_eur": 24},
+      {"line_id": "L2", "sku": "TS-EARBUDS", "name": "Wireless earbuds", "quantity": 1, "unit_price_eur": 59}
+    ]
+  },
+  "world": {
+    "payment": {"status": "challenge_required", "card_country": "EU"}
+  },
+  "steps": [
+    {"at": "2026-11-09T21:40:00Z", "say": "Thirty minutes later the bank has had no confirmation", "tick": true}
+  ],
+  "expect": {
+    "runs": {"Order and Payment": ["completed"], "Fulfilment and Delivery": [], "Return and Refund": [], "Customer Service Case": []},
+    "journey_status": "abandoned",
+    "journey_stage": "payment",
+    "goals": [],
+    "records": [
+      {"type": "event.timed_out", "node_name": "Customer authenticated"},
+      {"type": "activity.completed", "node_name": "Release the basket"}
+    ],
+    "absent": [
+      {"type": "activity.started", "node_name": "Screen for fraud"}
+    ],
+    "journey_records": [
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "basket-released"}}
+    ]
+  }
+}

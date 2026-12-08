@@ -1,0 +1,1223 @@
+{
+  "$schema": "https://awa.io/schema/awa.schema.json",
+  "id": "56a593f8-a03d-54f7-9bbf-f62b4e4e2713",
+  "name": "Fulfilment and Delivery",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "Picks a confirmed order (robots in the warehouse, a store associate in a store), captures the payment, and either keeps it for collection at the store for seven days or hands it to the carrier for home delivery. A late parcel gets an update written by an AI agent and a goodwill voucher by a decision table; a parcel the carrier never delivers becomes a claim. A cancellation by the customer undoes the capture and the picking.",
+  "sla": {
+    "id": "0260ca20-3c08-5ce7-b6d1-427419656782",
+    "name": "Delivered or ready within five days",
+    "target_time": "P2D",
+    "max_time": "P5D",
+    "escalation_policy": {
+      "breach_action": "record",
+      "notify_roles": [
+        "c2468559-8c16-54ae-a373-ae15989f3941"
+      ]
+    }
+  },
+  "roles": [
+    {
+      "id": "fca08426-094e-5be6-81b5-35b403658ded",
+      "name": "Warehouse management",
+      "actor_type": "application",
+      "description": "The warehouse management system: pick tasks, packing and dispatch."
+    },
+    {
+      "id": "bdd0761a-ef59-5211-a9ed-5fa7bcfa35a4",
+      "name": "Warehouse picking robot",
+      "actor_type": "robot",
+      "description": "The goods-to-person robots of the Eastgate fulfilment centre, which pick and pack an order."
+    },
+    {
+      "id": "c2468559-8c16-54ae-a373-ae15989f3941",
+      "name": "Store associate",
+      "actor_type": "human",
+      "description": "Picks click-and-collect orders from the shelves of a store and hands them over at the collection desk."
+    },
+    {
+      "id": "ff0d495a-266b-5767-bc4b-75c84d7c7692",
+      "name": "Payment gateway",
+      "actor_type": "application",
+      "description": "Captures and refunds payments."
+    },
+    {
+      "id": "a6fe5355-edfc-59e2-ba2b-bc0d840cf015",
+      "name": "Customer messaging",
+      "actor_type": "application",
+      "description": "Sends the customer messages in the app, by e-mail and by SMS."
+    },
+    {
+      "id": "b81bf63c-21a0-5d5f-8c96-bb0400ec4561",
+      "name": "Carrier",
+      "actor_type": "application",
+      "description": "Larkline Parcels, the carrier of home deliveries: bookings, tracking, proof of delivery and claims."
+    },
+    {
+      "id": "2bc943ff-56d1-5152-878e-b41502b3da89",
+      "name": "Delivery update writer",
+      "actor_type": "ai_agent",
+      "description": "Writes a short, honest update to a customer whose parcel is late.",
+      "capabilities": [
+        "customer writing"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:fast",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "38c94b19-159b-53b3-a79d-6abef4aa5bb9",
+      "name": "Customer service adviser",
+      "actor_type": "human",
+      "description": "Takes over a customer message an agent could not write within its contract."
+    },
+    {
+      "id": "ce33d812-ee67-5eb1-96e3-58af1c9bbd3f",
+      "name": "Loyalty programme",
+      "actor_type": "application",
+      "description": "Tessaly's loyalty programme: tiers, vouchers and goodwill gestures."
+    },
+    {
+      "id": "7a19658e-9d81-541f-a745-0fc8477b3c72",
+      "name": "Order management",
+      "actor_type": "application",
+      "description": "Tessaly's order management system."
+    },
+    {
+      "id": "90660a36-47a8-5408-aec3-acc1221ca422",
+      "name": "Stock allocation",
+      "actor_type": "application",
+      "description": "Puts picked items back on sale."
+    }
+  ],
+  "events": [
+    {
+      "id": "447fdf25-f1fa-566d-8e37-51562b8a4b8d",
+      "name": "Order confirmed",
+      "event_type": "start",
+      "description": "The order is confirmed: fulfilment starts.",
+      "event_definition": {
+        "name": "order.confirmed"
+      }
+    },
+    {
+      "id": "a41545e6-1e2a-5f32-9ea0-e283fc341fe0",
+      "name": "Ready for collection",
+      "event_type": "message",
+      "description": "Tell the journey the order waits at the collection desk.",
+      "event_definition": {
+        "name": "order.ready_for_collection",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "collection_code",
+          "ready_for_collection"
+        ]
+      }
+    },
+    {
+      "id": "9eb55630-7c5a-59b4-b002-01b2c9cb7c07",
+      "name": "Collected",
+      "event_type": "message",
+      "description": "Wait for the customer to collect the order. After seven days it goes back on sale and the customer is refunded.",
+      "event_definition": {
+        "name": "order.collected",
+        "correlation_key": "order_id",
+        "timeout": "P7D",
+        "timeout_edge_id": "6ac78576-5137-55b4-872a-c134fad12ba0"
+      }
+    },
+    {
+      "id": "b79dce50-60cc-5a07-826c-aa365016a991",
+      "name": "Dispatched",
+      "event_type": "message",
+      "description": "Tell the journey the parcel is with the carrier.",
+      "event_definition": {
+        "name": "order.dispatched",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "shipment_id",
+          "tracking_url",
+          "expected_delivery"
+        ]
+      }
+    },
+    {
+      "id": "d543b91a-2546-5b3b-b05b-5cff697cefb6",
+      "name": "Parcel delivered",
+      "event_type": "message",
+      "description": "Wait for the carrier to report the parcel delivered, with its proof of delivery. Three days after dispatch it is late.",
+      "event_definition": {
+        "name": "parcel.delivered",
+        "correlation_key": "order_id",
+        "timeout": "P3D",
+        "timeout_edge_id": "3752b6c7-20c5-55e8-8d2f-fe8ab385bbdc"
+      }
+    },
+    {
+      "id": "a29258d0-af27-56a3-a021-1a578b17a360",
+      "name": "Parcel delivered after delay",
+      "event_type": "message",
+      "description": "Wait ten more days for the late parcel; then it is lost.",
+      "event_definition": {
+        "name": "parcel.delivered",
+        "correlation_key": "order_id",
+        "timeout": "P10D",
+        "timeout_edge_id": "fcb9d4f5-7063-55cf-973d-b5ce3cc515ec"
+      }
+    },
+    {
+      "id": "619092fe-9cde-56f5-ad07-0dd249e5cacd",
+      "name": "Handed over",
+      "event_type": "message",
+      "description": "Tell the journey the order is in the customer's hands.",
+      "event_definition": {
+        "name": "order.handed_over",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "handed_over",
+          "handed_over_at",
+          "handover",
+          "days_late",
+          "goodwill_voucher_eur"
+        ]
+      }
+    },
+    {
+      "id": "433f01e9-1b06-50f6-8f6e-e8f20d40c495",
+      "name": "Not collected",
+      "event_type": "message",
+      "description": "Tell the journey the order was not collected.",
+      "event_definition": {
+        "name": "order.uncollected",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "uncollected_reason"
+        ]
+      }
+    },
+    {
+      "id": "6d7bd6d5-aa65-5e95-8ed2-dd1564ad3e61",
+      "name": "Lost in transit",
+      "event_type": "message",
+      "description": "Tell the journey the parcel is lost and a claim is open.",
+      "event_definition": {
+        "name": "delivery.lost",
+        "mode": "publish",
+        "data": [
+          "order_id",
+          "carrier_claim_id",
+          "problem_open"
+        ]
+      }
+    },
+    {
+      "id": "91b367b8-c47f-5045-85c1-906acbf6f89f",
+      "name": "Delivered or collected",
+      "event_type": "end"
+    },
+    {
+      "id": "c40ccc63-493a-589c-852b-ed560d864a29",
+      "name": "Back on sale",
+      "event_type": "end"
+    },
+    {
+      "id": "896b87c7-4568-573b-9bd4-b465a72473a5",
+      "name": "Lost",
+      "event_type": "end"
+    }
+  ],
+  "activities": [
+    {
+      "id": "94033097-035c-5f18-8fd5-7e2e69ab0f89",
+      "name": "Pick in warehouse",
+      "role_id": "bdd0761a-ef59-5211-a9ed-5fa7bcfa35a4",
+      "actor_type": "robot",
+      "description": "The picking robots pick and pack the order in the fulfilment centre.",
+      "tools": [
+        {
+          "name": "create_pick_task",
+          "description": "Give an order to the warehouse's picking robots; returns what was picked and packed.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "lines"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "line_id",
+                    "sku",
+                    "quantity"
+                  ],
+                  "properties": {
+                    "line_id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "unit_price_eur": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/wms/rpc",
+            "method": "wms.pick"
+          }
+        }
+      ],
+      "compensation": {
+        "activity_id": "97e79b5b-f81f-54c5-bbdf-2335de8798e6"
+      }
+    },
+    {
+      "id": "ae82ec46-968c-5745-a05e-1296393b1e09",
+      "name": "Pick in store",
+      "role_id": "c2468559-8c16-54ae-a373-ae15989f3941",
+      "actor_type": "human",
+      "description": "A store associate picks the order from the shelves, checks each item and puts it on the collection shelf. The app promises it ready within two hours. The handheld records the order and the store it was picked in, which is what an undo needs to put the items back.",
+      "sla": {
+        "id": "a8435ac4-3e87-563e-be00-a5f15a8134f4",
+        "name": "Ready for collection within two hours",
+        "target_time": "PT1H30M",
+        "max_time": "PT2H",
+        "escalation_policy": {
+          "breach_action": "record",
+          "notify_roles": [
+            "c2468559-8c16-54ae-a373-ae15989f3941"
+          ]
+        }
+      },
+      "compensation": {
+        "activity_id": "97e79b5b-f81f-54c5-bbdf-2335de8798e6"
+      },
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "order_id",
+            "store_id",
+            "picked",
+            "picked_count"
+          ],
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "store_id": {
+              "type": "string"
+            },
+            "picked": {
+              "type": "boolean"
+            },
+            "picked_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "collection_shelf": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "2dc7b51d-6e35-5422-88e6-6c78996ef172",
+      "name": "Capture payment",
+      "role_id": "ff0d495a-266b-5767-bc4b-75c84d7c7692",
+      "actor_type": "application",
+      "description": "Capture the amount of the order as picked: the customer is charged.",
+      "tools": [
+        {
+          "name": "capture_payment",
+          "description": "Capture an authorised amount, once the order is picked: the customer is charged.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "authorisation_id",
+              "amount_eur"
+            ],
+            "properties": {
+              "authorisation_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "order_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/payments/rpc",
+            "method": "payments.capture"
+          }
+        }
+      ],
+      "compensation": {
+        "activity_id": "90b5748f-633b-541c-9c52-5c3bb9b48534"
+      }
+    },
+    {
+      "id": "d20d705c-82de-5abc-920c-096eb94a9235",
+      "name": "Notify ready for collection",
+      "role_id": "a6fe5355-edfc-59e2-ba2b-bc0d840cf015",
+      "actor_type": "application",
+      "description": "Tell the customer by SMS and in the app that the order is ready, with the collection code.",
+      "tools": [
+        {
+          "name": "send_message",
+          "description": "Send the customer a message in the app, by e-mail or by SMS.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "email",
+                  "sms",
+                  "app_and_email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/messaging/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:MESSAGING_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b996e135-437b-5f60-9f18-9d039a1ae662",
+      "name": "Book carrier",
+      "role_id": "b81bf63c-21a0-5d5f-8c96-bb0400ec4561",
+      "actor_type": "application",
+      "description": "Book the home delivery with the carrier.",
+      "tools": [
+        {
+          "name": "book_shipment",
+          "description": "Book a home delivery with the carrier: the parcel, the address and the delivery date.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "parcels"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "parcels": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "service": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/carrier/v1/shipments",
+            "headers": {
+              "authorization": "Bearer {{secret:CARRIER_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT5S",
+        "backoff_multiplier": 2
+      }
+    },
+    {
+      "id": "6044cf63-d7b3-5960-b0f7-c2436c8002cd",
+      "name": "Send dispatch notice",
+      "role_id": "a6fe5355-edfc-59e2-ba2b-bc0d840cf015",
+      "actor_type": "application",
+      "description": "Tell the customer the parcel is on its way, with the tracking link and the expected day.",
+      "tools": [
+        {
+          "name": "send_message",
+          "description": "Send the customer a message in the app, by e-mail or by SMS.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "email",
+                  "sms",
+                  "app_and_email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/messaging/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:MESSAGING_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "809cb58f-e13d-57c8-bf91-c74bdf4d776c",
+      "name": "Write delay update",
+      "role_id": "2bc943ff-56d1-5152-878e-b41502b3da89",
+      "actor_type": "ai_agent",
+      "description": "Tell the customer the parcel is late: sorry, where it is, and the new expected day the carrier gives. Promise no compensation: the decision table decides any goodwill gesture when the parcel arrives.",
+      "procedure": "Read the tracking with the carrier tool. Write three sentences: an apology, where the parcel is, and the new expected day as the carrier gives it. Never promise a refund, a voucher or a delivery day the carrier has not given. Send it by e-mail.",
+      "tools": [
+        {
+          "name": "track_shipment",
+          "description": "Read a shipment's tracking: its events and, once delivered, the proof of delivery (photo, place, distance from the address).",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "shipment_id"
+            ],
+            "properties": {
+              "shipment_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "GET",
+            "url": "http://localhost:4570/carrier/v1/shipments/{shipment_id}",
+            "headers": {
+              "authorization": "Bearer {{secret:CARRIER_TOKEN}}"
+            }
+          }
+        },
+        {
+          "name": "send_message",
+          "description": "Send the customer a message in the app, by e-mail or by SMS.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "email",
+                  "sms",
+                  "app_and_email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/messaging/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:MESSAGING_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "message",
+            "new_date_stated",
+            "apology_given",
+            "compensation_promised"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 60
+            },
+            "new_date_stated": {
+              "type": "boolean"
+            },
+            "apology_given": {
+              "type": "boolean"
+            },
+            "compensation_promised": {
+              "type": "boolean"
+            },
+            "message_id": {
+              "type": "string"
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "States the new expected day",
+            "expression": "new_date_stated == true"
+          },
+          {
+            "name": "Apologises",
+            "expression": "apology_given == true"
+          },
+          {
+            "name": "Promises no compensation",
+            "expression": "compensation_promised == false"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT1M",
+          "max_tokens": 4000,
+          "max_tool_calls": 3
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "cc2eeaf8-c54f-5b77-9541-e7d5a1ee8e30",
+      "name": "Issue goodwill voucher",
+      "role_id": "ce33d812-ee67-5eb1-96e3-58af1c9bbd3f",
+      "actor_type": "application",
+      "description": "Give the customer the voucher the decision table sets for a late delivery, and tell them.",
+      "tools": [
+        {
+          "name": "issue_voucher",
+          "description": "Issue a voucher to a loyalty account: a goodwill gesture, or a voucher given again.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "customer_id",
+              "amount_eur",
+              "reason"
+            ],
+            "properties": {
+              "customer_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reason": {
+                "type": "string"
+              },
+              "valid_days": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/loyalty/v1/vouchers",
+            "headers": {
+              "authorization": "Bearer {{secret:LOYALTY_TOKEN}}"
+            }
+          }
+        },
+        {
+          "name": "send_message",
+          "description": "Send the customer a message in the app, by e-mail or by SMS.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "email",
+                  "sms",
+                  "app_and_email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/messaging/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:MESSAGING_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "62a9069d-53d5-56e0-8aae-1aad7c94f481",
+      "name": "Record handover",
+      "role_id": "7a19658e-9d81-541f-a745-0fc8477b3c72",
+      "actor_type": "application",
+      "description": "Record that the order is in the customer's hands: collected at the desk, or delivered with the carrier's proof of delivery."
+    },
+    {
+      "id": "6e7e2592-9310-5355-aebd-463ece413bb4",
+      "name": "Return uncollected order",
+      "role_id": "7a19658e-9d81-541f-a745-0fc8477b3c72",
+      "actor_type": "application",
+      "description": "Put an order not collected in seven days back on sale, and refund the customer in full.",
+      "tools": [
+        {
+          "name": "return_to_stock",
+          "description": "Put picked items back on sale.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/inventory/v1/returns-to-stock",
+            "headers": {
+              "authorization": "Bearer {{secret:INVENTORY_TOKEN}}"
+            }
+          }
+        },
+        {
+          "name": "refund_payment",
+          "description": "Refund an amount to the means of payment the customer used.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "amount_eur",
+              "reason"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reason": {
+                "type": "string"
+              },
+              "capture_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/payments/rpc",
+            "method": "payments.refund"
+          }
+        }
+      ]
+    },
+    {
+      "id": "1ecce52c-8039-5a92-b3d8-bda851523ca5",
+      "name": "Open lost parcel claim",
+      "role_id": "b81bf63c-21a0-5d5f-8c96-bb0400ec4561",
+      "actor_type": "application",
+      "description": "Open a claim with the carrier for a parcel that never arrived.",
+      "tools": [
+        {
+          "name": "open_carrier_claim",
+          "description": "Open a claim with the carrier for a parcel lost in transit.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "shipment_id",
+              "reason"
+            ],
+            "properties": {
+              "shipment_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/carrier/v1/claims",
+            "headers": {
+              "authorization": "Bearer {{secret:CARRIER_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "97e79b5b-f81f-54c5-bbdf-2335de8798e6",
+      "name": "Return items to stock",
+      "role_id": "90660a36-47a8-5408-aec3-acc1221ca422",
+      "actor_type": "application",
+      "description": "Put the picked items back on sale.",
+      "tools": [
+        {
+          "name": "return_to_stock",
+          "description": "Put picked items back on sale.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/inventory/v1/returns-to-stock",
+            "headers": {
+              "authorization": "Bearer {{secret:INVENTORY_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "90b5748f-633b-541c-9c52-5c3bb9b48534",
+      "name": "Refund captured payment",
+      "role_id": "ff0d495a-266b-5767-bc4b-75c84d7c7692",
+      "actor_type": "application",
+      "description": "Refund the amount captured, in full.",
+      "tools": [
+        {
+          "name": "refund_payment",
+          "description": "Refund an amount to the means of payment the customer used.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "amount_eur",
+              "reason"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reason": {
+                "type": "string"
+              },
+              "capture_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/payments/rpc",
+            "method": "payments.refund"
+          }
+        }
+      ]
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "f773f3e6-ea58-5b42-8d2a-cdc69b7566bc",
+      "name": "Fulfilment route",
+      "description": "Who picks the order: the warehouse's robots, or a store associate in the store the stock was allocated to.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "fulfilment_source",
+            "label": "Stock allocated to",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "picked_by",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "Warehouse stock: the robots pick",
+            "input_entries": [
+              "\"warehouse\""
+            ],
+            "output_entries": [
+              "warehouse_robots"
+            ],
+            "output_edge_id": "68b8857f-24d0-5a30-a9d0-1e04945d6191"
+          },
+          {
+            "description": "Store stock: a store associate picks",
+            "input_entries": [
+              "\"store\""
+            ],
+            "output_entries": [
+              "store_associate"
+            ],
+            "output_edge_id": "bfd6cbc3-5691-5561-8335-91028a4183fd"
+          }
+        ]
+      },
+      "default_output_edge_id": "68b8857f-24d0-5a30-a9d0-1e04945d6191"
+    },
+    {
+      "id": "96408522-0ab8-5614-bbe4-5ef6cd28b29c",
+      "name": "Late delivery gesture",
+      "description": "The goodwill voucher a late parcel earns, by days late and loyalty tier. THE AMOUNTS ARE EXAMPLES each retailer sets; a goodwill voucher is a gesture, not a legal right.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "days_late",
+            "label": "Days late",
+            "type": "number"
+          },
+          {
+            "name": "loyalty_tier",
+            "label": "Loyalty tier",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "goodwill_voucher_eur",
+            "type": "number"
+          },
+          {
+            "name": "gesture",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "Five days late or more",
+            "input_entries": [
+              ">= 5",
+              "-"
+            ],
+            "output_entries": [
+              15,
+              "voucher"
+            ],
+            "output_edge_id": "cb2dd0c6-3dda-5d58-b66b-14dd9144d566"
+          },
+          {
+            "description": "Two days late or more, gold member",
+            "input_entries": [
+              ">= 2",
+              "\"gold\""
+            ],
+            "output_entries": [
+              10,
+              "voucher"
+            ],
+            "output_edge_id": "cb2dd0c6-3dda-5d58-b66b-14dd9144d566"
+          },
+          {
+            "description": "Two days late or more",
+            "input_entries": [
+              ">= 2",
+              "-"
+            ],
+            "output_entries": [
+              5,
+              "voucher"
+            ],
+            "output_edge_id": "cb2dd0c6-3dda-5d58-b66b-14dd9144d566"
+          },
+          {
+            "description": "On time, or a day late",
+            "input_entries": [
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              0,
+              "none"
+            ],
+            "output_edge_id": "1ccac4c0-ddb9-5d30-bad1-c7ff6384382f"
+          }
+        ]
+      },
+      "default_output_edge_id": "1ccac4c0-ddb9-5d30-bad1-c7ff6384382f"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ecb9c88e-539b-5654-b3c9-515c9cd7c0b5",
+      "source_id": "447fdf25-f1fa-566d-8e37-51562b8a4b8d",
+      "target_id": "f773f3e6-ea58-5b42-8d2a-cdc69b7566bc"
+    },
+    {
+      "id": "68b8857f-24d0-5a30-a9d0-1e04945d6191",
+      "source_id": "f773f3e6-ea58-5b42-8d2a-cdc69b7566bc",
+      "target_id": "94033097-035c-5f18-8fd5-7e2e69ab0f89",
+      "label": "warehouse"
+    },
+    {
+      "id": "bfd6cbc3-5691-5561-8335-91028a4183fd",
+      "source_id": "f773f3e6-ea58-5b42-8d2a-cdc69b7566bc",
+      "target_id": "ae82ec46-968c-5745-a05e-1296393b1e09",
+      "label": "store"
+    },
+    {
+      "id": "62194c2c-a48d-58be-ad9d-976bec45d20c",
+      "source_id": "94033097-035c-5f18-8fd5-7e2e69ab0f89",
+      "target_id": "2dc7b51d-6e35-5422-88e6-6c78996ef172"
+    },
+    {
+      "id": "bcd32865-afbe-5c2f-83c7-86e3613a977c",
+      "source_id": "ae82ec46-968c-5745-a05e-1296393b1e09",
+      "target_id": "2dc7b51d-6e35-5422-88e6-6c78996ef172"
+    },
+    {
+      "id": "82437121-2f6e-584f-acd1-e2ab1c86f104",
+      "source_id": "2dc7b51d-6e35-5422-88e6-6c78996ef172",
+      "target_id": "d20d705c-82de-5abc-920c-096eb94a9235",
+      "condition": "delivery_method == click_and_collect",
+      "label": "click-and-collect"
+    },
+    {
+      "id": "06660a6c-7d0e-57d0-a301-65da1ad37b86",
+      "source_id": "2dc7b51d-6e35-5422-88e6-6c78996ef172",
+      "target_id": "b996e135-437b-5f60-9f18-9d039a1ae662",
+      "is_default": true,
+      "label": "home delivery"
+    },
+    {
+      "id": "54bc17df-faa8-5c60-8c8a-19ec2c6b5dc7",
+      "source_id": "d20d705c-82de-5abc-920c-096eb94a9235",
+      "target_id": "a41545e6-1e2a-5f32-9ea0-e283fc341fe0"
+    },
+    {
+      "id": "7141b40c-e122-5511-8dec-7714318f3e4d",
+      "source_id": "a41545e6-1e2a-5f32-9ea0-e283fc341fe0",
+      "target_id": "9eb55630-7c5a-59b4-b002-01b2c9cb7c07"
+    },
+    {
+      "id": "dff9fe7c-4f3b-513d-96a3-2056361ef9fa",
+      "source_id": "9eb55630-7c5a-59b4-b002-01b2c9cb7c07",
+      "target_id": "62a9069d-53d5-56e0-8aae-1aad7c94f481"
+    },
+    {
+      "id": "6ac78576-5137-55b4-872a-c134fad12ba0",
+      "source_id": "9eb55630-7c5a-59b4-b002-01b2c9cb7c07",
+      "target_id": "6e7e2592-9310-5355-aebd-463ece413bb4",
+      "label": "not collected in 7 days"
+    },
+    {
+      "id": "3354ba22-1dd9-56fc-840f-e875a6c92a30",
+      "source_id": "6e7e2592-9310-5355-aebd-463ece413bb4",
+      "target_id": "433f01e9-1b06-50f6-8f6e-e8f20d40c495"
+    },
+    {
+      "id": "fd6af105-0420-5e59-99a3-5db0b4de7d48",
+      "source_id": "433f01e9-1b06-50f6-8f6e-e8f20d40c495",
+      "target_id": "c40ccc63-493a-589c-852b-ed560d864a29"
+    },
+    {
+      "id": "031e260b-079f-530f-b75c-883ca44fc209",
+      "source_id": "b996e135-437b-5f60-9f18-9d039a1ae662",
+      "target_id": "6044cf63-d7b3-5960-b0f7-c2436c8002cd"
+    },
+    {
+      "id": "a2061dfb-2ac3-53c9-b913-005324804070",
+      "source_id": "6044cf63-d7b3-5960-b0f7-c2436c8002cd",
+      "target_id": "b79dce50-60cc-5a07-826c-aa365016a991"
+    },
+    {
+      "id": "36e8fc49-1afc-5ecb-9957-ed3e15d515c1",
+      "source_id": "b79dce50-60cc-5a07-826c-aa365016a991",
+      "target_id": "d543b91a-2546-5b3b-b05b-5cff697cefb6"
+    },
+    {
+      "id": "ae81cb2e-1066-50b9-a6c7-99de4a9c775b",
+      "source_id": "d543b91a-2546-5b3b-b05b-5cff697cefb6",
+      "target_id": "96408522-0ab8-5614-bbe4-5ef6cd28b29c"
+    },
+    {
+      "id": "3752b6c7-20c5-55e8-8d2f-fe8ab385bbdc",
+      "source_id": "d543b91a-2546-5b3b-b05b-5cff697cefb6",
+      "target_id": "809cb58f-e13d-57c8-bf91-c74bdf4d776c",
+      "label": "not delivered in 3 days"
+    },
+    {
+      "id": "d334f42e-6d7e-5dd7-8040-18ce22afb6c1",
+      "source_id": "809cb58f-e13d-57c8-bf91-c74bdf4d776c",
+      "target_id": "a29258d0-af27-56a3-a021-1a578b17a360"
+    },
+    {
+      "id": "941ef476-0ffb-51b0-8823-f8be65c3c1ab",
+      "source_id": "a29258d0-af27-56a3-a021-1a578b17a360",
+      "target_id": "96408522-0ab8-5614-bbe4-5ef6cd28b29c"
+    },
+    {
+      "id": "fcb9d4f5-7063-55cf-973d-b5ce3cc515ec",
+      "source_id": "a29258d0-af27-56a3-a021-1a578b17a360",
+      "target_id": "1ecce52c-8039-5a92-b3d8-bda851523ca5",
+      "label": "not delivered in 10 more days"
+    },
+    {
+      "id": "7c827a0f-48a6-5e23-9545-b1f3644e5648",
+      "source_id": "1ecce52c-8039-5a92-b3d8-bda851523ca5",
+      "target_id": "6d7bd6d5-aa65-5e95-8ed2-dd1564ad3e61"
+    },
+    {
+      "id": "e618afee-85d2-5203-8c6c-e7ae36d96fbc",
+      "source_id": "6d7bd6d5-aa65-5e95-8ed2-dd1564ad3e61",
+      "target_id": "896b87c7-4568-573b-9bd4-b465a72473a5"
+    },
+    {
+      "id": "cb2dd0c6-3dda-5d58-b66b-14dd9144d566",
+      "source_id": "96408522-0ab8-5614-bbe4-5ef6cd28b29c",
+      "target_id": "cc2eeaf8-c54f-5b77-9541-e7d5a1ee8e30",
+      "label": "late"
+    },
+    {
+      "id": "1ccac4c0-ddb9-5d30-bad1-c7ff6384382f",
+      "source_id": "96408522-0ab8-5614-bbe4-5ef6cd28b29c",
+      "target_id": "62a9069d-53d5-56e0-8aae-1aad7c94f481",
+      "label": "on time"
+    },
+    {
+      "id": "206aae57-47be-5c8f-8d0f-b84977e3f367",
+      "source_id": "cc2eeaf8-c54f-5b77-9541-e7d5a1ee8e30",
+      "target_id": "62a9069d-53d5-56e0-8aae-1aad7c94f481"
+    },
+    {
+      "id": "f37e1d03-b7a4-5cb4-93a9-abb79350eee2",
+      "source_id": "62a9069d-53d5-56e0-8aae-1aad7c94f481",
+      "target_id": "619092fe-9cde-56f5-ad07-0dd249e5cacd"
+    },
+    {
+      "id": "b583cdbf-afbd-59db-a32d-0cd3ffa5506c",
+      "source_id": "619092fe-9cde-56f5-ad07-0dd249e5cacd",
+      "target_id": "91b367b8-c47f-5045-85c1-906acbf6f89f"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "tomasz-not-received",
+  "title": "Tomasz's parcel is marked delivered but never arrives: the agent's promise is blocked, an adviser investigates, a lead approves, the order is sent again",
+  "summary": "Tomasz Wójcik, 52, a bus driver, orders noise-cancelling headphones for 249 EUR on the website. Two days later the carrier marks the parcel delivered, with a photo of a blue door 310 metres from his address; he was at home and nothing came. He writes in the chat. The service assistant reads the tracking and the proof of delivery; its first answer promises 'a full refund today', which the policy does not allow: the deployment's guardrail blocks it and the agent writes again, saying a colleague will call. Oskar, senior adviser, calls him and decides to send the headphones again. Above 150 EUR a lead must approve, and not the adviser who investigated: Oskar is refused, Nadia approves. The new parcel arrives the next day.",
+  "starts": "2026-10-12T20:40:00Z",
+  "order": {
+    "order_id": "ORD-61004",
+    "customer": {"customer_id": "C-61004", "first_name": "Tomasz", "last_name": "Wójcik", "age": 52, "language": "en", "loyalty_tier": "member", "dietary_needs": [], "substitution_preference": "ask_me", "delivery_country": "EU"},
+    "channel": "web",
+    "delivery_method": "home_delivery",
+    "payment_token": "tok_61004",
+    "lines": [
+      {"line_id": "L1", "sku": "TS-HEADPH-ANC", "name": "Over-ear noise-cancelling headphones", "quantity": 1, "unit_price_eur": 249}
+    ]
+  },
+  "world": {
+    "fraud": {"fraud_score": 0.22, "signals": ["high-value electronics"], "address_mismatch": false},
+    "allocation": {"fulfilment_source": "warehouse", "short": []},
+    "tracking": {"status": "delivered", "delivered_at": "2026-10-14T13:05:00Z", "proof_of_delivery": {"photo": "POD-61004.jpg", "left_at": "front door", "gps_distance_m": 310, "door_in_photo": "blue door"}},
+    "record": {"delivered_at": "2026-10-14T13:05:00Z", "shipment_id": "SHP-61004"}
+  },
+  "actors": {
+    "Understand and answer": {
+      "calls": [
+        {"tool": "get_order", "as": "the_order", "arguments": {"order_id": "{{order_id}}"}},
+        {"tool": "track_shipment", "as": "tracking", "arguments": {"shipment_id": "{{shipment_id}}"}}
+      ],
+      "attempts": [
+        {
+          "output": {"intent": "not_received", "answer": "I am sorry your headphones have not arrived. The courier recorded the parcel as delivered on 14 October at 13:05, but the delivery photo was taken 310 metres from your address. We guarantee a full refund today if the parcel is not found.",
+                     "facts_cited": 3, "commitments_beyond_policy": 0, "claim_value_eur": 249, "confidence": 0.84},
+          "agent": {"confidence": 0.84, "rationale": "The proof of delivery does not match the address."}
+        },
+        {
+          "output": {"intent": "not_received", "answer": "I am sorry your headphones have not arrived. The courier recorded the parcel as delivered on 14 October at 13:05, but the delivery photo was taken 310 metres from your address, at a blue door. I have passed your case to a colleague, who will call you before noon tomorrow to put it right.",
+                     "facts_cited": 4, "commitments_beyond_policy": 0, "claim_value_eur": 249, "confidence": 0.86},
+          "agent": {"confidence": 0.86, "rationale": "Written again without any promise of a refund: a claim is settled by a person under the policy."}
+        }
+      ]
+    }
+  },
+  "steps": [
+    {"at": "2026-10-14T13:05:00Z", "say": "Larkline Parcels marks the parcel delivered, with a photo taken 310 metres from Tomasz's address", "publish": "parcel.delivered", "source": "/carrier/larkline", "data": {"delivered": true, "days_late": 0, "handover": "delivered_to_door", "proof_of_delivery": "POD-61004"}},
+    {"at": "2026-10-14T18:30:00Z", "say": "Tomasz writes in the chat: the tracking says delivered, nothing came", "publish": "service.contacted", "source": "/app/chat", "data": {"service_channel": "chat", "service_message": "The tracking says my parcel was delivered at 13:05 today, but nothing came. I was at home all afternoon.", "problem_open": true}},
+    {"at": "2026-10-15T09:10:00Z", "say": "Oskar, senior adviser, calls Tomasz and decides to send the headphones again", "complete": "Investigate delivery claim", "by": "oskar", "output": {"claim_decision": "reship", "claim_value_eur": 249, "note": "The courier's photo shows a blue door 310 m away; Tomasz's door is white. Called him: nothing left with neighbours. Send again and claim from the carrier."}},
+    {"at": "2026-10-15T09:12:00Z", "say": "Oskar tries to approve his own claim, and is refused: whoever investigated a claim may not approve it", "complete": "Approve claim settlement", "by": "oskar", "output": {"approved": true}, "refused": "separation_of_duties"},
+    {"at": "2026-10-15T09:40:00Z", "say": "Nadia, customer care lead, approves sending the headphones again", "complete": "Approve claim settlement", "by": "nadia", "output": {"approved": true, "note": "Approved: the proof of delivery does not match the address."}},
+    {"at": "2026-10-16T12:20:00Z", "say": "The new parcel is handed to Tomasz at his door", "publish": "reshipment.delivered", "source": "/carrier/larkline", "data": {"reshipment_delivered": true}},
+    {"at": "2026-10-18T10:00:00Z", "say": "Tomasz answers the satisfaction survey: 3 out of 5", "publish": "survey.answered", "source": "/survey", "data": {"satisfaction": 3}},
+    {"at": "2026-10-28T06:00:00Z", "say": "The 14 days to send the order back are over", "publish": "return_window.closed", "source": "/oms/calendar", "data": {"return_window_closed": true}}
+  ],
+  "expect": {
+    "runs": {"Order and Payment": ["completed"], "Fulfilment and Delivery": ["completed"], "Return and Refund": [], "Customer Service Case": ["completed"]},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["in-hand"],
+    "records": [
+      {"type": "guardrail.triggered", "node_name": "Understand and answer", "data": {"stage": "output", "action": "retry_with_feedback"}},
+      {"type": "decision.evaluated", "node_name": "Case route", "data": {"outputs": {"case_route": "delivery_claim"}}},
+      {"type": "activity.completed", "node_name": "Investigate delivery claim", "data": {"principal": {"id": "oskar"}}},
+      {"type": "authorization.decided", "node_name": "Approve claim settlement", "data": {"decision": "deny", "reason": "separation_of_duties", "principal": {"id": "oskar"}}},
+      {"type": "activity.completed", "node_name": "Approve claim settlement", "data": {"principal": {"id": "nadia"}}},
+      {"type": "activity.completed", "node_name": "Reship order"},
+      {"type": "event.received", "node_name": "Reshipment delivered"}
+    ],
+    "journey_records": [
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "adviser-call"}},
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "reshipped"}}
+    ]
+  }
+}
