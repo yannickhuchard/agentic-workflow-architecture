@@ -83,6 +83,7 @@ test('every skill of the plugin has a name and a description; the AWA skill is t
     // The film command carries the recorder of the repository, word for word
     assert.equal(text('plugins/awa-code/skills/film/scripts/film.mjs'), text('tools/video/film.mjs'), 'copy tools/video/film.mjs to plugins/awa-code/skills/film/scripts/film.mjs');
     assert.equal(text('plugins/awa-code/skills/film/scripts/illustrate.mjs'), text('tools/video/illustrate.mjs'), 'copy tools/video/illustrate.mjs to plugins/awa-code/skills/film/scripts/illustrate.mjs');
+    assert.equal(text('plugins/awa-code/skills/film/scripts/music.mjs'), text('tools/video/music.mjs'), 'copy tools/video/music.mjs to plugins/awa-code/skills/film/scripts/music.mjs');
     for (const skill of skills) {
         const meta = frontmatter(path.join(PLUGIN, 'skills', skill, 'SKILL.md'));
         assert.equal(meta.name, skill);
