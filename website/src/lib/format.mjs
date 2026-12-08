@@ -17,6 +17,7 @@ export function formatters(L, t) {
   const bytes = (b) => (b >= 1e6 ? fill(t('common.mb'), { n: dec(b / 1e6, 1) }) : fill(t('common.kb'), { n: num(Math.max(1, Math.round(b / 1e3))) }));
   const duration = (ms) => {
     const h = ms / 3600e3;
+    if (ms < 60e3) return fill(t('common.seconds'), { n: num(Math.round(ms / 1e3)) });
     if (h < 1) return fill(t('common.minutes'), { n: num(Math.round(ms / 60e3)) });
     if (h < 48) return fill(t('common.hours'), { n: num(Math.round(h)) });
     const d = h / 24;

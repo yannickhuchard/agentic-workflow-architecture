@@ -33,6 +33,8 @@ export function loadData(REPO) {
     { id: 'electricity-onboarding', slug: 'electricity-onboarding', dir: 'examples/electricity-onboarding', subject: 'household', image: 'electricity' },
     { id: 'life-insurance-savings', slug: 'life-insurance-savings', dir: 'examples/life-insurance-savings', subject: 'member', image: 'life' },
     { id: 'claims', slug: 'claims', dir: 'examples/claims-journey', subject: 'customer', image: 'claims', also: 'examples/claims-settlement' },
+    { id: 'retail-omnichannel', slug: 'retail-omnichannel', dir: 'examples/retail-omnichannel', subject: 'customer', image: 'retail' },
+    { id: 'autonomous-ride', slug: 'autonomous-ride', dir: 'examples/autonomous-ride', subject: 'rider', image: 'ride' },
   ];
 
   const examples = {};
@@ -194,9 +196,40 @@ export function loadData(REPO) {
     elec.contractJson = excerpt;
   }
 
+  // ---------------------------------------------------------------- the claims example on the home page's 3D scene
+  // The scene shows the Motor Claim Settlement workflow; its run view is A. Okafor's settlement, at Assess damage
+  {
+    const cl = examples.claims;
+    const J = cl.story.journeys.findIndex((x) => x.name === 'Motor Claim');
+    const JJ = cl.story.journeys[J];
+    const i = Math.max(0, JJ.instances.findIndex((x) => x.name === 'A. Okafor'));
+    const I = JJ.instances[i];
+    const r = Math.max(0, I.runs.findIndex((x) => /Settlement/.test(x.name)));
+    const pos = Math.max(0, I.runs[r].steps.findIndex((s) => s.raw && s.raw.type === 'activity.started' && s.raw.node_name === 'Assess damage'));
+    cl.heroRun = { journey: JJ.name, customer: I.name, run: I.runs[r].name, stage: (JJ.stages.find((st) => st.id === I.runs[r].stage) || {}).name || '', hash: `#run/${J}/${i}/${r}/${pos}` };
+    const wf = json('examples/claims-settlement/claims-settlement.awa.json');
+    const a = wf.activities.find((x) => x.name === 'Assess damage');
+    const c = a.outcome_contract;
+    const req = (c.output_schema && c.output_schema.required) || [];
+    cl.verify = { activity: a.name, actor: a.actor_type, required: req, post: c.postconditions, budgets: c.budgets, on_violation: c.on_violation };
+    cl.contractJson = {
+      actor_type: a.actor_type,
+      outcome_contract: {
+        output_schema: { required: req },
+        postconditions: c.postconditions,
+        budgets: { max_attempts: c.budgets.max_attempts, max_duration: c.budgets.max_duration, max_tool_calls: c.budgets.max_tool_calls },
+        on_violation: c.on_violation,
+      },
+    };
+    cl.blocks = wf.activities.map((x) => x.name);
+    // the scene's seven stages: buying the policy, the claim, the renewal (the home page's content names them, in this order)
+    cl.sceneStages = ['Quoted', 'Contracted', 'Covered', 'Reported', 'Assessed and settled', 'Followed up', 'Renewed'];
+    cl.heroRun.stageIndex = Math.max(0, cl.sceneStages.indexOf(cl.heroRun.stage));
+  }
+
   // ---------------------------------------------------------------- evidence reports and dossiers
   const evidence = {};
-  for (const [id, dir] of [['electricity-onboarding', 'examples/electricity-onboarding/evidence'], ['life-insurance-savings', 'examples/life-insurance-savings/evidence'], ['claims', 'examples/claims-settlement/evidence']]) {
+  for (const [id, dir] of [['electricity-onboarding', 'examples/electricity-onboarding/evidence'], ['life-insurance-savings', 'examples/life-insurance-savings/evidence'], ['claims', 'examples/claims-settlement/evidence'], ['retail-omnichannel', 'examples/retail-omnichannel/evidence'], ['autonomous-ride', 'examples/autonomous-ride/evidence']]) {
     const files = ['evidence-report.html', 'evidence-report.json', 'evidence-report.md'].filter((f) => exists(`${dir}/${f}`));
     evidence[id] = { dir, files: files.map((f) => ({ name: f, bytes: size(path.join(REPO, dir, f)), format: f.split('.').pop() })) };
   }

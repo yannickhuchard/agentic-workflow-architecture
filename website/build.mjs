@@ -65,6 +65,11 @@ const assets = { fonts: {}, img: {} };
 for (const f of fs.readdirSync(path.join(SRC, 'fonts')).filter((x) => x.endsWith('.woff2')).sort()) assets.fonts[f] = hashed(`assets/fonts/${f}`, fs.readFileSync(path.join(SRC, 'fonts', f)));
 for (const f of fs.readdirSync(path.join(SRC, 'img')).sort()) assets.img[f] = hashed(`assets/img/${f}`, fs.readFileSync(path.join(SRC, 'img', f)));
 assets.social = assets.img['social.jpg'] || '';
+// the home page's short film, one per language, and what its music is (src/media/teaser.json)
+assets.media = {};
+const MEDIA = path.join(SRC, 'media');
+if (fs.existsSync(MEDIA)) for (const f of fs.readdirSync(MEDIA).filter((x) => x.endsWith('.mp4')).sort()) assets.media[f] = hashed(`assets/media/${f}`, fs.readFileSync(path.join(MEDIA, f)));
+assets.teaser = fs.existsSync(path.join(MEDIA, 'teaser.json')) ? JSON.parse(fs.readFileSync(path.join(MEDIA, 'teaser.json'), 'utf8')) : {};
 for (const f of fs.readdirSync(path.join(SRC, 'static'))) copy(path.join(SRC, 'static', f), f);
 
 // fonts: Inter and Space Grotesk, Latin and Latin Extended (ë, ç, œ), variable weight

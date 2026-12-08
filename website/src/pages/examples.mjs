@@ -3,7 +3,8 @@
 import { esc, ic, inline } from '../lib/html.mjs';
 import { exampleCard, pageHead, viewUrl, picture, sectionHead, githubFile, githubTree, codeCopy } from '../lib/components.mjs';
 
-export const EXAMPLE_IDS = ['electricity-onboarding', 'life-insurance-savings', 'claims'];
+// insurance first, then retail and the driverless ride
+export const EXAMPLE_IDS = ['claims', 'retail-omnichannel', 'autonomous-ride', 'life-insurance-savings', 'electricity-onboarding'];
 
 export function examplesIndex(c) {
   const t = c.t, X = 'examples.index';
@@ -35,7 +36,7 @@ export function examplePage(c, id) {
 
   const chips = t(`${X}.chips`).map((x, k) => `<span class="chip${k ? ' w' : ''}">${esc(c.fill(x, { workflows: c.num(E.workflows), stages: c.num(E.stages), subjects: c.num(E.subjects), runs: c.num(E.runs), journeys: c.num(E.journeys.length), instances: c.num(E.instances) }))}</span>`).join('');
   const actions = `<a class="btn s" href="${viewUrl(c, E)}" target="_blank" rel="noopener"><span>${esc(t('common.openLive'))}<span class="sr"> (${esc(t('common.newTab'))})</span></span>${ic('ext', 16)}</a>`
-    + (pdf ? `<a class="btn p" href="/downloads/${id}/${pdf.file}" download>${ic('down', 16)}<span>${esc(c.fill(t('common.dossierPdf'), { size: c.bytes(pdf.bytes) }))}</span></a>` : `<a class="btn p" href="#replay">${esc(t(`${X}.replay`))}${ic('arrow', 16)}</a>`);
+    + (pdf ? `<a class="btn p" href="/downloads/${id}/${pdf.file}" download>${ic('down', 16)}<span>${esc(c.fill(t('common.dossierPdf'), { size: c.bytes(pdf.bytes) }))}</span></a>` : (dossiers.length ? `<a class="btn p" href="#dossier">${esc(t(`${P}.dossierOpen`))}${ic('arrow', 16)}</a>` : `<a class="btn p" href="#replay">${esc(t(`${X}.replay`))}${ic('arrow', 16)}</a>`));
 
   // the film: a poster and a button; the journey view loads only when asked, and tells the film
   const filmSrc = viewUrl(c, E, 'journey.html', `#story/${film.j}/${film.i}/0/0`);
@@ -84,7 +85,8 @@ ${E.glance.map((J) => `<div class="table-wrap" tabindex="0" role="region" aria-l
 
   // the dossier, or for claims the replay and the recipe
   const edLabel = (e) => (e.edition === 'professional' ? t(`${P}.professional`) : c.fill(t(`${P}.client`), { customer: blue.I.name }));
-  const edText = (e) => (e.edition === 'professional' ? c.fill(t(`${P}.professionalP`), { pages: c.num(e.pages || 0) }) : c.fill(t(`${P}.clientP`), { pages: c.num(e.pages || 0) }));
+  // without a PDF there is no page count: the sentence that gives it goes
+  const edText = (e) => { const x = t(e.edition === 'professional' ? `${P}.professionalP` : `${P}.clientP`); return e.pages ? c.fill(x, { pages: c.num(e.pages) }) : x.replace(/s*{pages}[^.]*.$/, ''); };
   const dossier = dossiers.length ? `<section class="block" id="dossier" aria-labelledby="dossier-h"><div class="split"><figure class="shot">${picture(c, `dossier-${E.image}`, t(`${P}.dossierAlt`), { w: 1200, h: 750 })}</figure>
 <div class="stack lg"><span class="eyebrow">${esc(t(`${P}.dossierEyebrow`))}</span><h2 id="dossier-h">${esc(t(`${P}.dossierH`))}</h2><p class="muted">${esc(t(`${P}.dossierP`))}</p>
 <div class="dl">${dossiers.map((e) => `<div class="ed"><div><b>${esc(edLabel(e))}</b><p>${esc(edText(e))}</p></div><div class="row">${['pdf', 'html', 'docx'].filter((f) => e.files[f]).map((f, k) => `<a class="btn sm ${k === 0 && e.edition === 'professional' ? 'p' : 's'}" href="/downloads/${id}/${e.files[f].file}"${f === 'html' ? ' target="_blank" rel="noopener"' : ' download'}>${ic(f === 'html' ? 'ext' : 'down', 15)}<span>${f.toUpperCase()}${f === 'pdf' ? ` ${esc(c.bytes(e.files[f].bytes))}` : ''}<span class="sr">, ${esc(edLabel(e))}</span></span></a>`).join('')}</div></div>`).join('')}</div></div></div></section>`

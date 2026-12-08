@@ -3,6 +3,7 @@
 // blueprints, the recommendations, the dossier spreads and the social card. Writes src/img/<name>.avif and .jpg.
 // Needs a build of the site (for the views and the data), Playwright's Chromium and ffmpeg (AV1 and JPEG encoders).
 // Run it when the views or the records change in a way that shows, then rebuild:  node scripts/capture-images.mjs
+// ONLY=retail,ride makes only those examples' images; PW_CHANNEL=msedge (or chrome) uses an installed browser.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -16,12 +17,14 @@ const OUT = path.resolve(HERE, '../src/img');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'awa-img-'));
 const server = await serve(0);
 const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
 const EX = {
   electricity: { rec: 'examples/electricity-onboarding/journeys.json', opt: 'examples/electricity-onboarding/views/story-options.json', story: '#story/0/1/0/30', card: '#run/0/1/1/4', recs: '#recommendations/handover-first-failure', dossier: 'electricity-onboarding/new-customer-onboarding.professional.html' },
   life: { rec: 'examples/life-insurance-savings/journeys.json', opt: 'examples/life-insurance-savings/views/story-options.json', story: '#story/0/0/0/999', card: '#story/0/0/0/40', recs: '#recommendations/handover-first-failure', dossier: 'life-insurance-savings/workplace-pension-savings.professional.html' },
   claims: { rec: 'examples/claims-journey/journeys.json', opt: null, story: '#story/1/1/0/999', card: '#atlas/0/0/0/0', recs: '#recommendations/remind-earlier-j2' },
+  retail: { rec: 'examples/retail-omnichannel/journeys.json', opt: 'examples/retail-omnichannel/views/story-options.json', story: '#story/0/4/0/40', card: '#run/0/4/1/6', recs: '#recommendations/leave-payment', dossier: 'retail-omnichannel/order-to-doorstep.professional.html' },
+  ride: { rec: 'examples/autonomous-ride/journeys.json', opt: 'examples/autonomous-ride/views/story-options.json', story: '#story/0/1/0/40', card: '#run/0/1/1/8', recs: '#recommendations/eta-before-confirming', dossier: 'autonomous-ride/driverless-ride.professional.html' },
 };
 const view = (x, hash, file = 'journey') => `${base}/views/${file}?data=/data/${x.rec}${x.opt ? `&options=/data/${x.opt}` : ''}${hash}`;
 async function shot(url, name, { w, h, wait = 2500, before } = {}) {
@@ -43,7 +46,9 @@ function encode(png, name, size) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 for (const [id, x] of Object.entries(EX)) {
+  if (ONLY && !ONLY.includes(id)) continue;
   encode(await shot(view(x, x.card), `card-${id}`, { w: 1600, h: 760 }), `card-${id}`, [800, 380]);
   encode(await shot(view(x, x.story), `film-${id}`, { w: 1600, h: 1000 }), `film-${id}`, [1600, 1000]);
   encode(await shot(view(x, x.story), `blueprint-${id}`, { w: 1600, h: 900 }), `blueprint-${id}`, [1600, 900]);

@@ -36,6 +36,7 @@
     "of": "{a} vun {b}",
     "mb": "{n} MB",
     "kb": "{n} KB",
+    "seconds": "{n} Sek.",
     "minutes": "{n} Min.",
     "hours": "{n} St.",
     "days": "{n} Deeg",
@@ -83,7 +84,93 @@
     "caption": "De Workflow fir nei Stroumclienten an dräi Schichten: Systemer (Ufro registréieren, Bonitéit an Identitéit préiwen, Aspeisung umellen, Kontrakt erstellen, Fournisseurswiessel ufroen, Client aktivéieren), KI-Agenten (Dokumenter iwwerpréiwen, Tarif recommandéieren, Wëllkommpak schreiwen) a Mënschen (Kreditiwwerpréiwung, Tarif per Telefon confirméieren), ënnert dem Clientsparcours mat siwe Stadien, vun der Ufro bis zur aktiver Liwwerung."
   },
   "home": {
-    "title": "AWA, Agentic Workflow Architecture: d'Agente wielen de Wee, d'Resultat steet fest",
+    "title": "AWA, Agentic Workflow Architecture: gesitt, wat Är Clienten erliewen, beleet, wat Är KI-Agente maachen",
+    "scene": {
+      "stages": [
+        "Offer",
+        "Kontrakt",
+        "Versécheret",
+        "Gemellt",
+        "Bewäert a reegléiert",
+        "Nogefrot",
+        "Verlängert"
+      ],
+      "blocks": [
+        "Schued registréieren",
+        "Schued bewäerten",
+        "Deckung iwwerpréiwen",
+        "Expert kuckt no",
+        "Bedruchssignaler préiwen",
+        "Ermëttelen",
+        "Resultater zesummeféieren",
+        "Fongen reservéieren",
+        "Auszuelen",
+        "Client informéieren",
+        "Fongen fräiginn"
+      ],
+      "caption": "De Parcours vun engem Client vun enger Autosversécherung a siwe Stadien, vun der Offer bis zur Verlängerung, iwwer dem Workflow vun der Schuedsreegelung an dräi Schichten: Systemer (Schued registréieren, Deckung iwwerpréiwen, Resultater zesummeféieren, Fongen reservéieren, Auszuelen, Fongen fräiginn), KI-Agenten (Schued bewäerten, Bedruchssignaler préiwen, Client informéieren) a Mënschen (Expert kuckt no, Ermëttelen)."
+    },
+    "claimsPost": [
+      "Montant, Schwéiergrad a Resumé uginn",
+      "Bannent der Vollmuecht vum Agent"
+    ],
+    "open": {
+      "pill": "Oppene Standard",
+      "pill2": "An ChatGPT, Claude an Ärem Terminal",
+      "h1a": "Gesitt, wat Är Clienten erliewen.",
+      "h1b": "Beleet, wat Är KI-Agente maachen.",
+      "sub": "AWA verbënnt Är Clientsparcoursen mat de Workflows dohannert, an deenen KI-Agenten, Mënschen a Systemer zesumme schaffen. Beschreift Ärem KI-Assistent e Parcours mat Ären eegene Wierder: AWA zeechent en, simuléiert en, moosst en, mécht e Film doraus a schreift d’Beweiser, déi Är Auditeure froen.",
+      "install": "A mengem Assistent installéieren",
+      "whole": "An der Parcours-Usiicht opmaachen",
+      "works": "Leeft an",
+      "video": "E kuerze Film vun engem Autosschued, vun AWA aus dem Register vum Beispill gemaach",
+      "caption": "Den Autosschued vum A. Okafor, vun AWA aus dem Register vum Schuedebeispill gefilmt, mat Biller, déi am Assistent gezeechent goufen. E simuléiert Register; d’Persoun ass fiktiv an d’Biller si vun der KI generéiert.",
+      "music": "Musek: {credit}",
+      "sound": "Toun un",
+      "mute": "Toun aus",
+      "pause": "De Film stoppen",
+      "play": "De Film ofspillen"
+    },
+    "problems": {
+      "eyebrow": "Firwat AWA",
+      "h2": "KI-Agente kommen an Är Prozesser. Keen gesäit dat Ganzt.",
+      "sub": "Dräi Problemer, op déi all Equipe stéisst, soubal Agenten eng richteg Aarbecht fir richteg Clientë maachen, a wat AWA dogéint mécht.",
+      "today": "Haut",
+      "with": "Mat AWA",
+      "items": [
+        [
+          "De Parcours an d’Aarbecht liewe getrennt",
+          "De Clientsparcours ass en Atelier-Poster, d’Prozesser sinn Diagrammer, d’Agente si Code. Keen ka soen, wéi e Schrëtt d’Clienten fortdreift.",
+          "AWA verbënnt all Stadium vum Parcours mat de Workflows, déi him déngen, an engem Register, a moosst en: wou Clienten waarden, opginn oder begeeschtert sinn."
+        ],
+        [
+          "KI-Agenten, déi ouni Kontrakt handelen",
+          "En Agent ka jidder Wee huelen. Ouni festgeluecht Resultat, ouni Budget an ouni Wee zréck bei e Mënsch léisst keen hien an engem reglementéierte Prozess handelen.",
+          "All Schrëtt seet, wéi e Resultat e liwwere muss, wat e ausgi kann a wien iwwerhëlt, wann et net geléngt. Garde-fouen halen op, wat net duerchgoe dierf."
+        ],
+        [
+          "Erklären a beleeë dauert Wochen",
+          "D’Direktioun wëll verstoen, d’Clientë wëllen Äntwerten, d’Auditeuren Beweiser, den EU AI Act Opzeechnungen.",
+          "Aus deemselwechte Register mécht AWA e Film vum Parcours, en Dossier an e Beweisrapport, deen all Androg zitéiert. A Minutten, a véier Sproochen."
+        ]
+      ]
+    },
+    "demo": {
+      "eyebrow": "Agentesch",
+      "h2": "Frot mat Ären eegene Wierder. Ären Assistent schafft mat AWA.",
+      "sub": "AWA ass en MCP-Server, e Plugin an e Skill: ChatGPT, Claude an déi aner Assistente ruffen seng Tools op, a seng Usiichten maache sech am Gespréich op.",
+      "label": "Illustratioun vun engem Gespréich mat engem Assistent, deen AWA benotzt",
+      "you": "Dir",
+      "assistant": "Assistent",
+      "u1": "Lued d’AWA-Schuedebeispill a weis mer, wou d’Clienten ofspréngen.",
+      "a1": "{goal} Parcoursen hunn hiert Zil erreecht. D’Recommandatiounen weisen, wou déi aner stoe bliwwe sinn, a wat als éischt ze verbesseren ass.",
+      "u2": "Maach e Film vum Schuedefall vun engem Client, op Franséisch, mat Biller.",
+      "a2": "Hei ass de Film: de Parcours Stadium fir Stadium, seng Momenter vun der Wourecht illustréiert. All Bild ass als KI-generéiert markéiert.",
+      "replay": "Nach eng Kéier",
+      "pause": "Stopp",
+      "play": "Ofspillen",
+      "terminal": "Terminal"
+    },
     "hero": {
       "pill": "Oppene Standard",
       "pill2": "Spezifikatioun {version} · {n} Implementatiounen · Apache 2.0",
@@ -97,10 +184,10 @@
       "spec": "D'Spezifikatioun liesen"
     },
     "proof": {
-      "from": "Aus der Opzeechnung vum Stroum",
-      "a": "Stéit kréie Stroum geliwwert",
-      "b": "Schrëtt ouni Mënsch",
-      "c": "verstoppt Instruktioun vun enger Leitplank gestoppt"
+      "from": "Laut dem Register vun den Autosschied",
+      "a": "Parcoursen hunn hiert Zil erreecht",
+      "b": "Schrëtt ouni e Mënsch",
+      "c": "Kontraktpréiwungen bestanen"
     },
     "contract": {
       "title": "Resultatskontrakt · {activity}",
@@ -134,11 +221,11 @@
     "code": {
       "eyebrow": "De Kontrakt, wéi e geschriwwe steet",
       "h2": "Een Dokument seet, wat all Resultat muss sinn.",
-      "p": "Dat ass d'Aktivitéit hannert der Kaart uewendriwwer, esou wéi d'Stroumbeispill se schreift: wat den Agent liwwere muss, wéi vill e verbrauche kann a wat geschitt, wann en et net packt.",
+      "p": "Dëst ass d’Aktivitéit hannert der Kaart uewen, sou wéi d’Autosschuedbeispill se schreift: wat den Agent liwwere muss, wat e ausgi kann, a wat geschitt, wann et him net geléngt.",
       "more": "Schrëtt fir Schrëtt kucken",
-      "label": "De Resultatskontrakt vun Dokumenter iwwerpréiwen, a JSON",
-      "comment": "examples/electricity-onboarding, Aktivitéit „{activity}“",
-      "caption": "Echt, aus dem Stroumbeispill. De Motor préift all Resultat géint säi Kontrakt: {of} Kontrolle bestanen; déi aner goufen nach eng Kéier probéiert oder enger Persoun ginn."
+      "label": "De Resultatskontrakt vun „Assess damage“, an JSON",
+      "comment": "examples/claims-settlement, Aktivitéit „{activity}“",
+      "caption": "Richteg, aus dem Autosschuedbeispill. De Motor préift all Resultat géint säi Kontrakt: {of} Préiwunge bestanen; déi aner goufen nach eng Kéier probéiert oder engem Mënsch iwwerginn."
     },
     "layers": {
       "eyebrow": "Wéi et funktionéiert",
@@ -163,19 +250,21 @@
     "proofs": {
       "eyebrow": "De Beweis, aus der Opzeechnung",
       "h2": "Echt Duerchleef. All Zuel mat hirer Unzuel.",
-      "sub": "Dräi Referenzprozesser lafe vun Ufank bis Enn mat geskripten Agenten an de Referenzadapteren. De Motor zeechent all Schrëtt op; dës Zuele ginn aus dësen Opzeechnunge mam selwechte Code berechent wéi d'Moossensäit.",
+      "sub": "Fënnef Referenzprozesser lafe vun Ufank bis Enn mat geskripten Agenten an de Referenzadapteren. De Motor zeechent all Schrëtt op; dës Zuele ginn aus dësen Opzeechnunge mam selwechte Code berechent wéi d'Moossensäit.",
       "tabs": "Referenzprozesser",
       "goal": {
         "electricity-onboarding": "Stéit kréie Stroum geliwwert",
         "life-insurance-savings": "Memberen hunn allebéid Ziler erreecht",
-        "claims": "Parcoursen hunn hiert Zil erreecht"
+        "claims": "Parcoursen hunn hiert Zil erreecht",
+        "retail-omnichannel": "Clienten hunn hir Bestellung kritt",
+        "autonomous-ride": "Passagéier sinn ukomm an hunn der Fuert 4 oder 5 ginn"
       },
       "auto": "Schrëtt ouni Mënsch",
       "contract": "Kontraktkontrolle bestanen",
       "tools": "Tool-Opruffer, all am Journal",
       "cost": "Modellkäschte pro Parcours",
       "autoSub": "{n} vun enger Persoun, mam Numm",
-      "contractSub": "déi aner {n} nach eng Kéier probéiert oder eskaléiert",
+      "contractSub": "nach eng Kéier probéiert oder eskaléiert: {n}",
       "toolsSub": "{n} feelgeschloen, {pct}",
       "costSub": "{n} Parcoursen, {tokens} Input-Tokens",
       "note": "Geskript Szenarien, simuléiert: keng Produktiounszuelen. Beim Build vun awa-kpis.js aus `{file}` berechent.",
@@ -187,13 +276,13 @@
     "examples": {
       "eyebrow": "Beispiller",
       "h2": "E Referenzprozess, direkt asatzbereet.",
-      "sub": "All Beispill leeft vun Ufank bis Enn ouni Modell, ouni Schlëssel an ouni externe System: Integratiounskontrakter, Referenzadapteren, aacht Szenarien, eng Live-Virféierung, e Film an en Dossier.",
+      "sub": "All Beispill leeft vun Ufank bis Enn ouni Modell, ouni Schlëssel an ouni externe System: Integratiounskontrakter, Referenzadapteren, aacht oder néng Szenarien, e Film an en Dossier.",
       "all": "All d'Beispiller"
     },
     "use": {
       "eyebrow": "Benotzen",
-      "h2": "Fänkt an Ärem Assistent un. Näischt ze installéieren.",
-      "sub": "Den AWA-MCP-Server préift, weist a simuléiert Workflows a Parcoursen am Gespréich, mat der Parcours-Usiicht, dem Film an de Moossen dran.",
+      "h2": "An enger Minutt installéiert.",
+      "sub": "An ChatGPT, Claude oder Le Chat: eng Adress, ouni Kont, ouni Schlëssel. An Claude Code, Cursor, Codex oder Gemini CLI: e Plugin. Ouni Assistent: d’Kommandozeil an d’SDKen.",
       "more": "D'Schrëtt fir all Assistent"
     },
     "compliance": {
@@ -269,7 +358,7 @@
   },
   "examples": {
     "index": {
-      "description": "Dräi Referenzprozesser, déi vun Ufank bis Enn lafen: nei Stroumclienten, betriblech Pensiounsspuer bei enger lëtzebuergescher Liewensversécherung an Autosschied. All mat sengem Film, senge Moossen, sengem Dossier a sengen Live-Usiichten.",
+      "description": "Fënnef Referenzprozesser, déi vun Ufank bis Enn lafen: Autosschied, Omnichannel-Handel, eng Fuert an engem Auto ouni Chauffeur, betriblech Pensiounsspuer bei enger lëtzebuergescher Liewensversécherung an nei Stroumclienten. All mat sengem Film, senge Moossen, sengem Dossier a sengen Live-Usiichten.",
       "h1": "Referenzprozesser, direkt asatzbereet.",
       "lead": "All Beispill leeft vun Ufank bis Enn ouni Modell, ouni Schlëssel an ouni externe System. Kuckt säi Film, maacht seng Opzeechnung an den echten Usiichten op, luet säin Dossier erof an da verbannt et mat Ären eegene Systemer.",
       "shelf": {
@@ -371,7 +460,8 @@
       },
       "shelfEyebrow": "Direkt asatzbereet",
       "shelfH": "Mat Ären eegene Systemer verbannen.",
-      "shelfP": "All System, dat de Prozess beréiert, ass en Tool mat engem dokumentéierte Kontrakt. Ersetzt d'Referenzadapteren duerch Är eegen; d'Workflows bleiwen d'selwecht."
+      "shelfP": "All System, dat de Prozess beréiert, ass en Tool mat engem dokumentéierte Kontrakt. Ersetzt d'Referenzadapteren duerch Är eegen; d'Workflows bleiwen d'selwecht.",
+      "dossierOpen": "Den Dossier liesen"
     },
     "electricity-onboarding": {
       "name": "Nei Stroumclienten",
@@ -446,6 +536,104 @@
         ["RECIPE.md", "Wéi een de Workflow nei baut, aus engem Duerchlaf geschriwwen.", "examples/claims-settlement/RECIPE.md"],
         ["Nowäisbericht", "Abschnitt 32: Véier-Aen-Prinzip, Trennung vun de Funktiounen, Leitplanken.", "/downloads/claims/evidence-report.html"],
         ["Duerchgang no Personaen", "E Skript, dat d'Parcoursen esou liest, wéi all Persona et géif maachen.", "examples/claims-journey/persona-walkthrough.mjs"]
+      ]
+    },
+    "retail-omnichannel": {
+      "name": "Omnichannel-Handel",
+      "h1": "Néng Bestellungen vum Wuerekuerf bis bei d’Dier, an zréck",
+      "lead": "Ee Parcours, Order to Doorstep, iwwer véier Workflows: d’Bezuelung an hir Bedruchskontrollen, de Stock an d’Ersatzartikelen, déi en KI-Agent proposéiert, ofhuelen am Geschäft oder liwweren, verspéit, verluer a beschiedegt Päck, Retouren, Rembourséierungen a Clientsservice.",
+      "card": "Néng Bestellungen bei engem fiktive Händler: Ersatzartikelen, verspéit oder verluer Päck, Retouren a Rembourséierungen.",
+      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Clienten · {runs} Leef",
+      "goal": "{of} hunn hir Bestellung kritt",
+      "statGoal": "{left} opginn, {stalled} blockéiert, an {journeys} Parcours",
+      "chips": [
+        "{workflows} Workflows · {stages} Stadien · {subjects} Clienten · {runs} Leef",
+        "Fiktiven Händler a fiktiv Clienten",
+        "Zesummegesat aus dacks gemellten Erfarungen"
+      ],
+      "tileGoal": "Bestellung kritt",
+      "blueprintCustomer": "Fatima Haddad",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build && cd ../..\nnode examples/retail-omnichannel/make-runs.mjs",
+      "shelf": [
+        [
+          "INTEGRATION.md",
+          "All Integratiounspunkt: Bindung, Ufro, Äntwert.",
+          "examples/retail-omnichannel/INTEGRATION.md"
+        ],
+        [
+          "Referenzadapteren",
+          "Een Node-Server ouni Ofhängegkeeten, deen all System spillt.",
+          "examples/retail-omnichannel/adapters/"
+        ],
+        [
+          "Néng Szenarien",
+          "Wien wat wéini mécht; wat um Enn an der Opzeechnung muss stoen.",
+          "examples/retail-omnichannel/scenarios/"
+        ],
+        [
+          "FACTS.md",
+          "D’Reegelen, deenen d’Beispill follegt, hir Quellen a wéi sécher se sinn.",
+          "examples/retail-omnichannel/FACTS.md"
+        ],
+        [
+          "BPMN 2.0 / DMN",
+          "D’Workflows exportéiert, mat den Decisiounstabellen.",
+          "examples/retail-omnichannel/bpmn/"
+        ],
+        [
+          "Beweisbericht",
+          "Sektioun 32, an HTML, JSON a Markdown.",
+          "/downloads/retail-omnichannel/evidence-report.html"
+        ]
+      ]
+    },
+    "autonomous-ride": {
+      "name": "Fuert ouni Chauffeur",
+      "h1": "Néng Fuerten an engem Auto ouni Chauffeur, vun der Ufro bis bei d’Fundbüro",
+      "lead": "Ee Parcours, Driverless Ride, iwwer fënnef Workflows: d’Ufro an d’Ofhuelen, d’Fuert mam Fuersystem vum Auto als Roboter, Fernhëllef vun engem Mënsch, wann den Auto net eleng weiderkënnt, de Hëllefsknäppchen, dee ëmmer e Mënsch erreecht, de Präis, Rembourséierungen a vergiess Saachen.",
+      "card": "Néng Fuerten mat engem fiktive Bedreiwer vun Autoen ouni Chauffeur: Fernhëllef, Hëllefsknäppchen, Rembourséierungen a vergiess Saachen.",
+      "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Passagéier · {runs} Leef",
+      "goal": "{of} sinn ukomm an hunn 4 oder 5 ginn",
+      "statGoal": "{left} opginn, {stalled} blockéiert, an {journeys} Parcours",
+      "chips": [
+        "{workflows} Workflows · {stages} Stadien · {subjects} Passagéier · {runs} Leef",
+        "Fiktive Bedreiwer a fiktiv Passagéier",
+        "Zesummegesat aus dacks gemellten Erfarungen"
+      ],
+      "tileGoal": "Ukomm an zefridden",
+      "blueprintCustomer": "Diego Ferreira",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build && cd ../..\nnode examples/autonomous-ride/make-runs.mjs",
+      "shelf": [
+        [
+          "INTEGRATION.md",
+          "All Integratiounspunkt: Bindung, Ufro, Äntwert.",
+          "examples/autonomous-ride/INTEGRATION.md"
+        ],
+        [
+          "Referenzadapteren",
+          "Een Node-Server ouni Ofhängegkeeten, deen all System spillt.",
+          "examples/autonomous-ride/adapters/"
+        ],
+        [
+          "Néng Szenarien",
+          "Wien wat wéini mécht; wat um Enn an der Opzeechnung muss stoen.",
+          "examples/autonomous-ride/scenarios/"
+        ],
+        [
+          "FACTS.md",
+          "D’Reegelen, deenen d’Beispill follegt, hir Quellen a wéi sécher se sinn.",
+          "examples/autonomous-ride/FACTS.md"
+        ],
+        [
+          "BPMN 2.0 / DMN",
+          "D’Workflows exportéiert, mat den Decisiounstabellen.",
+          "examples/autonomous-ride/bpmn/"
+        ],
+        [
+          "Beweisbericht",
+          "Sektioun 32, an HTML, JSON a Markdown.",
+          "/downloads/autonomous-ride/evidence-report.html"
+        ]
       ]
     }
   },
@@ -753,7 +941,7 @@
       "status": "Stand vum {date}",
       "steps": [
         ["2.0.0 publizéieren", "wait", "waart op d'Zougäng"],
-        ["Oppe Gouvernance", "done", "ageriicht; Maintainer gesicht"],
+        ["Oppe Gouvernance", "done", "ageriicht"],
         ["Beweiser fir reguléiert Asätz", "done", "Guide a komplett Beispill"],
         ["Eng drëtt Implementatioun", "next", "eng onofhängeg"],
         ["Ökosystem", "now", "dëse Site, SchemaStore"],

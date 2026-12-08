@@ -149,10 +149,66 @@ const ZOOM = { tx: 2.2, ty: 0, tz: 2.0, yaw: -0.3, pitch: 0.42, dist: 11.5, gap:
 const REST = { tx: 4.7, ty: 0, tz: 1.2, yaw: -0.55, pitch: 0.6, dist: 13.5, gap: 1.25, journey: 1, fitMix: 0, fitB: [0, 1, 2, 3], margin: 56, marginB: 150 };
 const FLAT = { yaw: -0.12, pitch: 1.12, dist: 13, tx: 4.7, ty: 0, tz: 0.4, flat: 1, journey: 0, fitMix: 0, gap: 1.25, margin: 44, dim: 0, focus: -1, labels: [0, 1, 2, 3, 4, 5, 9, 10], person: -1 };
 
+// ---------------------------------------------------------------- Home's story: the short film and the conversation with an assistant
+// Both follow Pause motion and reduced motion: the film then waits for Play, the conversation is shown whole.
+function story(ctx) {
+  const { $, $$, S, reduced } = ctx;
+  const still = () => reduced.matches || ctx.paused;
+  const setBtn = (b, icon, label) => { if (!b) return; b.querySelector('span').textContent = label; if (b.classList.contains('vbtn')) b.title = label; b.querySelector('svg').innerHTML = icon; };
+  const ICON = { play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14"/>', vol: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>', replay: '<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/>' };
+  const O = S.open || {}, D = S.demo || {};
+
+  // the short film: muted, it plays while in view; sound on asks for it
+  const video = $('#teaser-video'), vPlay = $('#teaser-play'), vSound = $('#teaser-sound');
+  let inView = false, wantPlay = true;
+  const showPlay = () => { const on = video && !video.paused; setBtn(vPlay, on ? ICON.pause : ICON.play, on ? O.pause : O.play); };
+  const showSound = () => { setBtn(vSound, video.muted ? ICON.vol : ICON.mute, video.muted ? O.sound : O.mute); };
+  const tryPlay = () => { if (!video) return; video.preload = 'auto'; video.play().catch(() => {}).finally(showPlay); };
+  if (video) {
+    if (still()) wantPlay = false;
+    showPlay(); showSound();
+    video.addEventListener('play', showPlay); video.addEventListener('pause', showPlay);
+    new IntersectionObserver((es) => es.forEach((e) => { inView = e.isIntersecting; if (inView && wantPlay) tryPlay(); else if (!inView && !video.paused) video.pause(); }), { threshold: 0.35 }).observe(video);
+    vPlay.addEventListener('click', () => { if (video.paused) { wantPlay = true; tryPlay(); } else { wantPlay = false; video.pause(); } });
+    vSound.addEventListener('click', () => { video.muted = !video.muted; showSound(); if (!video.muted && video.paused) { wantPlay = true; tryPlay(); } });
+  }
+
+  // the conversation: one message after the other, then Replay
+  const chat = $('#chat'), msgs = $('#chat .msgs'), ctl = $('#chat-ctl');
+  let timer = 0, step = 0, playing = false;
+  const items = chat ? $$('.m', chat) : [];
+  const WAIT = { u: 1300, t: 750, w: 1000, a: 1600 };
+  const kind = (el) => (el.classList.contains('u') ? 'u' : el.classList.contains('t') ? 't' : el.classList.contains('w') ? 'w' : 'a');
+  const showAll = () => { clearTimeout(timer); playing = false; chat?.classList.remove('play'); items.forEach((el) => el.classList.add('on')); if (ctl) { ctl.hidden = false; setBtn(ctl, ICON.replay, D.replay); } };
+  function next() {
+    if (step >= items.length) { playing = false; setBtn(ctl, ICON.replay, D.replay); return; }
+    const el = items[step++]; el.classList.add('on');
+    msgs.scrollTo({ top: msgs.scrollHeight, behavior: 'smooth' });
+    timer = setTimeout(next, WAIT[kind(el)]);
+  }
+  function play() {
+    clearTimeout(timer); step = 0; playing = true;
+    items.forEach((el) => el.classList.remove('on')); chat.classList.add('play'); msgs.scrollTop = 0;
+    ctl.hidden = false; setBtn(ctl, ICON.pause, D.pause);
+    timer = setTimeout(next, 400);
+  }
+  if (chat) {
+    $$('.host').forEach((b) => b.addEventListener('click', () => {
+      $$('.host').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      chat.dataset.host = b.dataset.host; $('.chat-bar .name', chat).textContent = b.textContent;
+    }));
+    ctl.addEventListener('click', () => { if (playing) showAll(); else if (still()) showAll(); else play(); });
+    if (still()) showAll();
+    else new IntersectionObserver((es, ob) => es.forEach((e) => { if (e.isIntersecting) { ob.disconnect(); if (still()) showAll(); else play(); } }), { threshold: 0.35 }).observe(chat);
+  }
+  return { pause(p) { if (p) { wantPlay = false; video?.pause(); if (playing) showAll(); } } };
+}
+
 export function home(ctx) {
   const { $, $$, S, reduced, mark } = ctx;
+  ctx.onScene(story(ctx));
   const P = posters(ctx, 'home');
-  const sceneEl = $('#scene'), pin = $('#pin'), hero = $('#hero'), pr = $('#principle'), proof = $('#proof'), contract = $('#contract'), inside = $('#inside'), runview = $('#runview');
+  const sceneEl = $('#scene'), pin = $('#pin'), hero = $('#intro'), pr = $('#principle'), proof = $('#proof'), contract = $('#contract'), inside = $('#inside'), runview = $('#runview');
   let scene = null, flying = false, beat = 0, arcUntil = 0;
   const narrow = () => innerWidth <= 900;
   P.show('rest');
