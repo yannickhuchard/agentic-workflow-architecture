@@ -203,6 +203,8 @@ jobs:
       - run: npm ci
       - name: The committed site and the Hosting headers are what the build makes
         run: npm run check
+      - name: The site is ready to deploy (the Hosting predeploy hook)
+        run: node predeploy.mjs
       - run: npx playwright install --with-deps chromium
       - name: Every page in every language at 1440 and 390, links, accessibility, the 3D scene, the views
         run: npm run test:browser

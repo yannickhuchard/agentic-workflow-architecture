@@ -1,6 +1,9 @@
 {
   "hosting": {
     "public": "website/public",
+    "predeploy": [
+      "node website/predeploy.mjs"
+    ],
     "cleanUrls": true,
     "rewrites": [
       {

@@ -75,7 +75,7 @@ const RANGES = {
 const fontCss = [['Inter', 'Inter', '400 700'], ['Space Grotesk', 'SpaceGrotesk', '500 700']].flatMap(([family, file, weight]) => ['latin-ext', 'latin'].map((r) =>
   `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/${assets.fonts[`${file}-${r}.woff2`]}) format('woff2');unicode-range:${RANGES[r]}}`)).join('');
 const collapseCss = LANGS.map((L) => `@media (max-width:${COLLAPSE[L.code] - 1}px){html[lang=${L.code}] .links,html[lang=${L.code}] .tools .gh,html[lang=${L.code}] .tools .lang{display:none}html[lang=${L.code}] .menu-btn{display:inline-flex}html[lang=${L.code}] .connect .long{display:none}html[lang=${L.code}] .connect .short{display:inline!important}}`).join('');
-const cssSource = fontCss + fs.readFileSync(path.join(SRC, 'assets', 'site.css'), 'utf8') + collapseCss;
+const cssSource = fontCss + fs.readFileSync(path.join(SRC, 'assets', 'site.css'), 'utf8').replace(/\r\n/g, '\n') + collapseCss;
 assets.css = (await esbuild.transform(cssSource, { loader: 'css', minify: true, target: ['chrome110', 'firefox115', 'safari16'] })).code.trim();
 assets.headScript = "(function(d){var e=d.documentElement;e.classList.remove('no-js');try{var t=localStorage.getItem('awa.theme');if(t==='light'||(t==='system'&&matchMedia('(prefers-color-scheme: light)').matches))e.setAttribute('data-theme','light')}catch(_){}})(document)";
 
@@ -90,7 +90,7 @@ write('assets/THIRD-PARTY.txt', `three.js 0.170.0 (MIT), bundled in ${assets.sce
 
 // posters of the 3D scene, inline in the pages
 const posters = {};
-for (const f of fs.readdirSync(path.join(SRC, 'posters')).filter((x) => x.endsWith('.svg'))) posters[f.slice(0, -4)] = fs.readFileSync(path.join(SRC, 'posters', f), 'utf8').trim();
+for (const f of fs.readdirSync(path.join(SRC, 'posters')).filter((x) => x.endsWith('.svg'))) posters[f.slice(0, -4)] = fs.readFileSync(path.join(SRC, 'posters', f), 'utf8').replace(/\r\n/g, '\n').trim(); // inlined in the pages: LF on every checkout
 const anchors = JSON.parse(fs.readFileSync(path.join(SRC, 'posters', 'anchors.json'), 'utf8'));
 
 // ---------------------------------------------------------------- the views, the records, the downloads
