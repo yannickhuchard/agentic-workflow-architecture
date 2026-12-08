@@ -257,6 +257,9 @@ await special('the flight into the run view loads the real journey view', async 
 await special('pause motion stops the scene and is remembered', async () => {
   const ctx = await browser.newContext(desktop); const page = await ctx.newPage();
   await page.goto(`${base}/`, { waitUntil: 'load' });
+  // the button is in the pinned scene, below the opening: go there as a reader would, and let the scene settle
+  await page.evaluate(() => window.scrollTo(0, document.getElementById('pin').offsetTop));
+  await page.waitForTimeout(800);
   await page.click('#pause');
   const r = await page.evaluate(() => ({ pressed: document.getElementById('pause').getAttribute('aria-pressed'), paused: document.body.classList.contains('paused') }));
   await page.reload({ waitUntil: 'load' });
