@@ -1,0 +1,1910 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:awa="https://awa.io/schema/interchange/1.1" id="Definitions_1bc2b64a-6820-525b-aed5-a6120c6656ae" targetNamespace="https://awa.io/workflows/1bc2b64a-6820-525b-aed5-a6120c6656ae" exporter="AWA" exporterVersion="1.1">
+  <bpmn:message id="Message_1" name="ride.requested" />
+  <bpmn:message id="Message_2" name="vehicle.assigned" />
+  <bpmn:message id="Message_3" name="vehicle.at_pickup" />
+  <bpmn:message id="Message_4" name="rider.boarded" />
+  <bpmn:message id="Message_5" name="ride.started" />
+  <bpmn:message id="Message_6" name="ride.released" />
+  <bpmn:message id="Message_7" name="rider.exited" />
+  <bpmn:message id="Message_8" name="item.left_behind" />
+  <bpmn:message id="Message_9" name="ride.completed" />
+  <bpmn:message id="Message_10" name="fare.settled" />
+  <bpmn:message id="Message_11" name="ride.rated" />
+  <bpmn:message id="Message_12" name="feedback.closed" />
+  <bpmn:message id="Message_13" name="support.requested" />
+  <bpmn:message id="Message_14" name="support.resolved" />
+  <bpmn:message id="Message_15" name="return.option_chosen" />
+  <bpmn:message id="Message_16" name="item.returned" />
+  <bpmn:message id="Message_17" name="item.unclaimed" />
+  <bpmn:collaboration id="Collaboration_1bc2b64a-6820-525b-aed5-a6120c6656ae">
+    <bpmn:participant id="Participant_1bc2b64a-6820-525b-aed5-a6120c6656ae" name="Ride Request and Pickup" processRef="_1bc2b64a-6820-525b-aed5-a6120c6656ae" />
+    <bpmn:participant id="Participant_26e2933b-5510-509d-97d1-2828c42712d5" name="Ride and Remote Assistance" processRef="_26e2933b-5510-509d-97d1-2828c42712d5" />
+    <bpmn:participant id="Participant_8d741030-fd0f-5103-aa40-0f3fd89cde4f" name="Fare, Receipt and Feedback" processRef="_8d741030-fd0f-5103-aa40-0f3fd89cde4f" />
+    <bpmn:participant id="Participant_a0cfbfad-69a5-5dae-905f-b92a2f8c69b8" name="Rider Support and Refund" processRef="_a0cfbfad-69a5-5dae-905f-b92a2f8c69b8" />
+    <bpmn:participant id="Participant_54e72576-6b55-55d8-815e-ca6ef0f51fb7" name="Lost Item Return" processRef="_54e72576-6b55-55d8-815e-ca6ef0f51fb7" />
+  </bpmn:collaboration>
+  <bpmn:process id="_1bc2b64a-6820-525b-aed5-a6120c6656ae" name="Ride Request and Pickup" isExecutable="true">
+    <bpmn:documentation>From a ride requested in the app to the rider on board: the upfront fare, the rider's needs for boarding, a vehicle assigned by the dispatch system, the ETA and the pickup point explained in plain words, the driverless car sent to the pickup point, and help to find it: an agent's directions when it stopped away from the pin, a person's call when the rider still cannot find it, and a longer wait for a rider who needs time to board.</bpmn:documentation>
+    <bpmn:extensionElements>
+      <awa:properties>{"$schema":"https://awa.io/schema/awa.schema.json"}</awa:properties>
+      <awa:contexts>[{"id":"1b6dab29-6ea0-5a8e-b8d0-874c2b94324d","name":"rider_profile","type":"data","sync_pattern":"shared_state","description":"The rider as the agents that serve them need to know them: first name, language and what they need to board. No payment data and no trip history in it.","schema":{"type":"object","required":["first_name"],"properties":{"first_name":{"type":"string"},"preferred_language":{"type":"string"},"mobility_aid":{"type":"string"},"extra_boarding_time":{"type":"boolean"},"service_animal":{"type":"boolean"},"accessibility_note":{"type":"string"}}}}]</awa:contexts>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_1bc2b64a-6820-525b-aed5-a6120c6656ae">
+      <bpmn:lane id="_098b8efc-2fc5-5a42-ae7b-1de0756d9281" name="Rider app" awa:actorType="application">
+        <bpmn:documentation>Northlight's rider app: requests, notifications, unlocking the car.</bpmn:documentation>
+        <bpmn:flowNodeRef>_ba3258c2-f1fe-5037-96ea-4037975a86aa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_642d1877-1a48-5c80-8f5a-c4c811e1108d</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_ae86c43a-4af8-5a13-9f87-556f24868b0c" name="Pricing service" awa:actorType="application">
+        <bpmn:documentation>Quotes the upfront fare of a ride.</bpmn:documentation>
+        <bpmn:flowNodeRef>_92a71722-c491-5b54-b00b-d55a93321fe7</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_4f88a74d-df6b-577b-8024-d3b598d520de" name="Dispatch system" awa:actorType="application">
+        <bpmn:documentation>Matches a ride with the nearest free vehicle that meets its needs, and keeps its ETA.</bpmn:documentation>
+        <bpmn:flowNodeRef>_6d1edf11-bf4c-504d-b052-acfd4b26c183</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_bc67d92f-f231-551e-9a23-02658a37c08f</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_5b208d40-2c79-5d92-88af-dd4c26ecd959" name="Trip explainer" awa:actorType="ai_agent">
+        <bpmn:documentation>Tells the rider, in plain words, which car is coming, when, and exactly where to meet it. Never promises a time the dispatch system did not give.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <awa:properties>{"capabilities":["rider communication","maps and pickup points"]}</awa:properties>
+          <awa:modelConfig>{"model_id":"tier:fast","temperature":0.2}</awa:modelConfig>
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>_1214b6c2-fecb-50c7-acc0-922e7655d0ec</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_78d5ba7d-bf86-5b4d-8944-3bd9bfe7d5fc" name="Driving system" awa:actorType="robot">
+        <bpmn:documentation>The vehicle's automated driving system: it drives without a driver inside the service area, stops, unlocks and reports what it sees. It decides how to drive; the workflow gives it missions and records what it reports.</bpmn:documentation>
+        <bpmn:flowNodeRef>_3579e6ab-6467-5887-9d18-c646cf664d31</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_551a5acb-3a97-5e64-a443-648f3dfa7fc6" name="Pickup guide" awa:actorType="ai_agent">
+        <bpmn:documentation>Helps a rider who cannot see the car: which side of the street, how far, what landmark, and makes the car show itself.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <awa:properties>{"capabilities":["pedestrian directions","rider communication"]}</awa:properties>
+          <awa:modelConfig>{"model_id":"tier:balanced","temperature":0.2}</awa:modelConfig>
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>_0c53847f-29a3-56a3-9d49-ef0951466bfc</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_d0945f12-6f3d-5d21-808c-72bc034f07ce" name="Rider support specialist" awa:actorType="human">
+        <bpmn:documentation>A person at Northlight's rider support who calls a rider, guides them and, when needed, takes over from an agent.</bpmn:documentation>
+        <bpmn:flowNodeRef>_09328a2a-2383-58c0-bdb4-e68962e4b331</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:serviceTask id="_92a71722-c491-5b54-b00b-d55a93321fe7" name="Quote the fare">
+      <bpmn:documentation>Quote the upfront fare: what the rider pays whatever the traffic and any detour.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"quote_fare","description":"Quote the upfront fare of a ride from its pickup point to its destination, with the distance and the time the route should take.","parameters":{"type":"object","required":["ride_id","pickup","destination"],"properties":{"ride_id":{"type":"string"},"pickup":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"destination":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"requested_at":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/pricing/v1/quotes","headers":{"authorization":"Bearer {{secret:PRICING_TOKEN}}"}}}]</awa:tools>
+        <awa:retry>{"max_attempts":3,"initial_delay":"PT1S"}</awa:retry>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_ba3258c2-f1fe-5037-96ea-4037975a86aa" name="Check rider account">
+      <bpmn:documentation>Check the rider's payment method and record what the agents need to know of the rider.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"get_rider","description":"Read a rider's account: whether the payment method is valid, the language, and the refunds of the last 90 days.","parameters":{"type":"object","required":["rider_id"],"properties":{"rider_id":{"type":"string"}}},"binding":{"kind":"http","method":"GET","url":"http://localhost:4570/riders/v1/riders/{rider_id}","headers":{"authorization":"Bearer {{secret:RIDER_API_TOKEN}}"}}}]</awa:tools>
+        <awa:contextBindings>[{"context_id":"1b6dab29-6ea0-5a8e-b8d0-874c2b94324d","access_mode":"write"}]</awa:contextBindings>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_6d1edf11-bf4c-504d-b052-acfd4b26c183" name="Assign vehicle">
+      <bpmn:documentation>Assign the nearest free vehicle that meets the ride's needs, and fix the pickup point.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"assign_vehicle","description":"Ask the dispatch system for the nearest free vehicle that meets the ride's needs: the vehicle, its plate and colour, the time it needs to reach the pickup point, and the exact point where it will stop.","parameters":{"type":"object","required":["ride_id","pickup"],"properties":{"ride_id":{"type":"string"},"pickup":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"vehicle_requirement":{"type":"string","enum":["standard","ramp"]},"boarding_minutes":{"type":"integer","minimum":0}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/dispatch/v1/assignments","headers":{"authorization":"Bearer {{secret:DISPATCH_TOKEN}}"}}}]</awa:tools>
+        <awa:retry>{"max_attempts":3,"initial_delay":"PT2S","backoff_multiplier":2}</awa:retry>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_1214b6c2-fecb-50c7-acc0-922e7655d0ec" name="Explain the ETA" awa:actorType="ai_agent">
+      <bpmn:documentation>Tell the rider which car is coming (colour and plate), when it will be there, and exactly where to meet it, in the rider's language.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"procedure":"Read the assignment. Say the colour and the plate of the car, the minutes the dispatch system gives (never fewer), and the pickup point with its side of the street and a landmark. If the ETA is long, say why in one sentence. Say how to unlock the car in the app and how to reach a person. Send it in the app."}</awa:properties>
+        <awa:tools>[{"name":"send_rider_message","description":"Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.","parameters":{"type":"object","required":["ride_id","channel","template"],"properties":{"ride_id":{"type":"string"},"channel":{"type":"string","enum":["app","in_vehicle","app_and_in_vehicle","sms","email"]},"template":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/rider-app/v1/messages","headers":{"authorization":"Bearer {{secret:RIDER_APP_TOKEN}}"}}}]</awa:tools>
+        <awa:contextBindings>[{"context_id":"1b6dab29-6ea0-5a8e-b8d0-874c2b94324d","access_mode":"read"}]</awa:contextBindings>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["message","eta_stated","pickup_point_stated","vehicle_described","confidence"],"properties":{"message":{"type":"string","minLength":60},"eta_stated":{"type":"boolean"},"pickup_point_stated":{"type":"boolean"},"vehicle_described":{"type":"boolean"},"confidence":{"type":"number","minimum":0,"maximum":1},"message_id":{"type":"string"}}},"postconditions":[{"name":"States the ETA the dispatch system gave","expression":"eta_stated == true"},{"name":"States where to meet the car","expression":"pickup_point_stated == true"},{"name":"Describes the car: colour and plate","expression":"vehicle_described == true"}],"budgets":{"max_attempts":2,"max_duration":"PT1M","max_tokens":4000,"max_tool_calls":2},"on_violation":"escalate_human"}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_3579e6ab-6467-5887-9d18-c646cf664d31" name="Send the vehicle to the pickup point" awa:actorType="robot">
+      <bpmn:documentation>Give the vehicle its mission: drive to the pickup point and stop as close to the pin as it safely can.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"drive_to","description":"Give the vehicle a mission: drive to a place. The driving system plans the route and drives it on its own; the answer is its plan and, once it is there or stops, its report.","parameters":{"type":"object","required":["vehicle_id","ride_id","destination"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"},"destination":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"purpose":{"type":"string","enum":["pickup","ride","depot"]}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.drive_to"}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_642d1877-1a48-5c80-8f5a-c4c811e1108d" name="Tell the rider the car is here">
+      <bpmn:documentation>Notify the rider that the car has stopped: where, on which side of the street, and how to unlock it.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"send_rider_message","description":"Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.","parameters":{"type":"object","required":["ride_id","channel","template"],"properties":{"ride_id":{"type":"string"},"channel":{"type":"string","enum":["app","in_vehicle","app_and_in_vehicle","sms","email"]},"template":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/rider-app/v1/messages","headers":{"authorization":"Bearer {{secret:RIDER_APP_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_0c53847f-29a3-56a3-9d49-ef0951466bfc" name="Guide the rider to the car" awa:actorType="ai_agent">
+      <bpmn:documentation>Help a rider whose car stopped on the other side of the street or away from the pin: the side, the distance, a landmark, and the car showing itself.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"procedure":"Read where the car stopped against the pin. Tell the rider, in two short sentences, which side of the street and how far, with a landmark they can see. Make the car flash its lights and show the rider's initials on its roof. Never tell a rider to cross where there is no crossing. Say how sure you are that the rider can find it."}</awa:properties>
+        <awa:tools>[{"name":"send_rider_message","description":"Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.","parameters":{"type":"object","required":["ride_id","channel","template"],"properties":{"ride_id":{"type":"string"},"channel":{"type":"string","enum":["app","in_vehicle","app_and_in_vehicle","sms","email"]},"template":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/rider-app/v1/messages","headers":{"authorization":"Bearer {{secret:RIDER_APP_TOKEN}}"}}},{"name":"signal_vehicle","description":"Make the vehicle show itself to a rider looking for it: flash its lights, sound its chime, show the rider's initials on its roof display.","parameters":{"type":"object","required":["vehicle_id","signal"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"},"signal":{"type":"string","enum":["flash_lights","chime","roof_initials"]}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.signal"}}]</awa:tools>
+        <awa:contextBindings>[{"context_id":"1b6dab29-6ea0-5a8e-b8d0-874c2b94324d","access_mode":"read"}]</awa:contextBindings>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["message","side_of_street_stated","landmark_given","vehicle_signalled","confidence"],"properties":{"message":{"type":"string","minLength":60},"side_of_street_stated":{"type":"boolean"},"landmark_given":{"type":"boolean"},"vehicle_signalled":{"type":"boolean"},"distance_m":{"type":"number","minimum":0},"confidence":{"type":"number","minimum":0,"maximum":1}}},"postconditions":[{"name":"Says which side of the street","expression":"side_of_street_stated == true"},{"name":"Gives a landmark","expression":"landmark_given == true"},{"name":"Sure enough the rider can find the car","expression":"confidence &gt;= 0.7"}],"budgets":{"max_attempts":2,"max_duration":"PT1M","max_tokens":6000,"max_tool_calls":4},"on_violation":"escalate_human"}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="_09328a2a-2383-58c0-bdb4-e68962e4b331" name="Call the rider">
+      <bpmn:documentation>A rider support specialist calls a rider who has not boarded: finds out where they are, guides them to the car, and keeps the car waiting a little longer.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["rider_reached","note"],"properties":{"rider_reached":{"type":"boolean"},"rider_location":{"type":"string"},"note":{"type":"string","minLength":10}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa" name="Start the ride" awa:actorType="robot">
+      <bpmn:documentation>Check the doors are closed and the seat belts fastened, lock the doors and set off.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"start_trip","description":"Check the doors are closed and the seat belts fastened, lock the doors and set off.","parameters":{"type":"object","required":["vehicle_id","ride_id"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.start_trip"}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_bc67d92f-f231-551e-9a23-02658a37c08f" name="Release the vehicle">
+      <bpmn:documentation>Release the vehicle of a ride that will not take place: the car never reached the pickup point, or the rider never reached the car.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"release_vehicle","description":"Release the vehicle of a ride that will not take place, with the reason, and say whether a no-show fee applies.","parameters":{"type":"object","required":["ride_id","reason"],"properties":{"ride_id":{"type":"string"},"vehicle_id":{"type":"string"},"reason":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/dispatch/v1/assignments/{ride_id}/release","headers":{"authorization":"Bearer {{secret:DISPATCH_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="_f14f14f8-0759-563d-8f7c-111c20cac980" name="Ride requested">
+      <bpmn:documentation>The rider asks for a ride in the app: pickup point, destination and any needs for boarding.</bpmn:documentation>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_f14f14f8-0759-563d-8f7c-111c20cac980" messageRef="Message_1" />
+    </bpmn:startEvent>
+    <bpmn:intermediateThrowEvent id="_0d9bcc74-909c-5380-a3cc-d47a8e819ba7" name="Vehicle assigned">
+      <bpmn:documentation>Tell the journey which vehicle comes and when.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","vehicle_id","vehicle_plate","vehicle_colour","eta_minutes","pickup_point","vehicle_assigned"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0d9bcc74-909c-5380-a3cc-d47a8e819ba7" messageRef="Message_2" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="_c04a5e99-f234-549d-ba34-3866d2027fa6" name="Vehicle at the pickup point">
+      <bpmn:documentation>Wait for the vehicle to report that it has stopped at the pickup point, with the side of the street and its distance from the pin. If it has not after 40 minutes, the ride is released.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"correlation_key":"ride_id"}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_c04a5e99-f234-549d-ba34-3866d2027fa6" messageRef="Message_3" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" name="Rider on board">
+      <bpmn:documentation>Wait for the rider to unlock the car in the app and get in: five minutes, the usual boarding window.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"correlation_key":"ride_id"}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" messageRef="Message_4" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="_27e3b308-8700-5326-bf63-5805da413d50" name="Rider on board, extra time">
+      <bpmn:documentation>Wait fifteen minutes for a rider who needs time to board: a mobility aid, a service animal, or extra time asked for in the app.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"correlation_key":"ride_id"}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_27e3b308-8700-5326-bf63-5805da413d50" messageRef="Message_4" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="_0d61728f-20d7-5b37-829c-395b07bd9e74" name="Rider on board after a call">
+      <bpmn:documentation>Wait ten more minutes once a person has called the rider.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"correlation_key":"ride_id"}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0d61728f-20d7-5b37-829c-395b07bd9e74" messageRef="Message_4" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="_6c9b393d-b9eb-5862-a796-457466ea8314" name="Ride started">
+      <bpmn:documentation>Tell the journey the rider is on board and the ride begins: the ride workflow takes over.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","rider_id","rider","pickup_point","destination","fare_quote_eur","quote_id","planned_distance_km","vehicle_id","vehicle_plate","ride_started"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_6c9b393d-b9eb-5862-a796-457466ea8314" messageRef="Message_5" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="_3b8f05c2-9432-5924-a1c5-357702aad309" name="Ride released">
+      <bpmn:documentation>Tell the journey the ride will not take place, and why.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","release_reason","no_show_fee_eur"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_3b8f05c2-9432-5924-a1c5-357702aad309" messageRef="Message_6" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="_0b6dd8a7-5d41-5fe4-b495-29a6c4a347e5" name="On the way" />
+    <bpmn:endEvent id="_56ade3ba-fb0a-50af-ac89-436e5b00e98c" name="Released" />
+    <bpmn:businessRuleTask id="_d1d444c8-f404-5d56-bbf5-25b2de6abc79" name="Boarding needs" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_d1d444c8-f404-5d56-bbf5-25b2de6abc79">
+      <bpmn:documentation>How long the car waits for the rider to board, and the vehicle the ride needs, from what the rider said in the app. THE WINDOWS ARE TERMS OF THIS FICTIONAL OPERATOR.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:businessRuleTask id="_073a12d5-8bed-5c0a-b34e-f59a565ff860" name="Pickup point check" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_073a12d5-8bed-5c0a-b34e-f59a565ff860">
+      <bpmn:documentation>Where the car stopped against the pin the rider set: on the other side of the street, or more than 40 metres away, the pickup guide helps at once; otherwise the car waits for the rider for the boarding window of the ride.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:eventBasedGateway id="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6" />
+    <bpmn:intermediateCatchEvent id="Timeout_c04a5e99-f234-549d-ba34-3866d2027fa6" name="Vehicle at the pickup point: no event within PT40M">
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Timeout_c04a5e99-f234-549d-ba34-3866d2027fa6">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT40M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" />
+    <bpmn:intermediateCatchEvent id="Timeout_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" name="Rider on board: no event within PT5M">
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Timeout_b4b15d6e-c7cf-5715-be42-8a46d50eaca8">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT5M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Wait_27e3b308-8700-5326-bf63-5805da413d50" />
+    <bpmn:intermediateCatchEvent id="Timeout_27e3b308-8700-5326-bf63-5805da413d50" name="Rider on board, extra time: no event within PT15M">
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Timeout_27e3b308-8700-5326-bf63-5805da413d50">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT15M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74" />
+    <bpmn:intermediateCatchEvent id="Timeout_0d61728f-20d7-5b37-829c-395b07bd9e74" name="Rider on board after a call: no event within PT10M">
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Timeout_0d61728f-20d7-5b37-829c-395b07bd9e74">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc" gatewayDirection="Diverging" default="_238118b6-6383-55ca-86f4-71b6fae0b368" />
+    <bpmn:exclusiveGateway id="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860" gatewayDirection="Diverging" default="_b8029d42-63fc-5ed2-97d6-d6872514214e" />
+    <bpmn:sequenceFlow id="_f93f8560-bd1e-5529-92b4-f8409677f7ef" sourceRef="_f14f14f8-0759-563d-8f7c-111c20cac980" targetRef="_92a71722-c491-5b54-b00b-d55a93321fe7" />
+    <bpmn:sequenceFlow id="_414f98db-95a7-56d5-8eb9-ecbbca1b9e3f" sourceRef="_92a71722-c491-5b54-b00b-d55a93321fe7" targetRef="_ba3258c2-f1fe-5037-96ea-4037975a86aa" />
+    <bpmn:sequenceFlow id="_56ed239a-f5c7-5566-a997-d321e3a6a88a" sourceRef="_ba3258c2-f1fe-5037-96ea-4037975a86aa" targetRef="_d1d444c8-f404-5d56-bbf5-25b2de6abc79" />
+    <bpmn:sequenceFlow id="_dabd7f02-9dba-508f-9ede-55dc5c375873" sourceRef="_d1d444c8-f404-5d56-bbf5-25b2de6abc79" targetRef="_6d1edf11-bf4c-504d-b052-acfd4b26c183" />
+    <bpmn:sequenceFlow id="_9eb5546a-d625-5e69-92af-176845a886cb" sourceRef="_6d1edf11-bf4c-504d-b052-acfd4b26c183" targetRef="_1214b6c2-fecb-50c7-acc0-922e7655d0ec" />
+    <bpmn:sequenceFlow id="_d291731b-b8fe-53e1-818c-aaacbdbdbeae" sourceRef="_1214b6c2-fecb-50c7-acc0-922e7655d0ec" targetRef="_0d9bcc74-909c-5380-a3cc-d47a8e819ba7" />
+    <bpmn:sequenceFlow id="_cb2b2017-9725-50b6-8f6b-b70dfc48df1a" sourceRef="_0d9bcc74-909c-5380-a3cc-d47a8e819ba7" targetRef="_3579e6ab-6467-5887-9d18-c646cf664d31" />
+    <bpmn:sequenceFlow id="_cdf035d8-bdb9-5f67-beca-cc4499ead184" sourceRef="_3579e6ab-6467-5887-9d18-c646cf664d31" targetRef="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6" />
+    <bpmn:sequenceFlow id="_c51847c9-4e46-5e2d-b38c-762127d89648" sourceRef="_c04a5e99-f234-549d-ba34-3866d2027fa6" targetRef="_642d1877-1a48-5c80-8f5a-c4c811e1108d" />
+    <bpmn:sequenceFlow id="_fe3c40a2-cf6e-5821-9ad1-f68f1d241395" name="not there in 40 minutes" sourceRef="Timeout_c04a5e99-f234-549d-ba34-3866d2027fa6" targetRef="_bc67d92f-f231-551e-9a23-02658a37c08f" />
+    <bpmn:sequenceFlow id="_6e1e3599-50c2-52f2-a2e2-6088c5d9d32d" sourceRef="_642d1877-1a48-5c80-8f5a-c4c811e1108d" targetRef="_073a12d5-8bed-5c0a-b34e-f59a565ff860" />
+    <bpmn:sequenceFlow id="_daaa2fc8-21db-5540-903e-e40c194a0305" name="away from the pin" sourceRef="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860" targetRef="_0c53847f-29a3-56a3-9d49-ef0951466bfc">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rules 1, 2</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_647f4c43-2eb7-5bff-99bd-39db9ca25b19" name="needs time to board" sourceRef="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860" targetRef="Wait_27e3b308-8700-5326-bf63-5805da413d50">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rule 3</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_b8029d42-63fc-5ed2-97d6-d6872514214e" name="at the pin" sourceRef="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860" targetRef="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" />
+    <bpmn:sequenceFlow id="_0e99b419-d7af-5a73-bee1-056a2f07efca" name="needs time to board" sourceRef="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc" targetRef="Wait_27e3b308-8700-5326-bf63-5805da413d50">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">extended_boarding = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_238118b6-6383-55ca-86f4-71b6fae0b368" sourceRef="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc" targetRef="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" />
+    <bpmn:sequenceFlow id="_4a26b5d6-0916-57f3-8b83-9789c8959ab5" sourceRef="_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" targetRef="_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa" />
+    <bpmn:sequenceFlow id="_8b862063-0802-50e1-87ee-5a9fa2ae9485" name="not on board in 5 minutes" sourceRef="Timeout_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" targetRef="_09328a2a-2383-58c0-bdb4-e68962e4b331" />
+    <bpmn:sequenceFlow id="_c47daa72-a0a9-55cf-a876-173c4ee196de" sourceRef="_27e3b308-8700-5326-bf63-5805da413d50" targetRef="_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa" />
+    <bpmn:sequenceFlow id="_0e6e8409-f19a-5e97-9fb5-f4f5c31e366a" name="not on board in 15 minutes" sourceRef="Timeout_27e3b308-8700-5326-bf63-5805da413d50" targetRef="_09328a2a-2383-58c0-bdb4-e68962e4b331" />
+    <bpmn:sequenceFlow id="_26aae47b-2408-5b8b-9f88-d91b982e66c1" sourceRef="_09328a2a-2383-58c0-bdb4-e68962e4b331" targetRef="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74" />
+    <bpmn:sequenceFlow id="_44c41842-5f36-5028-88ec-af292ff7c5a8" sourceRef="_0d61728f-20d7-5b37-829c-395b07bd9e74" targetRef="_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa" />
+    <bpmn:sequenceFlow id="_943fd18d-0efb-55d6-b8c4-4edc7931f824" name="not on board 10 minutes after the call" sourceRef="Timeout_0d61728f-20d7-5b37-829c-395b07bd9e74" targetRef="_bc67d92f-f231-551e-9a23-02658a37c08f" />
+    <bpmn:sequenceFlow id="_baf1a81e-aeb5-5028-89c3-c81c6f5f6e0c" sourceRef="_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa" targetRef="_6c9b393d-b9eb-5862-a796-457466ea8314" />
+    <bpmn:sequenceFlow id="_2dc38605-999b-5400-8f57-75e9326552ee" sourceRef="_6c9b393d-b9eb-5862-a796-457466ea8314" targetRef="_0b6dd8a7-5d41-5fe4-b495-29a6c4a347e5" />
+    <bpmn:sequenceFlow id="_bbc228ba-854d-586a-b5d7-4dd333b0da06" sourceRef="_bc67d92f-f231-551e-9a23-02658a37c08f" targetRef="_3b8f05c2-9432-5924-a1c5-357702aad309" />
+    <bpmn:sequenceFlow id="_69c6172e-aab1-5551-95de-2cca1389a297" sourceRef="_3b8f05c2-9432-5924-a1c5-357702aad309" targetRef="_56ade3ba-fb0a-50af-ac89-436e5b00e98c" />
+    <bpmn:sequenceFlow id="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6_event" sourceRef="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6" targetRef="_c04a5e99-f234-549d-ba34-3866d2027fa6" />
+    <bpmn:sequenceFlow id="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6_timeout" sourceRef="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6" targetRef="Timeout_c04a5e99-f234-549d-ba34-3866d2027fa6" />
+    <bpmn:sequenceFlow id="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_event" sourceRef="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" targetRef="_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" />
+    <bpmn:sequenceFlow id="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_timeout" sourceRef="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" targetRef="Timeout_b4b15d6e-c7cf-5715-be42-8a46d50eaca8" />
+    <bpmn:sequenceFlow id="Wait_27e3b308-8700-5326-bf63-5805da413d50_event" sourceRef="Wait_27e3b308-8700-5326-bf63-5805da413d50" targetRef="_27e3b308-8700-5326-bf63-5805da413d50" />
+    <bpmn:sequenceFlow id="Wait_27e3b308-8700-5326-bf63-5805da413d50_timeout" sourceRef="Wait_27e3b308-8700-5326-bf63-5805da413d50" targetRef="Timeout_27e3b308-8700-5326-bf63-5805da413d50" />
+    <bpmn:sequenceFlow id="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74_event" sourceRef="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74" targetRef="_0d61728f-20d7-5b37-829c-395b07bd9e74" />
+    <bpmn:sequenceFlow id="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74_timeout" sourceRef="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74" targetRef="Timeout_0d61728f-20d7-5b37-829c-395b07bd9e74" />
+    <bpmn:sequenceFlow id="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc_in" sourceRef="_0c53847f-29a3-56a3-9d49-ef0951466bfc" targetRef="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc" />
+    <bpmn:sequenceFlow id="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860_in" sourceRef="_073a12d5-8bed-5c0a-b34e-f59a565ff860" targetRef="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860" />
+  </bpmn:process>
+  <bpmn:process id="_26e2933b-5510-509d-97d1-2828c42712d5" name="Ride and Remote Assistance" isExecutable="true">
+    <bpmn:documentation>The ride itself: the driving system drives to the destination and reports when it arrives, when it cannot go on without guidance (a construction zone, an emergency scene, a closed road), or when the rider pressed the help button. A remote assistance operator, a person, answers the vehicle; a rider support specialist, a person, answers the rider; the trip explainer tells the rider why the route changed. Then the drop-off, the cabin check for anything left behind, and the record of the trip.</bpmn:documentation>
+    <bpmn:extensionElements>
+      <awa:properties>{"$schema":"https://awa.io/schema/awa.schema.json"}</awa:properties>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_26e2933b-5510-509d-97d1-2828c42712d5">
+      <bpmn:lane id="_14864750-f428-5bd2-995c-0bbdb4bb0412" name="Driving system" awa:actorType="robot">
+        <bpmn:documentation>The vehicle's automated driving system. It drives, decides how to drive, and asks for guidance when it cannot decide alone; nobody drives it remotely.</bpmn:documentation>
+        <bpmn:flowNodeRef>_201225d8-9546-514b-adeb-6bdf62283407</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_283e9919-951d-5314-af64-2f375200aebb</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_33db1ff9-5823-53e2-8103-1fdb622b8e0a</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_3faae3f9-f3b8-533f-a4d8-7999442ad473</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_c15658f1-f220-5d18-bb70-723035a7fcdc" name="Remote assistance operator" awa:actorType="human">
+        <bpmn:documentation>A person in Northlight's remote operations centre who answers a vehicle's request for guidance: confirms a path, chooses a new route or where to stop. Gives guidance; the driving system stays in charge of driving.</bpmn:documentation>
+        <bpmn:flowNodeRef>_a5ad5d03-0260-5a8b-82df-e21a16eeef91</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_96fe162b-700b-5385-9ac6-cc0652739b84" name="Trip explainer" awa:actorType="ai_agent">
+        <bpmn:documentation>Tells the rider, in plain words, why the car stopped or changed its route, how many minutes it adds, and how to reach a person.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <awa:properties>{"capabilities":["rider communication","traffic and routing"]}</awa:properties>
+          <awa:modelConfig>{"model_id":"tier:balanced","temperature":0.2}</awa:modelConfig>
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>_4d096072-e5e0-53ab-9347-bc3bc83cfa6a</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_362268de-9e53-596e-9000-475e5c783004" name="Rider support specialist" awa:actorType="human">
+        <bpmn:documentation>A person who answers a rider who pressed the help button: talks to them through the car's speakers, decides with them whether to go on or stop, and sends help.</bpmn:documentation>
+        <bpmn:flowNodeRef>_148c334b-ff11-5bbc-ab3e-87d478afdd6e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_98cbc66b-040c-5b3a-9f08-f4bbe5659813" name="Fleet operations" awa:actorType="application">
+        <bpmn:documentation>Northlight's fleet operations system: trips, incidents and vehicles.</bpmn:documentation>
+        <bpmn:flowNodeRef>_1854e701-11b5-55c5-81a7-13b0f0a6a116</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:serviceTask id="_201225d8-9546-514b-adeb-6bdf62283407" name="Drive to destination" awa:actorType="robot">
+      <bpmn:documentation>Drive to the destination. Report when the car has arrived, when it has stopped and needs guidance to go on, or when the rider pressed the help button.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"drive_to","description":"Give the vehicle a mission: drive to a place. The driving system plans the route and drives it on its own; the answer is its plan and, once it is there or stops, its report.","parameters":{"type":"object","required":["vehicle_id","ride_id","destination"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"},"destination":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"purpose":{"type":"string","enum":["pickup","ride","depot"]}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.drive_to"}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="_a5ad5d03-0260-5a8b-82df-e21a16eeef91" name="Guide the vehicle">
+      <bpmn:documentation>A remote assistance operator looks at what the vehicle sees and answers its request: a path around the obstacle, a new route, waiting, or ending the ride at a safe place near the destination.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:sla>{"id":"400ca88d-6dfb-577f-a2a8-f8a891aad4d0","name":"A vehicle's request answered within three minutes","target_time":"PT1M","max_time":"PT3M","escalation_policy":{"breach_action":"record","notify_roles":["c15658f1-f220-5d18-bb70-723035a7fcdc"]}}</awa:sla>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["guidance","added_minutes","detour_cause","note"],"properties":{"guidance":{"type":"string","enum":["reroute","wait_and_proceed","end_ride_near_destination"]},"added_minutes":{"type":"number","minimum":0},"detour_cause":{"type":"string"},"route_id":{"type":"string"},"note":{"type":"string","minLength":10}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" name="Explain the detour" awa:actorType="ai_agent">
+      <bpmn:documentation>Tell the rider, on the car's screen and in the app, why the car stopped or changed its route, how many minutes it adds, the new time of arrival, and how to reach a person.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"procedure":"Read the operator's guidance. In two or three sentences: what is in the way, what the car will do now, how many minutes it adds and the new arrival time. Say the rider can press the help button to talk to a person at any time. Do not blame anyone, do not guarantee an arrival time, and do not say the car cannot have an accident.","guardrails":[{"id":"12377e0e-158a-5a97-8b35-5dfcd03b06d6","name":"No promise of an arrival time or of absolute safety","stages":["output"],"check":{"kind":"deny_list","patterns":[{"name":"guaranteed_arrival","pattern":"(?&lt;![Nn]ot )[Gg]uarantee[ds]?(?: that)? (?:you(?:'ll| will)? )?(?:arrive|be there|make (?:it|your))|(?:arrive|be there|make your \\w+) on time,? guaranteed"},{"name":"absolute_safety","pattern":"(?:100 ?%|completely|perfectly) safe|nothing can go wrong|cannot (?:crash|have an accident)"}]},"action":"retry_with_feedback"}]}</awa:properties>
+        <awa:tools>[{"name":"send_rider_message","description":"Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.","parameters":{"type":"object","required":["ride_id","channel","template"],"properties":{"ride_id":{"type":"string"},"channel":{"type":"string","enum":["app","in_vehicle","app_and_in_vehicle","sms","email"]},"template":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/rider-app/v1/messages","headers":{"authorization":"Bearer {{secret:RIDER_APP_TOKEN}}"}}}]</awa:tools>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["message","reason_stated","added_minutes_stated","new_eta_stated","help_offered","confidence"],"properties":{"message":{"type":"string","minLength":80},"reason_stated":{"type":"boolean"},"added_minutes_stated":{"type":"boolean"},"new_eta_stated":{"type":"boolean"},"help_offered":{"type":"boolean"},"new_eta":{"type":"string"},"confidence":{"type":"number","minimum":0,"maximum":1}}},"postconditions":[{"name":"Says why the route changed","expression":"reason_stated == true"},{"name":"Says how many minutes it adds","expression":"added_minutes_stated == true"},{"name":"Says how to reach a person","expression":"help_offered == true"}],"budgets":{"max_attempts":3,"max_duration":"PT1M","max_tokens":6000,"max_tool_calls":3},"on_violation":"escalate_human"}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_283e9919-951d-5314-af64-2f375200aebb" name="Continue to destination" awa:actorType="robot">
+      <bpmn:documentation>Take the guidance and drive on to the destination. Report the arrival, or the help button pressed again.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"apply_guidance","description":"Hand the vehicle the guidance a remote assistance operator gave: a path or a new route the driving system checks and drives on its own, or a place to stop.","parameters":{"type":"object","required":["vehicle_id","ride_id","guidance"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"},"guidance":{"type":"string"},"route_id":{"type":"string"}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.apply_guidance"}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="_148c334b-ff11-5bbc-ab3e-87d478afdd6e" name="Talk to the rider">
+      <bpmn:documentation>A rider support specialist answers a rider who pressed the help button, through the car's speakers: listens, decides with the rider whether to go on or stop at a safe, well-lit place, and sends help if needed. Never an agent: a rider who asks for a person gets one.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:sla>{"id":"d4a90bec-2cca-5527-9023-fc2e4b53975e","name":"The help button answered within one minute","target_time":"PT30S","max_time":"PT1M","escalation_policy":{"breach_action":"record","notify_roles":["362268de-9e53-596e-9000-475e5c783004"]}}</awa:sla>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["resolution","rider_safe","note"],"properties":{"resolution":{"type":"string","enum":["continue","end_ride_here"]},"rider_safe":{"type":"boolean"},"help_sent":{"type":"boolean"},"stop":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"note":{"type":"string","minLength":10}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="_33db1ff9-5823-53e2-8103-1fdb622b8e0a" name="Pull over and drop off" awa:actorType="robot">
+      <bpmn:documentation>Stop at the nearest safe place to where the ride ends, unlock the doors and say goodbye on the screen.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"pull_over","description":"Stop at the nearest safe place to the destination, or to where the ride must end, and unlock the doors.","parameters":{"type":"object","required":["vehicle_id","ride_id","stop"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"},"stop":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"reason":{"type":"string"}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.pull_over"}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_3faae3f9-f3b8-533f-a4d8-7999442ad473" name="Check the cabin" awa:actorType="robot">
+      <bpmn:documentation>Look inside the empty car with the interior cameras for anything left behind, a spill or damage.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"scan_cabin","description":"Look inside the empty cabin with the interior cameras: an item left behind, a spill, damage.","parameters":{"type":"object","required":["vehicle_id","ride_id"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.scan_cabin"}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_1854e701-11b5-55c5-81a7-13b0f0a6a116" name="Record the trip">
+      <bpmn:documentation>Record the trip: the route driven, its time, the guidance given and why the ride ended where it did.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"record_trip","description":"Record the trip in fleet operations: the route driven, the time it took, the guidance given and why the ride ended where it did.","parameters":{"type":"object","required":["ride_id","vehicle_id"],"properties":{"ride_id":{"type":"string"},"vehicle_id":{"type":"string"},"distance_km":{"type":"number"},"duration_min":{"type":"number"},"added_minutes":{"type":"number"},"detour_cause":{"type":"string"},"end_reason":{"type":"string"},"assistance":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/fleet-ops/v1/trips","headers":{"authorization":"Bearer {{secret:FLEET_OPS_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="_d5816e85-3d68-58af-95d1-7c78c20d764b" name="Ride started">
+      <bpmn:documentation>The rider is on board and the car sets off.</bpmn:documentation>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_d5816e85-3d68-58af-95d1-7c78c20d764b" messageRef="Message_5" />
+    </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="_85625671-c81b-55d6-9450-437820bab43b" name="Rider out of the car">
+      <bpmn:documentation>Wait for the vehicle to report the doors closed with nobody inside. After ten minutes the cabin is checked all the same.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"correlation_key":"ride_id"}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_85625671-c81b-55d6-9450-437820bab43b" messageRef="Message_7" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="_59a24f50-ef3f-5d8e-8908-445d8d724937" name="Item left behind">
+      <bpmn:documentation>Tell the journey and the lost property office that something was left in the car.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","rider_id","rider","vehicle_id","item_description","item_left_behind","lost_item_open"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_59a24f50-ef3f-5d8e-8908-445d8d724937" messageRef="Message_8" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="_1d9c0c84-6d90-5060-8458-488cfc52404a" name="Ride completed">
+      <bpmn:documentation>Tell the journey where and how the ride ended: the fare is computed from it.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","rider_id","rider","vehicle_id","fare_quote_eur","quote_id","planned_distance_km","distance_km","duration_min","added_minutes","detour_cause","arrived","arrived_at_destination","ended_early","end_reason","item_left_behind","trip_id"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1d9c0c84-6d90-5060-8458-488cfc52404a" messageRef="Message_9" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="_0100414a-5323-579e-86b8-e74aed983bb5" name="Trip closed" />
+    <bpmn:businessRuleTask id="_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" name="Driving situation" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd">
+      <bpmn:documentation>What the driving system reported: arrived, stopped and asking for guidance, or the rider asking for help. A request for guidance goes to a remote assistance operator and the help button to a rider support specialist: both are people.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:businessRuleTask id="_c8aa6146-a98b-5152-ab3b-81f76559d305" name="Where the ride ends" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_c8aa6146-a98b-5152-ab3b-81f76559d305">
+      <bpmn:documentation>Where and why the ride ends: at the destination, near it when the road is closed, or where the rider asked to get out.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:eventBasedGateway id="Wait_85625671-c81b-55d6-9450-437820bab43b" />
+    <bpmn:intermediateCatchEvent id="Timeout_85625671-c81b-55d6-9450-437820bab43b" name="Rider out of the car: no event within PT10M">
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Timeout_85625671-c81b-55d6-9450-437820bab43b">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" gatewayDirection="Diverging" default="_7825603f-ada7-5b8a-a201-18d9400cb422" />
+    <bpmn:exclusiveGateway id="Route_283e9919-951d-5314-af64-2f375200aebb" gatewayDirection="Diverging" default="_df633071-a4e9-59fc-b1f6-03fd77014da3" />
+    <bpmn:exclusiveGateway id="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e" gatewayDirection="Diverging" default="_00896186-1925-5789-b435-1e904c3d7b4f" />
+    <bpmn:exclusiveGateway id="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473" gatewayDirection="Diverging" default="_62ad4816-0438-5f8e-98f7-2b0c7b20d76d" />
+    <bpmn:exclusiveGateway id="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" gatewayDirection="Diverging" default="_ec0dba0b-c99b-55ee-92b0-127ebebbcb97" />
+    <bpmn:sequenceFlow id="_d6f47298-d3e1-52b7-99b5-133c3043ecdd" sourceRef="_d5816e85-3d68-58af-95d1-7c78c20d764b" targetRef="_201225d8-9546-514b-adeb-6bdf62283407" />
+    <bpmn:sequenceFlow id="_7c95115d-854f-5c40-acf2-392eee1cec55" sourceRef="_201225d8-9546-514b-adeb-6bdf62283407" targetRef="_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" />
+    <bpmn:sequenceFlow id="_88cb78e7-550a-5312-8f00-0c2efc17fd92" name="needs guidance" sourceRef="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" targetRef="_a5ad5d03-0260-5a8b-82df-e21a16eeef91">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rule 1</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_6c0517b2-293a-5a26-9441-71a921a9daa9" name="help button" sourceRef="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" targetRef="_148c334b-ff11-5bbc-ab3e-87d478afdd6e">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rule 2</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_ec0dba0b-c99b-55ee-92b0-127ebebbcb97" name="arrived" sourceRef="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" targetRef="_c8aa6146-a98b-5152-ab3b-81f76559d305" />
+    <bpmn:sequenceFlow id="_f1e29c36-281c-540f-afb4-672384bc5399" sourceRef="_a5ad5d03-0260-5a8b-82df-e21a16eeef91" targetRef="_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" />
+    <bpmn:sequenceFlow id="_a49418ad-37a2-5f40-ab6e-47c0eb1198b0" name="ends near the destination" sourceRef="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" targetRef="_c8aa6146-a98b-5152-ab3b-81f76559d305">
+      <bpmn:extensionElements>
+        <awa:properties>{"condition":"guidance == end_ride_near_destination"}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">guidance = "end_ride_near_destination"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_7825603f-ada7-5b8a-a201-18d9400cb422" name="goes on" sourceRef="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" targetRef="_283e9919-951d-5314-af64-2f375200aebb" />
+    <bpmn:sequenceFlow id="_9683b917-5c88-5f00-afdd-6c1ff38f9e8e" name="help button" sourceRef="Route_283e9919-951d-5314-af64-2f375200aebb" targetRef="_148c334b-ff11-5bbc-ab3e-87d478afdd6e">
+      <bpmn:extensionElements>
+        <awa:properties>{"condition":"driving_status == rider_help"}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">driving_status = "rider_help"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_df633071-a4e9-59fc-b1f6-03fd77014da3" name="arrived" sourceRef="Route_283e9919-951d-5314-af64-2f375200aebb" targetRef="_c8aa6146-a98b-5152-ab3b-81f76559d305" />
+    <bpmn:sequenceFlow id="_a6caa750-abff-5f9e-98e7-4e49457944cc" name="goes on" sourceRef="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e" targetRef="_283e9919-951d-5314-af64-2f375200aebb">
+      <bpmn:extensionElements>
+        <awa:properties>{"condition":"resolution == continue"}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">resolution = "continue"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_00896186-1925-5789-b435-1e904c3d7b4f" name="stops here" sourceRef="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e" targetRef="_c8aa6146-a98b-5152-ab3b-81f76559d305" />
+    <bpmn:sequenceFlow id="_a337cf22-c940-5474-9f6d-73e47fb21ebd" sourceRef="_c8aa6146-a98b-5152-ab3b-81f76559d305" targetRef="_33db1ff9-5823-53e2-8103-1fdb622b8e0a" />
+    <bpmn:sequenceFlow id="_e0b8c9ca-2c0f-597e-85de-41994cc639d4" sourceRef="_33db1ff9-5823-53e2-8103-1fdb622b8e0a" targetRef="Wait_85625671-c81b-55d6-9450-437820bab43b" />
+    <bpmn:sequenceFlow id="_79ad0740-43d4-5fc8-84ce-805e3f797de6" sourceRef="_85625671-c81b-55d6-9450-437820bab43b" targetRef="_3faae3f9-f3b8-533f-a4d8-7999442ad473" />
+    <bpmn:sequenceFlow id="_4d1685e6-73e9-5bc3-9ef2-4cb61a1b05e9" name="no word in 10 minutes" sourceRef="Timeout_85625671-c81b-55d6-9450-437820bab43b" targetRef="_3faae3f9-f3b8-533f-a4d8-7999442ad473" />
+    <bpmn:sequenceFlow id="_ae0fd4f6-5d94-590a-bff4-a86326f00c76" name="something left behind" sourceRef="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473" targetRef="_59a24f50-ef3f-5d8e-8908-445d8d724937">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">item_left_behind = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_62ad4816-0438-5f8e-98f7-2b0c7b20d76d" sourceRef="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473" targetRef="_1854e701-11b5-55c5-81a7-13b0f0a6a116" />
+    <bpmn:sequenceFlow id="_f1d2e258-53fc-51ac-a79f-f11b591df8b9" sourceRef="_59a24f50-ef3f-5d8e-8908-445d8d724937" targetRef="_1854e701-11b5-55c5-81a7-13b0f0a6a116" />
+    <bpmn:sequenceFlow id="_f54f7b4f-7519-5677-aba4-a5f6048037ef" sourceRef="_1854e701-11b5-55c5-81a7-13b0f0a6a116" targetRef="_1d9c0c84-6d90-5060-8458-488cfc52404a" />
+    <bpmn:sequenceFlow id="_7ba070b5-8e26-594d-8fe3-e240f7f7374c" sourceRef="_1d9c0c84-6d90-5060-8458-488cfc52404a" targetRef="_0100414a-5323-579e-86b8-e74aed983bb5" />
+    <bpmn:sequenceFlow id="Wait_85625671-c81b-55d6-9450-437820bab43b_event" sourceRef="Wait_85625671-c81b-55d6-9450-437820bab43b" targetRef="_85625671-c81b-55d6-9450-437820bab43b" />
+    <bpmn:sequenceFlow id="Wait_85625671-c81b-55d6-9450-437820bab43b_timeout" sourceRef="Wait_85625671-c81b-55d6-9450-437820bab43b" targetRef="Timeout_85625671-c81b-55d6-9450-437820bab43b" />
+    <bpmn:sequenceFlow id="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a_in" sourceRef="_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" targetRef="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" />
+    <bpmn:sequenceFlow id="Route_283e9919-951d-5314-af64-2f375200aebb_in" sourceRef="_283e9919-951d-5314-af64-2f375200aebb" targetRef="Route_283e9919-951d-5314-af64-2f375200aebb" />
+    <bpmn:sequenceFlow id="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e_in" sourceRef="_148c334b-ff11-5bbc-ab3e-87d478afdd6e" targetRef="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e" />
+    <bpmn:sequenceFlow id="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473_in" sourceRef="_3faae3f9-f3b8-533f-a4d8-7999442ad473" targetRef="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473" />
+    <bpmn:sequenceFlow id="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_in" sourceRef="_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" targetRef="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" />
+  </bpmn:process>
+  <bpmn:process id="_8d741030-fd0f-5103-aa40-0f3fd89cde4f" name="Fare, Receipt and Feedback" isExecutable="true">
+    <bpmn:documentation>After the drop-off: the fare by the operator's fare rules (the upfront quote, nothing for a rider who left the car because they felt unsafe, the share driven for a ride ended early), the charge, the receipt, then the rating and the comment, read by an agent that sends any safety concern to a person.</bpmn:documentation>
+    <bpmn:extensionElements>
+      <awa:properties>{"$schema":"https://awa.io/schema/awa.schema.json"}</awa:properties>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_8d741030-fd0f-5103-aa40-0f3fd89cde4f">
+      <bpmn:lane id="_42c7d9d3-25ba-589f-87be-4a27c2aee7c5" name="Pricing service" awa:actorType="application">
+        <bpmn:documentation>Computes the fare from the quote and the fare basis.</bpmn:documentation>
+        <bpmn:flowNodeRef>_eeda443c-8426-537d-a9c6-9814b1351ade</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_acb36a7e-86ae-5e1b-b72c-c52990c60186" name="Payments" awa:actorType="application">
+        <bpmn:documentation>Charges and refunds the rider's payment method on file.</bpmn:documentation>
+        <bpmn:flowNodeRef>_7b3b571f-94e5-51de-aa57-386cef6c5eb3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_fbccc3d2-7c86-59cd-8d0b-f8098c8c2ed8" name="Rider app" awa:actorType="application">
+        <bpmn:documentation>Northlight's rider app: receipts, ratings and the support desk.</bpmn:documentation>
+        <bpmn:flowNodeRef>_3c0b9cd8-4897-51e1-b17a-23fb832117c8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_52762f30-6c53-50a1-8474-2bd6652ca01f</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_7973c402-2bae-5ecf-b4ac-a24978b9de41" name="Feedback reader" awa:actorType="ai_agent">
+        <bpmn:documentation>Reads a rider's rating and comment, says what it is about and whether it raises a safety concern. Never answers the rider.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <awa:properties>{"capabilities":["rider feedback","classification"]}</awa:properties>
+          <awa:modelConfig>{"model_id":"tier:fast","temperature":0.2}</awa:modelConfig>
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>_5b2eae0a-78f8-526a-813e-72ea65e51458</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_de556439-36e2-5903-bd58-5183db7acd7a" name="Safety specialist" awa:actorType="human">
+        <bpmn:documentation>Northlight's rider safety team: reviews every report of a rider who felt unsafe, calls the rider back and opens an incident review.</bpmn:documentation>
+        <bpmn:flowNodeRef>_9b5df23c-9eca-5aa4-89c4-f37e922c0ffe</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:serviceTask id="_eeda443c-8426-537d-a9c6-9814b1351ade" name="Compute the fare">
+      <bpmn:documentation>Compute the fare on the basis the fare rules chose.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"compute_fare","description":"Compute the fare from the quote and the fare basis the decision table chose: the quote, nothing, or the share of the route driven.","parameters":{"type":"object","required":["ride_id","fare_basis","fare_quote_eur"],"properties":{"ride_id":{"type":"string"},"fare_basis":{"type":"string","enum":["quote","waived","to_dropoff"]},"fare_quote_eur":{"type":"number","minimum":0},"distance_km":{"type":"number"},"planned_distance_km":{"type":"number"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/pricing/v1/fares","headers":{"authorization":"Bearer {{secret:PRICING_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_7b3b571f-94e5-51de-aa57-386cef6c5eb3" name="Charge the fare">
+      <bpmn:documentation>Charge the fare to the rider's payment method on file.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"charge_payment","description":"Charge the fare to the rider's payment method on file.","parameters":{"type":"object","required":["ride_id","rider_id","amount_eur"],"properties":{"ride_id":{"type":"string"},"rider_id":{"type":"string"},"amount_eur":{"type":"number","exclusiveMinimum":0}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/payments/v1/charges","headers":{"authorization":"Bearer {{secret:PAYMENTS_TOKEN}}"}}}]</awa:tools>
+        <awa:retry>{"max_attempts":3,"initial_delay":"PT5S","backoff_multiplier":2}</awa:retry>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_3c0b9cd8-4897-51e1-b17a-23fb832117c8" name="Send the receipt">
+      <bpmn:documentation>Issue the receipt in the app and by e-mail: the fare and its basis, the route and the time.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"issue_receipt","description":"Issue the receipt of a ride in the app and by e-mail: the fare, its basis, the route and the time.","parameters":{"type":"object","required":["ride_id","fare_eur","fare_basis"],"properties":{"ride_id":{"type":"string"},"rider_id":{"type":"string"},"fare_eur":{"type":"number","minimum":0},"fare_basis":{"type":"string"},"charge_id":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/rider-app/v1/receipts","headers":{"authorization":"Bearer {{secret:RIDER_APP_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_5b2eae0a-78f8-526a-813e-72ea65e51458" name="Read the feedback" awa:actorType="ai_agent">
+      <bpmn:documentation>Read the rating and the comment: what it is about, a short summary, and whether it raises a safety concern a person must look at.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"procedure":"Read the rating (1 to 5) and the comment. Give one category. Write a summary of one or two sentences without the rider's contact details. Mark a safety concern when the rider says they felt unsafe, were frightened, or describes a near miss, a person outside the car threatening them, or the car behaving dangerously; when in doubt, mark it. Say how sure you are.","guardrails":[{"id":"62957077-e118-504c-ab6d-cc667f18737b","name":"Phone numbers, e-mail addresses and card numbers in what the agent writes","stages":["output"],"check":{"kind":"personal_data","categories":["email","phone","credit_card"]},"action":"redact"}]}</awa:properties>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["feedback_category","safety_concern","summary","confidence"],"properties":{"feedback_category":{"type":"string","enum":["praise","pickup","route","comfort","safety","fare","lost_item","other"]},"safety_concern":{"type":"boolean"},"summary":{"type":"string","minLength":20},"confidence":{"type":"number","minimum":0,"maximum":1}}},"postconditions":[{"name":"Sure enough of what the feedback is about","expression":"confidence &gt;= 0.75"}],"budgets":{"max_attempts":2,"max_duration":"PT30S","max_tokens":3000},"on_violation":"escalate_human"}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="_9b5df23c-9eca-5aa4-89c4-f37e922c0ffe" name="Review the safety report">
+      <bpmn:documentation>A safety specialist reads the ride's record, calls the rider back, and opens an incident review when the record warrants it.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["called_back","incident_review_opened","note"],"properties":{"called_back":{"type":"boolean"},"incident_review_opened":{"type":"boolean"},"note":{"type":"string","minLength":20}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="_52762f30-6c53-50a1-8474-2bd6652ca01f" name="Close the feedback">
+      <bpmn:documentation>Record the feedback, or that none came, on the ride.</bpmn:documentation>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="_a2301ff6-7b64-5e0c-bba3-fca43e9b1fa3" name="Ride completed">
+      <bpmn:documentation>The ride has ended: where and how.</bpmn:documentation>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_a2301ff6-7b64-5e0c-bba3-fca43e9b1fa3" messageRef="Message_9" />
+    </bpmn:startEvent>
+    <bpmn:intermediateThrowEvent id="_d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d" name="Fare settled">
+      <bpmn:documentation>Tell the journey the fare and the receipt.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","fare_eur","fare_basis","fare_settled","receipt_id","charge_id"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d" messageRef="Message_10" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="_67c863cb-c09f-5242-817c-05c23c3e1f1d" name="Feedback given">
+      <bpmn:documentation>Wait for the rider's rating and comment, for two days.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"correlation_key":"ride_id"}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_67c863cb-c09f-5242-817c-05c23c3e1f1d" messageRef="Message_11" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="_1fcdb475-08a0-57fd-8a48-74e44111e27f" name="Feedback closed">
+      <bpmn:documentation>Tell the journey the feedback is in, or the time to give it has passed.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","feedback_closed","rating","feedback_category","safety_concern"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1fcdb475-08a0-57fd-8a48-74e44111e27f" messageRef="Message_12" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="_2883a16b-0571-5100-96eb-26a3d59de249" name="Feedback recorded" />
+    <bpmn:businessRuleTask id="_1ba8df15-d3b6-5028-a27e-9fdf4e065b86" name="Fare rules" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_1ba8df15-d3b6-5028-a27e-9fdf4e065b86">
+      <bpmn:documentation>What the rider pays: the upfront quote, whatever the traffic or a detour; nothing when the rider left the car because they felt unsafe; the share of the route driven when the ride ended early for another reason. THE RULES ARE TERMS OF THIS FICTIONAL OPERATOR.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:businessRuleTask id="_7692151d-3356-53c9-b353-de5989450542" name="Feedback route" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_7692151d-3356-53c9-b353-de5989450542">
+      <bpmn:documentation>A safety concern goes to a person on the safety team; everything else is recorded.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:eventBasedGateway id="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d" />
+    <bpmn:intermediateCatchEvent id="Timeout_67c863cb-c09f-5242-817c-05c23c3e1f1d" name="Feedback given: no event within P2D">
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Timeout_67c863cb-c09f-5242-817c-05c23c3e1f1d">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Route_eeda443c-8426-537d-a9c6-9814b1351ade" gatewayDirection="Diverging" default="_5335accc-0891-5cad-83aa-04ce56920761" />
+    <bpmn:exclusiveGateway id="Route_7692151d-3356-53c9-b353-de5989450542" gatewayDirection="Diverging" default="_332d19ed-f5e5-5c00-a9f8-b5ff7d77c121" />
+    <bpmn:sequenceFlow id="_5bcd75b0-832a-5f73-bd79-e2f5a311e1d4" sourceRef="_a2301ff6-7b64-5e0c-bba3-fca43e9b1fa3" targetRef="_1ba8df15-d3b6-5028-a27e-9fdf4e065b86" />
+    <bpmn:sequenceFlow id="_9eb43375-b476-5d01-919d-070a163aea9d" sourceRef="_1ba8df15-d3b6-5028-a27e-9fdf4e065b86" targetRef="_eeda443c-8426-537d-a9c6-9814b1351ade" />
+    <bpmn:sequenceFlow id="_301fcd50-cc32-5e10-8070-9c877a0dd4b5" name="something to pay" sourceRef="Route_eeda443c-8426-537d-a9c6-9814b1351ade" targetRef="_7b3b571f-94e5-51de-aa57-386cef6c5eb3">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">fare_eur &gt; 0</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_5335accc-0891-5cad-83aa-04ce56920761" name="nothing to pay" sourceRef="Route_eeda443c-8426-537d-a9c6-9814b1351ade" targetRef="_3c0b9cd8-4897-51e1-b17a-23fb832117c8" />
+    <bpmn:sequenceFlow id="_3529e2a1-d8a0-500f-8476-776203266ff1" sourceRef="_7b3b571f-94e5-51de-aa57-386cef6c5eb3" targetRef="_3c0b9cd8-4897-51e1-b17a-23fb832117c8" />
+    <bpmn:sequenceFlow id="_92baab9d-4af6-5f85-85bf-a6b5fedcd0a4" sourceRef="_3c0b9cd8-4897-51e1-b17a-23fb832117c8" targetRef="_d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d" />
+    <bpmn:sequenceFlow id="_b5ebc78e-dc5f-58d7-85a8-cbb797933fd8" sourceRef="_d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d" targetRef="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d" />
+    <bpmn:sequenceFlow id="_46a949d1-2e4a-5a11-a136-130190b7e273" sourceRef="_67c863cb-c09f-5242-817c-05c23c3e1f1d" targetRef="_5b2eae0a-78f8-526a-813e-72ea65e51458" />
+    <bpmn:sequenceFlow id="_b4652e26-d824-5938-9140-bca0d6b2846c" name="no feedback in 2 days" sourceRef="Timeout_67c863cb-c09f-5242-817c-05c23c3e1f1d" targetRef="_52762f30-6c53-50a1-8474-2bd6652ca01f" />
+    <bpmn:sequenceFlow id="_07b7c13b-000a-51a4-b781-d0f3f268b87d" sourceRef="_5b2eae0a-78f8-526a-813e-72ea65e51458" targetRef="_7692151d-3356-53c9-b353-de5989450542" />
+    <bpmn:sequenceFlow id="_55ce8e48-38ae-5a82-aa23-f96d5c88bc14" name="safety concern" sourceRef="Route_7692151d-3356-53c9-b353-de5989450542" targetRef="_9b5df23c-9eca-5aa4-89c4-f37e922c0ffe">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rule 1</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_332d19ed-f5e5-5c00-a9f8-b5ff7d77c121" name="recorded" sourceRef="Route_7692151d-3356-53c9-b353-de5989450542" targetRef="_52762f30-6c53-50a1-8474-2bd6652ca01f" />
+    <bpmn:sequenceFlow id="_d37ab1ff-6f3c-58f7-88c3-0ceae8e12a52" sourceRef="_9b5df23c-9eca-5aa4-89c4-f37e922c0ffe" targetRef="_52762f30-6c53-50a1-8474-2bd6652ca01f" />
+    <bpmn:sequenceFlow id="_1e163382-a43b-55fb-8d44-7389b296b21f" sourceRef="_52762f30-6c53-50a1-8474-2bd6652ca01f" targetRef="_1fcdb475-08a0-57fd-8a48-74e44111e27f" />
+    <bpmn:sequenceFlow id="_7c4bb578-699c-5f20-bb0b-e84aab20ee54" sourceRef="_1fcdb475-08a0-57fd-8a48-74e44111e27f" targetRef="_2883a16b-0571-5100-96eb-26a3d59de249" />
+    <bpmn:sequenceFlow id="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d_event" sourceRef="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d" targetRef="_67c863cb-c09f-5242-817c-05c23c3e1f1d" />
+    <bpmn:sequenceFlow id="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d_timeout" sourceRef="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d" targetRef="Timeout_67c863cb-c09f-5242-817c-05c23c3e1f1d" />
+    <bpmn:sequenceFlow id="Route_eeda443c-8426-537d-a9c6-9814b1351ade_in" sourceRef="_eeda443c-8426-537d-a9c6-9814b1351ade" targetRef="Route_eeda443c-8426-537d-a9c6-9814b1351ade" />
+    <bpmn:sequenceFlow id="Route_7692151d-3356-53c9-b353-de5989450542_in" sourceRef="_7692151d-3356-53c9-b353-de5989450542" targetRef="Route_7692151d-3356-53c9-b353-de5989450542" />
+  </bpmn:process>
+  <bpmn:process id="_a0cfbfad-69a5-5dae-905f-b92a2f8c69b8" name="Rider Support and Refund" isExecutable="true">
+    <bpmn:documentation>A rider's request to the support desk after a ride: the ride's record read, a safety report straight to a person, any other claim checked against the record by the support agent, the refund policy as a decision table, refunds above the agent's limit and repeated refunds decided by a support lead, the refund paid and the answer sent.</bpmn:documentation>
+    <bpmn:extensionElements>
+      <awa:properties>{"$schema":"https://awa.io/schema/awa.schema.json"}</awa:properties>
+      <awa:sla>{"id":"7a76d27b-14cd-5b1c-97e6-4439be2fc739","name":"A support request resolved within two days","target_time":"P1D","max_time":"P2D","escalation_policy":{"breach_action":"record","notify_roles":["5f9740ad-9868-558c-9609-7103f2daafb0"]}}</awa:sla>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_a0cfbfad-69a5-5dae-905f-b92a2f8c69b8">
+      <bpmn:lane id="_11c72652-b5d7-50a5-ae4d-367c4de69d79" name="Fleet operations" awa:actorType="application">
+        <bpmn:documentation>Northlight's fleet operations system: the record of every trip.</bpmn:documentation>
+        <bpmn:flowNodeRef>_fa8580fc-c736-54f3-8436-a638abb70ebb</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_103372fe-0dd6-5866-b684-a1d822c6ac87" name="Support agent" awa:actorType="ai_agent">
+        <bpmn:documentation>Reads a rider's request, checks it against the ride's record, classifies the claim and writes the answer. Never decides a refund and never promises one: the refund policy and the people decide.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <awa:properties>{"capabilities":["rider support","fare and refund policy"]}</awa:properties>
+          <awa:modelConfig>{"model_id":"tier:balanced","temperature":0.2}</awa:modelConfig>
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>_b6d9a452-174b-5e23-a0b7-4309f5467675</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_5f9740ad-9868-558c-9609-7103f2daafb0" name="Support lead" awa:actorType="human">
+        <bpmn:documentation>Decides refunds above the support agent's limit, repeated refunds, and every request a guardrail hands to a person.</bpmn:documentation>
+        <bpmn:flowNodeRef>_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_1a0fa551-a3e0-59b5-86aa-b976000d7925" name="Safety specialist" awa:actorType="human">
+        <bpmn:documentation>Handles a report of a rider who felt unsafe: calls back, reviews the incident, decides any refund.</bpmn:documentation>
+        <bpmn:flowNodeRef>_6b0fc813-4f8b-5640-bfce-1cff378fb9f5</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_0244de16-cad3-53cd-95d3-3540087dc157" name="Payments" awa:actorType="application">
+        <bpmn:documentation>Works out and pays refunds to the rider's payment method.</bpmn:documentation>
+        <bpmn:flowNodeRef>_f5509f9b-068a-5db0-9087-d45334500dde</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_8cd39b03-5644-5378-90d3-65843c5bd5d8</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_df767e98-4137-57c1-923c-f3ac592b7f63" name="Support desk" awa:actorType="application">
+        <bpmn:documentation>Northlight's support desk: cases and their outcome.</bpmn:documentation>
+        <bpmn:flowNodeRef>_55773694-50fb-5ba5-a836-a437804ab3e0</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:serviceTask id="_fa8580fc-c736-54f3-8436-a638abb70ebb" name="Read the ride&#39;s record">
+      <bpmn:documentation>Read the record of the ride the request is about: the fare, the route, any detour and where the car stopped.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"get_trip","description":"Read the record of a trip: the fare, the planned and the driven route, the minutes added by a detour and why, where the car stopped against the pin, and what the remote assistance did.","parameters":{"type":"object","required":["ride_id"],"properties":{"ride_id":{"type":"string"}}},"binding":{"kind":"http","method":"GET","url":"http://localhost:4570/fleet-ops/v1/trips/{ride_id}","headers":{"authorization":"Bearer {{secret:FLEET_OPS_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_b6d9a452-174b-5e23-a0b7-4309f5467675" name="Answer the rider" awa:actorType="ai_agent">
+      <bpmn:documentation>Read the rider's request, check what it claims against the ride's record, classify the claim and write the answer. The refund policy decides any refund.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"procedure":"Read the request and the ride's record. Say what the rider claims, as one of the claim types. Check each fact the rider gives against the record (the minutes a detour added, where the car stopped, the fare) and say whether the record supports the claim. Write a short, courteous answer that says what the record shows and that the refund, if any, follows in a separate message. Never promise a refund or an amount. Say how sure you are.","guardrails":[{"id":"17dad58d-72c8-59f1-a34f-ca84bd855ccb","name":"Phone numbers, e-mail addresses and card numbers in what the agent writes","stages":["output"],"check":{"kind":"personal_data","categories":["email","phone","credit_card"]},"action":"redact"}]}</awa:properties>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["claim_type","record_checked","claim_supported_by_record","reply","refund_promised","confidence"],"properties":{"claim_type":{"type":"string","enum":["detour_delay","dropoff_short","wrong_pickup_point","fare_error","no_show_fee","other"]},"record_checked":{"type":"boolean"},"claim_supported_by_record":{"type":"boolean"},"reply":{"type":"string","minLength":80},"refund_promised":{"type":"boolean"},"confidence":{"type":"number","minimum":0,"maximum":1}}},"postconditions":[{"name":"Checks the claim against the ride's record","expression":"record_checked == true"},{"name":"Never promises a refund","expression":"refund_promised == false"},{"name":"Sure enough to act on","expression":"confidence &gt;= 0.75"}],"budgets":{"max_attempts":2,"max_duration":"PT2M","max_tokens":12000},"on_violation":"escalate_human"}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_f5509f9b-068a-5db0-9087-d45334500dde" name="Work out the refund">
+      <bpmn:documentation>Work out the refund the policy gives: its share of the fare, to the cent.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"quote_refund","description":"Work out a refund: the share of the fare the refund policy gives, rounded to the cent.","parameters":{"type":"object","required":["ride_id","fare_eur","refund_percent"],"properties":{"ride_id":{"type":"string"},"fare_eur":{"type":"number","minimum":0},"refund_percent":{"type":"number","minimum":0,"maximum":100}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/payments/v1/refund-quotes","headers":{"authorization":"Bearer {{secret:PAYMENTS_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" name="Review the refund">
+      <bpmn:documentation>A support lead decides a refund the policy does not let the agent pay: above 15 EUR, a rider's third refund in 90 days, a ride that ended short of the destination, a fare error.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["decision","refund_eur","note"],"properties":{"decision":{"type":"string","enum":["approve","change","decline"]},"refund_eur":{"type":"number","minimum":0},"note":{"type":"string","minLength":10}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:userTask id="_6b0fc813-4f8b-5640-bfce-1cff378fb9f5" name="Handle the safety report">
+      <bpmn:documentation>A safety specialist calls back a rider who reports feeling unsafe, reviews the incident with fleet operations and decides any refund. Never an agent.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["called_back","refund_eur","note"],"properties":{"called_back":{"type":"boolean"},"refund_eur":{"type":"number","minimum":0},"incident_review_opened":{"type":"boolean"},"note":{"type":"string","minLength":20}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="_8cd39b03-5644-5378-90d3-65843c5bd5d8" name="Pay the refund">
+      <bpmn:documentation>Refund the amount decided to the payment method the ride was charged to.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"refund_payment","description":"Refund an amount to the payment method the ride was charged to.","parameters":{"type":"object","required":["ride_id","amount_eur","reason"],"properties":{"ride_id":{"type":"string"},"amount_eur":{"type":"number","exclusiveMinimum":0},"reason":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/payments/v1/refunds","headers":{"authorization":"Bearer {{secret:PAYMENTS_TOKEN}}"}}}]</awa:tools>
+        <awa:retry>{"max_attempts":3,"initial_delay":"PT5S","backoff_multiplier":2}</awa:retry>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2" name="Tell the rider the outcome" awa:actorType="ai_agent">
+      <bpmn:documentation>Tell the rider the outcome: what the record shows, the refund paid and when it reaches the card, or why there is none and how to ask a person to look again.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"procedure":"Write to the rider in two to four sentences: what the record shows, the refund paid and that it reaches the card in three to five working days, or that there is no refund and why. Always say how to ask a person to look at the request again. Send it in the app."}</awa:properties>
+        <awa:tools>[{"name":"send_rider_message","description":"Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.","parameters":{"type":"object","required":["ride_id","channel","template"],"properties":{"ride_id":{"type":"string"},"channel":{"type":"string","enum":["app","in_vehicle","app_and_in_vehicle","sms","email"]},"template":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/rider-app/v1/messages","headers":{"authorization":"Bearer {{secret:RIDER_APP_TOKEN}}"}}}]</awa:tools>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["message","outcome_stated","person_offered"],"properties":{"message":{"type":"string","minLength":60},"outcome_stated":{"type":"boolean"},"person_offered":{"type":"boolean"},"message_id":{"type":"string"}}},"postconditions":[{"name":"States the outcome","expression":"outcome_stated == true"},{"name":"Says how to ask a person to look again","expression":"person_offered == true"}],"budgets":{"max_attempts":2,"max_duration":"PT1M","max_tokens":4000,"max_tool_calls":2},"on_violation":"escalate_human"}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_55773694-50fb-5ba5-a836-a437804ab3e0" name="Close the case">
+      <bpmn:documentation>Close the support case with its outcome.</bpmn:documentation>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="_15ffa1c9-f60d-5e43-813a-6d51088e95fc" name="Support requested">
+      <bpmn:documentation>The rider writes to support from the receipt or the app's help page.</bpmn:documentation>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_15ffa1c9-f60d-5e43-813a-6d51088e95fc" messageRef="Message_13" />
+    </bpmn:startEvent>
+    <bpmn:intermediateThrowEvent id="_e8b6460d-82c1-560d-b932-a6e8fcc8ca10" name="Support resolved">
+      <bpmn:documentation>Tell the journey the request is answered, with any refund.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","support_open","support_outcome","refund_eur","claim_type"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_e8b6460d-82c1-560d-b932-a6e8fcc8ca10" messageRef="Message_14" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="_470eb000-428a-5459-81aa-8150ed85891c" name="Resolved" />
+    <bpmn:businessRuleTask id="_ee1fa043-4c74-5e51-9c4b-711afbb40a64" name="Support route" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_ee1fa043-4c74-5e51-9c4b-711afbb40a64">
+      <bpmn:documentation>A rider who reports feeling unsafe talks to a person on the safety team; every other request is read by the support agent first.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:businessRuleTask id="_4b61a8ef-215b-5c64-977b-46fa353bb3a8" name="Refund policy" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_4b61a8ef-215b-5c64-977b-46fa353bb3a8">
+      <bpmn:documentation>The share of the fare refunded, and whether the agent's answer may carry it or a person decides, from the claim and the ride's record. THE SHARES AND THRESHOLDS ARE TERMS OF THIS FICTIONAL OPERATOR.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:businessRuleTask id="_6a97a846-d775-5be3-aa8f-933baaacbd63" name="Refund approval" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_6a97a846-d775-5be3-aa8f-933baaacbd63">
+      <bpmn:documentation>Who decides a refund: paid at once up to 15 EUR when the policy allows; above, or when the policy asks for it, a support lead. When in doubt, a person.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" gatewayDirection="Diverging" default="_b2879338-dd09-5cd6-8401-5e411684eb87" />
+    <bpmn:exclusiveGateway id="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5" gatewayDirection="Diverging" default="_38401468-a07d-597f-91e9-462150d20fdb" />
+    <bpmn:exclusiveGateway id="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64" gatewayDirection="Diverging" default="_49801a6c-6b7f-5ad3-bb60-901f5a8194d7" />
+    <bpmn:exclusiveGateway id="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8" gatewayDirection="Diverging" default="_cfecf4cd-e826-5183-9bd1-4adac8ead26c" />
+    <bpmn:exclusiveGateway id="Route_6a97a846-d775-5be3-aa8f-933baaacbd63" gatewayDirection="Diverging" default="_d5424673-3818-55d2-ae51-8c860acb0088" />
+    <bpmn:sequenceFlow id="_103d2d5c-0dec-5bc7-8891-df55c66f0107" sourceRef="_15ffa1c9-f60d-5e43-813a-6d51088e95fc" targetRef="_fa8580fc-c736-54f3-8436-a638abb70ebb" />
+    <bpmn:sequenceFlow id="_e8750f46-99ba-5201-926c-044dbf44b012" sourceRef="_fa8580fc-c736-54f3-8436-a638abb70ebb" targetRef="_ee1fa043-4c74-5e51-9c4b-711afbb40a64" />
+    <bpmn:sequenceFlow id="_5f121fb4-bae6-53ab-8dbb-3e1be04f2450" name="safety" sourceRef="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64" targetRef="_6b0fc813-4f8b-5640-bfce-1cff378fb9f5">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rule 1</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_49801a6c-6b7f-5ad3-bb60-901f5a8194d7" name="any other request" sourceRef="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64" targetRef="_b6d9a452-174b-5e23-a0b7-4309f5467675" />
+    <bpmn:sequenceFlow id="_b87cb9e3-2764-59ce-b509-3189f30a6403" sourceRef="_b6d9a452-174b-5e23-a0b7-4309f5467675" targetRef="_4b61a8ef-215b-5c64-977b-46fa353bb3a8" />
+    <bpmn:sequenceFlow id="_1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1" name="a refund" sourceRef="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8" targetRef="_f5509f9b-068a-5db0-9087-d45334500dde">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rules 2, 3, 4, 5, 6, 7</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_cfecf4cd-e826-5183-9bd1-4adac8ead26c" name="no refund" sourceRef="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8" targetRef="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2" />
+    <bpmn:sequenceFlow id="_91887f6f-4b2a-5f4e-8b77-b1e1da1ee46c" sourceRef="_f5509f9b-068a-5db0-9087-d45334500dde" targetRef="_6a97a846-d775-5be3-aa8f-933baaacbd63" />
+    <bpmn:sequenceFlow id="_d5424673-3818-55d2-ae51-8c860acb0088" name="a person decides" sourceRef="Route_6a97a846-d775-5be3-aa8f-933baaacbd63" targetRef="_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" />
+    <bpmn:sequenceFlow id="_692606ed-e5ba-5507-a6b6-d39a5ecbefdb" name="within the limit" sourceRef="Route_6a97a846-d775-5be3-aa8f-933baaacbd63" targetRef="_8cd39b03-5644-5378-90d3-65843c5bd5d8">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rule 3</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_f5b7553a-af07-5b93-a7f4-fd30e6d08d45" name="refund" sourceRef="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" targetRef="_8cd39b03-5644-5378-90d3-65843c5bd5d8">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">refund_eur &gt; 0</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_b2879338-dd09-5cd6-8401-5e411684eb87" name="no refund" sourceRef="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" targetRef="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2" />
+    <bpmn:sequenceFlow id="_ba1c337f-53b3-5064-9486-3553ecc298fb" name="refund" sourceRef="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5" targetRef="_8cd39b03-5644-5378-90d3-65843c5bd5d8">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://www.omg.org/spec/DMN/20191111/FEEL/">refund_eur &gt; 0</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_38401468-a07d-597f-91e9-462150d20fdb" name="no refund" sourceRef="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5" targetRef="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2" />
+    <bpmn:sequenceFlow id="_e2f80766-6ade-5584-b96a-4614ed0b371e" sourceRef="_8cd39b03-5644-5378-90d3-65843c5bd5d8" targetRef="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2" />
+    <bpmn:sequenceFlow id="_abdaaa8d-39a9-57e8-974f-bf350f023fd0" sourceRef="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2" targetRef="_55773694-50fb-5ba5-a836-a437804ab3e0" />
+    <bpmn:sequenceFlow id="_aa60b9c7-8a86-5015-b947-99e2beab0990" sourceRef="_55773694-50fb-5ba5-a836-a437804ab3e0" targetRef="_e8b6460d-82c1-560d-b932-a6e8fcc8ca10" />
+    <bpmn:sequenceFlow id="_ebf37a29-5c39-59ee-8b94-b558c4746d75" sourceRef="_e8b6460d-82c1-560d-b932-a6e8fcc8ca10" targetRef="_470eb000-428a-5459-81aa-8150ed85891c" />
+    <bpmn:sequenceFlow id="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5_in" sourceRef="_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" targetRef="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" />
+    <bpmn:sequenceFlow id="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5_in" sourceRef="_6b0fc813-4f8b-5640-bfce-1cff378fb9f5" targetRef="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5" />
+    <bpmn:sequenceFlow id="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64_in" sourceRef="_ee1fa043-4c74-5e51-9c4b-711afbb40a64" targetRef="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64" />
+    <bpmn:sequenceFlow id="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8_in" sourceRef="_4b61a8ef-215b-5c64-977b-46fa353bb3a8" targetRef="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8" />
+    <bpmn:sequenceFlow id="Route_6a97a846-d775-5be3-aa8f-933baaacbd63_in" sourceRef="_6a97a846-d775-5be3-aa8f-933baaacbd63" targetRef="Route_6a97a846-d775-5be3-aa8f-933baaacbd63" />
+  </bpmn:process>
+  <bpmn:process id="_54e72576-6b55-55d8-815e-ca6ef0f51fb7" name="Lost Item Return" isExecutable="true">
+    <bpmn:documentation>Something left in a car: logged with the lost property office, the car driven to the depot by its driving system, the item taken out by a depot attendant, the rider told and asked how to get it back, then a courier or a hand-over at the depot. An item nobody asks for in seven days stays in lost property.</bpmn:documentation>
+    <bpmn:extensionElements>
+      <awa:properties>{"$schema":"https://awa.io/schema/awa.schema.json"}</awa:properties>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_54e72576-6b55-55d8-815e-ca6ef0f51fb7">
+      <bpmn:lane id="_02717b9e-8f17-5266-a1c8-1f647d17f26d" name="Lost property office" awa:actorType="application">
+        <bpmn:documentation>Northlight's lost property office: items found in vehicles, where they are, and how they go back.</bpmn:documentation>
+        <bpmn:flowNodeRef>_01b15566-e68f-51f4-8464-051de4f3551b</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_ec470685-3b92-5654-806b-dc13a6ff89ed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_4c4d2697-d5ea-59bf-b4c1-04103a093f2e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_c6220f13-fb1e-5a85-beff-bcc0dbd1cb51" name="Driving system" awa:actorType="robot">
+        <bpmn:documentation>The vehicle's automated driving system, sent to the depot between rides.</bpmn:documentation>
+        <bpmn:flowNodeRef>_04fdcb3a-e123-5ce5-aaac-923e8a190c7c</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_d9cb2052-4328-57fb-851a-e832bed5a5f2" name="Depot attendant" awa:actorType="human">
+        <bpmn:documentation>A person at the depot who takes items out of the cars, keeps them and hands them over.</bpmn:documentation>
+        <bpmn:flowNodeRef>_610013be-09c9-5e83-a42a-801d84336cf2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>_0fe253a8-28e3-5959-a71f-bc0c83be5e37</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_6addd17f-1d09-5504-b39e-8fdf5fc11d0e" name="Lost property assistant" awa:actorType="ai_agent">
+        <bpmn:documentation>Tells the rider what was found and how to get it back. Describes the item without reading out what is written on it.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <awa:properties>{"capabilities":["rider communication"]}</awa:properties>
+          <awa:modelConfig>{"model_id":"tier:fast","temperature":0.2}</awa:modelConfig>
+        </bpmn:extensionElements>
+        <bpmn:flowNodeRef>_8acbeda2-957e-5e64-ba64-e53327221013</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="_ed6f8e7e-98ed-5d20-aed3-19af87e4a731" name="Courier service" awa:actorType="application">
+        <bpmn:documentation>Takes items to riders' addresses.</bpmn:documentation>
+        <bpmn:flowNodeRef>_bb8a9375-810c-59b9-a494-93900403fb6f</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:serviceTask id="_01b15566-e68f-51f4-8464-051de4f3551b" name="Log the found item">
+      <bpmn:documentation>Log the item with the lost property office.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"log_found_item","description":"Log an item found in a vehicle with the lost property office: what it is, the vehicle, the ride, the depot it goes to.","parameters":{"type":"object","required":["ride_id","vehicle_id","description"],"properties":{"ride_id":{"type":"string"},"vehicle_id":{"type":"string"},"description":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/lost-property/v1/items","headers":{"authorization":"Bearer {{secret:LOST_PROPERTY_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_04fdcb3a-e123-5ce5-aaac-923e8a190c7c" name="Drive to the depot" awa:actorType="robot">
+      <bpmn:documentation>Drive to the depot between rides, so that the item can be taken out.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"drive_to","description":"Give the vehicle a mission: drive to a place. The driving system plans the route and drives it on its own; the answer is its plan and, once it is there or stops, its report.","parameters":{"type":"object","required":["vehicle_id","ride_id","destination"],"properties":{"vehicle_id":{"type":"string"},"ride_id":{"type":"string"},"destination":{"type":"object","required":["address"],"properties":{"address":{"type":"string"},"lat":{"type":"number"},"lng":{"type":"number"},"landmark":{"type":"string"},"side":{"type":"string"}}},"purpose":{"type":"string","enum":["pickup","ride","depot"]}}},"binding":{"kind":"jsonrpc","endpoint":"http://localhost:4570/fleet/rpc","method":"vehicle.drive_to"}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="_610013be-09c9-5e83-a42a-801d84336cf2" name="Retrieve the item">
+      <bpmn:documentation>A depot attendant takes the item out of the car, describes it, bags and labels it.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["item_retrieved","bag_label","description"],"properties":{"item_retrieved":{"type":"boolean"},"bag_label":{"type":"string"},"description":{"type":"string","minLength":10}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="_8acbeda2-957e-5e64-ba64-e53327221013" name="Tell the rider the item is found" awa:actorType="ai_agent">
+      <bpmn:documentation>Tell the rider what was found, where it is, and the two ways to get it back: a courier to their address or collection at the depot, within seven days.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"procedure":"Describe the item in a few words, as the attendant did, without reading out labels, names or numbers written on it. Say where it is kept. Offer the courier and the collection at the depot, and say until when. Send it in the app and by text message.","guardrails":[{"id":"56b196b2-8920-584d-aa87-cea94d80acb8","name":"Phone numbers, e-mail addresses and card numbers in what the agent writes","stages":["output"],"check":{"kind":"personal_data","categories":["email","phone","credit_card"]},"action":"redact"}]}</awa:properties>
+        <awa:tools>[{"name":"send_rider_message","description":"Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.","parameters":{"type":"object","required":["ride_id","channel","template"],"properties":{"ride_id":{"type":"string"},"channel":{"type":"string","enum":["app","in_vehicle","app_and_in_vehicle","sms","email"]},"template":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/rider-app/v1/messages","headers":{"authorization":"Bearer {{secret:RIDER_APP_TOKEN}}"}}}]</awa:tools>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["message","item_described","options_given","deadline_stated"],"properties":{"message":{"type":"string","minLength":80},"item_described":{"type":"boolean"},"options_given":{"type":"boolean"},"deadline_stated":{"type":"boolean"},"message_id":{"type":"string"}}},"postconditions":[{"name":"Describes the item","expression":"item_described == true"},{"name":"Gives both ways to get it back","expression":"options_given == true"},{"name":"Says until when it is kept","expression":"deadline_stated == true"}],"budgets":{"max_attempts":2,"max_duration":"PT1M","max_tokens":4000,"max_tool_calls":2},"on_violation":"escalate_human"}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_bb8a9375-810c-59b9-a494-93900403fb6f" name="Send by courier">
+      <bpmn:documentation>Book a courier to take the item to the rider's address.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:tools>[{"name":"book_courier","description":"Book a courier to take a found item to the rider's address.","parameters":{"type":"object","required":["item_id","ride_id"],"properties":{"item_id":{"type":"string"},"ride_id":{"type":"string"},"delivery_window":{"type":"string"}}},"binding":{"kind":"http","method":"POST","url":"http://localhost:4570/lost-property/v1/couriers","headers":{"authorization":"Bearer {{secret:LOST_PROPERTY_TOKEN}}"}}}]</awa:tools>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="_0fe253a8-28e3-5959-a71f-bc0c83be5e37" name="Hand over at the depot">
+      <bpmn:documentation>A depot attendant hands the item over to the rider, who shows the ride in the app.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:outcomeContract>{"output_schema":{"type":"object","required":["handed_over"],"properties":{"handed_over":{"type":"boolean"},"note":{"type":"string"}}}}</awa:outcomeContract>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="_ec470685-3b92-5654-806b-dc13a6ff89ed" name="Close the item">
+      <bpmn:documentation>Record the item as returned.</bpmn:documentation>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="_4c4d2697-d5ea-59bf-b4c1-04103a093f2e" name="Keep in lost property">
+      <bpmn:documentation>Record that nobody asked for the item; it stays in lost property under the office's rules.</bpmn:documentation>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="_c4be45c5-d155-54f4-ba7f-81e3c011240d" name="Item left behind">
+      <bpmn:documentation>The cabin check found something in the car after the ride.</bpmn:documentation>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_c4be45c5-d155-54f4-ba7f-81e3c011240d" messageRef="Message_8" />
+    </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="_5283f4fe-8dc4-5c45-bbc8-de4974064aef" name="Return option chosen">
+      <bpmn:documentation>Wait for the rider to choose: a courier to their address, or collection at the depot. After seven days the item stays in lost property.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"correlation_key":"ride_id"}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_5283f4fe-8dc4-5c45-bbc8-de4974064aef" messageRef="Message_15" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="_835229a4-eddf-5127-99b4-17c8a7174ec3" name="Item returned">
+      <bpmn:documentation>Tell the journey the item is back with the rider.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","item_id","return_method","lost_item_open"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_835229a4-eddf-5127-99b4-17c8a7174ec3" messageRef="Message_16" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="_8d1ab87a-4f01-565e-baec-1cd914bf0c23" name="Item kept">
+      <bpmn:documentation>Tell the journey nobody asked for the item.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <awa:properties>{"event_definition":{"data":["ride_id","item_id","lost_item_open"]}}</awa:properties>
+      </bpmn:extensionElements>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_8d1ab87a-4f01-565e-baec-1cd914bf0c23" messageRef="Message_17" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="_85fea921-dbf4-5074-8a7a-bc54d053dfa1" name="Returned" />
+    <bpmn:endEvent id="_e1f77cb0-7856-50b6-8f24-8750dcffb685" name="Kept" />
+    <bpmn:businessRuleTask id="_8758d187-6dfe-5f84-b61c-21d4db2770fe" name="Return method" implementation="https://www.omg.org/spec/DMN/20191111/MODEL/" awa:decisionRef="_8758d187-6dfe-5f84-b61c-21d4db2770fe">
+      <bpmn:documentation>How the item goes back: a courier, or collection at the depot.</bpmn:documentation>
+    </bpmn:businessRuleTask>
+    <bpmn:eventBasedGateway id="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef" />
+    <bpmn:intermediateCatchEvent id="Timeout_5283f4fe-8dc4-5c45-bbc8-de4974064aef" name="Return option chosen: no event within P7D">
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Timeout_5283f4fe-8dc4-5c45-bbc8-de4974064aef">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe" gatewayDirection="Diverging" default="_d712d184-8e1c-5da1-ab40-56664a677a87" />
+    <bpmn:sequenceFlow id="_62d8d060-9435-5773-b9e7-ea11d425be54" sourceRef="_c4be45c5-d155-54f4-ba7f-81e3c011240d" targetRef="_01b15566-e68f-51f4-8464-051de4f3551b" />
+    <bpmn:sequenceFlow id="_d63e535d-2982-5da1-abc9-934784217b49" sourceRef="_01b15566-e68f-51f4-8464-051de4f3551b" targetRef="_04fdcb3a-e123-5ce5-aaac-923e8a190c7c" />
+    <bpmn:sequenceFlow id="_ce91dfa8-b10b-556b-b445-286e0c98dbea" sourceRef="_04fdcb3a-e123-5ce5-aaac-923e8a190c7c" targetRef="_610013be-09c9-5e83-a42a-801d84336cf2" />
+    <bpmn:sequenceFlow id="_cbbc7374-5b67-5eb5-8cef-5e574ab83d6f" sourceRef="_610013be-09c9-5e83-a42a-801d84336cf2" targetRef="_8acbeda2-957e-5e64-ba64-e53327221013" />
+    <bpmn:sequenceFlow id="_5d70b05f-b179-5e0a-a9a9-f958544c09d2" sourceRef="_8acbeda2-957e-5e64-ba64-e53327221013" targetRef="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef" />
+    <bpmn:sequenceFlow id="_40ee6e31-4518-5141-bc55-904ed5ab17c3" sourceRef="_5283f4fe-8dc4-5c45-bbc8-de4974064aef" targetRef="_8758d187-6dfe-5f84-b61c-21d4db2770fe" />
+    <bpmn:sequenceFlow id="_488a02fd-745d-5d85-b01b-5629c3fc36ca" name="no answer in 7 days" sourceRef="Timeout_5283f4fe-8dc4-5c45-bbc8-de4974064aef" targetRef="_4c4d2697-d5ea-59bf-b4c1-04103a093f2e" />
+    <bpmn:sequenceFlow id="_a26d41ce-c699-5333-80c8-9b0eddffb740" name="courier" sourceRef="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe" targetRef="_bb8a9375-810c-59b9-a494-93900403fb6f">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="https://awa.io/schema/decision-route/1.1">chosen by rule 1</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="_d712d184-8e1c-5da1-ab40-56664a677a87" name="collects it" sourceRef="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe" targetRef="_0fe253a8-28e3-5959-a71f-bc0c83be5e37" />
+    <bpmn:sequenceFlow id="_4f1b4203-af78-5b9e-a5cb-3480155d40ae" sourceRef="_bb8a9375-810c-59b9-a494-93900403fb6f" targetRef="_ec470685-3b92-5654-806b-dc13a6ff89ed" />
+    <bpmn:sequenceFlow id="_29442a7a-3c72-542a-98ea-23a54e4f6437" sourceRef="_0fe253a8-28e3-5959-a71f-bc0c83be5e37" targetRef="_ec470685-3b92-5654-806b-dc13a6ff89ed" />
+    <bpmn:sequenceFlow id="_0282c38e-0ebb-5646-a0c5-2d5c2a0caa7f" sourceRef="_ec470685-3b92-5654-806b-dc13a6ff89ed" targetRef="_835229a4-eddf-5127-99b4-17c8a7174ec3" />
+    <bpmn:sequenceFlow id="_15ce2200-967f-5ae9-bc0f-f2708da65cd4" sourceRef="_835229a4-eddf-5127-99b4-17c8a7174ec3" targetRef="_85fea921-dbf4-5074-8a7a-bc54d053dfa1" />
+    <bpmn:sequenceFlow id="_710a8b23-97f1-52a0-838a-61ad30800594" sourceRef="_4c4d2697-d5ea-59bf-b4c1-04103a093f2e" targetRef="_8d1ab87a-4f01-565e-baec-1cd914bf0c23" />
+    <bpmn:sequenceFlow id="_a338eabc-a854-5297-90a0-e628b05a2f6a" sourceRef="_8d1ab87a-4f01-565e-baec-1cd914bf0c23" targetRef="_e1f77cb0-7856-50b6-8f24-8750dcffb685" />
+    <bpmn:sequenceFlow id="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef_event" sourceRef="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef" targetRef="_5283f4fe-8dc4-5c45-bbc8-de4974064aef" />
+    <bpmn:sequenceFlow id="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef_timeout" sourceRef="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef" targetRef="Timeout_5283f4fe-8dc4-5c45-bbc8-de4974064aef" />
+    <bpmn:sequenceFlow id="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe_in" sourceRef="_8758d187-6dfe-5f84-b61c-21d4db2770fe" targetRef="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Collaboration_1bc2b64a-6820-525b-aed5-a6120c6656ae">
+    <bpmndi:BPMNPlane id="BPMNPlane_Collaboration_1bc2b64a-6820-525b-aed5-a6120c6656ae" bpmnElement="Collaboration_1bc2b64a-6820-525b-aed5-a6120c6656ae">
+      <bpmndi:BPMNShape id="Participant_1bc2b64a-6820-525b-aed5-a6120c6656ae_di" bpmnElement="Participant_1bc2b64a-6820-525b-aed5-a6120c6656ae" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="4010" height="1480" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_098b8efc-2fc5-5a42-ae7b-1de0756d9281_di" bpmnElement="_098b8efc-2fc5-5a42-ae7b-1de0756d9281" isHorizontal="true">
+        <dc:Bounds x="30" y="0" width="3980" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_ae86c43a-4af8-5a13-9f87-556f24868b0c_di" bpmnElement="_ae86c43a-4af8-5a13-9f87-556f24868b0c" isHorizontal="true">
+        <dc:Bounds x="30" y="160" width="3980" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_4f88a74d-df6b-577b-8024-d3b598d520de_di" bpmnElement="_4f88a74d-df6b-577b-8024-d3b598d520de" isHorizontal="true">
+        <dc:Bounds x="30" y="320" width="3980" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_5b208d40-2c79-5d92-88af-dd4c26ecd959_di" bpmnElement="_5b208d40-2c79-5d92-88af-dd4c26ecd959" isHorizontal="true">
+        <dc:Bounds x="30" y="480" width="3980" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_78d5ba7d-bf86-5b4d-8944-3bd9bfe7d5fc_di" bpmnElement="_78d5ba7d-bf86-5b4d-8944-3bd9bfe7d5fc" isHorizontal="true">
+        <dc:Bounds x="30" y="640" width="3980" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_551a5acb-3a97-5e64-a443-648f3dfa7fc6_di" bpmnElement="_551a5acb-3a97-5e64-a443-648f3dfa7fc6" isHorizontal="true">
+        <dc:Bounds x="30" y="920" width="3980" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_d0945f12-6f3d-5d21-808c-72bc034f07ce_di" bpmnElement="_d0945f12-6f3d-5d21-808c-72bc034f07ce" isHorizontal="true">
+        <dc:Bounds x="30" y="1200" width="3980" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_92a71722-c491-5b54-b00b-d55a93321fe7_di" bpmnElement="_92a71722-c491-5b54-b00b-d55a93321fe7">
+        <dc:Bounds x="285" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_ba3258c2-f1fe-5037-96ea-4037975a86aa_di" bpmnElement="_ba3258c2-f1fe-5037-96ea-4037975a86aa">
+        <dc:Bounds x="455" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_6d1edf11-bf4c-504d-b052-acfd4b26c183_di" bpmnElement="_6d1edf11-bf4c-504d-b052-acfd4b26c183">
+        <dc:Bounds x="795" y="360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_1214b6c2-fecb-50c7-acc0-922e7655d0ec_di" bpmnElement="_1214b6c2-fecb-50c7-acc0-922e7655d0ec">
+        <dc:Bounds x="965" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_3579e6ab-6467-5887-9d18-c646cf664d31_di" bpmnElement="_3579e6ab-6467-5887-9d18-c646cf664d31">
+        <dc:Bounds x="1305" y="680" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_642d1877-1a48-5c80-8f5a-c4c811e1108d_di" bpmnElement="_642d1877-1a48-5c80-8f5a-c4c811e1108d">
+        <dc:Bounds x="1815" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_0c53847f-29a3-56a3-9d49-ef0951466bfc_di" bpmnElement="_0c53847f-29a3-56a3-9d49-ef0951466bfc">
+        <dc:Bounds x="2325" y="960" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_09328a2a-2383-58c0-bdb4-e68962e4b331_di" bpmnElement="_09328a2a-2383-58c0-bdb4-e68962e4b331">
+        <dc:Bounds x="3005" y="1240" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa_di" bpmnElement="_7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa">
+        <dc:Bounds x="3515" y="680" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_bc67d92f-f231-551e-9a23-02658a37c08f_di" bpmnElement="_bc67d92f-f231-551e-9a23-02658a37c08f">
+        <dc:Bounds x="3515" y="360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_f14f14f8-0759-563d-8f7c-111c20cac980_di" bpmnElement="_f14f14f8-0759-563d-8f7c-111c20cac980">
+        <dc:Bounds x="147" y="222" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_0d9bcc74-909c-5380-a3cc-d47a8e819ba7_di" bpmnElement="_0d9bcc74-909c-5380-a3cc-d47a8e819ba7">
+        <dc:Bounds x="1167" y="542" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_c04a5e99-f234-549d-ba34-3866d2027fa6_di" bpmnElement="_c04a5e99-f234-549d-ba34-3866d2027fa6">
+        <dc:Bounds x="1677" y="62" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_di" bpmnElement="_b4b15d6e-c7cf-5715-be42-8a46d50eaca8">
+        <dc:Bounds x="2867" y="702" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_27e3b308-8700-5326-bf63-5805da413d50_di" bpmnElement="_27e3b308-8700-5326-bf63-5805da413d50">
+        <dc:Bounds x="2867" y="822" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_0d61728f-20d7-5b37-829c-395b07bd9e74_di" bpmnElement="_0d61728f-20d7-5b37-829c-395b07bd9e74">
+        <dc:Bounds x="3377" y="702" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_6c9b393d-b9eb-5862-a796-457466ea8314_di" bpmnElement="_6c9b393d-b9eb-5862-a796-457466ea8314">
+        <dc:Bounds x="3717" y="702" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_3b8f05c2-9432-5924-a1c5-357702aad309_di" bpmnElement="_3b8f05c2-9432-5924-a1c5-357702aad309">
+        <dc:Bounds x="3717" y="382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_0b6dd8a7-5d41-5fe4-b495-29a6c4a347e5_di" bpmnElement="_0b6dd8a7-5d41-5fe4-b495-29a6c4a347e5">
+        <dc:Bounds x="3887" y="702" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_56ade3ba-fb0a-50af-ac89-436e5b00e98c_di" bpmnElement="_56ade3ba-fb0a-50af-ac89-436e5b00e98c">
+        <dc:Bounds x="3887" y="382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_d1d444c8-f404-5d56-bbf5-25b2de6abc79_di" bpmnElement="_d1d444c8-f404-5d56-bbf5-25b2de6abc79">
+        <dc:Bounds x="625" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_073a12d5-8bed-5c0a-b34e-f59a565ff860_di" bpmnElement="_073a12d5-8bed-5c0a-b34e-f59a565ff860">
+        <dc:Bounds x="1985" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6_di" bpmnElement="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6">
+        <dc:Bounds x="1500" y="695" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timeout_c04a5e99-f234-549d-ba34-3866d2027fa6_di" bpmnElement="Timeout_c04a5e99-f234-549d-ba34-3866d2027fa6">
+        <dc:Bounds x="1677" y="382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_di" bpmnElement="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8">
+        <dc:Bounds x="2690" y="975" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timeout_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_di" bpmnElement="Timeout_b4b15d6e-c7cf-5715-be42-8a46d50eaca8">
+        <dc:Bounds x="2867" y="1262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_27e3b308-8700-5326-bf63-5805da413d50_di" bpmnElement="Wait_27e3b308-8700-5326-bf63-5805da413d50">
+        <dc:Bounds x="2690" y="1095" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timeout_27e3b308-8700-5326-bf63-5805da413d50_di" bpmnElement="Timeout_27e3b308-8700-5326-bf63-5805da413d50">
+        <dc:Bounds x="2867" y="1382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74_di" bpmnElement="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74">
+        <dc:Bounds x="3200" y="1255" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timeout_0d61728f-20d7-5b37-829c-395b07bd9e74_di" bpmnElement="Timeout_0d61728f-20d7-5b37-829c-395b07bd9e74">
+        <dc:Bounds x="3377" y="382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc_di" bpmnElement="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc" isMarkerVisible="true">
+        <dc:Bounds x="2520" y="975" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860_di" bpmnElement="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860" isMarkerVisible="true">
+        <dc:Bounds x="2180" y="975" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="_f93f8560-bd1e-5529-92b4-f8409677f7ef_di" bpmnElement="_f93f8560-bd1e-5529-92b4-f8409677f7ef">
+        <di:waypoint x="183" y="240" />
+        <di:waypoint x="285" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_414f98db-95a7-56d5-8eb9-ecbbca1b9e3f_di" bpmnElement="_414f98db-95a7-56d5-8eb9-ecbbca1b9e3f">
+        <di:waypoint x="385" y="240" />
+        <di:waypoint x="420" y="240" />
+        <di:waypoint x="420" y="80" />
+        <di:waypoint x="455" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_56ed239a-f5c7-5566-a997-d321e3a6a88a_di" bpmnElement="_56ed239a-f5c7-5566-a997-d321e3a6a88a">
+        <di:waypoint x="555" y="80" />
+        <di:waypoint x="625" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_dabd7f02-9dba-508f-9ede-55dc5c375873_di" bpmnElement="_dabd7f02-9dba-508f-9ede-55dc5c375873">
+        <di:waypoint x="725" y="80" />
+        <di:waypoint x="760" y="80" />
+        <di:waypoint x="760" y="400" />
+        <di:waypoint x="795" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_9eb5546a-d625-5e69-92af-176845a886cb_di" bpmnElement="_9eb5546a-d625-5e69-92af-176845a886cb">
+        <di:waypoint x="895" y="400" />
+        <di:waypoint x="930" y="400" />
+        <di:waypoint x="930" y="560" />
+        <di:waypoint x="965" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_d291731b-b8fe-53e1-818c-aaacbdbdbeae_di" bpmnElement="_d291731b-b8fe-53e1-818c-aaacbdbdbeae">
+        <di:waypoint x="1065" y="560" />
+        <di:waypoint x="1167" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_cb2b2017-9725-50b6-8f6b-b70dfc48df1a_di" bpmnElement="_cb2b2017-9725-50b6-8f6b-b70dfc48df1a">
+        <di:waypoint x="1203" y="560" />
+        <di:waypoint x="1254" y="560" />
+        <di:waypoint x="1254" y="720" />
+        <di:waypoint x="1305" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_cdf035d8-bdb9-5f67-beca-cc4499ead184_di" bpmnElement="_cdf035d8-bdb9-5f67-beca-cc4499ead184">
+        <di:waypoint x="1405" y="720" />
+        <di:waypoint x="1500" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_c51847c9-4e46-5e2d-b38c-762127d89648_di" bpmnElement="_c51847c9-4e46-5e2d-b38c-762127d89648">
+        <di:waypoint x="1713" y="80" />
+        <di:waypoint x="1815" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_fe3c40a2-cf6e-5821-9ad1-f68f1d241395_di" bpmnElement="_fe3c40a2-cf6e-5821-9ad1-f68f1d241395">
+        <di:waypoint x="1713" y="400" />
+        <di:waypoint x="3515" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_6e1e3599-50c2-52f2-a2e2-6088c5d9d32d_di" bpmnElement="_6e1e3599-50c2-52f2-a2e2-6088c5d9d32d">
+        <di:waypoint x="1915" y="80" />
+        <di:waypoint x="1985" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_daaa2fc8-21db-5540-903e-e40c194a0305_di" bpmnElement="_daaa2fc8-21db-5540-903e-e40c194a0305">
+        <di:waypoint x="2230" y="1000" />
+        <di:waypoint x="2325" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_647f4c43-2eb7-5bff-99bd-39db9ca25b19_di" bpmnElement="_647f4c43-2eb7-5bff-99bd-39db9ca25b19">
+        <di:waypoint x="2230" y="1000" />
+        <di:waypoint x="2460" y="1000" />
+        <di:waypoint x="2460" y="1120" />
+        <di:waypoint x="2690" y="1120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_b8029d42-63fc-5ed2-97d6-d6872514214e_di" bpmnElement="_b8029d42-63fc-5ed2-97d6-d6872514214e">
+        <di:waypoint x="2230" y="1000" />
+        <di:waypoint x="2690" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_0e99b419-d7af-5a73-bee1-056a2f07efca_di" bpmnElement="_0e99b419-d7af-5a73-bee1-056a2f07efca">
+        <di:waypoint x="2570" y="1000" />
+        <di:waypoint x="2630" y="1000" />
+        <di:waypoint x="2630" y="1120" />
+        <di:waypoint x="2690" y="1120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_238118b6-6383-55ca-86f4-71b6fae0b368_di" bpmnElement="_238118b6-6383-55ca-86f4-71b6fae0b368">
+        <di:waypoint x="2570" y="1000" />
+        <di:waypoint x="2690" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_4a26b5d6-0916-57f3-8b83-9789c8959ab5_di" bpmnElement="_4a26b5d6-0916-57f3-8b83-9789c8959ab5">
+        <di:waypoint x="2903" y="720" />
+        <di:waypoint x="3515" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_8b862063-0802-50e1-87ee-5a9fa2ae9485_di" bpmnElement="_8b862063-0802-50e1-87ee-5a9fa2ae9485">
+        <di:waypoint x="2903" y="1280" />
+        <di:waypoint x="3005" y="1280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_c47daa72-a0a9-55cf-a876-173c4ee196de_di" bpmnElement="_c47daa72-a0a9-55cf-a876-173c4ee196de">
+        <di:waypoint x="2903" y="840" />
+        <di:waypoint x="3209" y="840" />
+        <di:waypoint x="3209" y="720" />
+        <di:waypoint x="3515" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_0e6e8409-f19a-5e97-9fb5-f4f5c31e366a_di" bpmnElement="_0e6e8409-f19a-5e97-9fb5-f4f5c31e366a">
+        <di:waypoint x="2903" y="1400" />
+        <di:waypoint x="2954" y="1400" />
+        <di:waypoint x="2954" y="1280" />
+        <di:waypoint x="3005" y="1280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_26aae47b-2408-5b8b-9f88-d91b982e66c1_di" bpmnElement="_26aae47b-2408-5b8b-9f88-d91b982e66c1">
+        <di:waypoint x="3105" y="1280" />
+        <di:waypoint x="3200" y="1280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_44c41842-5f36-5028-88ec-af292ff7c5a8_di" bpmnElement="_44c41842-5f36-5028-88ec-af292ff7c5a8">
+        <di:waypoint x="3413" y="720" />
+        <di:waypoint x="3515" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_943fd18d-0efb-55d6-b8c4-4edc7931f824_di" bpmnElement="_943fd18d-0efb-55d6-b8c4-4edc7931f824">
+        <di:waypoint x="3413" y="400" />
+        <di:waypoint x="3515" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_baf1a81e-aeb5-5028-89c3-c81c6f5f6e0c_di" bpmnElement="_baf1a81e-aeb5-5028-89c3-c81c6f5f6e0c">
+        <di:waypoint x="3615" y="720" />
+        <di:waypoint x="3717" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_2dc38605-999b-5400-8f57-75e9326552ee_di" bpmnElement="_2dc38605-999b-5400-8f57-75e9326552ee">
+        <di:waypoint x="3753" y="720" />
+        <di:waypoint x="3887" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_bbc228ba-854d-586a-b5d7-4dd333b0da06_di" bpmnElement="_bbc228ba-854d-586a-b5d7-4dd333b0da06">
+        <di:waypoint x="3615" y="400" />
+        <di:waypoint x="3717" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_69c6172e-aab1-5551-95de-2cca1389a297_di" bpmnElement="_69c6172e-aab1-5551-95de-2cca1389a297">
+        <di:waypoint x="3753" y="400" />
+        <di:waypoint x="3887" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6_event_di" bpmnElement="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6_event">
+        <di:waypoint x="1550" y="720" />
+        <di:waypoint x="1614" y="720" />
+        <di:waypoint x="1614" y="80" />
+        <di:waypoint x="1677" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6_timeout_di" bpmnElement="Wait_c04a5e99-f234-549d-ba34-3866d2027fa6_timeout">
+        <di:waypoint x="1550" y="720" />
+        <di:waypoint x="1614" y="720" />
+        <di:waypoint x="1614" y="400" />
+        <di:waypoint x="1677" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_event_di" bpmnElement="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_event">
+        <di:waypoint x="2740" y="1000" />
+        <di:waypoint x="2804" y="1000" />
+        <di:waypoint x="2804" y="720" />
+        <di:waypoint x="2867" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_timeout_di" bpmnElement="Wait_b4b15d6e-c7cf-5715-be42-8a46d50eaca8_timeout">
+        <di:waypoint x="2740" y="1000" />
+        <di:waypoint x="2804" y="1000" />
+        <di:waypoint x="2804" y="1280" />
+        <di:waypoint x="2867" y="1280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_27e3b308-8700-5326-bf63-5805da413d50_event_di" bpmnElement="Wait_27e3b308-8700-5326-bf63-5805da413d50_event">
+        <di:waypoint x="2740" y="1120" />
+        <di:waypoint x="2804" y="1120" />
+        <di:waypoint x="2804" y="840" />
+        <di:waypoint x="2867" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_27e3b308-8700-5326-bf63-5805da413d50_timeout_di" bpmnElement="Wait_27e3b308-8700-5326-bf63-5805da413d50_timeout">
+        <di:waypoint x="2740" y="1120" />
+        <di:waypoint x="2804" y="1120" />
+        <di:waypoint x="2804" y="1400" />
+        <di:waypoint x="2867" y="1400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74_event_di" bpmnElement="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74_event">
+        <di:waypoint x="3250" y="1280" />
+        <di:waypoint x="3314" y="1280" />
+        <di:waypoint x="3314" y="720" />
+        <di:waypoint x="3377" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74_timeout_di" bpmnElement="Wait_0d61728f-20d7-5b37-829c-395b07bd9e74_timeout">
+        <di:waypoint x="3250" y="1280" />
+        <di:waypoint x="3314" y="1280" />
+        <di:waypoint x="3314" y="400" />
+        <di:waypoint x="3377" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc_in_di" bpmnElement="Route_0c53847f-29a3-56a3-9d49-ef0951466bfc_in">
+        <di:waypoint x="2425" y="1000" />
+        <di:waypoint x="2520" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860_in_di" bpmnElement="Route_073a12d5-8bed-5c0a-b34e-f59a565ff860_in">
+        <di:waypoint x="2085" y="80" />
+        <di:waypoint x="2133" y="80" />
+        <di:waypoint x="2133" y="1000" />
+        <di:waypoint x="2180" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_26e2933b-5510-509d-97d1-2828c42712d5_di" bpmnElement="Participant_26e2933b-5510-509d-97d1-2828c42712d5" isHorizontal="true">
+        <dc:Bounds x="0" y="1520" width="3670" height="920" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_14864750-f428-5bd2-995c-0bbdb4bb0412_di" bpmnElement="_14864750-f428-5bd2-995c-0bbdb4bb0412" isHorizontal="true">
+        <dc:Bounds x="30" y="1520" width="3640" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_c15658f1-f220-5d18-bb70-723035a7fcdc_di" bpmnElement="_c15658f1-f220-5d18-bb70-723035a7fcdc" isHorizontal="true">
+        <dc:Bounds x="30" y="1800" width="3640" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_96fe162b-700b-5385-9ac6-cc0652739b84_di" bpmnElement="_96fe162b-700b-5385-9ac6-cc0652739b84" isHorizontal="true">
+        <dc:Bounds x="30" y="1960" width="3640" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_362268de-9e53-596e-9000-475e5c783004_di" bpmnElement="_362268de-9e53-596e-9000-475e5c783004" isHorizontal="true">
+        <dc:Bounds x="30" y="2120" width="3640" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_98cbc66b-040c-5b3a-9f08-f4bbe5659813_di" bpmnElement="_98cbc66b-040c-5b3a-9f08-f4bbe5659813" isHorizontal="true">
+        <dc:Bounds x="30" y="2280" width="3640" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_201225d8-9546-514b-adeb-6bdf62283407_di" bpmnElement="_201225d8-9546-514b-adeb-6bdf62283407">
+        <dc:Bounds x="285" y="1560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_a5ad5d03-0260-5a8b-82df-e21a16eeef91_di" bpmnElement="_a5ad5d03-0260-5a8b-82df-e21a16eeef91">
+        <dc:Bounds x="795" y="1840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_4d096072-e5e0-53ab-9347-bc3bc83cfa6a_di" bpmnElement="_4d096072-e5e0-53ab-9347-bc3bc83cfa6a">
+        <dc:Bounds x="965" y="2000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_283e9919-951d-5314-af64-2f375200aebb_di" bpmnElement="_283e9919-951d-5314-af64-2f375200aebb">
+        <dc:Bounds x="1305" y="1560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_148c334b-ff11-5bbc-ab3e-87d478afdd6e_di" bpmnElement="_148c334b-ff11-5bbc-ab3e-87d478afdd6e">
+        <dc:Bounds x="1645" y="2160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_33db1ff9-5823-53e2-8103-1fdb622b8e0a_di" bpmnElement="_33db1ff9-5823-53e2-8103-1fdb622b8e0a">
+        <dc:Bounds x="2155" y="1560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_3faae3f9-f3b8-533f-a4d8-7999442ad473_di" bpmnElement="_3faae3f9-f3b8-533f-a4d8-7999442ad473">
+        <dc:Bounds x="2665" y="1560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_1854e701-11b5-55c5-81a7-13b0f0a6a116_di" bpmnElement="_1854e701-11b5-55c5-81a7-13b0f0a6a116">
+        <dc:Bounds x="3175" y="2320" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_d5816e85-3d68-58af-95d1-7c78c20d764b_di" bpmnElement="_d5816e85-3d68-58af-95d1-7c78c20d764b">
+        <dc:Bounds x="147" y="1582" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_85625671-c81b-55d6-9450-437820bab43b_di" bpmnElement="_85625671-c81b-55d6-9450-437820bab43b">
+        <dc:Bounds x="2527" y="1582" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_59a24f50-ef3f-5d8e-8908-445d8d724937_di" bpmnElement="_59a24f50-ef3f-5d8e-8908-445d8d724937">
+        <dc:Bounds x="3037" y="2342" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_1d9c0c84-6d90-5060-8458-488cfc52404a_di" bpmnElement="_1d9c0c84-6d90-5060-8458-488cfc52404a">
+        <dc:Bounds x="3377" y="2342" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_0100414a-5323-579e-86b8-e74aed983bb5_di" bpmnElement="_0100414a-5323-579e-86b8-e74aed983bb5">
+        <dc:Bounds x="3547" y="2342" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_di" bpmnElement="_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd">
+        <dc:Bounds x="455" y="1560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_c8aa6146-a98b-5152-ab3b-81f76559d305_di" bpmnElement="_c8aa6146-a98b-5152-ab3b-81f76559d305">
+        <dc:Bounds x="1985" y="1840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_85625671-c81b-55d6-9450-437820bab43b_di" bpmnElement="Wait_85625671-c81b-55d6-9450-437820bab43b">
+        <dc:Bounds x="2350" y="1575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timeout_85625671-c81b-55d6-9450-437820bab43b_di" bpmnElement="Timeout_85625671-c81b-55d6-9450-437820bab43b">
+        <dc:Bounds x="2527" y="1702" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a_di" bpmnElement="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a" isMarkerVisible="true">
+        <dc:Bounds x="1160" y="1855" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_283e9919-951d-5314-af64-2f375200aebb_di" bpmnElement="Route_283e9919-951d-5314-af64-2f375200aebb" isMarkerVisible="true">
+        <dc:Bounds x="1500" y="2175" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e_di" bpmnElement="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e" isMarkerVisible="true">
+        <dc:Bounds x="1840" y="1575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473_di" bpmnElement="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473" isMarkerVisible="true">
+        <dc:Bounds x="2860" y="2335" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_di" bpmnElement="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" isMarkerVisible="true">
+        <dc:Bounds x="650" y="1855" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="_d6f47298-d3e1-52b7-99b5-133c3043ecdd_di" bpmnElement="_d6f47298-d3e1-52b7-99b5-133c3043ecdd">
+        <di:waypoint x="183" y="1600" />
+        <di:waypoint x="285" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_7c95115d-854f-5c40-acf2-392eee1cec55_di" bpmnElement="_7c95115d-854f-5c40-acf2-392eee1cec55">
+        <di:waypoint x="385" y="1600" />
+        <di:waypoint x="455" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_88cb78e7-550a-5312-8f00-0c2efc17fd92_di" bpmnElement="_88cb78e7-550a-5312-8f00-0c2efc17fd92">
+        <di:waypoint x="700" y="1880" />
+        <di:waypoint x="795" y="1880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_6c0517b2-293a-5a26-9441-71a921a9daa9_di" bpmnElement="_6c0517b2-293a-5a26-9441-71a921a9daa9">
+        <di:waypoint x="700" y="1880" />
+        <di:waypoint x="1173" y="1880" />
+        <di:waypoint x="1173" y="2200" />
+        <di:waypoint x="1645" y="2200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_ec0dba0b-c99b-55ee-92b0-127ebebbcb97_di" bpmnElement="_ec0dba0b-c99b-55ee-92b0-127ebebbcb97">
+        <di:waypoint x="700" y="1880" />
+        <di:waypoint x="1985" y="1880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_f1e29c36-281c-540f-afb4-672384bc5399_di" bpmnElement="_f1e29c36-281c-540f-afb4-672384bc5399">
+        <di:waypoint x="895" y="1880" />
+        <di:waypoint x="930" y="1880" />
+        <di:waypoint x="930" y="2040" />
+        <di:waypoint x="965" y="2040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_a49418ad-37a2-5f40-ab6e-47c0eb1198b0_di" bpmnElement="_a49418ad-37a2-5f40-ab6e-47c0eb1198b0">
+        <di:waypoint x="1210" y="1880" />
+        <di:waypoint x="1985" y="1880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_7825603f-ada7-5b8a-a201-18d9400cb422_di" bpmnElement="_7825603f-ada7-5b8a-a201-18d9400cb422">
+        <di:waypoint x="1210" y="1880" />
+        <di:waypoint x="1258" y="1880" />
+        <di:waypoint x="1258" y="1600" />
+        <di:waypoint x="1305" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_9683b917-5c88-5f00-afdd-6c1ff38f9e8e_di" bpmnElement="_9683b917-5c88-5f00-afdd-6c1ff38f9e8e">
+        <di:waypoint x="1550" y="2200" />
+        <di:waypoint x="1645" y="2200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_df633071-a4e9-59fc-b1f6-03fd77014da3_di" bpmnElement="_df633071-a4e9-59fc-b1f6-03fd77014da3">
+        <di:waypoint x="1550" y="2200" />
+        <di:waypoint x="1768" y="2200" />
+        <di:waypoint x="1768" y="1880" />
+        <di:waypoint x="1985" y="1880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_a6caa750-abff-5f9e-98e7-4e49457944cc_di" bpmnElement="_a6caa750-abff-5f9e-98e7-4e49457944cc">
+        <di:waypoint x="1865" y="1625" />
+        <di:waypoint x="1865" y="2430" />
+        <di:waypoint x="1355" y="2430" />
+        <di:waypoint x="1355" y="1640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_00896186-1925-5789-b435-1e904c3d7b4f_di" bpmnElement="_00896186-1925-5789-b435-1e904c3d7b4f">
+        <di:waypoint x="1890" y="1600" />
+        <di:waypoint x="1938" y="1600" />
+        <di:waypoint x="1938" y="1880" />
+        <di:waypoint x="1985" y="1880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_a337cf22-c940-5474-9f6d-73e47fb21ebd_di" bpmnElement="_a337cf22-c940-5474-9f6d-73e47fb21ebd">
+        <di:waypoint x="2085" y="1880" />
+        <di:waypoint x="2120" y="1880" />
+        <di:waypoint x="2120" y="1600" />
+        <di:waypoint x="2155" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_e0b8c9ca-2c0f-597e-85de-41994cc639d4_di" bpmnElement="_e0b8c9ca-2c0f-597e-85de-41994cc639d4">
+        <di:waypoint x="2255" y="1600" />
+        <di:waypoint x="2350" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_79ad0740-43d4-5fc8-84ce-805e3f797de6_di" bpmnElement="_79ad0740-43d4-5fc8-84ce-805e3f797de6">
+        <di:waypoint x="2563" y="1600" />
+        <di:waypoint x="2665" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_4d1685e6-73e9-5bc3-9ef2-4cb61a1b05e9_di" bpmnElement="_4d1685e6-73e9-5bc3-9ef2-4cb61a1b05e9">
+        <di:waypoint x="2563" y="1720" />
+        <di:waypoint x="2614" y="1720" />
+        <di:waypoint x="2614" y="1600" />
+        <di:waypoint x="2665" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_ae0fd4f6-5d94-590a-bff4-a86326f00c76_di" bpmnElement="_ae0fd4f6-5d94-590a-bff4-a86326f00c76">
+        <di:waypoint x="2910" y="2360" />
+        <di:waypoint x="3037" y="2360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_62ad4816-0438-5f8e-98f7-2b0c7b20d76d_di" bpmnElement="_62ad4816-0438-5f8e-98f7-2b0c7b20d76d">
+        <di:waypoint x="2910" y="2360" />
+        <di:waypoint x="3175" y="2360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_f1d2e258-53fc-51ac-a79f-f11b591df8b9_di" bpmnElement="_f1d2e258-53fc-51ac-a79f-f11b591df8b9">
+        <di:waypoint x="3073" y="2360" />
+        <di:waypoint x="3175" y="2360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_f54f7b4f-7519-5677-aba4-a5f6048037ef_di" bpmnElement="_f54f7b4f-7519-5677-aba4-a5f6048037ef">
+        <di:waypoint x="3275" y="2360" />
+        <di:waypoint x="3377" y="2360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_7ba070b5-8e26-594d-8fe3-e240f7f7374c_di" bpmnElement="_7ba070b5-8e26-594d-8fe3-e240f7f7374c">
+        <di:waypoint x="3413" y="2360" />
+        <di:waypoint x="3547" y="2360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_85625671-c81b-55d6-9450-437820bab43b_event_di" bpmnElement="Wait_85625671-c81b-55d6-9450-437820bab43b_event">
+        <di:waypoint x="2400" y="1600" />
+        <di:waypoint x="2527" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_85625671-c81b-55d6-9450-437820bab43b_timeout_di" bpmnElement="Wait_85625671-c81b-55d6-9450-437820bab43b_timeout">
+        <di:waypoint x="2400" y="1600" />
+        <di:waypoint x="2464" y="1600" />
+        <di:waypoint x="2464" y="1720" />
+        <di:waypoint x="2527" y="1720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a_in_di" bpmnElement="Route_4d096072-e5e0-53ab-9347-bc3bc83cfa6a_in">
+        <di:waypoint x="1065" y="2040" />
+        <di:waypoint x="1113" y="2040" />
+        <di:waypoint x="1113" y="1880" />
+        <di:waypoint x="1160" y="1880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_283e9919-951d-5314-af64-2f375200aebb_in_di" bpmnElement="Route_283e9919-951d-5314-af64-2f375200aebb_in">
+        <di:waypoint x="1405" y="1600" />
+        <di:waypoint x="1453" y="1600" />
+        <di:waypoint x="1453" y="2200" />
+        <di:waypoint x="1500" y="2200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e_in_di" bpmnElement="Route_148c334b-ff11-5bbc-ab3e-87d478afdd6e_in">
+        <di:waypoint x="1745" y="2200" />
+        <di:waypoint x="1793" y="2200" />
+        <di:waypoint x="1793" y="1600" />
+        <di:waypoint x="1840" y="1600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473_in_di" bpmnElement="Route_3faae3f9-f3b8-533f-a4d8-7999442ad473_in">
+        <di:waypoint x="2765" y="1600" />
+        <di:waypoint x="2813" y="1600" />
+        <di:waypoint x="2813" y="2360" />
+        <di:waypoint x="2860" y="2360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_in_di" bpmnElement="Route_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_in">
+        <di:waypoint x="555" y="1600" />
+        <di:waypoint x="603" y="1600" />
+        <di:waypoint x="603" y="1880" />
+        <di:waypoint x="650" y="1880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_8d741030-fd0f-5103-aa40-0f3fd89cde4f_di" bpmnElement="Participant_8d741030-fd0f-5103-aa40-0f3fd89cde4f" isHorizontal="true">
+        <dc:Bounds x="0" y="2480" width="2820" height="800" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_42c7d9d3-25ba-589f-87be-4a27c2aee7c5_di" bpmnElement="_42c7d9d3-25ba-589f-87be-4a27c2aee7c5" isHorizontal="true">
+        <dc:Bounds x="30" y="2480" width="2790" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_acb36a7e-86ae-5e1b-b72c-c52990c60186_di" bpmnElement="_acb36a7e-86ae-5e1b-b72c-c52990c60186" isHorizontal="true">
+        <dc:Bounds x="30" y="2640" width="2790" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_fbccc3d2-7c86-59cd-8d0b-f8098c8c2ed8_di" bpmnElement="_fbccc3d2-7c86-59cd-8d0b-f8098c8c2ed8" isHorizontal="true">
+        <dc:Bounds x="30" y="2800" width="2790" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_7973c402-2bae-5ecf-b4ac-a24978b9de41_di" bpmnElement="_7973c402-2bae-5ecf-b4ac-a24978b9de41" isHorizontal="true">
+        <dc:Bounds x="30" y="2960" width="2790" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_de556439-36e2-5903-bd58-5183db7acd7a_di" bpmnElement="_de556439-36e2-5903-bd58-5183db7acd7a" isHorizontal="true">
+        <dc:Bounds x="30" y="3120" width="2790" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_eeda443c-8426-537d-a9c6-9814b1351ade_di" bpmnElement="_eeda443c-8426-537d-a9c6-9814b1351ade">
+        <dc:Bounds x="455" y="2520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_7b3b571f-94e5-51de-aa57-386cef6c5eb3_di" bpmnElement="_7b3b571f-94e5-51de-aa57-386cef6c5eb3">
+        <dc:Bounds x="795" y="2680" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_3c0b9cd8-4897-51e1-b17a-23fb832117c8_di" bpmnElement="_3c0b9cd8-4897-51e1-b17a-23fb832117c8">
+        <dc:Bounds x="965" y="2840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_5b2eae0a-78f8-526a-813e-72ea65e51458_di" bpmnElement="_5b2eae0a-78f8-526a-813e-72ea65e51458">
+        <dc:Bounds x="1645" y="3000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_9b5df23c-9eca-5aa4-89c4-f37e922c0ffe_di" bpmnElement="_9b5df23c-9eca-5aa4-89c4-f37e922c0ffe">
+        <dc:Bounds x="2155" y="3160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_52762f30-6c53-50a1-8474-2bd6652ca01f_di" bpmnElement="_52762f30-6c53-50a1-8474-2bd6652ca01f">
+        <dc:Bounds x="2325" y="2840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_a2301ff6-7b64-5e0c-bba3-fca43e9b1fa3_di" bpmnElement="_a2301ff6-7b64-5e0c-bba3-fca43e9b1fa3">
+        <dc:Bounds x="147" y="2542" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d_di" bpmnElement="_d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d">
+        <dc:Bounds x="1167" y="2862" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_67c863cb-c09f-5242-817c-05c23c3e1f1d_di" bpmnElement="_67c863cb-c09f-5242-817c-05c23c3e1f1d">
+        <dc:Bounds x="1507" y="3022" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_1fcdb475-08a0-57fd-8a48-74e44111e27f_di" bpmnElement="_1fcdb475-08a0-57fd-8a48-74e44111e27f">
+        <dc:Bounds x="2527" y="2862" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_2883a16b-0571-5100-96eb-26a3d59de249_di" bpmnElement="_2883a16b-0571-5100-96eb-26a3d59de249">
+        <dc:Bounds x="2697" y="2862" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_di" bpmnElement="_1ba8df15-d3b6-5028-a27e-9fdf4e065b86">
+        <dc:Bounds x="285" y="2520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_7692151d-3356-53c9-b353-de5989450542_di" bpmnElement="_7692151d-3356-53c9-b353-de5989450542">
+        <dc:Bounds x="1815" y="3000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d_di" bpmnElement="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d">
+        <dc:Bounds x="1330" y="2855" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timeout_67c863cb-c09f-5242-817c-05c23c3e1f1d_di" bpmnElement="Timeout_67c863cb-c09f-5242-817c-05c23c3e1f1d">
+        <dc:Bounds x="1507" y="2862" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_eeda443c-8426-537d-a9c6-9814b1351ade_di" bpmnElement="Route_eeda443c-8426-537d-a9c6-9814b1351ade" isMarkerVisible="true">
+        <dc:Bounds x="650" y="2695" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_7692151d-3356-53c9-b353-de5989450542_di" bpmnElement="Route_7692151d-3356-53c9-b353-de5989450542" isMarkerVisible="true">
+        <dc:Bounds x="2010" y="3175" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="_5bcd75b0-832a-5f73-bd79-e2f5a311e1d4_di" bpmnElement="_5bcd75b0-832a-5f73-bd79-e2f5a311e1d4">
+        <di:waypoint x="183" y="2560" />
+        <di:waypoint x="285" y="2560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_9eb43375-b476-5d01-919d-070a163aea9d_di" bpmnElement="_9eb43375-b476-5d01-919d-070a163aea9d">
+        <di:waypoint x="385" y="2560" />
+        <di:waypoint x="455" y="2560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_301fcd50-cc32-5e10-8070-9c877a0dd4b5_di" bpmnElement="_301fcd50-cc32-5e10-8070-9c877a0dd4b5">
+        <di:waypoint x="700" y="2720" />
+        <di:waypoint x="795" y="2720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_5335accc-0891-5cad-83aa-04ce56920761_di" bpmnElement="_5335accc-0891-5cad-83aa-04ce56920761">
+        <di:waypoint x="700" y="2720" />
+        <di:waypoint x="833" y="2720" />
+        <di:waypoint x="833" y="2880" />
+        <di:waypoint x="965" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_3529e2a1-d8a0-500f-8476-776203266ff1_di" bpmnElement="_3529e2a1-d8a0-500f-8476-776203266ff1">
+        <di:waypoint x="895" y="2720" />
+        <di:waypoint x="930" y="2720" />
+        <di:waypoint x="930" y="2880" />
+        <di:waypoint x="965" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_92baab9d-4af6-5f85-85bf-a6b5fedcd0a4_di" bpmnElement="_92baab9d-4af6-5f85-85bf-a6b5fedcd0a4">
+        <di:waypoint x="1065" y="2880" />
+        <di:waypoint x="1167" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_b5ebc78e-dc5f-58d7-85a8-cbb797933fd8_di" bpmnElement="_b5ebc78e-dc5f-58d7-85a8-cbb797933fd8">
+        <di:waypoint x="1203" y="2880" />
+        <di:waypoint x="1330" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_46a949d1-2e4a-5a11-a136-130190b7e273_di" bpmnElement="_46a949d1-2e4a-5a11-a136-130190b7e273">
+        <di:waypoint x="1543" y="3040" />
+        <di:waypoint x="1645" y="3040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_b4652e26-d824-5938-9140-bca0d6b2846c_di" bpmnElement="_b4652e26-d824-5938-9140-bca0d6b2846c">
+        <di:waypoint x="1543" y="2880" />
+        <di:waypoint x="2325" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_07b7c13b-000a-51a4-b781-d0f3f268b87d_di" bpmnElement="_07b7c13b-000a-51a4-b781-d0f3f268b87d">
+        <di:waypoint x="1745" y="3040" />
+        <di:waypoint x="1815" y="3040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_55ce8e48-38ae-5a82-aa23-f96d5c88bc14_di" bpmnElement="_55ce8e48-38ae-5a82-aa23-f96d5c88bc14">
+        <di:waypoint x="2060" y="3200" />
+        <di:waypoint x="2155" y="3200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_332d19ed-f5e5-5c00-a9f8-b5ff7d77c121_di" bpmnElement="_332d19ed-f5e5-5c00-a9f8-b5ff7d77c121">
+        <di:waypoint x="2060" y="3200" />
+        <di:waypoint x="2193" y="3200" />
+        <di:waypoint x="2193" y="2880" />
+        <di:waypoint x="2325" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_d37ab1ff-6f3c-58f7-88c3-0ceae8e12a52_di" bpmnElement="_d37ab1ff-6f3c-58f7-88c3-0ceae8e12a52">
+        <di:waypoint x="2255" y="3200" />
+        <di:waypoint x="2290" y="3200" />
+        <di:waypoint x="2290" y="2880" />
+        <di:waypoint x="2325" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_1e163382-a43b-55fb-8d44-7389b296b21f_di" bpmnElement="_1e163382-a43b-55fb-8d44-7389b296b21f">
+        <di:waypoint x="2425" y="2880" />
+        <di:waypoint x="2527" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_7c4bb578-699c-5f20-bb0b-e84aab20ee54_di" bpmnElement="_7c4bb578-699c-5f20-bb0b-e84aab20ee54">
+        <di:waypoint x="2563" y="2880" />
+        <di:waypoint x="2697" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d_event_di" bpmnElement="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d_event">
+        <di:waypoint x="1380" y="2880" />
+        <di:waypoint x="1444" y="2880" />
+        <di:waypoint x="1444" y="3040" />
+        <di:waypoint x="1507" y="3040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d_timeout_di" bpmnElement="Wait_67c863cb-c09f-5242-817c-05c23c3e1f1d_timeout">
+        <di:waypoint x="1380" y="2880" />
+        <di:waypoint x="1507" y="2880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_eeda443c-8426-537d-a9c6-9814b1351ade_in_di" bpmnElement="Route_eeda443c-8426-537d-a9c6-9814b1351ade_in">
+        <di:waypoint x="555" y="2560" />
+        <di:waypoint x="603" y="2560" />
+        <di:waypoint x="603" y="2720" />
+        <di:waypoint x="650" y="2720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_7692151d-3356-53c9-b353-de5989450542_in_di" bpmnElement="Route_7692151d-3356-53c9-b353-de5989450542_in">
+        <di:waypoint x="1915" y="3040" />
+        <di:waypoint x="1963" y="3040" />
+        <di:waypoint x="1963" y="3200" />
+        <di:waypoint x="2010" y="3200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_a0cfbfad-69a5-5dae-905f-b92a2f8c69b8_di" bpmnElement="Participant_a0cfbfad-69a5-5dae-905f-b92a2f8c69b8" isHorizontal="true">
+        <dc:Bounds x="0" y="3320" width="2990" height="960" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_11c72652-b5d7-50a5-ae4d-367c4de69d79_di" bpmnElement="_11c72652-b5d7-50a5-ae4d-367c4de69d79" isHorizontal="true">
+        <dc:Bounds x="30" y="3320" width="2960" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_103372fe-0dd6-5866-b684-a1d822c6ac87_di" bpmnElement="_103372fe-0dd6-5866-b684-a1d822c6ac87" isHorizontal="true">
+        <dc:Bounds x="30" y="3480" width="2960" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_5f9740ad-9868-558c-9609-7103f2daafb0_di" bpmnElement="_5f9740ad-9868-558c-9609-7103f2daafb0" isHorizontal="true">
+        <dc:Bounds x="30" y="3640" width="2960" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_1a0fa551-a3e0-59b5-86aa-b976000d7925_di" bpmnElement="_1a0fa551-a3e0-59b5-86aa-b976000d7925" isHorizontal="true">
+        <dc:Bounds x="30" y="3800" width="2960" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_0244de16-cad3-53cd-95d3-3540087dc157_di" bpmnElement="_0244de16-cad3-53cd-95d3-3540087dc157" isHorizontal="true">
+        <dc:Bounds x="30" y="3960" width="2960" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_df767e98-4137-57c1-923c-f3ac592b7f63_di" bpmnElement="_df767e98-4137-57c1-923c-f3ac592b7f63" isHorizontal="true">
+        <dc:Bounds x="30" y="4120" width="2960" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_fa8580fc-c736-54f3-8436-a638abb70ebb_di" bpmnElement="_fa8580fc-c736-54f3-8436-a638abb70ebb">
+        <dc:Bounds x="285" y="3360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_b6d9a452-174b-5e23-a0b7-4309f5467675_di" bpmnElement="_b6d9a452-174b-5e23-a0b7-4309f5467675">
+        <dc:Bounds x="795" y="3520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_f5509f9b-068a-5db0-9087-d45334500dde_di" bpmnElement="_f5509f9b-068a-5db0-9087-d45334500dde">
+        <dc:Bounds x="1305" y="4000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5_di" bpmnElement="_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5">
+        <dc:Bounds x="1815" y="3680" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_6b0fc813-4f8b-5640-bfce-1cff378fb9f5_di" bpmnElement="_6b0fc813-4f8b-5640-bfce-1cff378fb9f5">
+        <dc:Bounds x="795" y="3840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_8cd39b03-5644-5378-90d3-65843c5bd5d8_di" bpmnElement="_8cd39b03-5644-5378-90d3-65843c5bd5d8">
+        <dc:Bounds x="2155" y="4000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2_di" bpmnElement="_f5bf33b1-fa0d-565e-a034-cad3c79fe6a2">
+        <dc:Bounds x="2325" y="3520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_55773694-50fb-5ba5-a836-a437804ab3e0_di" bpmnElement="_55773694-50fb-5ba5-a836-a437804ab3e0">
+        <dc:Bounds x="2495" y="4160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_15ffa1c9-f60d-5e43-813a-6d51088e95fc_di" bpmnElement="_15ffa1c9-f60d-5e43-813a-6d51088e95fc">
+        <dc:Bounds x="147" y="3382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_e8b6460d-82c1-560d-b932-a6e8fcc8ca10_di" bpmnElement="_e8b6460d-82c1-560d-b932-a6e8fcc8ca10">
+        <dc:Bounds x="2697" y="4182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_470eb000-428a-5459-81aa-8150ed85891c_di" bpmnElement="_470eb000-428a-5459-81aa-8150ed85891c">
+        <dc:Bounds x="2867" y="4182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_ee1fa043-4c74-5e51-9c4b-711afbb40a64_di" bpmnElement="_ee1fa043-4c74-5e51-9c4b-711afbb40a64">
+        <dc:Bounds x="455" y="3360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_4b61a8ef-215b-5c64-977b-46fa353bb3a8_di" bpmnElement="_4b61a8ef-215b-5c64-977b-46fa353bb3a8">
+        <dc:Bounds x="965" y="3520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_6a97a846-d775-5be3-aa8f-933baaacbd63_di" bpmnElement="_6a97a846-d775-5be3-aa8f-933baaacbd63">
+        <dc:Bounds x="1475" y="4000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5_di" bpmnElement="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5" isMarkerVisible="true">
+        <dc:Bounds x="2010" y="4015" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5_di" bpmnElement="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5" isMarkerVisible="true">
+        <dc:Bounds x="990" y="4015" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64_di" bpmnElement="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64" isMarkerVisible="true">
+        <dc:Bounds x="650" y="3855" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8_di" bpmnElement="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8" isMarkerVisible="true">
+        <dc:Bounds x="1160" y="4015" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_6a97a846-d775-5be3-aa8f-933baaacbd63_di" bpmnElement="Route_6a97a846-d775-5be3-aa8f-933baaacbd63" isMarkerVisible="true">
+        <dc:Bounds x="1670" y="3695" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="_103d2d5c-0dec-5bc7-8891-df55c66f0107_di" bpmnElement="_103d2d5c-0dec-5bc7-8891-df55c66f0107">
+        <di:waypoint x="183" y="3400" />
+        <di:waypoint x="285" y="3400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_e8750f46-99ba-5201-926c-044dbf44b012_di" bpmnElement="_e8750f46-99ba-5201-926c-044dbf44b012">
+        <di:waypoint x="385" y="3400" />
+        <di:waypoint x="455" y="3400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_5f121fb4-bae6-53ab-8dbb-3e1be04f2450_di" bpmnElement="_5f121fb4-bae6-53ab-8dbb-3e1be04f2450">
+        <di:waypoint x="700" y="3880" />
+        <di:waypoint x="795" y="3880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_49801a6c-6b7f-5ad3-bb60-901f5a8194d7_di" bpmnElement="_49801a6c-6b7f-5ad3-bb60-901f5a8194d7">
+        <di:waypoint x="700" y="3880" />
+        <di:waypoint x="748" y="3880" />
+        <di:waypoint x="748" y="3560" />
+        <di:waypoint x="795" y="3560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_b87cb9e3-2764-59ce-b509-3189f30a6403_di" bpmnElement="_b87cb9e3-2764-59ce-b509-3189f30a6403">
+        <di:waypoint x="895" y="3560" />
+        <di:waypoint x="965" y="3560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1_di" bpmnElement="_1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1">
+        <di:waypoint x="1210" y="4040" />
+        <di:waypoint x="1305" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_cfecf4cd-e826-5183-9bd1-4adac8ead26c_di" bpmnElement="_cfecf4cd-e826-5183-9bd1-4adac8ead26c">
+        <di:waypoint x="1210" y="4040" />
+        <di:waypoint x="1768" y="4040" />
+        <di:waypoint x="1768" y="3560" />
+        <di:waypoint x="2325" y="3560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_91887f6f-4b2a-5f4e-8b77-b1e1da1ee46c_di" bpmnElement="_91887f6f-4b2a-5f4e-8b77-b1e1da1ee46c">
+        <di:waypoint x="1405" y="4040" />
+        <di:waypoint x="1475" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_d5424673-3818-55d2-ae51-8c860acb0088_di" bpmnElement="_d5424673-3818-55d2-ae51-8c860acb0088">
+        <di:waypoint x="1720" y="3720" />
+        <di:waypoint x="1815" y="3720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_692606ed-e5ba-5507-a6b6-d39a5ecbefdb_di" bpmnElement="_692606ed-e5ba-5507-a6b6-d39a5ecbefdb">
+        <di:waypoint x="1720" y="3720" />
+        <di:waypoint x="1938" y="3720" />
+        <di:waypoint x="1938" y="4040" />
+        <di:waypoint x="2155" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_f5b7553a-af07-5b93-a7f4-fd30e6d08d45_di" bpmnElement="_f5b7553a-af07-5b93-a7f4-fd30e6d08d45">
+        <di:waypoint x="2060" y="4040" />
+        <di:waypoint x="2155" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_b2879338-dd09-5cd6-8401-5e411684eb87_di" bpmnElement="_b2879338-dd09-5cd6-8401-5e411684eb87">
+        <di:waypoint x="2060" y="4040" />
+        <di:waypoint x="2193" y="4040" />
+        <di:waypoint x="2193" y="3560" />
+        <di:waypoint x="2325" y="3560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_ba1c337f-53b3-5064-9486-3553ecc298fb_di" bpmnElement="_ba1c337f-53b3-5064-9486-3553ecc298fb">
+        <di:waypoint x="1040" y="4040" />
+        <di:waypoint x="2155" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_38401468-a07d-597f-91e9-462150d20fdb_di" bpmnElement="_38401468-a07d-597f-91e9-462150d20fdb">
+        <di:waypoint x="1040" y="4040" />
+        <di:waypoint x="1683" y="4040" />
+        <di:waypoint x="1683" y="3560" />
+        <di:waypoint x="2325" y="3560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_e2f80766-6ade-5584-b96a-4614ed0b371e_di" bpmnElement="_e2f80766-6ade-5584-b96a-4614ed0b371e">
+        <di:waypoint x="2255" y="4040" />
+        <di:waypoint x="2290" y="4040" />
+        <di:waypoint x="2290" y="3560" />
+        <di:waypoint x="2325" y="3560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_abdaaa8d-39a9-57e8-974f-bf350f023fd0_di" bpmnElement="_abdaaa8d-39a9-57e8-974f-bf350f023fd0">
+        <di:waypoint x="2425" y="3560" />
+        <di:waypoint x="2460" y="3560" />
+        <di:waypoint x="2460" y="4200" />
+        <di:waypoint x="2495" y="4200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_aa60b9c7-8a86-5015-b947-99e2beab0990_di" bpmnElement="_aa60b9c7-8a86-5015-b947-99e2beab0990">
+        <di:waypoint x="2595" y="4200" />
+        <di:waypoint x="2697" y="4200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_ebf37a29-5c39-59ee-8b94-b558c4746d75_di" bpmnElement="_ebf37a29-5c39-59ee-8b94-b558c4746d75">
+        <di:waypoint x="2733" y="4200" />
+        <di:waypoint x="2867" y="4200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5_in_di" bpmnElement="Route_2ad866c1-1d51-5f77-a259-9ed16cc8e8a5_in">
+        <di:waypoint x="1915" y="3720" />
+        <di:waypoint x="1963" y="3720" />
+        <di:waypoint x="1963" y="4040" />
+        <di:waypoint x="2010" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5_in_di" bpmnElement="Route_6b0fc813-4f8b-5640-bfce-1cff378fb9f5_in">
+        <di:waypoint x="895" y="3880" />
+        <di:waypoint x="943" y="3880" />
+        <di:waypoint x="943" y="4040" />
+        <di:waypoint x="990" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64_in_di" bpmnElement="Route_ee1fa043-4c74-5e51-9c4b-711afbb40a64_in">
+        <di:waypoint x="555" y="3400" />
+        <di:waypoint x="603" y="3400" />
+        <di:waypoint x="603" y="3880" />
+        <di:waypoint x="650" y="3880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8_in_di" bpmnElement="Route_4b61a8ef-215b-5c64-977b-46fa353bb3a8_in">
+        <di:waypoint x="1065" y="3560" />
+        <di:waypoint x="1113" y="3560" />
+        <di:waypoint x="1113" y="4040" />
+        <di:waypoint x="1160" y="4040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_6a97a846-d775-5be3-aa8f-933baaacbd63_in_di" bpmnElement="Route_6a97a846-d775-5be3-aa8f-933baaacbd63_in">
+        <di:waypoint x="1575" y="4040" />
+        <di:waypoint x="1623" y="4040" />
+        <di:waypoint x="1623" y="3720" />
+        <di:waypoint x="1670" y="3720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_54e72576-6b55-55d8-815e-ca6ef0f51fb7_di" bpmnElement="Participant_54e72576-6b55-55d8-815e-ca6ef0f51fb7" isHorizontal="true">
+        <dc:Bounds x="0" y="4320" width="2310" height="800" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_02717b9e-8f17-5266-a1c8-1f647d17f26d_di" bpmnElement="_02717b9e-8f17-5266-a1c8-1f647d17f26d" isHorizontal="true">
+        <dc:Bounds x="30" y="4320" width="2280" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_c6220f13-fb1e-5a85-beff-bcc0dbd1cb51_di" bpmnElement="_c6220f13-fb1e-5a85-beff-bcc0dbd1cb51" isHorizontal="true">
+        <dc:Bounds x="30" y="4480" width="2280" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_d9cb2052-4328-57fb-851a-e832bed5a5f2_di" bpmnElement="_d9cb2052-4328-57fb-851a-e832bed5a5f2" isHorizontal="true">
+        <dc:Bounds x="30" y="4640" width="2280" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_6addd17f-1d09-5504-b39e-8fdf5fc11d0e_di" bpmnElement="_6addd17f-1d09-5504-b39e-8fdf5fc11d0e" isHorizontal="true">
+        <dc:Bounds x="30" y="4800" width="2280" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_ed6f8e7e-98ed-5d20-aed3-19af87e4a731_di" bpmnElement="_ed6f8e7e-98ed-5d20-aed3-19af87e4a731" isHorizontal="true">
+        <dc:Bounds x="30" y="4960" width="2280" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_01b15566-e68f-51f4-8464-051de4f3551b_di" bpmnElement="_01b15566-e68f-51f4-8464-051de4f3551b">
+        <dc:Bounds x="285" y="4360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_04fdcb3a-e123-5ce5-aaac-923e8a190c7c_di" bpmnElement="_04fdcb3a-e123-5ce5-aaac-923e8a190c7c">
+        <dc:Bounds x="455" y="4520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_610013be-09c9-5e83-a42a-801d84336cf2_di" bpmnElement="_610013be-09c9-5e83-a42a-801d84336cf2">
+        <dc:Bounds x="625" y="4680" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_8acbeda2-957e-5e64-ba64-e53327221013_di" bpmnElement="_8acbeda2-957e-5e64-ba64-e53327221013">
+        <dc:Bounds x="795" y="4840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_bb8a9375-810c-59b9-a494-93900403fb6f_di" bpmnElement="_bb8a9375-810c-59b9-a494-93900403fb6f">
+        <dc:Bounds x="1645" y="5000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_0fe253a8-28e3-5959-a71f-bc0c83be5e37_di" bpmnElement="_0fe253a8-28e3-5959-a71f-bc0c83be5e37">
+        <dc:Bounds x="1645" y="4680" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_ec470685-3b92-5654-806b-dc13a6ff89ed_di" bpmnElement="_ec470685-3b92-5654-806b-dc13a6ff89ed">
+        <dc:Bounds x="1815" y="4360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_4c4d2697-d5ea-59bf-b4c1-04103a093f2e_di" bpmnElement="_4c4d2697-d5ea-59bf-b4c1-04103a093f2e">
+        <dc:Bounds x="1305" y="4360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_c4be45c5-d155-54f4-ba7f-81e3c011240d_di" bpmnElement="_c4be45c5-d155-54f4-ba7f-81e3c011240d">
+        <dc:Bounds x="147" y="4382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_5283f4fe-8dc4-5c45-bbc8-de4974064aef_di" bpmnElement="_5283f4fe-8dc4-5c45-bbc8-de4974064aef">
+        <dc:Bounds x="1167" y="4862" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_835229a4-eddf-5127-99b4-17c8a7174ec3_di" bpmnElement="_835229a4-eddf-5127-99b4-17c8a7174ec3">
+        <dc:Bounds x="2017" y="4382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_8d1ab87a-4f01-565e-baec-1cd914bf0c23_di" bpmnElement="_8d1ab87a-4f01-565e-baec-1cd914bf0c23">
+        <dc:Bounds x="1507" y="4382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_85fea921-dbf4-5074-8a7a-bc54d053dfa1_di" bpmnElement="_85fea921-dbf4-5074-8a7a-bc54d053dfa1">
+        <dc:Bounds x="2187" y="4382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_e1f77cb0-7856-50b6-8f24-8750dcffb685_di" bpmnElement="_e1f77cb0-7856-50b6-8f24-8750dcffb685">
+        <dc:Bounds x="1677" y="4382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_8758d187-6dfe-5f84-b61c-21d4db2770fe_di" bpmnElement="_8758d187-6dfe-5f84-b61c-21d4db2770fe">
+        <dc:Bounds x="1305" y="5000" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef_di" bpmnElement="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef">
+        <dc:Bounds x="990" y="4855" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timeout_5283f4fe-8dc4-5c45-bbc8-de4974064aef_di" bpmnElement="Timeout_5283f4fe-8dc4-5c45-bbc8-de4974064aef">
+        <dc:Bounds x="1167" y="4382" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe_di" bpmnElement="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe" isMarkerVisible="true">
+        <dc:Bounds x="1500" y="5015" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="_62d8d060-9435-5773-b9e7-ea11d425be54_di" bpmnElement="_62d8d060-9435-5773-b9e7-ea11d425be54">
+        <di:waypoint x="183" y="4400" />
+        <di:waypoint x="285" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_d63e535d-2982-5da1-abc9-934784217b49_di" bpmnElement="_d63e535d-2982-5da1-abc9-934784217b49">
+        <di:waypoint x="385" y="4400" />
+        <di:waypoint x="420" y="4400" />
+        <di:waypoint x="420" y="4560" />
+        <di:waypoint x="455" y="4560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_ce91dfa8-b10b-556b-b445-286e0c98dbea_di" bpmnElement="_ce91dfa8-b10b-556b-b445-286e0c98dbea">
+        <di:waypoint x="555" y="4560" />
+        <di:waypoint x="590" y="4560" />
+        <di:waypoint x="590" y="4720" />
+        <di:waypoint x="625" y="4720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_cbbc7374-5b67-5eb5-8cef-5e574ab83d6f_di" bpmnElement="_cbbc7374-5b67-5eb5-8cef-5e574ab83d6f">
+        <di:waypoint x="725" y="4720" />
+        <di:waypoint x="760" y="4720" />
+        <di:waypoint x="760" y="4880" />
+        <di:waypoint x="795" y="4880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_5d70b05f-b179-5e0a-a9a9-f958544c09d2_di" bpmnElement="_5d70b05f-b179-5e0a-a9a9-f958544c09d2">
+        <di:waypoint x="895" y="4880" />
+        <di:waypoint x="990" y="4880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_40ee6e31-4518-5141-bc55-904ed5ab17c3_di" bpmnElement="_40ee6e31-4518-5141-bc55-904ed5ab17c3">
+        <di:waypoint x="1203" y="4880" />
+        <di:waypoint x="1254" y="4880" />
+        <di:waypoint x="1254" y="5040" />
+        <di:waypoint x="1305" y="5040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_488a02fd-745d-5d85-b01b-5629c3fc36ca_di" bpmnElement="_488a02fd-745d-5d85-b01b-5629c3fc36ca">
+        <di:waypoint x="1203" y="4400" />
+        <di:waypoint x="1305" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_a26d41ce-c699-5333-80c8-9b0eddffb740_di" bpmnElement="_a26d41ce-c699-5333-80c8-9b0eddffb740">
+        <di:waypoint x="1550" y="5040" />
+        <di:waypoint x="1645" y="5040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_d712d184-8e1c-5da1-ab40-56664a677a87_di" bpmnElement="_d712d184-8e1c-5da1-ab40-56664a677a87">
+        <di:waypoint x="1550" y="5040" />
+        <di:waypoint x="1598" y="5040" />
+        <di:waypoint x="1598" y="4720" />
+        <di:waypoint x="1645" y="4720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_4f1b4203-af78-5b9e-a5cb-3480155d40ae_di" bpmnElement="_4f1b4203-af78-5b9e-a5cb-3480155d40ae">
+        <di:waypoint x="1745" y="5040" />
+        <di:waypoint x="1780" y="5040" />
+        <di:waypoint x="1780" y="4400" />
+        <di:waypoint x="1815" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_29442a7a-3c72-542a-98ea-23a54e4f6437_di" bpmnElement="_29442a7a-3c72-542a-98ea-23a54e4f6437">
+        <di:waypoint x="1745" y="4720" />
+        <di:waypoint x="1780" y="4720" />
+        <di:waypoint x="1780" y="4400" />
+        <di:waypoint x="1815" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_0282c38e-0ebb-5646-a0c5-2d5c2a0caa7f_di" bpmnElement="_0282c38e-0ebb-5646-a0c5-2d5c2a0caa7f">
+        <di:waypoint x="1915" y="4400" />
+        <di:waypoint x="2017" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_15ce2200-967f-5ae9-bc0f-f2708da65cd4_di" bpmnElement="_15ce2200-967f-5ae9-bc0f-f2708da65cd4">
+        <di:waypoint x="2053" y="4400" />
+        <di:waypoint x="2187" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_710a8b23-97f1-52a0-838a-61ad30800594_di" bpmnElement="_710a8b23-97f1-52a0-838a-61ad30800594">
+        <di:waypoint x="1405" y="4400" />
+        <di:waypoint x="1507" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="_a338eabc-a854-5297-90a0-e628b05a2f6a_di" bpmnElement="_a338eabc-a854-5297-90a0-e628b05a2f6a">
+        <di:waypoint x="1543" y="4400" />
+        <di:waypoint x="1677" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef_event_di" bpmnElement="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef_event">
+        <di:waypoint x="1040" y="4880" />
+        <di:waypoint x="1167" y="4880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef_timeout_di" bpmnElement="Wait_5283f4fe-8dc4-5c45-bbc8-de4974064aef_timeout">
+        <di:waypoint x="1040" y="4880" />
+        <di:waypoint x="1104" y="4880" />
+        <di:waypoint x="1104" y="4400" />
+        <di:waypoint x="1167" y="4400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe_in_di" bpmnElement="Route_8758d187-6dfe-5f84-b61c-21d4db2770fe_in">
+        <di:waypoint x="1405" y="5040" />
+        <di:waypoint x="1500" y="5040" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

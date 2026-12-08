@@ -1,0 +1,49 @@
+{
+  "name": "mei-wrong-side",
+  "title": "Mei cannot find the car: it stopped across the street from her pin",
+  "summary": "Mei Chen, 23, a student, asks for a ride from the east exit of Kingsgate Station to Calder University for a nine o'clock exam. The car cannot stop in the bus lane at the exit and pulls in on the other side of the street, 70 metres away. The pickup guide tells her at once which side, how far and by which landmark, and makes the car flash its lights and show her initials on its roof. In the morning crowd she still does not see it; after the five-minute boarding window, Rafael Quintero, a rider support specialist, calls her and walks her to the pedestrian crossing. She gets in, reaches the university with time to spare, and gives four stars.",
+  "starts": "2026-10-06T08:15:00Z",
+  "request": {
+    "ride_id": "RIDE-26103",
+    "rider_id": "RDR-4103",
+    "rider": {"first_name": "Mei", "last_name": "Chen", "language": "en"},
+    "pickup": {"address": "Kingsgate Station, east exit, Station Road", "lat": 51.4603, "lng": -2.5811},
+    "destination": {"address": "Calder University, Physics Building, College Green", "lat": 51.4559, "lng": -2.6021}
+  },
+  "world": {
+    "route": {"distance_km": 4.6, "duration_min": 14},
+    "assignment": {"vehicle_id": "NL-AV-0128", "plate": "PC 128 NL", "colour": "white", "eta_minutes": 5,
+      "pickup_point": {"side": "the station side", "landmark": "the bicycle racks"}},
+    "trip_record": {"pickup_offset_m": 70}
+  },
+  "actors": {
+    "Drive to destination": {"takes": "PT14M"},
+    "Guide the rider to the car": {"output": {
+      "message": "Mei, the car could not stop in the bus lane at the exit: it is on the other side of Station Road, about 70 metres to your left, by the newsagent with the green awning. It is flashing its lights and showing MC on its roof. Cross at the pedestrian lights.",
+      "side_of_street_stated": true, "landmark_given": true, "vehicle_signalled": true, "distance_m": 70, "confidence": 0.82}},
+    "Read the feedback": {"output": {"feedback_category": "pickup", "safety_concern": false, "summary": "The car stopped across the street from the pin and the rider could not find it until support called; the ride itself was fine.", "confidence": 0.9}}
+  },
+  "steps": [
+    {"after": "PT5M", "say": "The car cannot stop in the bus lane and pulls in across Station Road, 70 m from Mei's pin", "publish": "vehicle.at_pickup", "source": "/fleet/vehicles/NL-AV-0128",
+      "data": {"vehicle_at_pickup": true, "pickup_side": "opposite", "pickup_offset_m": 70}},
+    {"after": "PT6M", "say": "Five minutes pass; Mei has not reached the car in the morning crowd", "tick": true},
+    {"after": "PT1M", "say": "Rafael Quintero, rider support, calls Mei and walks her to the pedestrian lights and across", "complete": "Call the rider", "by": "rafael",
+      "output": {"rider_reached": true, "rider_location": "Station Road, outside the east exit, looking at the bus lane", "note": "Rider was at the pin and could not see the car through the buses. Guided her to the pedestrian lights and across; she can see the lights flashing."}},
+    {"after": "PT3M", "say": "Mei unlocks the car and gets in", "publish": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+    {"after": "PT16M", "say": "Mei gets out at the Physics Building", "publish": "rider.exited", "source": "/fleet/vehicles/NL-AV-0128", "data": {"rider_out": true}},
+    {"at": "2026-10-06T12:30:00Z", "say": "Mei rates the ride four stars", "publish": "ride.rated", "data": {"rating": 4, "comment": "The car was across the road from my pin and I couldn't see it behind the buses. The man who called was really kind and got me there in time. Fine ride after that."}}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["completed"], "Ride and Remote Assistance": ["completed"], "Fare, Receipt and Feedback": ["completed"], "Rider Support and Refund": [], "Lost Item Return": []},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["arrived", "rated-well"],
+    "data": {"pickup_side": "opposite", "pickup_offset_m": 70, "rating": 4},
+    "records": [
+      {"type": "activity.completed", "node_name": "Guide the rider to the car"},
+      {"type": "token.resumed", "node_name": "Call the rider", "data": {"principal": {"id": "rafael"}}},
+      {"type": "event.timed_out", "node_name": "Rider on board"}
+    ],
+    "absent": [{"type": "tool.failed"}, {"type": "activity.started", "node_name": "Release the vehicle"}]
+  }
+}

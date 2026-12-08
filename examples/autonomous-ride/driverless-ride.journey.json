@@ -1,0 +1,769 @@
+{
+  "id": "61f3a2cd-8cc6-5c2c-b5be-9bbc3eea340b",
+  "name": "Driverless Ride",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "A rider's ride with Northlight, a driverless ride-hailing service in Port Calder: the request in the app, a car assigned and on its way, finding it and getting in, the ride with nobody at the wheel and people on call when the car or the rider needs them, the drop-off and the fare, then the rating, the support desk and the lost property office.",
+  "subject": {
+    "name": "ride",
+    "key": "ride_id"
+  },
+  "collect": [
+    "ride_id",
+    "rider_id",
+    "rider",
+    "pickup_point",
+    "destination",
+    "fare_quote_eur",
+    "quote_id",
+    "fare_quoted",
+    "planned_distance_km",
+    "extended_boarding",
+    "boarding_minutes",
+    "vehicle_id",
+    "vehicle_plate",
+    "vehicle_colour",
+    "eta_minutes",
+    "vehicle_assigned",
+    "pickup_side",
+    "pickup_offset_m",
+    "rider_on_board",
+    "ride_started",
+    "release_reason",
+    "guidance",
+    "resolution",
+    "added_minutes",
+    "detour_cause",
+    "arrived",
+    "arrived_at_destination",
+    "ended_early",
+    "end_reason",
+    "distance_km",
+    "duration_min",
+    "item_left_behind",
+    "item_description",
+    "lost_item_open",
+    "trip_id",
+    "fare_basis",
+    "fare_eur",
+    "fare_settled",
+    "receipt_id",
+    "rating",
+    "feedback_category",
+    "safety_concern",
+    "feedback_closed",
+    "support_open",
+    "claim_type",
+    "refund_eur",
+    "support_outcome",
+    "item_id",
+    "return_method"
+  ],
+  "stages": [
+    {
+      "id": "request",
+      "name": "Request",
+      "description": "The rider sets the pickup point and the destination, says what they need to board, and sees the upfront fare; a car is assigned.",
+      "workflows": [
+        "1bc2b64a-6820-525b-aed5-a6120c6656ae"
+      ],
+      "complete_when": "vehicle_assigned == true",
+      "max_duration": "PT10M",
+      "owner": "Dispatch desk",
+      "scene": "A rider stands on a pavement holding a phone, choosing a pickup point on a map of Port Calder; the app shows the upfront fare and a small car icon moving towards a blue pin."
+    },
+    {
+      "id": "on-its-way",
+      "name": "Car on its way",
+      "description": "The trip explainer says which car comes, when and where; the driving system drives to the pickup point.",
+      "workflows": [
+        "1bc2b64a-6820-525b-aed5-a6120c6656ae"
+      ],
+      "complete_when": "vehicle_at_pickup == true",
+      "max_duration": "PT40M",
+      "owner": "Dispatch desk",
+      "scene": "A white electric car with a sensor dome on its roof and nobody in the driver's seat turns into a quiet street, its roof display showing two initials."
+    },
+    {
+      "id": "pickup",
+      "name": "Pickup",
+      "description": "The rider finds the car, unlocks it in the app and gets in; directions from an agent, a call from a person, or more time for a rider who needs it.",
+      "workflows": [
+        "1bc2b64a-6820-525b-aed5-a6120c6656ae"
+      ],
+      "complete_when": "rider_on_board == true",
+      "max_duration": "PT30M",
+      "owner": "Rider support",
+      "scene": "At the kerb, a rider looks from the phone to the street and back, finds the car by its flashing lights, taps Unlock and opens the rear door."
+    },
+    {
+      "id": "ride",
+      "name": "Ride",
+      "description": "The driving system drives; a remote assistance operator guides it when it cannot go on alone, the trip explainer tells the rider why, a person answers the help button.",
+      "workflows": [
+        "26e2933b-5510-509d-97d1-2828c42712d5"
+      ],
+      "complete_when": "arrived == true",
+      "max_duration": "PT2H",
+      "owner": "Remote operations centre",
+      "scene": "Inside the car, an empty driver's seat and a steering wheel turning on its own; a screen on the back of the front seat shows the route, the arrival time and a help button."
+    },
+    {
+      "id": "payment",
+      "name": "Drop-off and payment",
+      "description": "The car stops, the rider gets out, the cabin is checked, the fare is charged by the fare rules and the receipt sent.",
+      "workflows": [
+        "8d741030-fd0f-5103-aa40-0f3fd89cde4f"
+      ],
+      "complete_when": "fare_settled == true",
+      "max_duration": "PT1H",
+      "owner": "Payments",
+      "scene": "The car pulls over at the destination; the rider steps out, the doors lock behind them and the phone shows the receipt."
+    },
+    {
+      "id": "aftercare",
+      "name": "Rating and aftercare",
+      "description": "The rating and the comment, the support desk and its refunds, the lost property office: the journey ends when every one of them is closed.",
+      "workflows": [
+        "8d741030-fd0f-5103-aa40-0f3fd89cde4f",
+        "a0cfbfad-69a5-5dae-905f-b92a2f8c69b8",
+        "54e72576-6b55-55d8-815e-ca6ef0f51fb7"
+      ],
+      "complete_when": "feedback_closed == true && support_open != true && lost_item_open != true",
+      "max_duration": "P5D",
+      "owner": "Rider support",
+      "transitions": [],
+      "scene": "A rider support desk with headsets and two screens, one showing a ride's route with a detour drawn in orange; on a shelf at the depot, labelled bags of things left in cars."
+    }
+  ],
+  "triggers": [
+    {
+      "event": "ride.requested",
+      "starts_journey": true,
+      "start_workflow": "1bc2b64a-6820-525b-aed5-a6120c6656ae"
+    },
+    {
+      "event": "ride.started",
+      "start_workflow": "26e2933b-5510-509d-97d1-2828c42712d5"
+    },
+    {
+      "event": "ride.completed",
+      "start_workflow": "8d741030-fd0f-5103-aa40-0f3fd89cde4f"
+    },
+    {
+      "event": "support.requested",
+      "start_workflow": "a0cfbfad-69a5-5dae-905f-b92a2f8c69b8"
+    },
+    {
+      "event": "item.left_behind",
+      "start_workflow": "54e72576-6b55-55d8-815e-ca6ef0f51fb7"
+    }
+  ],
+  "goals": [
+    {
+      "id": "arrived",
+      "name": "Reached the destination",
+      "expression": "arrived_at_destination == true"
+    },
+    {
+      "id": "rated-well",
+      "name": "Rated the ride four or five",
+      "expression": "rating >= 4"
+    }
+  ],
+  "exits": [
+    {
+      "event": "ride.cancelled",
+      "outcome": "abandoned",
+      "reason": "Cancelled the ride before pickup"
+    },
+    {
+      "event": "ride.released",
+      "outcome": "abandoned",
+      "reason": "The ride was released before the rider boarded"
+    }
+  ],
+  "artefacts": [
+    {
+      "id": "ride-request",
+      "name": "Ride request",
+      "kind": "order",
+      "description": "Pickup point, destination and needs for boarding."
+    },
+    {
+      "id": "fare-quote",
+      "name": "Upfront fare",
+      "kind": "quote",
+      "description": "What the ride costs, fixed before it starts."
+    },
+    {
+      "id": "trip-card",
+      "name": "Trip card",
+      "kind": "notice",
+      "description": "The car's colour and plate, its ETA and where to meet it."
+    },
+    {
+      "id": "car-here",
+      "name": "Car here notice",
+      "kind": "notice",
+      "description": "The car has stopped: where, and how to unlock it."
+    },
+    {
+      "id": "directions",
+      "name": "Directions to the car",
+      "kind": "notice",
+      "description": "The side of the street, the distance and a landmark."
+    },
+    {
+      "id": "cancellation",
+      "name": "Cancellation",
+      "kind": "form",
+      "description": "The rider cancels the ride in the app."
+    },
+    {
+      "id": "release-notice",
+      "name": "Release notice",
+      "kind": "notice",
+      "description": "The ride will not take place, and why."
+    },
+    {
+      "id": "detour-notice",
+      "name": "Route change notice",
+      "kind": "notice",
+      "description": "Why the car stopped or changed its route, the minutes it adds, the new arrival time."
+    },
+    {
+      "id": "guidance",
+      "name": "Remote guidance",
+      "kind": "order",
+      "description": "A path, a new route or a place to stop, given to the vehicle by a remote assistance operator."
+    },
+    {
+      "id": "receipt",
+      "name": "Receipt",
+      "kind": "receipt",
+      "description": "The fare, its basis, the route and the time."
+    },
+    {
+      "id": "rating",
+      "name": "Rating and comment",
+      "kind": "survey",
+      "description": "One to five stars and the rider's own words."
+    },
+    {
+      "id": "safety-report",
+      "name": "Safety report",
+      "kind": "report",
+      "description": "A rider felt unsafe: what happened, the call back, the incident review."
+    },
+    {
+      "id": "support-request",
+      "name": "Support request",
+      "kind": "form",
+      "description": "What the rider asks the support desk."
+    },
+    {
+      "id": "refund-notice",
+      "name": "Refund notice",
+      "kind": "notice",
+      "description": "The amount refunded and when it reaches the card."
+    },
+    {
+      "id": "support-answer",
+      "name": "Support answer",
+      "kind": "notice",
+      "description": "What the record shows and what follows from it."
+    },
+    {
+      "id": "found-item-notice",
+      "name": "Found item notice",
+      "kind": "notice",
+      "description": "What was found, where it is, how to get it back."
+    },
+    {
+      "id": "item-return",
+      "name": "Item return",
+      "kind": "receipt",
+      "description": "The item back with the rider, by courier or at the depot."
+    }
+  ],
+  "touchpoints": [
+    {
+      "id": "requests",
+      "name": "Requests a ride in the app",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Northlight rider app",
+      "on": {
+        "event": "ride.requested"
+      },
+      "exchanges": [
+        {
+          "artefact": "ride-request",
+          "reference": "ride_id"
+        }
+      ]
+    },
+    {
+      "id": "fare-quoted",
+      "name": "Sees the upfront fare",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Northlight rider app",
+      "on": {
+        "activity": "Quote the fare"
+      },
+      "exchanges": [
+        {
+          "artefact": "fare-quote",
+          "reference": "quote_id"
+        }
+      ]
+    },
+    {
+      "id": "trip-card",
+      "name": "Is told which car comes, when and where",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Rider app (trip explainer)",
+      "on": {
+        "activity": "Explain the ETA"
+      },
+      "exchanges": [
+        {
+          "artefact": "trip-card",
+          "reference": "message_id"
+        }
+      ]
+    },
+    {
+      "id": "cancels",
+      "name": "Cancels the ride",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Northlight rider app",
+      "on": {
+        "event": "ride.cancelled"
+      },
+      "exchanges": [
+        {
+          "artefact": "cancellation"
+        }
+      ]
+    },
+    {
+      "id": "car-here",
+      "name": "Sees the car arrive with nobody at the wheel",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "in_person",
+      "technology": "Driverless vehicle and rider app",
+      "on": {
+        "activity": "Tell the rider the car is here"
+      },
+      "exchanges": [
+        {
+          "artefact": "car-here",
+          "reference": "message_id"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "A white car with a roof sensor dome stops at the kerb, its roof display showing the rider's initials; the rider looks into the empty driver's seat for the first time."
+    },
+    {
+      "id": "guided",
+      "name": "Is guided to the car",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Rider app (pickup guide) and the car's lights",
+      "on": {
+        "activity": "Guide the rider to the car"
+      },
+      "exchanges": [
+        {
+          "artefact": "directions",
+          "reference": "message_id"
+        }
+      ]
+    },
+    {
+      "id": "support-calls",
+      "name": "Is called by a person who walks them to the car",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "phone",
+      "technology": "Rider support telephony",
+      "on": {
+        "activity": "Call the rider"
+      },
+      "exchanges": [],
+      "moment_of_truth": true,
+      "scene": "On a busy pavement by a station exit, a rider holds the phone to one ear while a support specialist tells them to look across the road, where the car flashes its lights."
+    },
+    {
+      "id": "boards",
+      "name": "Unlocks the car and gets in",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Northlight rider app",
+      "on": {
+        "event": "rider.boarded"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "released",
+      "name": "Is told the ride will not take place",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Northlight rider app",
+      "on": {
+        "event": "ride.released"
+      },
+      "exchanges": [
+        {
+          "artefact": "release-notice"
+        }
+      ]
+    },
+    {
+      "id": "remote-guidance",
+      "name": "Gets guidance from a remote assistance operator",
+      "party": "vehicle",
+      "direction": "outbound",
+      "channel": "api",
+      "technology": "Remote assistance console",
+      "on": {
+        "activity": "Guide the vehicle"
+      },
+      "exchanges": [
+        {
+          "artefact": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "detour-told",
+      "name": "Is told why the car changed its route",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "in_vehicle",
+      "technology": "In-car screen and rider app (trip explainer)",
+      "on": {
+        "activity": "Explain the detour"
+      },
+      "exchanges": [
+        {
+          "artefact": "detour-notice"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "The car has stopped before a row of orange cones and a flagger in a high-visibility vest; the screen in front of the rider shows a new route and the words: about nine minutes more."
+    },
+    {
+      "id": "talks-to-person",
+      "name": "Talks to a person from inside the car",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "in_vehicle",
+      "technology": "In-car help button and speakers",
+      "on": {
+        "activity": "Talk to the rider"
+      },
+      "exchanges": [],
+      "moment_of_truth": true,
+      "scene": "At night, in a car stopped in a dim street, a rider presses the help button on the screen and a calm voice from the speakers answers by name."
+    },
+    {
+      "id": "drop-off",
+      "name": "Is dropped off",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "in_person",
+      "technology": "Driverless vehicle",
+      "on": {
+        "activity": "Pull over and drop off"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "charged",
+      "name": "Is charged the fare",
+      "party": "payment provider",
+      "direction": "outbound",
+      "channel": "api",
+      "technology": "Payments",
+      "on": {
+        "tool": "charge_payment"
+      },
+      "exchanges": [
+        {
+          "artefact": "receipt",
+          "reference": "charge_id"
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "name": "Receives the receipt",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "email",
+      "technology": "Rider app and e-mail",
+      "on": {
+        "activity": "Send the receipt"
+      },
+      "exchanges": [
+        {
+          "artefact": "receipt",
+          "reference": "receipt_id"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "On the phone's lock screen, a receipt: the upfront fare, the route drawn on a small map, and a line saying a detour did not change the price."
+    },
+    {
+      "id": "rates",
+      "name": "Rates the ride",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Northlight rider app",
+      "on": {
+        "event": "ride.rated"
+      },
+      "exchanges": [
+        {
+          "artefact": "rating"
+        }
+      ]
+    },
+    {
+      "id": "safety-call-back",
+      "name": "Is called back by the safety team",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "phone",
+      "technology": "Safety team telephony",
+      "on": {
+        "activity": "Review the safety report"
+      },
+      "exchanges": [
+        {
+          "artefact": "safety-report"
+        }
+      ]
+    },
+    {
+      "id": "asks-support",
+      "name": "Asks the support desk",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Rider app (help)",
+      "on": {
+        "event": "support.requested"
+      },
+      "exchanges": [
+        {
+          "artefact": "support-request",
+          "reference": "ride_id"
+        }
+      ]
+    },
+    {
+      "id": "safety-report",
+      "name": "Talks to the safety team",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "phone",
+      "technology": "Safety team telephony",
+      "on": {
+        "activity": "Handle the safety report"
+      },
+      "exchanges": [
+        {
+          "artefact": "safety-report"
+        }
+      ]
+    },
+    {
+      "id": "refund-paid",
+      "name": "Is refunded",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Payments",
+      "on": {
+        "activity": "Pay the refund"
+      },
+      "exchanges": [
+        {
+          "artefact": "refund-notice",
+          "reference": "refund_id"
+        }
+      ]
+    },
+    {
+      "id": "support-answer",
+      "name": "Receives the support desk's answer",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "app",
+      "technology": "Rider app (support agent)",
+      "on": {
+        "activity": "Tell the rider the outcome"
+      },
+      "exchanges": [
+        {
+          "artefact": "support-answer",
+          "reference": "message_id"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "A rider reads the support desk's answer on a phone at a kitchen table: what the trip record shows, the refund and when it reaches the card."
+    },
+    {
+      "id": "item-found",
+      "name": "Hears the item left in the car is found",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "sms",
+      "technology": "Rider app and text message (lost property assistant)",
+      "on": {
+        "activity": "Tell the rider the item is found"
+      },
+      "exchanges": [
+        {
+          "artefact": "found-item-notice",
+          "reference": "message_id"
+        }
+      ],
+      "moment_of_truth": true,
+      "scene": "At the depot, an attendant in gloves lifts a canvas tote bag from the back seat of a driverless car and seals it in a labelled bag."
+    },
+    {
+      "id": "chooses-return",
+      "name": "Chooses how to get the item back",
+      "party": "subject",
+      "direction": "inbound",
+      "channel": "app",
+      "technology": "Northlight rider app",
+      "on": {
+        "event": "return.option_chosen"
+      },
+      "exchanges": []
+    },
+    {
+      "id": "courier",
+      "name": "Receives the item by courier",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "in_person",
+      "technology": "Courier service",
+      "on": {
+        "activity": "Send by courier"
+      },
+      "exchanges": [
+        {
+          "artefact": "item-return",
+          "reference": "courier_booking_id"
+        }
+      ]
+    },
+    {
+      "id": "collects",
+      "name": "Collects the item at the depot",
+      "party": "subject",
+      "direction": "outbound",
+      "channel": "in_person",
+      "technology": "Depot",
+      "on": {
+        "activity": "Hand over at the depot"
+      },
+      "exchanges": [
+        {
+          "artefact": "item-return"
+        }
+      ]
+    }
+  ],
+  "sentiment": {
+    "min": -2,
+    "max": 2,
+    "initial": 0,
+    "rules": [
+      {
+        "on": "touchpoint",
+        "touchpoint": "guided",
+        "change": -0.25,
+        "reason": "the car was not where the pin was"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "support-calls",
+        "change": -0.25,
+        "reason": "could not find the car alone"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "detour-told",
+        "change": -0.25,
+        "reason": "the route changed and the ride took longer"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "talks-to-person",
+        "change": -1,
+        "reason": "felt unsafe and asked for a person"
+      },
+      {
+        "on": "goal_reached",
+        "goal": "arrived",
+        "change": 0.5,
+        "reason": "arrived where they wanted to go"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "refund-paid",
+        "change": 0.5,
+        "reason": "was refunded"
+      },
+      {
+        "on": "touchpoint",
+        "touchpoint": "courier",
+        "change": 0.5,
+        "reason": "had the forgotten item back"
+      },
+      {
+        "on": "event",
+        "event": "ride.rated",
+        "measure": {
+          "path": "rating",
+          "from": [
+            1,
+            5
+          ]
+        },
+        "reason": "rated the ride"
+      },
+      {
+        "on": "run_failed",
+        "change": -1,
+        "reason": "a step of the ride failed"
+      },
+      {
+        "on": "stalled",
+        "change": -0.5,
+        "reason": "nothing has moved for too long"
+      }
+    ]
+  }
+}

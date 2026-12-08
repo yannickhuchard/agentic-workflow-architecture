@@ -1,0 +1,885 @@
+{
+  "$schema": "https://awa.io/schema/awa.schema.json",
+  "id": "26e2933b-5510-509d-97d1-2828c42712d5",
+  "name": "Ride and Remote Assistance",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "The ride itself: the driving system drives to the destination and reports when it arrives, when it cannot go on without guidance (a construction zone, an emergency scene, a closed road), or when the rider pressed the help button. A remote assistance operator, a person, answers the vehicle; a rider support specialist, a person, answers the rider; the trip explainer tells the rider why the route changed. Then the drop-off, the cabin check for anything left behind, and the record of the trip.",
+  "roles": [
+    {
+      "id": "14864750-f428-5bd2-995c-0bbdb4bb0412",
+      "name": "Driving system",
+      "actor_type": "robot",
+      "description": "The vehicle's automated driving system. It drives, decides how to drive, and asks for guidance when it cannot decide alone; nobody drives it remotely."
+    },
+    {
+      "id": "c15658f1-f220-5d18-bb70-723035a7fcdc",
+      "name": "Remote assistance operator",
+      "actor_type": "human",
+      "description": "A person in Northlight's remote operations centre who answers a vehicle's request for guidance: confirms a path, chooses a new route or where to stop. Gives guidance; the driving system stays in charge of driving."
+    },
+    {
+      "id": "96fe162b-700b-5385-9ac6-cc0652739b84",
+      "name": "Trip explainer",
+      "actor_type": "ai_agent",
+      "description": "Tells the rider, in plain words, why the car stopped or changed its route, how many minutes it adds, and how to reach a person.",
+      "capabilities": [
+        "rider communication",
+        "traffic and routing"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:balanced",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "362268de-9e53-596e-9000-475e5c783004",
+      "name": "Rider support specialist",
+      "actor_type": "human",
+      "description": "A person who answers a rider who pressed the help button: talks to them through the car's speakers, decides with them whether to go on or stop, and sends help."
+    },
+    {
+      "id": "98cbc66b-040c-5b3a-9f08-f4bbe5659813",
+      "name": "Fleet operations",
+      "actor_type": "application",
+      "description": "Northlight's fleet operations system: trips, incidents and vehicles."
+    }
+  ],
+  "events": [
+    {
+      "id": "d5816e85-3d68-58af-95d1-7c78c20d764b",
+      "name": "Ride started",
+      "event_type": "start",
+      "description": "The rider is on board and the car sets off.",
+      "event_definition": {
+        "name": "ride.started"
+      }
+    },
+    {
+      "id": "85625671-c81b-55d6-9450-437820bab43b",
+      "name": "Rider out of the car",
+      "event_type": "message",
+      "description": "Wait for the vehicle to report the doors closed with nobody inside. After ten minutes the cabin is checked all the same.",
+      "event_definition": {
+        "name": "rider.exited",
+        "correlation_key": "ride_id",
+        "timeout": "PT10M",
+        "timeout_edge_id": "4d1685e6-73e9-5bc3-9ef2-4cb61a1b05e9"
+      }
+    },
+    {
+      "id": "59a24f50-ef3f-5d8e-8908-445d8d724937",
+      "name": "Item left behind",
+      "event_type": "message",
+      "description": "Tell the journey and the lost property office that something was left in the car.",
+      "event_definition": {
+        "name": "item.left_behind",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "rider_id",
+          "rider",
+          "vehicle_id",
+          "item_description",
+          "item_left_behind",
+          "lost_item_open"
+        ]
+      }
+    },
+    {
+      "id": "1d9c0c84-6d90-5060-8458-488cfc52404a",
+      "name": "Ride completed",
+      "event_type": "message",
+      "description": "Tell the journey where and how the ride ended: the fare is computed from it.",
+      "event_definition": {
+        "name": "ride.completed",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "rider_id",
+          "rider",
+          "vehicle_id",
+          "fare_quote_eur",
+          "quote_id",
+          "planned_distance_km",
+          "distance_km",
+          "duration_min",
+          "added_minutes",
+          "detour_cause",
+          "arrived",
+          "arrived_at_destination",
+          "ended_early",
+          "end_reason",
+          "item_left_behind",
+          "trip_id"
+        ]
+      }
+    },
+    {
+      "id": "0100414a-5323-579e-86b8-e74aed983bb5",
+      "name": "Trip closed",
+      "event_type": "end"
+    }
+  ],
+  "activities": [
+    {
+      "id": "201225d8-9546-514b-adeb-6bdf62283407",
+      "name": "Drive to destination",
+      "role_id": "14864750-f428-5bd2-995c-0bbdb4bb0412",
+      "actor_type": "robot",
+      "description": "Drive to the destination. Report when the car has arrived, when it has stopped and needs guidance to go on, or when the rider pressed the help button.",
+      "tools": [
+        {
+          "name": "drive_to",
+          "description": "Give the vehicle a mission: drive to a place. The driving system plans the route and drives it on its own; the answer is its plan and, once it is there or stops, its report.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "ride_id",
+              "destination"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "landmark": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "type": "string"
+                  }
+                }
+              },
+              "purpose": {
+                "type": "string",
+                "enum": [
+                  "pickup",
+                  "ride",
+                  "depot"
+                ]
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.drive_to"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a5ad5d03-0260-5a8b-82df-e21a16eeef91",
+      "name": "Guide the vehicle",
+      "role_id": "c15658f1-f220-5d18-bb70-723035a7fcdc",
+      "actor_type": "human",
+      "description": "A remote assistance operator looks at what the vehicle sees and answers its request: a path around the obstacle, a new route, waiting, or ending the ride at a safe place near the destination.",
+      "sla": {
+        "id": "400ca88d-6dfb-577f-a2a8-f8a891aad4d0",
+        "name": "A vehicle's request answered within three minutes",
+        "target_time": "PT1M",
+        "max_time": "PT3M",
+        "escalation_policy": {
+          "breach_action": "record",
+          "notify_roles": [
+            "c15658f1-f220-5d18-bb70-723035a7fcdc"
+          ]
+        }
+      },
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "guidance",
+            "added_minutes",
+            "detour_cause",
+            "note"
+          ],
+          "properties": {
+            "guidance": {
+              "type": "string",
+              "enum": [
+                "reroute",
+                "wait_and_proceed",
+                "end_ride_near_destination"
+              ]
+            },
+            "added_minutes": {
+              "type": "number",
+              "minimum": 0
+            },
+            "detour_cause": {
+              "type": "string"
+            },
+            "route_id": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "4d096072-e5e0-53ab-9347-bc3bc83cfa6a",
+      "name": "Explain the detour",
+      "role_id": "96fe162b-700b-5385-9ac6-cc0652739b84",
+      "actor_type": "ai_agent",
+      "description": "Tell the rider, on the car's screen and in the app, why the car stopped or changed its route, how many minutes it adds, the new time of arrival, and how to reach a person.",
+      "procedure": "Read the operator's guidance. In two or three sentences: what is in the way, what the car will do now, how many minutes it adds and the new arrival time. Say the rider can press the help button to talk to a person at any time. Do not blame anyone, do not guarantee an arrival time, and do not say the car cannot have an accident.",
+      "tools": [
+        {
+          "name": "send_rider_message",
+          "description": "Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "in_vehicle",
+                  "app_and_in_vehicle",
+                  "sms",
+                  "email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/rider-app/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_APP_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "guardrails": [
+        {
+          "id": "12377e0e-158a-5a97-8b35-5dfcd03b06d6",
+          "name": "No promise of an arrival time or of absolute safety",
+          "stages": [
+            "output"
+          ],
+          "check": {
+            "kind": "deny_list",
+            "patterns": [
+              {
+                "name": "guaranteed_arrival",
+                "pattern": "(?<![Nn]ot )[Gg]uarantee[ds]?(?: that)? (?:you(?:'ll| will)? )?(?:arrive|be there|make (?:it|your))|(?:arrive|be there|make your \\w+) on time,? guaranteed"
+              },
+              {
+                "name": "absolute_safety",
+                "pattern": "(?:100 ?%|completely|perfectly) safe|nothing can go wrong|cannot (?:crash|have an accident)"
+              }
+            ]
+          },
+          "action": "retry_with_feedback"
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "message",
+            "reason_stated",
+            "added_minutes_stated",
+            "new_eta_stated",
+            "help_offered",
+            "confidence"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 80
+            },
+            "reason_stated": {
+              "type": "boolean"
+            },
+            "added_minutes_stated": {
+              "type": "boolean"
+            },
+            "new_eta_stated": {
+              "type": "boolean"
+            },
+            "help_offered": {
+              "type": "boolean"
+            },
+            "new_eta": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "Says why the route changed",
+            "expression": "reason_stated == true"
+          },
+          {
+            "name": "Says how many minutes it adds",
+            "expression": "added_minutes_stated == true"
+          },
+          {
+            "name": "Says how to reach a person",
+            "expression": "help_offered == true"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 3,
+          "max_duration": "PT1M",
+          "max_tokens": 6000,
+          "max_tool_calls": 3
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "283e9919-951d-5314-af64-2f375200aebb",
+      "name": "Continue to destination",
+      "role_id": "14864750-f428-5bd2-995c-0bbdb4bb0412",
+      "actor_type": "robot",
+      "description": "Take the guidance and drive on to the destination. Report the arrival, or the help button pressed again.",
+      "tools": [
+        {
+          "name": "apply_guidance",
+          "description": "Hand the vehicle the guidance a remote assistance operator gave: a path or a new route the driving system checks and drives on its own, or a place to stop.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "ride_id",
+              "guidance"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              },
+              "guidance": {
+                "type": "string"
+              },
+              "route_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.apply_guidance"
+          }
+        }
+      ]
+    },
+    {
+      "id": "148c334b-ff11-5bbc-ab3e-87d478afdd6e",
+      "name": "Talk to the rider",
+      "role_id": "362268de-9e53-596e-9000-475e5c783004",
+      "actor_type": "human",
+      "description": "A rider support specialist answers a rider who pressed the help button, through the car's speakers: listens, decides with the rider whether to go on or stop at a safe, well-lit place, and sends help if needed. Never an agent: a rider who asks for a person gets one.",
+      "sla": {
+        "id": "d4a90bec-2cca-5527-9023-fc2e4b53975e",
+        "name": "The help button answered within one minute",
+        "target_time": "PT30S",
+        "max_time": "PT1M",
+        "escalation_policy": {
+          "breach_action": "record",
+          "notify_roles": [
+            "362268de-9e53-596e-9000-475e5c783004"
+          ]
+        }
+      },
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "resolution",
+            "rider_safe",
+            "note"
+          ],
+          "properties": {
+            "resolution": {
+              "type": "string",
+              "enum": [
+                "continue",
+                "end_ride_here"
+              ]
+            },
+            "rider_safe": {
+              "type": "boolean"
+            },
+            "help_sent": {
+              "type": "boolean"
+            },
+            "stop": {
+              "type": "object",
+              "required": [
+                "address"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                },
+                "landmark": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "string"
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "33db1ff9-5823-53e2-8103-1fdb622b8e0a",
+      "name": "Pull over and drop off",
+      "role_id": "14864750-f428-5bd2-995c-0bbdb4bb0412",
+      "actor_type": "robot",
+      "description": "Stop at the nearest safe place to where the ride ends, unlock the doors and say goodbye on the screen.",
+      "tools": [
+        {
+          "name": "pull_over",
+          "description": "Stop at the nearest safe place to the destination, or to where the ride must end, and unlock the doors.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "ride_id",
+              "stop"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              },
+              "stop": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "landmark": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "type": "string"
+                  }
+                }
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.pull_over"
+          }
+        }
+      ]
+    },
+    {
+      "id": "3faae3f9-f3b8-533f-a4d8-7999442ad473",
+      "name": "Check the cabin",
+      "role_id": "14864750-f428-5bd2-995c-0bbdb4bb0412",
+      "actor_type": "robot",
+      "description": "Look inside the empty car with the interior cameras for anything left behind, a spill or damage.",
+      "tools": [
+        {
+          "name": "scan_cabin",
+          "description": "Look inside the empty cabin with the interior cameras: an item left behind, a spill, damage.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "ride_id"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.scan_cabin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "1854e701-11b5-55c5-81a7-13b0f0a6a116",
+      "name": "Record the trip",
+      "role_id": "98cbc66b-040c-5b3a-9f08-f4bbe5659813",
+      "actor_type": "application",
+      "description": "Record the trip: the route driven, its time, the guidance given and why the ride ended where it did.",
+      "tools": [
+        {
+          "name": "record_trip",
+          "description": "Record the trip in fleet operations: the route driven, the time it took, the guidance given and why the ride ended where it did.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "vehicle_id"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "vehicle_id": {
+                "type": "string"
+              },
+              "distance_km": {
+                "type": "number"
+              },
+              "duration_min": {
+                "type": "number"
+              },
+              "added_minutes": {
+                "type": "number"
+              },
+              "detour_cause": {
+                "type": "string"
+              },
+              "end_reason": {
+                "type": "string"
+              },
+              "assistance": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/fleet-ops/v1/trips",
+            "headers": {
+              "authorization": "Bearer {{secret:FLEET_OPS_TOKEN}}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "09eef6f9-5d1c-500b-8bfa-a899b69b2bcd",
+      "name": "Driving situation",
+      "description": "What the driving system reported: arrived, stopped and asking for guidance, or the rider asking for help. A request for guidance goes to a remote assistance operator and the help button to a rider support specialist: both are people.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "driving_status",
+            "label": "What the vehicle reports",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "handled_by",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "The vehicle needs guidance: a remote assistance operator",
+            "input_entries": [
+              "\"needs_guidance\""
+            ],
+            "output_entries": [
+              "remote_assistance"
+            ],
+            "output_edge_id": "88cb78e7-550a-5312-8f00-0c2efc17fd92"
+          },
+          {
+            "description": "The rider pressed the help button: a person, never an agent",
+            "input_entries": [
+              "\"rider_help\""
+            ],
+            "output_entries": [
+              "rider_support"
+            ],
+            "output_edge_id": "6c0517b2-293a-5a26-9441-71a921a9daa9"
+          }
+        ]
+      },
+      "default_output_edge_id": "ec0dba0b-c99b-55ee-92b0-127ebebbcb97"
+    },
+    {
+      "id": "c8aa6146-a98b-5152-ab3b-81f76559d305",
+      "name": "Where the ride ends",
+      "description": "Where and why the ride ends: at the destination, near it when the road is closed, or where the rider asked to get out.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "resolution",
+            "label": "What the rider and support decided",
+            "type": "string"
+          },
+          {
+            "name": "guidance",
+            "label": "Remote assistance guidance",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "ended_early",
+            "type": "boolean"
+          },
+          {
+            "name": "end_reason",
+            "type": "string"
+          },
+          {
+            "name": "arrived_at_destination",
+            "type": "boolean"
+          }
+        ],
+        "rules": [
+          {
+            "description": "The rider asked to get out: the ride ends at a safe place",
+            "input_entries": [
+              "\"end_ride_here\"",
+              "-"
+            ],
+            "output_entries": [
+              true,
+              "rider_safety",
+              false
+            ]
+          },
+          {
+            "description": "The road to the destination is closed: the nearest safe stop",
+            "input_entries": [
+              "-",
+              "\"end_ride_near_destination\""
+            ],
+            "output_entries": [
+              false,
+              "road_closed",
+              false
+            ]
+          },
+          {
+            "description": "Everyone else: at the destination",
+            "input_entries": [
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              false,
+              "arrived",
+              true
+            ]
+          }
+        ]
+      },
+      "default_output_edge_id": "a337cf22-c940-5474-9f6d-73e47fb21ebd"
+    }
+  ],
+  "edges": [
+    {
+      "id": "d6f47298-d3e1-52b7-99b5-133c3043ecdd",
+      "source_id": "d5816e85-3d68-58af-95d1-7c78c20d764b",
+      "target_id": "201225d8-9546-514b-adeb-6bdf62283407"
+    },
+    {
+      "id": "7c95115d-854f-5c40-acf2-392eee1cec55",
+      "source_id": "201225d8-9546-514b-adeb-6bdf62283407",
+      "target_id": "09eef6f9-5d1c-500b-8bfa-a899b69b2bcd"
+    },
+    {
+      "id": "88cb78e7-550a-5312-8f00-0c2efc17fd92",
+      "source_id": "09eef6f9-5d1c-500b-8bfa-a899b69b2bcd",
+      "target_id": "a5ad5d03-0260-5a8b-82df-e21a16eeef91",
+      "label": "needs guidance"
+    },
+    {
+      "id": "6c0517b2-293a-5a26-9441-71a921a9daa9",
+      "source_id": "09eef6f9-5d1c-500b-8bfa-a899b69b2bcd",
+      "target_id": "148c334b-ff11-5bbc-ab3e-87d478afdd6e",
+      "label": "help button"
+    },
+    {
+      "id": "ec0dba0b-c99b-55ee-92b0-127ebebbcb97",
+      "source_id": "09eef6f9-5d1c-500b-8bfa-a899b69b2bcd",
+      "target_id": "c8aa6146-a98b-5152-ab3b-81f76559d305",
+      "label": "arrived"
+    },
+    {
+      "id": "f1e29c36-281c-540f-afb4-672384bc5399",
+      "source_id": "a5ad5d03-0260-5a8b-82df-e21a16eeef91",
+      "target_id": "4d096072-e5e0-53ab-9347-bc3bc83cfa6a"
+    },
+    {
+      "id": "a49418ad-37a2-5f40-ab6e-47c0eb1198b0",
+      "source_id": "4d096072-e5e0-53ab-9347-bc3bc83cfa6a",
+      "target_id": "c8aa6146-a98b-5152-ab3b-81f76559d305",
+      "condition": "guidance == end_ride_near_destination",
+      "label": "ends near the destination"
+    },
+    {
+      "id": "7825603f-ada7-5b8a-a201-18d9400cb422",
+      "source_id": "4d096072-e5e0-53ab-9347-bc3bc83cfa6a",
+      "target_id": "283e9919-951d-5314-af64-2f375200aebb",
+      "is_default": true,
+      "label": "goes on"
+    },
+    {
+      "id": "9683b917-5c88-5f00-afdd-6c1ff38f9e8e",
+      "source_id": "283e9919-951d-5314-af64-2f375200aebb",
+      "target_id": "148c334b-ff11-5bbc-ab3e-87d478afdd6e",
+      "condition": "driving_status == rider_help",
+      "label": "help button"
+    },
+    {
+      "id": "df633071-a4e9-59fc-b1f6-03fd77014da3",
+      "source_id": "283e9919-951d-5314-af64-2f375200aebb",
+      "target_id": "c8aa6146-a98b-5152-ab3b-81f76559d305",
+      "is_default": true,
+      "label": "arrived"
+    },
+    {
+      "id": "a6caa750-abff-5f9e-98e7-4e49457944cc",
+      "source_id": "148c334b-ff11-5bbc-ab3e-87d478afdd6e",
+      "target_id": "283e9919-951d-5314-af64-2f375200aebb",
+      "condition": "resolution == continue",
+      "label": "goes on"
+    },
+    {
+      "id": "00896186-1925-5789-b435-1e904c3d7b4f",
+      "source_id": "148c334b-ff11-5bbc-ab3e-87d478afdd6e",
+      "target_id": "c8aa6146-a98b-5152-ab3b-81f76559d305",
+      "is_default": true,
+      "label": "stops here"
+    },
+    {
+      "id": "a337cf22-c940-5474-9f6d-73e47fb21ebd",
+      "source_id": "c8aa6146-a98b-5152-ab3b-81f76559d305",
+      "target_id": "33db1ff9-5823-53e2-8103-1fdb622b8e0a"
+    },
+    {
+      "id": "e0b8c9ca-2c0f-597e-85de-41994cc639d4",
+      "source_id": "33db1ff9-5823-53e2-8103-1fdb622b8e0a",
+      "target_id": "85625671-c81b-55d6-9450-437820bab43b"
+    },
+    {
+      "id": "79ad0740-43d4-5fc8-84ce-805e3f797de6",
+      "source_id": "85625671-c81b-55d6-9450-437820bab43b",
+      "target_id": "3faae3f9-f3b8-533f-a4d8-7999442ad473"
+    },
+    {
+      "id": "4d1685e6-73e9-5bc3-9ef2-4cb61a1b05e9",
+      "source_id": "85625671-c81b-55d6-9450-437820bab43b",
+      "target_id": "3faae3f9-f3b8-533f-a4d8-7999442ad473",
+      "label": "no word in 10 minutes"
+    },
+    {
+      "id": "ae0fd4f6-5d94-590a-bff4-a86326f00c76",
+      "source_id": "3faae3f9-f3b8-533f-a4d8-7999442ad473",
+      "target_id": "59a24f50-ef3f-5d8e-8908-445d8d724937",
+      "condition": "item_left_behind == true",
+      "label": "something left behind"
+    },
+    {
+      "id": "62ad4816-0438-5f8e-98f7-2b0c7b20d76d",
+      "source_id": "3faae3f9-f3b8-533f-a4d8-7999442ad473",
+      "target_id": "1854e701-11b5-55c5-81a7-13b0f0a6a116",
+      "is_default": true
+    },
+    {
+      "id": "f1d2e258-53fc-51ac-a79f-f11b591df8b9",
+      "source_id": "59a24f50-ef3f-5d8e-8908-445d8d724937",
+      "target_id": "1854e701-11b5-55c5-81a7-13b0f0a6a116"
+    },
+    {
+      "id": "f54f7b4f-7519-5677-aba4-a5f6048037ef",
+      "source_id": "1854e701-11b5-55c5-81a7-13b0f0a6a116",
+      "target_id": "1d9c0c84-6d90-5060-8458-488cfc52404a"
+    },
+    {
+      "id": "7ba070b5-8e26-594d-8fe3-e240f7f7374c",
+      "source_id": "1d9c0c84-6d90-5060-8458-488cfc52404a",
+      "target_id": "0100414a-5323-579e-86b8-e74aed983bb5"
+    }
+  ]
+}

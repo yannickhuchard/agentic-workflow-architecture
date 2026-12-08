@@ -1,0 +1,62 @@
+{
+  "name": "sofia-detour-refund",
+  "title": "Sofia's early ride to the airport: an emergency scene, a long detour and a refund",
+  "summary": "Sofia Esposito, 52, rides to the airport at 05:30 for an early flight. Harbour Road is blocked by fire engines; the car stops and asks for guidance, and Tevita Fifita, a remote assistance operator, sends it round by the ring road, fourteen minutes longer. The trip explainer's first message promises she will make her flight; the guardrail against promises stops it and the second message says only what is known. She makes her check-in with little to spare and writes to support asking for something back. The support agent checks her claim against the ride's record; the refund policy gives half the fare for a detour of ten minutes or more, 14.75 EUR, within the agent's limit, so it is paid at once. She rates the ride three stars.",
+  "starts": "2026-10-08T05:30:00Z",
+  "request": {
+    "ride_id": "RIDE-26106",
+    "rider_id": "RDR-4106",
+    "rider": {"first_name": "Sofia", "last_name": "Esposito", "language": "en"},
+    "pickup": {"address": "5 Belvedere Terrace, Clifton Rise", "lat": 51.4642, "lng": -2.6177},
+    "destination": {"address": "Port Calder Airport, departures, drop-off lane 2", "lat": 51.3871, "lng": -2.7093}
+  },
+  "world": {
+    "route": {"distance_km": 14.8, "duration_min": 21},
+    "assignment": {"vehicle_id": "NL-AV-0411", "plate": "PC 411 NL", "colour": "white", "eta_minutes": 5,
+      "pickup_point": {"side": "the even-numbered side", "landmark": "the post box"}},
+    "ride": {"driving_status": "needs_guidance", "situation": "Stopped on Harbour Road: two fire engines and a police car across both lanes, an officer waving traffic back. The driving system cannot find a path it is sure of and asks for guidance.",
+      "minutes_driven": 7, "distance_km": 4.2},
+    "continue": {"driving_status": "arrived", "minutes_driven": 35, "distance_km": 19.6},
+    "dropoff": {"distance_km": 19.6, "duration_min": 35},
+    "trip_record": {"added_minutes": 14, "detour_cause": "an emergency scene"}
+  },
+  "actors": {
+    "Drive to destination": {"takes": "PT7M"},
+    "Continue to destination": {"takes": "PT27M"},
+    "Explain the detour": {"attempts": [
+      {"output": {"message": "The car stopped because of an emergency scene on Harbour Road. A remote assistance operator has given it a new route by the ring road, which adds about 14 minutes. We guarantee you will make your flight. You can press the help button on the screen at any time to talk to a person."},
+        "agent": {"confidence": 0.84, "rationale": "Reassure a rider going to the airport."}},
+      {"output": {"message": "The car stopped because of an emergency scene on Harbour Road: fire engines are blocking both lanes. A remote assistance operator has given it a new route by the ring road, which adds about 14 minutes; the screen shows the new arrival time. You can press the help button on the screen at any time to talk to a person.",
+        "new_eta_stated": true}, "agent": {"rationale": "Rewritten without a promise: the arrival time is an estimate, not a guarantee."}}
+    ]},
+    "Answer the rider": {"output": {"claim_type": "detour_delay", "record_checked": true, "claim_supported_by_record": true,
+      "reply": "Thank you for writing, and we are sorry your ride to the airport took longer. The record of your ride shows the car was rerouted around an emergency scene on Harbour Road, which added 14 minutes. Our refund policy applies to detours like this one; the outcome follows in a separate message.",
+      "refund_promised": false, "confidence": 0.9}, "agent": {"confidence": 0.9, "rationale": "The record confirms the detour and its fourteen minutes; the claim is a detour delay, supported."}},
+    "Tell the rider the outcome": {"output": {"message": "We have looked at your ride against its record: the detour around the emergency on Harbour Road added 14 minutes. Under our refund policy half of the fare, 14.75 EUR, has been refunded to your card; it reaches it in three to five working days. If you think we have missed something, reply to this message and a person will look at it again."}},
+    "Read the feedback": {"output": {"feedback_category": "route", "safety_concern": false, "summary": "A long detour around an emergency on the way to the airport; the rider made her check-in with little time to spare.", "confidence": 0.88}}
+  },
+  "steps": [
+    {"after": "PT5M", "say": "The car stops by the post box on Belvedere Terrace", "publish": "vehicle.at_pickup", "source": "/fleet/vehicles/NL-AV-0411", "data": {"vehicle_at_pickup": true, "pickup_side": "same", "pickup_offset_m": 6}},
+    {"after": "PT2M", "say": "Sofia puts her suitcase in the boot and gets in", "publish": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+    {"after": "PT8M", "say": "Tevita Fifita, remote assistance, sends the car round the emergency by the ring road", "complete": "Guide the vehicle", "by": "tevita",
+      "output": {"guidance": "reroute", "added_minutes": 14, "detour_cause": "an emergency scene", "route_id": "RT-26106-2", "note": "Harbour Road closed by fire service at the gasworks. Rerouted by the ring road and the airport link; no closures on it."}},
+    {"after": "PT30M", "say": "Sofia gets out at departures", "publish": "rider.exited", "source": "/fleet/vehicles/NL-AV-0411", "data": {"rider_out": true}},
+    {"at": "2026-10-08T07:10:00Z", "say": "From the gate, Sofia writes to support", "publish": "support.requested",
+      "data": {"support_open": true, "topic": "route", "message": "My ride to the airport took 35 minutes instead of 21 because of a detour. I only just made check-in. The fare was the same. Can I have something back?"}},
+    {"at": "2026-10-08T12:15:00Z", "say": "Sofia rates the ride three stars", "publish": "ride.rated", "data": {"rating": 3, "comment": "Not the car's fault, there was a fire. But 14 minutes on the way to a flight is stressful. The refund was quick."}}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["completed"], "Ride and Remote Assistance": ["completed"], "Fare, Receipt and Feedback": ["completed"], "Rider Support and Refund": ["completed"], "Lost Item Return": []},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["arrived"],
+    "data": {"added_minutes": 14, "fare_eur": 29.5, "claim_type": "detour_delay", "refund_eur": 14.75, "support_open": false, "rating": 3},
+    "records": [
+      {"type": "decision.evaluated", "node_name": "Refund policy", "data": {"outputs": {"refund_percent": 50, "refund_route": "automatic"}}},
+      {"type": "activity.completed", "node_name": "Pay the refund"},
+      {"type": "guardrail.triggered", "node_name": "Explain the detour", "data": {"check": "deny_list", "action": "retry_with_feedback"}, "count": 1},
+      {"type": "contract.checked", "node_name": "Explain the detour", "data": {"passed": true}, "count": 1}
+    ],
+    "absent": [{"type": "tool.failed"}, {"type": "activity.started", "node_name": "Review the refund"}]
+  }
+}

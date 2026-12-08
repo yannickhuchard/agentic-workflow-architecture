@@ -1,0 +1,53 @@
+{
+  "name": "priya-feels-unsafe",
+  "title": "Priya feels unsafe at night and asks for a person",
+  "summary": "Priya Raman, 34, rides home from the Lantern Theatre at 23:20. Eight minutes in, the car stops behind a delivery van in a dim side street and a man walks up to her window and tries the door. She presses the help button. Joanna Sato, a rider support specialist, answers within twenty seconds, stays on the line, and has the car drive on to the lit forecourt of a service station 600 metres away, where Priya gets out and her partner collects her. The fare rules waive the fare. Priya rates the ride two stars and says why; the feedback reader marks a safety concern, and Tomás Lindqvist of the safety team calls her back the next morning and opens an incident review.",
+  "starts": "2026-10-07T23:20:00Z",
+  "request": {
+    "ride_id": "RIDE-26105",
+    "rider_id": "RDR-4105",
+    "rider": {"first_name": "Priya", "last_name": "Raman", "language": "en"},
+    "pickup": {"address": "The Lantern Theatre, Quay Street", "lat": 51.4527, "lng": -2.5934},
+    "destination": {"address": "22 Orchard Row, Highfield", "lat": 51.4812, "lng": -2.5706}
+  },
+  "world": {
+    "route": {"distance_km": 5.8, "duration_min": 15},
+    "assignment": {"vehicle_id": "NL-AV-0309", "plate": "PC 309 NL", "colour": "white", "eta_minutes": 3,
+      "pickup_point": {"side": "the theatre side", "landmark": "the stage door"}},
+    "ride": {"driving_status": "rider_help", "situation": "The rider pressed the help button. The car is stopped behind a delivery van unloading in Tanner's Lane; a pedestrian is standing at the rear left door and has tried the handle.",
+      "minutes_driven": 8, "distance_km": 3.1},
+    "dropoff": {"stop": {"address": "Lumen service station, 140 Highfield Road", "landmark": "the lit forecourt"}, "distance_km": 3.7, "duration_min": 11},
+    "trip_record": {"end_reason": "rider_safety", "fare_eur": 0, "fare_basis": "waived"}
+  },
+  "actors": {
+    "Drive to destination": {"takes": "PT8M"},
+    "Pull over and drop off": {"takes": "PT2M"},
+    "Read the feedback": {"output": {"feedback_category": "safety", "safety_concern": true,
+      "summary": "At night the car stopped in a dim lane and a stranger tried the rider's door; she pressed the help button and support got her to a lit service station. She asks why the car stops in streets like that.", "confidence": 0.96},
+      "agent": {"confidence": 0.96, "rationale": "The rider describes a stranger trying the door at night: a safety concern, for a person."}}
+  },
+  "steps": [
+    {"after": "PT3M", "say": "The car stops at the stage door", "publish": "vehicle.at_pickup", "source": "/fleet/vehicles/NL-AV-0309", "data": {"vehicle_at_pickup": true, "pickup_side": "same", "pickup_offset_m": 8}},
+    {"after": "PT1M", "say": "Priya gets in", "publish": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+    {"after": "PT8M50S", "say": "Joanna Sato, rider support, answers the help button, stays on the line and has the car drive on to a lit service station, where Priya gets out", "complete": "Talk to the rider", "by": "joanna",
+      "output": {"resolution": "end_ride_here", "rider_safe": true, "help_sent": false,
+        "stop": {"address": "Lumen service station, 140 Highfield Road", "landmark": "the lit forecourt"},
+        "note": "Stranger at the rear door in Tanner's Lane while the car waited behind a van. Doors were locked. Stayed on the line; car drove on 600 m to the lit forecourt of the service station; rider's partner is collecting her there. Rider asked for a call back from the safety team."}},
+    {"after": "PT3M", "say": "Priya gets out on the forecourt", "publish": "rider.exited", "source": "/fleet/vehicles/NL-AV-0309", "data": {"rider_out": true}},
+    {"after": "PT40M", "say": "From home, Priya rates the ride two stars and says why", "publish": "ride.rated", "data": {"rating": 2, "comment": "The car stopped in a dark lane behind a van and a man came up and tried my door. The woman on the help line was brilliant and got me to the petrol station. But why does it stop in a street like that at night?"}},
+    {"at": "2026-10-08T09:30:00Z", "say": "Tomás Lindqvist, safety specialist, calls Priya back and opens an incident review", "complete": "Review the safety report", "by": "tomas",
+      "output": {"called_back": true, "incident_review_opened": true, "note": "Called the rider back at 09:20; she is fine. Incident review IR-2026-0412 opened with fleet operations: the stop location in Tanner's Lane and the vehicle's behaviour behind a stopped van at night."}}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["completed"], "Ride and Remote Assistance": ["completed"], "Fare, Receipt and Feedback": ["completed"], "Rider Support and Refund": [], "Lost Item Return": []},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": [],
+    "data": {"resolution": "end_ride_here", "end_reason": "rider_safety", "ended_early": true, "arrived_at_destination": false, "fare_basis": "waived", "fare_eur": 0, "safety_concern": true},
+    "records": [
+      {"type": "token.resumed", "node_name": "Talk to the rider", "data": {"principal": {"id": "joanna"}}},
+      {"type": "token.resumed", "node_name": "Review the safety report", "data": {"principal": {"id": "tomas"}}}
+    ],
+    "absent": [{"type": "tool.failed"}, {"type": "activity.started", "node_name": "Charge the fare"}]
+  }
+}

@@ -1,0 +1,549 @@
+{
+  "$schema": "https://awa.io/schema/awa.schema.json",
+  "id": "8d741030-fd0f-5103-aa40-0f3fd89cde4f",
+  "name": "Fare, Receipt and Feedback",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "After the drop-off: the fare by the operator's fare rules (the upfront quote, nothing for a rider who left the car because they felt unsafe, the share driven for a ride ended early), the charge, the receipt, then the rating and the comment, read by an agent that sends any safety concern to a person.",
+  "roles": [
+    {
+      "id": "42c7d9d3-25ba-589f-87be-4a27c2aee7c5",
+      "name": "Pricing service",
+      "actor_type": "application",
+      "description": "Computes the fare from the quote and the fare basis."
+    },
+    {
+      "id": "acb36a7e-86ae-5e1b-b72c-c52990c60186",
+      "name": "Payments",
+      "actor_type": "application",
+      "description": "Charges and refunds the rider's payment method on file."
+    },
+    {
+      "id": "fbccc3d2-7c86-59cd-8d0b-f8098c8c2ed8",
+      "name": "Rider app",
+      "actor_type": "application",
+      "description": "Northlight's rider app: receipts, ratings and the support desk."
+    },
+    {
+      "id": "7973c402-2bae-5ecf-b4ac-a24978b9de41",
+      "name": "Feedback reader",
+      "actor_type": "ai_agent",
+      "description": "Reads a rider's rating and comment, says what it is about and whether it raises a safety concern. Never answers the rider.",
+      "capabilities": [
+        "rider feedback",
+        "classification"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:fast",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "de556439-36e2-5903-bd58-5183db7acd7a",
+      "name": "Safety specialist",
+      "actor_type": "human",
+      "description": "Northlight's rider safety team: reviews every report of a rider who felt unsafe, calls the rider back and opens an incident review."
+    }
+  ],
+  "events": [
+    {
+      "id": "a2301ff6-7b64-5e0c-bba3-fca43e9b1fa3",
+      "name": "Ride completed",
+      "event_type": "start",
+      "description": "The ride has ended: where and how.",
+      "event_definition": {
+        "name": "ride.completed"
+      }
+    },
+    {
+      "id": "d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d",
+      "name": "Fare settled",
+      "event_type": "message",
+      "description": "Tell the journey the fare and the receipt.",
+      "event_definition": {
+        "name": "fare.settled",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "fare_eur",
+          "fare_basis",
+          "fare_settled",
+          "receipt_id",
+          "charge_id"
+        ]
+      }
+    },
+    {
+      "id": "67c863cb-c09f-5242-817c-05c23c3e1f1d",
+      "name": "Feedback given",
+      "event_type": "message",
+      "description": "Wait for the rider's rating and comment, for two days.",
+      "event_definition": {
+        "name": "ride.rated",
+        "correlation_key": "ride_id",
+        "timeout": "P2D",
+        "timeout_edge_id": "b4652e26-d824-5938-9140-bca0d6b2846c"
+      }
+    },
+    {
+      "id": "1fcdb475-08a0-57fd-8a48-74e44111e27f",
+      "name": "Feedback closed",
+      "event_type": "message",
+      "description": "Tell the journey the feedback is in, or the time to give it has passed.",
+      "event_definition": {
+        "name": "feedback.closed",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "feedback_closed",
+          "rating",
+          "feedback_category",
+          "safety_concern"
+        ]
+      }
+    },
+    {
+      "id": "2883a16b-0571-5100-96eb-26a3d59de249",
+      "name": "Feedback recorded",
+      "event_type": "end"
+    }
+  ],
+  "activities": [
+    {
+      "id": "eeda443c-8426-537d-a9c6-9814b1351ade",
+      "name": "Compute the fare",
+      "role_id": "42c7d9d3-25ba-589f-87be-4a27c2aee7c5",
+      "actor_type": "application",
+      "description": "Compute the fare on the basis the fare rules chose.",
+      "tools": [
+        {
+          "name": "compute_fare",
+          "description": "Compute the fare from the quote and the fare basis the decision table chose: the quote, nothing, or the share of the route driven.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "fare_basis",
+              "fare_quote_eur"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "fare_basis": {
+                "type": "string",
+                "enum": [
+                  "quote",
+                  "waived",
+                  "to_dropoff"
+                ]
+              },
+              "fare_quote_eur": {
+                "type": "number",
+                "minimum": 0
+              },
+              "distance_km": {
+                "type": "number"
+              },
+              "planned_distance_km": {
+                "type": "number"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/pricing/v1/fares",
+            "headers": {
+              "authorization": "Bearer {{secret:PRICING_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "7b3b571f-94e5-51de-aa57-386cef6c5eb3",
+      "name": "Charge the fare",
+      "role_id": "acb36a7e-86ae-5e1b-b72c-c52990c60186",
+      "actor_type": "application",
+      "description": "Charge the fare to the rider's payment method on file.",
+      "tools": [
+        {
+          "name": "charge_payment",
+          "description": "Charge the fare to the rider's payment method on file.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "rider_id",
+              "amount_eur"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "rider_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/payments/v1/charges",
+            "headers": {
+              "authorization": "Bearer {{secret:PAYMENTS_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT5S",
+        "backoff_multiplier": 2
+      }
+    },
+    {
+      "id": "3c0b9cd8-4897-51e1-b17a-23fb832117c8",
+      "name": "Send the receipt",
+      "role_id": "fbccc3d2-7c86-59cd-8d0b-f8098c8c2ed8",
+      "actor_type": "application",
+      "description": "Issue the receipt in the app and by e-mail: the fare and its basis, the route and the time.",
+      "tools": [
+        {
+          "name": "issue_receipt",
+          "description": "Issue the receipt of a ride in the app and by e-mail: the fare, its basis, the route and the time.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "fare_eur",
+              "fare_basis"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "rider_id": {
+                "type": "string"
+              },
+              "fare_eur": {
+                "type": "number",
+                "minimum": 0
+              },
+              "fare_basis": {
+                "type": "string"
+              },
+              "charge_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/rider-app/v1/receipts",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_APP_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5b2eae0a-78f8-526a-813e-72ea65e51458",
+      "name": "Read the feedback",
+      "role_id": "7973c402-2bae-5ecf-b4ac-a24978b9de41",
+      "actor_type": "ai_agent",
+      "description": "Read the rating and the comment: what it is about, a short summary, and whether it raises a safety concern a person must look at.",
+      "procedure": "Read the rating (1 to 5) and the comment. Give one category. Write a summary of one or two sentences without the rider's contact details. Mark a safety concern when the rider says they felt unsafe, were frightened, or describes a near miss, a person outside the car threatening them, or the car behaving dangerously; when in doubt, mark it. Say how sure you are.",
+      "guardrails": [
+        {
+          "id": "62957077-e118-504c-ab6d-cc667f18737b",
+          "name": "Phone numbers, e-mail addresses and card numbers in what the agent writes",
+          "stages": [
+            "output"
+          ],
+          "check": {
+            "kind": "personal_data",
+            "categories": [
+              "email",
+              "phone",
+              "credit_card"
+            ]
+          },
+          "action": "redact"
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "feedback_category",
+            "safety_concern",
+            "summary",
+            "confidence"
+          ],
+          "properties": {
+            "feedback_category": {
+              "type": "string",
+              "enum": [
+                "praise",
+                "pickup",
+                "route",
+                "comfort",
+                "safety",
+                "fare",
+                "lost_item",
+                "other"
+              ]
+            },
+            "safety_concern": {
+              "type": "boolean"
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 20
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "Sure enough of what the feedback is about",
+            "expression": "confidence >= 0.75"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT30S",
+          "max_tokens": 3000
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "9b5df23c-9eca-5aa4-89c4-f37e922c0ffe",
+      "name": "Review the safety report",
+      "role_id": "de556439-36e2-5903-bd58-5183db7acd7a",
+      "actor_type": "human",
+      "description": "A safety specialist reads the ride's record, calls the rider back, and opens an incident review when the record warrants it.",
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "called_back",
+            "incident_review_opened",
+            "note"
+          ],
+          "properties": {
+            "called_back": {
+              "type": "boolean"
+            },
+            "incident_review_opened": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "52762f30-6c53-50a1-8474-2bd6652ca01f",
+      "name": "Close the feedback",
+      "role_id": "fbccc3d2-7c86-59cd-8d0b-f8098c8c2ed8",
+      "actor_type": "application",
+      "description": "Record the feedback, or that none came, on the ride."
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "1ba8df15-d3b6-5028-a27e-9fdf4e065b86",
+      "name": "Fare rules",
+      "description": "What the rider pays: the upfront quote, whatever the traffic or a detour; nothing when the rider left the car because they felt unsafe; the share of the route driven when the ride ended early for another reason. THE RULES ARE TERMS OF THIS FICTIONAL OPERATOR.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "end_reason",
+            "label": "Why the ride ended",
+            "type": "string"
+          },
+          {
+            "name": "ended_early",
+            "label": "Ended before the destination",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "fare_basis",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "The rider asked to get out because they felt unsafe: no charge",
+            "input_entries": [
+              "\"rider_safety\"",
+              "-"
+            ],
+            "output_entries": [
+              "waived"
+            ]
+          },
+          {
+            "description": "Ended early for another reason: the share of the route driven",
+            "input_entries": [
+              "-",
+              "true"
+            ],
+            "output_entries": [
+              "to_dropoff"
+            ]
+          },
+          {
+            "description": "Everyone else: the upfront quote; a detour never costs the rider more",
+            "input_entries": [
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              "quote"
+            ]
+          }
+        ]
+      },
+      "default_output_edge_id": "9eb43375-b476-5d01-919d-070a163aea9d"
+    },
+    {
+      "id": "7692151d-3356-53c9-b353-de5989450542",
+      "name": "Feedback route",
+      "description": "A safety concern goes to a person on the safety team; everything else is recorded.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "safety_concern",
+            "label": "Safety concern",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "feedback_route",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "A safety concern: a person reviews it",
+            "input_entries": [
+              "true"
+            ],
+            "output_entries": [
+              "safety_team"
+            ],
+            "output_edge_id": "55ce8e48-38ae-5a82-aa23-f96d5c88bc14"
+          }
+        ]
+      },
+      "default_output_edge_id": "332d19ed-f5e5-5c00-a9f8-b5ff7d77c121"
+    }
+  ],
+  "edges": [
+    {
+      "id": "5bcd75b0-832a-5f73-bd79-e2f5a311e1d4",
+      "source_id": "a2301ff6-7b64-5e0c-bba3-fca43e9b1fa3",
+      "target_id": "1ba8df15-d3b6-5028-a27e-9fdf4e065b86"
+    },
+    {
+      "id": "9eb43375-b476-5d01-919d-070a163aea9d",
+      "source_id": "1ba8df15-d3b6-5028-a27e-9fdf4e065b86",
+      "target_id": "eeda443c-8426-537d-a9c6-9814b1351ade"
+    },
+    {
+      "id": "301fcd50-cc32-5e10-8070-9c877a0dd4b5",
+      "source_id": "eeda443c-8426-537d-a9c6-9814b1351ade",
+      "target_id": "7b3b571f-94e5-51de-aa57-386cef6c5eb3",
+      "condition": "fare_eur > 0",
+      "label": "something to pay"
+    },
+    {
+      "id": "5335accc-0891-5cad-83aa-04ce56920761",
+      "source_id": "eeda443c-8426-537d-a9c6-9814b1351ade",
+      "target_id": "3c0b9cd8-4897-51e1-b17a-23fb832117c8",
+      "is_default": true,
+      "label": "nothing to pay"
+    },
+    {
+      "id": "3529e2a1-d8a0-500f-8476-776203266ff1",
+      "source_id": "7b3b571f-94e5-51de-aa57-386cef6c5eb3",
+      "target_id": "3c0b9cd8-4897-51e1-b17a-23fb832117c8"
+    },
+    {
+      "id": "92baab9d-4af6-5f85-85bf-a6b5fedcd0a4",
+      "source_id": "3c0b9cd8-4897-51e1-b17a-23fb832117c8",
+      "target_id": "d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d"
+    },
+    {
+      "id": "b5ebc78e-dc5f-58d7-85a8-cbb797933fd8",
+      "source_id": "d4cd42c4-5fb1-57ae-9b0f-1cb0782ba97d",
+      "target_id": "67c863cb-c09f-5242-817c-05c23c3e1f1d"
+    },
+    {
+      "id": "46a949d1-2e4a-5a11-a136-130190b7e273",
+      "source_id": "67c863cb-c09f-5242-817c-05c23c3e1f1d",
+      "target_id": "5b2eae0a-78f8-526a-813e-72ea65e51458"
+    },
+    {
+      "id": "b4652e26-d824-5938-9140-bca0d6b2846c",
+      "source_id": "67c863cb-c09f-5242-817c-05c23c3e1f1d",
+      "target_id": "52762f30-6c53-50a1-8474-2bd6652ca01f",
+      "label": "no feedback in 2 days"
+    },
+    {
+      "id": "07b7c13b-000a-51a4-b781-d0f3f268b87d",
+      "source_id": "5b2eae0a-78f8-526a-813e-72ea65e51458",
+      "target_id": "7692151d-3356-53c9-b353-de5989450542"
+    },
+    {
+      "id": "55ce8e48-38ae-5a82-aa23-f96d5c88bc14",
+      "source_id": "7692151d-3356-53c9-b353-de5989450542",
+      "target_id": "9b5df23c-9eca-5aa4-89c4-f37e922c0ffe",
+      "label": "safety concern"
+    },
+    {
+      "id": "332d19ed-f5e5-5c00-a9f8-b5ff7d77c121",
+      "source_id": "7692151d-3356-53c9-b353-de5989450542",
+      "target_id": "52762f30-6c53-50a1-8474-2bd6652ca01f",
+      "label": "recorded"
+    },
+    {
+      "id": "d37ab1ff-6f3c-58f7-88c3-0ceae8e12a52",
+      "source_id": "9b5df23c-9eca-5aa4-89c4-f37e922c0ffe",
+      "target_id": "52762f30-6c53-50a1-8474-2bd6652ca01f"
+    },
+    {
+      "id": "1e163382-a43b-55fb-8d44-7389b296b21f",
+      "source_id": "52762f30-6c53-50a1-8474-2bd6652ca01f",
+      "target_id": "1fcdb475-08a0-57fd-8a48-74e44111e27f"
+    },
+    {
+      "id": "7c4bb578-699c-5f20-bb0b-e84aab20ee54",
+      "source_id": "1fcdb475-08a0-57fd-8a48-74e44111e27f",
+      "target_id": "2883a16b-0571-5100-96eb-26a3d59de249"
+    }
+  ]
+}

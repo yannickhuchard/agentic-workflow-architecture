@@ -1,0 +1,32 @@
+{
+  "name": "lucas-cancels",
+  "title": "Lucas cancels: sixteen minutes is too long on a Friday evening",
+  "summary": "Lucas Moreau, 19, asks for a ride from the Calder University halls to the Harbour Quarter on a Friday evening. Every car near him is busy: the trip explainer tells him plainly that his car is sixteen minutes away and why. Three minutes later he cancels in the app and takes the tram. Leaving the journey withdraws the work still under way for it: the car is not left driving to a pickup nobody is waiting at.",
+  "starts": "2026-10-09T17:45:00Z",
+  "request": {
+    "ride_id": "RIDE-26108",
+    "rider_id": "RDR-4108",
+    "rider": {"first_name": "Lucas", "last_name": "Moreau", "language": "en"},
+    "pickup": {"address": "Calder University, Wren Hall, College Green", "lat": 51.4571, "lng": -2.6049},
+    "destination": {"address": "Harbour Quarter, 1 Chandlers Walk", "lat": 51.4497, "lng": -2.5978}
+  },
+  "world": {
+    "route": {"distance_km": 3.1, "duration_min": 12},
+    "assignment": {"vehicle_id": "NL-AV-0233", "plate": "PC 233 NL", "colour": "white", "eta_minutes": 16,
+      "pickup_point": {"side": "the hall side", "landmark": "the porters' lodge"}}
+  },
+  "actors": {
+    "Explain the ETA": {"output": {"message": "Lucas, every car near you is busy this Friday evening, so yours is coming from Easton Docks: the white car, plate PC 233 NL, with nobody in the driver's seat, in about 16 minutes. It will stop at Wren Hall, College Green, the hall side, by the porters' lodge. Tap Unlock when you are next to it; tap Help at any time to talk to a person."}}
+  },
+  "steps": [
+    {"after": "PT3M", "say": "Lucas cancels the ride in the app and walks to the tram", "publish": "ride.cancelled", "data": {"cancelled_by": "rider", "reason": "Waiting time too long"}}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["cancelled"], "Ride and Remote Assistance": [], "Fare, Receipt and Feedback": [], "Rider Support and Refund": [], "Lost Item Return": []},
+    "journey_status": "abandoned",
+    "journey_stage": "on-its-way",
+    "goals": [],
+    "data": {"eta_minutes": 16},
+    "absent": [{"type": "tool.failed"}, {"type": "activity.started", "node_name": "Release the vehicle"}]
+  }
+}

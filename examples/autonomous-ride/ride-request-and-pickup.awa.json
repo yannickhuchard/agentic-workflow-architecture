@@ -1,0 +1,1237 @@
+{
+  "$schema": "https://awa.io/schema/awa.schema.json",
+  "id": "1bc2b64a-6820-525b-aed5-a6120c6656ae",
+  "name": "Ride Request and Pickup",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "From a ride requested in the app to the rider on board: the upfront fare, the rider's needs for boarding, a vehicle assigned by the dispatch system, the ETA and the pickup point explained in plain words, the driverless car sent to the pickup point, and help to find it: an agent's directions when it stopped away from the pin, a person's call when the rider still cannot find it, and a longer wait for a rider who needs time to board.",
+  "roles": [
+    {
+      "id": "098b8efc-2fc5-5a42-ae7b-1de0756d9281",
+      "name": "Rider app",
+      "actor_type": "application",
+      "description": "Northlight's rider app: requests, notifications, unlocking the car."
+    },
+    {
+      "id": "ae86c43a-4af8-5a13-9f87-556f24868b0c",
+      "name": "Pricing service",
+      "actor_type": "application",
+      "description": "Quotes the upfront fare of a ride."
+    },
+    {
+      "id": "4f88a74d-df6b-577b-8024-d3b598d520de",
+      "name": "Dispatch system",
+      "actor_type": "application",
+      "description": "Matches a ride with the nearest free vehicle that meets its needs, and keeps its ETA."
+    },
+    {
+      "id": "5b208d40-2c79-5d92-88af-dd4c26ecd959",
+      "name": "Trip explainer",
+      "actor_type": "ai_agent",
+      "description": "Tells the rider, in plain words, which car is coming, when, and exactly where to meet it. Never promises a time the dispatch system did not give.",
+      "capabilities": [
+        "rider communication",
+        "maps and pickup points"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:fast",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "78d5ba7d-bf86-5b4d-8944-3bd9bfe7d5fc",
+      "name": "Driving system",
+      "actor_type": "robot",
+      "description": "The vehicle's automated driving system: it drives without a driver inside the service area, stops, unlocks and reports what it sees. It decides how to drive; the workflow gives it missions and records what it reports."
+    },
+    {
+      "id": "551a5acb-3a97-5e64-a443-648f3dfa7fc6",
+      "name": "Pickup guide",
+      "actor_type": "ai_agent",
+      "description": "Helps a rider who cannot see the car: which side of the street, how far, what landmark, and makes the car show itself.",
+      "capabilities": [
+        "pedestrian directions",
+        "rider communication"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:balanced",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "d0945f12-6f3d-5d21-808c-72bc034f07ce",
+      "name": "Rider support specialist",
+      "actor_type": "human",
+      "description": "A person at Northlight's rider support who calls a rider, guides them and, when needed, takes over from an agent."
+    }
+  ],
+  "contexts": [
+    {
+      "id": "1b6dab29-6ea0-5a8e-b8d0-874c2b94324d",
+      "name": "rider_profile",
+      "type": "data",
+      "sync_pattern": "shared_state",
+      "description": "The rider as the agents that serve them need to know them: first name, language and what they need to board. No payment data and no trip history in it.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "first_name"
+        ],
+        "properties": {
+          "first_name": {
+            "type": "string"
+          },
+          "preferred_language": {
+            "type": "string"
+          },
+          "mobility_aid": {
+            "type": "string"
+          },
+          "extra_boarding_time": {
+            "type": "boolean"
+          },
+          "service_animal": {
+            "type": "boolean"
+          },
+          "accessibility_note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "f14f14f8-0759-563d-8f7c-111c20cac980",
+      "name": "Ride requested",
+      "event_type": "start",
+      "description": "The rider asks for a ride in the app: pickup point, destination and any needs for boarding.",
+      "event_definition": {
+        "name": "ride.requested"
+      }
+    },
+    {
+      "id": "0d9bcc74-909c-5380-a3cc-d47a8e819ba7",
+      "name": "Vehicle assigned",
+      "event_type": "message",
+      "description": "Tell the journey which vehicle comes and when.",
+      "event_definition": {
+        "name": "vehicle.assigned",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "vehicle_id",
+          "vehicle_plate",
+          "vehicle_colour",
+          "eta_minutes",
+          "pickup_point",
+          "vehicle_assigned"
+        ]
+      }
+    },
+    {
+      "id": "c04a5e99-f234-549d-ba34-3866d2027fa6",
+      "name": "Vehicle at the pickup point",
+      "event_type": "message",
+      "description": "Wait for the vehicle to report that it has stopped at the pickup point, with the side of the street and its distance from the pin. If it has not after 40 minutes, the ride is released.",
+      "event_definition": {
+        "name": "vehicle.at_pickup",
+        "correlation_key": "ride_id",
+        "timeout": "PT40M",
+        "timeout_edge_id": "fe3c40a2-cf6e-5821-9ad1-f68f1d241395"
+      }
+    },
+    {
+      "id": "b4b15d6e-c7cf-5715-be42-8a46d50eaca8",
+      "name": "Rider on board",
+      "event_type": "message",
+      "description": "Wait for the rider to unlock the car in the app and get in: five minutes, the usual boarding window.",
+      "event_definition": {
+        "name": "rider.boarded",
+        "correlation_key": "ride_id",
+        "timeout": "PT5M",
+        "timeout_edge_id": "8b862063-0802-50e1-87ee-5a9fa2ae9485"
+      }
+    },
+    {
+      "id": "27e3b308-8700-5326-bf63-5805da413d50",
+      "name": "Rider on board, extra time",
+      "event_type": "message",
+      "description": "Wait fifteen minutes for a rider who needs time to board: a mobility aid, a service animal, or extra time asked for in the app.",
+      "event_definition": {
+        "name": "rider.boarded",
+        "correlation_key": "ride_id",
+        "timeout": "PT15M",
+        "timeout_edge_id": "0e6e8409-f19a-5e97-9fb5-f4f5c31e366a"
+      }
+    },
+    {
+      "id": "0d61728f-20d7-5b37-829c-395b07bd9e74",
+      "name": "Rider on board after a call",
+      "event_type": "message",
+      "description": "Wait ten more minutes once a person has called the rider.",
+      "event_definition": {
+        "name": "rider.boarded",
+        "correlation_key": "ride_id",
+        "timeout": "PT10M",
+        "timeout_edge_id": "943fd18d-0efb-55d6-b8c4-4edc7931f824"
+      }
+    },
+    {
+      "id": "6c9b393d-b9eb-5862-a796-457466ea8314",
+      "name": "Ride started",
+      "event_type": "message",
+      "description": "Tell the journey the rider is on board and the ride begins: the ride workflow takes over.",
+      "event_definition": {
+        "name": "ride.started",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "rider_id",
+          "rider",
+          "pickup_point",
+          "destination",
+          "fare_quote_eur",
+          "quote_id",
+          "planned_distance_km",
+          "vehicle_id",
+          "vehicle_plate",
+          "ride_started"
+        ]
+      }
+    },
+    {
+      "id": "3b8f05c2-9432-5924-a1c5-357702aad309",
+      "name": "Ride released",
+      "event_type": "message",
+      "description": "Tell the journey the ride will not take place, and why.",
+      "event_definition": {
+        "name": "ride.released",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "release_reason",
+          "no_show_fee_eur"
+        ]
+      }
+    },
+    {
+      "id": "0b6dd8a7-5d41-5fe4-b495-29a6c4a347e5",
+      "name": "On the way",
+      "event_type": "end"
+    },
+    {
+      "id": "56ade3ba-fb0a-50af-ac89-436e5b00e98c",
+      "name": "Released",
+      "event_type": "end"
+    }
+  ],
+  "activities": [
+    {
+      "id": "92a71722-c491-5b54-b00b-d55a93321fe7",
+      "name": "Quote the fare",
+      "role_id": "ae86c43a-4af8-5a13-9f87-556f24868b0c",
+      "actor_type": "application",
+      "description": "Quote the upfront fare: what the rider pays whatever the traffic and any detour.",
+      "tools": [
+        {
+          "name": "quote_fare",
+          "description": "Quote the upfront fare of a ride from its pickup point to its destination, with the distance and the time the route should take.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "pickup",
+              "destination"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "pickup": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "landmark": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "type": "string"
+                  }
+                }
+              },
+              "destination": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "landmark": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requested_at": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/pricing/v1/quotes",
+            "headers": {
+              "authorization": "Bearer {{secret:PRICING_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT1S"
+      }
+    },
+    {
+      "id": "ba3258c2-f1fe-5037-96ea-4037975a86aa",
+      "name": "Check rider account",
+      "role_id": "098b8efc-2fc5-5a42-ae7b-1de0756d9281",
+      "actor_type": "application",
+      "description": "Check the rider's payment method and record what the agents need to know of the rider.",
+      "tools": [
+        {
+          "name": "get_rider",
+          "description": "Read a rider's account: whether the payment method is valid, the language, and the refunds of the last 90 days.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "rider_id"
+            ],
+            "properties": {
+              "rider_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "GET",
+            "url": "http://localhost:4570/riders/v1/riders/{rider_id}",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_API_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "context_bindings": [
+        {
+          "context_id": "1b6dab29-6ea0-5a8e-b8d0-874c2b94324d",
+          "access_mode": "write"
+        }
+      ]
+    },
+    {
+      "id": "6d1edf11-bf4c-504d-b052-acfd4b26c183",
+      "name": "Assign vehicle",
+      "role_id": "4f88a74d-df6b-577b-8024-d3b598d520de",
+      "actor_type": "application",
+      "description": "Assign the nearest free vehicle that meets the ride's needs, and fix the pickup point.",
+      "tools": [
+        {
+          "name": "assign_vehicle",
+          "description": "Ask the dispatch system for the nearest free vehicle that meets the ride's needs: the vehicle, its plate and colour, the time it needs to reach the pickup point, and the exact point where it will stop.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "pickup"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "pickup": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "landmark": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "type": "string"
+                  }
+                }
+              },
+              "vehicle_requirement": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "ramp"
+                ]
+              },
+              "boarding_minutes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/dispatch/v1/assignments",
+            "headers": {
+              "authorization": "Bearer {{secret:DISPATCH_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT2S",
+        "backoff_multiplier": 2
+      }
+    },
+    {
+      "id": "1214b6c2-fecb-50c7-acc0-922e7655d0ec",
+      "name": "Explain the ETA",
+      "role_id": "5b208d40-2c79-5d92-88af-dd4c26ecd959",
+      "actor_type": "ai_agent",
+      "description": "Tell the rider which car is coming (colour and plate), when it will be there, and exactly where to meet it, in the rider's language.",
+      "procedure": "Read the assignment. Say the colour and the plate of the car, the minutes the dispatch system gives (never fewer), and the pickup point with its side of the street and a landmark. If the ETA is long, say why in one sentence. Say how to unlock the car in the app and how to reach a person. Send it in the app.",
+      "tools": [
+        {
+          "name": "send_rider_message",
+          "description": "Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "in_vehicle",
+                  "app_and_in_vehicle",
+                  "sms",
+                  "email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/rider-app/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_APP_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "context_bindings": [
+        {
+          "context_id": "1b6dab29-6ea0-5a8e-b8d0-874c2b94324d",
+          "access_mode": "read"
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "message",
+            "eta_stated",
+            "pickup_point_stated",
+            "vehicle_described",
+            "confidence"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 60
+            },
+            "eta_stated": {
+              "type": "boolean"
+            },
+            "pickup_point_stated": {
+              "type": "boolean"
+            },
+            "vehicle_described": {
+              "type": "boolean"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "message_id": {
+              "type": "string"
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "States the ETA the dispatch system gave",
+            "expression": "eta_stated == true"
+          },
+          {
+            "name": "States where to meet the car",
+            "expression": "pickup_point_stated == true"
+          },
+          {
+            "name": "Describes the car: colour and plate",
+            "expression": "vehicle_described == true"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT1M",
+          "max_tokens": 4000,
+          "max_tool_calls": 2
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "3579e6ab-6467-5887-9d18-c646cf664d31",
+      "name": "Send the vehicle to the pickup point",
+      "role_id": "78d5ba7d-bf86-5b4d-8944-3bd9bfe7d5fc",
+      "actor_type": "robot",
+      "description": "Give the vehicle its mission: drive to the pickup point and stop as close to the pin as it safely can.",
+      "tools": [
+        {
+          "name": "drive_to",
+          "description": "Give the vehicle a mission: drive to a place. The driving system plans the route and drives it on its own; the answer is its plan and, once it is there or stops, its report.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "ride_id",
+              "destination"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "landmark": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "type": "string"
+                  }
+                }
+              },
+              "purpose": {
+                "type": "string",
+                "enum": [
+                  "pickup",
+                  "ride",
+                  "depot"
+                ]
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.drive_to"
+          }
+        }
+      ]
+    },
+    {
+      "id": "642d1877-1a48-5c80-8f5a-c4c811e1108d",
+      "name": "Tell the rider the car is here",
+      "role_id": "098b8efc-2fc5-5a42-ae7b-1de0756d9281",
+      "actor_type": "application",
+      "description": "Notify the rider that the car has stopped: where, on which side of the street, and how to unlock it.",
+      "tools": [
+        {
+          "name": "send_rider_message",
+          "description": "Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "in_vehicle",
+                  "app_and_in_vehicle",
+                  "sms",
+                  "email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/rider-app/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_APP_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0c53847f-29a3-56a3-9d49-ef0951466bfc",
+      "name": "Guide the rider to the car",
+      "role_id": "551a5acb-3a97-5e64-a443-648f3dfa7fc6",
+      "actor_type": "ai_agent",
+      "description": "Help a rider whose car stopped on the other side of the street or away from the pin: the side, the distance, a landmark, and the car showing itself.",
+      "procedure": "Read where the car stopped against the pin. Tell the rider, in two short sentences, which side of the street and how far, with a landmark they can see. Make the car flash its lights and show the rider's initials on its roof. Never tell a rider to cross where there is no crossing. Say how sure you are that the rider can find it.",
+      "tools": [
+        {
+          "name": "send_rider_message",
+          "description": "Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "in_vehicle",
+                  "app_and_in_vehicle",
+                  "sms",
+                  "email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/rider-app/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_APP_TOKEN}}"
+            }
+          }
+        },
+        {
+          "name": "signal_vehicle",
+          "description": "Make the vehicle show itself to a rider looking for it: flash its lights, sound its chime, show the rider's initials on its roof display.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "signal"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              },
+              "signal": {
+                "type": "string",
+                "enum": [
+                  "flash_lights",
+                  "chime",
+                  "roof_initials"
+                ]
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.signal"
+          }
+        }
+      ],
+      "context_bindings": [
+        {
+          "context_id": "1b6dab29-6ea0-5a8e-b8d0-874c2b94324d",
+          "access_mode": "read"
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "message",
+            "side_of_street_stated",
+            "landmark_given",
+            "vehicle_signalled",
+            "confidence"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 60
+            },
+            "side_of_street_stated": {
+              "type": "boolean"
+            },
+            "landmark_given": {
+              "type": "boolean"
+            },
+            "vehicle_signalled": {
+              "type": "boolean"
+            },
+            "distance_m": {
+              "type": "number",
+              "minimum": 0
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "Says which side of the street",
+            "expression": "side_of_street_stated == true"
+          },
+          {
+            "name": "Gives a landmark",
+            "expression": "landmark_given == true"
+          },
+          {
+            "name": "Sure enough the rider can find the car",
+            "expression": "confidence >= 0.7"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT1M",
+          "max_tokens": 6000,
+          "max_tool_calls": 4
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "09328a2a-2383-58c0-bdb4-e68962e4b331",
+      "name": "Call the rider",
+      "role_id": "d0945f12-6f3d-5d21-808c-72bc034f07ce",
+      "actor_type": "human",
+      "description": "A rider support specialist calls a rider who has not boarded: finds out where they are, guides them to the car, and keeps the car waiting a little longer.",
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "rider_reached",
+            "note"
+          ],
+          "properties": {
+            "rider_reached": {
+              "type": "boolean"
+            },
+            "rider_location": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa",
+      "name": "Start the ride",
+      "role_id": "78d5ba7d-bf86-5b4d-8944-3bd9bfe7d5fc",
+      "actor_type": "robot",
+      "description": "Check the doors are closed and the seat belts fastened, lock the doors and set off.",
+      "tools": [
+        {
+          "name": "start_trip",
+          "description": "Check the doors are closed and the seat belts fastened, lock the doors and set off.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "ride_id"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.start_trip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bc67d92f-f231-551e-9a23-02658a37c08f",
+      "name": "Release the vehicle",
+      "role_id": "4f88a74d-df6b-577b-8024-d3b598d520de",
+      "actor_type": "application",
+      "description": "Release the vehicle of a ride that will not take place: the car never reached the pickup point, or the rider never reached the car.",
+      "tools": [
+        {
+          "name": "release_vehicle",
+          "description": "Release the vehicle of a ride that will not take place, with the reason, and say whether a no-show fee applies.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "reason"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "vehicle_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/dispatch/v1/assignments/{ride_id}/release",
+            "headers": {
+              "authorization": "Bearer {{secret:DISPATCH_TOKEN}}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "d1d444c8-f404-5d56-bbf5-25b2de6abc79",
+      "name": "Boarding needs",
+      "description": "How long the car waits for the rider to board, and the vehicle the ride needs, from what the rider said in the app. THE WINDOWS ARE TERMS OF THIS FICTIONAL OPERATOR.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "mobility_aid",
+            "label": "Mobility aid",
+            "type": "string"
+          },
+          {
+            "name": "extra_boarding_time",
+            "label": "Extra time asked for",
+            "type": "boolean"
+          },
+          {
+            "name": "service_animal",
+            "label": "Service animal",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "extended_boarding",
+            "type": "boolean"
+          },
+          {
+            "name": "boarding_minutes",
+            "type": "number"
+          },
+          {
+            "name": "vehicle_requirement",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "A wheelchair: a vehicle with a ramp, and fifteen minutes to board",
+            "input_entries": [
+              "\"wheelchair\"",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              true,
+              15,
+              "ramp"
+            ]
+          },
+          {
+            "description": "A walker, a cane or crutches: fifteen minutes to board",
+            "input_entries": [
+              "\"walker\", \"cane\", \"crutches\"",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              true,
+              15,
+              "standard"
+            ]
+          },
+          {
+            "description": "Extra time asked for in the app",
+            "input_entries": [
+              "-",
+              "true",
+              "-"
+            ],
+            "output_entries": [
+              true,
+              15,
+              "standard"
+            ]
+          },
+          {
+            "description": "A service animal",
+            "input_entries": [
+              "-",
+              "-",
+              "true"
+            ],
+            "output_entries": [
+              true,
+              15,
+              "standard"
+            ]
+          },
+          {
+            "description": "Everyone else: the usual five minutes",
+            "input_entries": [
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              false,
+              5,
+              "standard"
+            ]
+          }
+        ]
+      },
+      "default_output_edge_id": "dabd7f02-9dba-508f-9ede-55dc5c375873"
+    },
+    {
+      "id": "073a12d5-8bed-5c0a-b34e-f59a565ff860",
+      "name": "Pickup point check",
+      "description": "Where the car stopped against the pin the rider set: on the other side of the street, or more than 40 metres away, the pickup guide helps at once; otherwise the car waits for the rider for the boarding window of the ride.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "pickup_side",
+            "label": "Side of the street",
+            "type": "string"
+          },
+          {
+            "name": "pickup_offset_m",
+            "label": "Distance from the pin (m)",
+            "type": "number"
+          },
+          {
+            "name": "extended_boarding",
+            "label": "Longer boarding window",
+            "type": "boolean"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "pickup_guidance",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "Stopped on the other side of the street",
+            "input_entries": [
+              "\"opposite\"",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              "guide"
+            ],
+            "output_edge_id": "daaa2fc8-21db-5540-903e-e40c194a0305"
+          },
+          {
+            "description": "Stopped more than 40 m from the pin",
+            "input_entries": [
+              "-",
+              "> 40",
+              "-"
+            ],
+            "output_entries": [
+              "guide"
+            ],
+            "output_edge_id": "daaa2fc8-21db-5540-903e-e40c194a0305"
+          },
+          {
+            "description": "At the pin, a rider who needs time to board",
+            "input_entries": [
+              "-",
+              "-",
+              "true"
+            ],
+            "output_entries": [
+              "extra_time"
+            ],
+            "output_edge_id": "647f4c43-2eb7-5bff-99bd-39db9ca25b19"
+          }
+        ]
+      },
+      "default_output_edge_id": "b8029d42-63fc-5ed2-97d6-d6872514214e"
+    }
+  ],
+  "edges": [
+    {
+      "id": "f93f8560-bd1e-5529-92b4-f8409677f7ef",
+      "source_id": "f14f14f8-0759-563d-8f7c-111c20cac980",
+      "target_id": "92a71722-c491-5b54-b00b-d55a93321fe7"
+    },
+    {
+      "id": "414f98db-95a7-56d5-8eb9-ecbbca1b9e3f",
+      "source_id": "92a71722-c491-5b54-b00b-d55a93321fe7",
+      "target_id": "ba3258c2-f1fe-5037-96ea-4037975a86aa"
+    },
+    {
+      "id": "56ed239a-f5c7-5566-a997-d321e3a6a88a",
+      "source_id": "ba3258c2-f1fe-5037-96ea-4037975a86aa",
+      "target_id": "d1d444c8-f404-5d56-bbf5-25b2de6abc79"
+    },
+    {
+      "id": "dabd7f02-9dba-508f-9ede-55dc5c375873",
+      "source_id": "d1d444c8-f404-5d56-bbf5-25b2de6abc79",
+      "target_id": "6d1edf11-bf4c-504d-b052-acfd4b26c183"
+    },
+    {
+      "id": "9eb5546a-d625-5e69-92af-176845a886cb",
+      "source_id": "6d1edf11-bf4c-504d-b052-acfd4b26c183",
+      "target_id": "1214b6c2-fecb-50c7-acc0-922e7655d0ec"
+    },
+    {
+      "id": "d291731b-b8fe-53e1-818c-aaacbdbdbeae",
+      "source_id": "1214b6c2-fecb-50c7-acc0-922e7655d0ec",
+      "target_id": "0d9bcc74-909c-5380-a3cc-d47a8e819ba7"
+    },
+    {
+      "id": "cb2b2017-9725-50b6-8f6b-b70dfc48df1a",
+      "source_id": "0d9bcc74-909c-5380-a3cc-d47a8e819ba7",
+      "target_id": "3579e6ab-6467-5887-9d18-c646cf664d31"
+    },
+    {
+      "id": "cdf035d8-bdb9-5f67-beca-cc4499ead184",
+      "source_id": "3579e6ab-6467-5887-9d18-c646cf664d31",
+      "target_id": "c04a5e99-f234-549d-ba34-3866d2027fa6"
+    },
+    {
+      "id": "c51847c9-4e46-5e2d-b38c-762127d89648",
+      "source_id": "c04a5e99-f234-549d-ba34-3866d2027fa6",
+      "target_id": "642d1877-1a48-5c80-8f5a-c4c811e1108d"
+    },
+    {
+      "id": "fe3c40a2-cf6e-5821-9ad1-f68f1d241395",
+      "source_id": "c04a5e99-f234-549d-ba34-3866d2027fa6",
+      "target_id": "bc67d92f-f231-551e-9a23-02658a37c08f",
+      "label": "not there in 40 minutes"
+    },
+    {
+      "id": "6e1e3599-50c2-52f2-a2e2-6088c5d9d32d",
+      "source_id": "642d1877-1a48-5c80-8f5a-c4c811e1108d",
+      "target_id": "073a12d5-8bed-5c0a-b34e-f59a565ff860"
+    },
+    {
+      "id": "daaa2fc8-21db-5540-903e-e40c194a0305",
+      "source_id": "073a12d5-8bed-5c0a-b34e-f59a565ff860",
+      "target_id": "0c53847f-29a3-56a3-9d49-ef0951466bfc",
+      "label": "away from the pin"
+    },
+    {
+      "id": "647f4c43-2eb7-5bff-99bd-39db9ca25b19",
+      "source_id": "073a12d5-8bed-5c0a-b34e-f59a565ff860",
+      "target_id": "27e3b308-8700-5326-bf63-5805da413d50",
+      "label": "needs time to board"
+    },
+    {
+      "id": "b8029d42-63fc-5ed2-97d6-d6872514214e",
+      "source_id": "073a12d5-8bed-5c0a-b34e-f59a565ff860",
+      "target_id": "b4b15d6e-c7cf-5715-be42-8a46d50eaca8",
+      "label": "at the pin"
+    },
+    {
+      "id": "0e99b419-d7af-5a73-bee1-056a2f07efca",
+      "source_id": "0c53847f-29a3-56a3-9d49-ef0951466bfc",
+      "target_id": "27e3b308-8700-5326-bf63-5805da413d50",
+      "condition": "extended_boarding == true",
+      "label": "needs time to board"
+    },
+    {
+      "id": "238118b6-6383-55ca-86f4-71b6fae0b368",
+      "source_id": "0c53847f-29a3-56a3-9d49-ef0951466bfc",
+      "target_id": "b4b15d6e-c7cf-5715-be42-8a46d50eaca8",
+      "is_default": true
+    },
+    {
+      "id": "4a26b5d6-0916-57f3-8b83-9789c8959ab5",
+      "source_id": "b4b15d6e-c7cf-5715-be42-8a46d50eaca8",
+      "target_id": "7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa"
+    },
+    {
+      "id": "8b862063-0802-50e1-87ee-5a9fa2ae9485",
+      "source_id": "b4b15d6e-c7cf-5715-be42-8a46d50eaca8",
+      "target_id": "09328a2a-2383-58c0-bdb4-e68962e4b331",
+      "label": "not on board in 5 minutes"
+    },
+    {
+      "id": "c47daa72-a0a9-55cf-a876-173c4ee196de",
+      "source_id": "27e3b308-8700-5326-bf63-5805da413d50",
+      "target_id": "7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa"
+    },
+    {
+      "id": "0e6e8409-f19a-5e97-9fb5-f4f5c31e366a",
+      "source_id": "27e3b308-8700-5326-bf63-5805da413d50",
+      "target_id": "09328a2a-2383-58c0-bdb4-e68962e4b331",
+      "label": "not on board in 15 minutes"
+    },
+    {
+      "id": "26aae47b-2408-5b8b-9f88-d91b982e66c1",
+      "source_id": "09328a2a-2383-58c0-bdb4-e68962e4b331",
+      "target_id": "0d61728f-20d7-5b37-829c-395b07bd9e74"
+    },
+    {
+      "id": "44c41842-5f36-5028-88ec-af292ff7c5a8",
+      "source_id": "0d61728f-20d7-5b37-829c-395b07bd9e74",
+      "target_id": "7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa"
+    },
+    {
+      "id": "943fd18d-0efb-55d6-b8c4-4edc7931f824",
+      "source_id": "0d61728f-20d7-5b37-829c-395b07bd9e74",
+      "target_id": "bc67d92f-f231-551e-9a23-02658a37c08f",
+      "label": "not on board 10 minutes after the call"
+    },
+    {
+      "id": "baf1a81e-aeb5-5028-89c3-c81c6f5f6e0c",
+      "source_id": "7bfe6a01-5d8a-57ec-9d9d-fbd2074ec9fa",
+      "target_id": "6c9b393d-b9eb-5862-a796-457466ea8314"
+    },
+    {
+      "id": "2dc38605-999b-5400-8f57-75e9326552ee",
+      "source_id": "6c9b393d-b9eb-5862-a796-457466ea8314",
+      "target_id": "0b6dd8a7-5d41-5fe4-b495-29a6c4a347e5"
+    },
+    {
+      "id": "bbc228ba-854d-586a-b5d7-4dd333b0da06",
+      "source_id": "bc67d92f-f231-551e-9a23-02658a37c08f",
+      "target_id": "3b8f05c2-9432-5924-a1c5-357702aad309"
+    },
+    {
+      "id": "69c6172e-aab1-5551-95de-2cca1389a297",
+      "source_id": "3b8f05c2-9432-5924-a1c5-357702aad309",
+      "target_id": "56ade3ba-fb0a-50af-ac89-436e5b00e98c"
+    }
+  ]
+}
