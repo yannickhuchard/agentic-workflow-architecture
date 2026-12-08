@@ -22,7 +22,7 @@ const sdk = require(path.join(root, 'sdk/typescript/dist/index.js'));
 const { compute } = require('./awa-recommendations.js');
 
 const args = process.argv.slice(2);
-const examples = (args.length ? args : ['examples/electricity-onboarding', 'examples/life-insurance-savings']).map(a => path.resolve(root, a));
+const examples = (args.length ? args : ['examples/electricity-onboarding', 'examples/life-insurance-savings', 'examples/retail-omnichannel', 'examples/autonomous-ride']).map(a => path.resolve(root, a));
 
 const H = 3600000;
 const minutes = ms => Math.round(ms / 60000);

@@ -29,7 +29,7 @@ Nine scenarios run it to their end with scripted agents, a scripted driving syst
 | `bpmn/autonomous-ride.{bpmn,dmn}` | The five workflows in BPMN 2.0, and their decision tables in DMN (specification section 27) |
 | `views/story-options.json` | The journey view's options: how a rider is named, the bands and hand layouts of the five workflows, a glossary, the journey's own recommendations, and the dossier's words |
 | `recommendations/replays.json` | What `tools/visualization/recommendation-replay.mjs` found a replay can measure: nothing in this record, as no agent handed its work to a person after a failed attempt |
-| `dossier/*.html` | The professional edition of the journey's dossier, and Diego Ferreira's client edition |
+| `dossier/*.{html,pdf,docx}` | The professional edition of the journey's dossier, and Diego Ferreira's client edition |
 | `build-definitions.py` | Writes the five workflows and the journey, so that identifiers stay stable |
 
 ## The journey

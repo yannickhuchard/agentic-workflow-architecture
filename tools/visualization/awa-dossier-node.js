@@ -208,7 +208,8 @@ async function makeDossier({ record, optionsFile, edition = 'professional', cust
     const pw = formats.includes('pdf') || formats.includes('docx') ? chromium(formats.includes('pdf')) : null;
     if (formats.includes('docx') && !pw) { fs.writeFileSync(out + '.docx', DOCX.render(model, { theme })); files.docx = out + '.docx'; }
     if (pw) {
-        const browser = await pw.launch();
+        // PW_CHANNEL=msedge or chrome: an installed browser in place of Playwright's own Chromium
+        const browser = await pw.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
         try {
             if (formats.includes('pdf')) {
                 const page = await browser.newPage();

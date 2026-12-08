@@ -65,6 +65,8 @@ const fmtPct = (a, b) => { const p = pct1(a, b); return T.percent(Number.isInteg
 const rpct = (a, b) => T.percent(b ? Math.round(a / b * 100) : 0);
 const num = n => T.number(Number(n));
 const days = ms => r1(ms / DAY);
+/** A span said in its own unit: minutes under an hour, hours under two days, days beyond */
+const span = ms => ms < H ? T('unit.min_short', { n: Math.max(1, Math.round(ms / 60000)) }) : ms < 2 * DAY ? T('unit.h_short', { n: r1(ms / H) }) : T('unit.d_short', { n: days(ms) });
 const median = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[Math.max(0, Math.ceil(s.length / 2) - 1)] : null; };
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 const first = name => String(name || '').split(' ')[0];
@@ -461,11 +463,23 @@ function actions(X, M, TH, found, options) {
     for (const f of fs.filter(f => f.rule === 'R11')) {
         const ev = node.get(f.event), w = ev && ev.w, edge = w && f.timeout_edge ? (w.edges || []).find(e => e.id === f.timeout_edge) : null;
         const target = edge ? node.get(edge.target_id) : null, c = customers[f.customers[0]], run = c.runs[f.refs[0].run];
-        const W = f.wait_ms ? Math.round(f.wait_ms / DAY) : null;
+        // a wait of less than two days is said in minutes or hours: "day 0, not day 1" says nothing
+        const short = !!f.wait_ms && f.wait_ms < 2 * DAY, W = f.wait_ms ? Math.round(f.wait_ms / DAY) : null;
+        const half = short ? f.wait_ms / 2 : null;
         const isReminder = !!(target && target.kind === 'activity' && remindF && remindF.customers.includes(c.index) && (f.stage === remindF.stage || /remind/i.test(target.name)));
         if (isReminder) { reminderTargets.add(f); continue; }
         const failedRun = run.status === 'failed';
-        if (edge && !failedRun) {
+        if (edge && !failedRun && short) {
+            const stayed = c.hist.filter(h => h.stage === f.stage).reduce((a, h) => a + h.ms, 0);
+            const sup = support('wait', f, f.customers);
+            add({ type: 'wait', id: `wait-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [...sup.filter(x => x.rule === 'R1'), ...sup.filter(x => x.rule === 'R6'), f], customers: f.customers,
+                title: target ? T('rec.wait.title.short', { target: target.name, n: span(half), w: span(f.wait_ms) }) : T('rec.wait.title.act.short', { n: span(half), event: f.subject }),
+                finding: T('rec.wait.finding.short', { name: c.name, event: f.subject, w: span(f.wait_ms), target: target ? T('rec.wait.finding.to', { target: target.name }) : '' })
+                    + (sup.some(x => x.rule === 'R1') ? T('rec.wait.finding.outlasted', { stage: sname(f.stage) }) : '') + (sup.some(x => x.rule === 'R6') ? T('rec.wait.finding.mood', { first: c.first }) : ''),
+                action: T('rec.wait.action.short', { n: span(half), event: f.subject, w: span(f.wait_ms), before: target ? T('rec.wait.action.before', { target: target.name }) : '' }),
+                effect: { method: 'estimate', text: T('rec.wait.effect.short', { first: c.first, stage: sname(f.stage), n: span(half), w: span(f.wait_ms) }),
+                    before: { [`${c.first}, ${sname(f.stage)}`]: span(stayed) }, after: { [`${c.first}, ${sname(f.stage)}`]: `≈ ${span(Math.max(0, stayed - half))}` } } });
+        } else if (edge && !failedRun) {
             const Nw = W ? Math.floor(W / 2) : null, shift = W && Nw ? W - Nw : 0;
             const stayed = c.hist.filter(h => h.stage === f.stage).reduce((a, h) => a + h.ms, 0);
             const sup = support('wait', f, f.customers);
@@ -481,8 +495,8 @@ function actions(X, M, TH, found, options) {
             const sup = support('chase', f, f.customers);
             add({ type: 'chase', id: `chase-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 2, severity: failedRun ? SEVERITY.lost : SEVERITY.late, findings: [...sup.filter(x => x.rule === 'R1'), f, ...sup.filter(x => x.rule === 'R12')], customers: f.customers,
                 title: T('rec.chase.title', { event: f.subject }),
-                finding: T('rec.chase.finding', { event: f.subject, name: c.name, w: W, failed: failedRun ? 'yes' : 'no', undone: run.events.some(e => e.type === 'activity.compensated') ? 'yes' : 'no' }),
-                action: T('rec.chase.action', { event: f.subject, at: at2, w: W }),
+                finding: T(short ? 'rec.chase.finding.short' : 'rec.chase.finding', { event: f.subject, name: c.name, w: short ? span(f.wait_ms) : W, failed: failedRun ? 'yes' : 'no', undone: run.events.some(e => e.type === 'activity.compensated') ? 'yes' : 'no' }),
+                action: short ? T('rec.chase.action.short', { event: f.subject, at: span(f.wait_ms * 2 / 3), w: span(f.wait_ms) }) : T('rec.chase.action', { event: f.subject, at: at2, w: W }),
                 effect: { method: 'estimate', text: T('rec.chase.effect', { failed: failedRun ? 'yes' : 'no', event: f.subject }),
                     before: { [T('rec.measure.runs_failed')]: failedRun ? '1' : '0' }, after: { [T('rec.measure.runs_failed')]: failedRun ? T('rec.chase.if_works') : '0' } } });
         }
@@ -490,7 +504,8 @@ function actions(X, M, TH, found, options) {
     // R5 → remind sooner
     if (remindF) {
         const outs = [...reminderTargets];
-        const W = outs.length && outs[0].wait_ms ? Math.round(outs[0].wait_ms / DAY) : null, Nw = W ? Math.floor(W / 2) : null;
+        // a reminder after less than two days is just "sooner"
+        const W = outs.length && outs[0].wait_ms >= 2 * DAY ? Math.round(outs[0].wait_ms / DAY) : null, Nw = W ? Math.floor(W / 2) : null;
         const sup = support('reminder', remindF, remindF.customers);
         const c = customers[remindF.customers[0]], stay = c.hist.filter(h => h.stage === remindF.stage).reduce((a, h) => a + h.ms, 0);
         const med = ((((X.mj.stages || []).find(st => st.id === remindF.stage || st.name === sname(remindF.stage)) || { measures: {} }).measures['stage.duration_median_ms']) || {}).value;

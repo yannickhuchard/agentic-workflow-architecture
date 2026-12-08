@@ -34,10 +34,18 @@ const { chromium } = require('playwright');
 /** The parts of a DOCX (a zip archive): XML as text, pictures as bytes */
 const unzip = buf => { const out = {}; let i = 0; while (buf.readUInt32LE(i) === 0x04034b50) { const size = buf.readUInt32LE(i + 18), n = buf.readUInt16LE(i + 26), extra = buf.readUInt16LE(i + 28), nm = buf.slice(i + 30, i + 30 + n).toString('utf8'), data = buf.slice(i + 30 + n + extra, i + 30 + n + extra + size); out[nm] = /\.(png)$/.test(nm) ? data : zlib.inflateRawSync(data).toString('utf8'); i += 30 + n + extra + size; } return out; };
 
+/** The other customers of an example, by full name and first name: a client edition names none of them */
+function othersThan(example, field, first) {
+    return JSON.parse(fs.readFileSync(path.join(root, `examples/${example}/journeys.json`), 'utf8')).journeys[0].instances.map(i => i.instance.data[field]).filter(e => e.first_name !== first).flatMap(e => [`${e.first_name} ${e.last_name}`, e.first_name]);
+}
 const DOSSIERS = [
     { file: 'examples/electricity-onboarding/dossier/new-customer-onboarding.professional', pages: [14, 16], theme: 'dark', example: 'electricity-onboarding', edition: 'professional' },
     { file: 'examples/life-insurance-savings/dossier/lea-muller.client', pages: [6, 9], theme: 'light', example: 'life-insurance-savings', edition: 'client', customer: 'ENR-26001', client: true, others: JSON.parse(fs.readFileSync(path.join(root, 'examples/life-insurance-savings/journeys.json'), 'utf8')).journeys[0].instances.map(i => i.instance.data.employee).filter(e => e.first_name !== 'Léa').flatMap(e => [`${e.first_name} ${e.last_name}`, e.first_name]) },
     { file: 'examples/life-insurance-savings/dossier/workplace-pension-savings.professional', pages: [14, 18], theme: 'light', example: 'life-insurance-savings', edition: 'professional' },
+    { file: 'examples/retail-omnichannel/dossier/order-to-doorstep.professional', pages: [13, 17], theme: 'dark', example: 'retail-omnichannel', edition: 'professional' },
+    { file: 'examples/retail-omnichannel/dossier/fatima-haddad.client', pages: [6, 9], theme: 'dark', example: 'retail-omnichannel', edition: 'client', customer: 'Fatima Haddad', client: true, others: othersThan('retail-omnichannel', 'customer', 'Fatima') },
+    { file: 'examples/autonomous-ride/dossier/driverless-ride.professional', pages: [15, 19], theme: 'dark', example: 'autonomous-ride', edition: 'professional' },
+    { file: 'examples/autonomous-ride/dossier/diego-ferreira.client', pages: [6, 9], theme: 'dark', example: 'autonomous-ride', edition: 'client', customer: 'Diego Ferreira', client: true, others: othersThan('autonomous-ride', 'rider', 'Diego') },
 ];
 // Léa's client edition in French, beside the English one
 DOSSIERS.splice(2, 0, { ...DOSSIERS[1], file: 'examples/life-insurance-savings/dossier/lea-muller.client.fr', lang: 'fr', locale: 'fr-LU' });

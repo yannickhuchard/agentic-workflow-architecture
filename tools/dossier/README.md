@@ -48,6 +48,12 @@ In the journey view, **Export dossier** opens the export dialog: it makes the HT
 | Life insurance savings | client, for Léa Muller, under the Valoria Life brand | `examples/life-insurance-savings/dossier/lea-muller.client.{html,pdf,docx}` |
 | Life insurance savings | the same client edition, in French | `examples/life-insurance-savings/dossier/lea-muller.client.fr.{html,pdf,docx}` |
 | Life insurance savings | professional | `examples/life-insurance-savings/dossier/workplace-pension-savings.professional.{html,pdf,docx}` |
+| Omnichannel retail | professional | `examples/retail-omnichannel/dossier/order-to-doorstep.professional.{html,pdf,docx}` |
+| Omnichannel retail | client, for Fatima Haddad | `examples/retail-omnichannel/dossier/fatima-haddad.client.{html,pdf,docx}` |
+| Driverless ride | professional | `examples/autonomous-ride/dossier/driverless-ride.professional.{html,pdf,docx}` |
+| Driverless ride | client, for Diego Ferreira | `examples/autonomous-ride/dossier/diego-ferreira.client.{html,pdf,docx}` |
+
+`node tools/dossier/make-dossiers.mjs retail-omnichannel autonomous-ride` writes only those examples' dossiers. Without Playwright's own Chromium, `PW_CHANNEL=msedge` (or `chrome`) prints with an installed browser; its PDFs are not byte for byte those of Chromium.
 
 ## Illustrations
 
