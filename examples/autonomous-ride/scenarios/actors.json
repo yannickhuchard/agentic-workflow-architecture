@@ -1,0 +1,199 @@
+{
+  "about": "What the scripted actors of this example do, by activity name: the tools they call, the time they take and what they return. The driving system is a robot actor: its reports come from the vehicle's interface, which the reference adapters answer from the scenario's `world`. A scenario overrides an entry, or one attempt of it, under its own `actors`. Read by scenarios/play.mjs, which fills the {{path}} placeholders from the activity's input, the results of the calls and the scenario. `takes` is the business time the work takes (a drive takes its minutes); `delay_ms` is how long a live demonstration lets it take.",
+  "activities": {
+    "Quote the fare": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "quote_fare", "as": "quote", "arguments": { "ride_id": "{{ride_id}}", "pickup": "{{pickup}}", "destination": "{{destination}}", "requested_at": "{{today}}" } }],
+      "output": { "quote_id": "{{quote.quote_id}}", "fare_quote_eur": "{{quote.fare_eur}}", "planned_distance_km": "{{quote.distance_km}}", "planned_duration_min": "{{quote.duration_min}}", "fare_quoted": true }
+    },
+    "Check rider account": {
+      "takes": "PT1S", "delay_ms": 400,
+      "calls": [{ "tool": "get_rider", "as": "account", "arguments": { "rider_id": "{{rider_id}}" } }],
+      "output": { "payment_ok": "{{account.payment_method_ok}}", "refunds_90d": "{{account.refunds_90d}}" },
+      "writes": {
+        "rider_profile": {
+          "first_name": "{{rider.first_name}}", "preferred_language": "{{account.preferred_language}}", "mobility_aid": "{{mobility_aid}}",
+          "extra_boarding_time": "{{extra_boarding_time}}", "service_animal": "{{service_animal}}"
+        }
+      }
+    },
+    "Assign vehicle": {
+      "takes": "PT3S", "delay_ms": 700,
+      "calls": [{ "tool": "assign_vehicle", "as": "assignment", "arguments": { "ride_id": "{{ride_id}}", "pickup": "{{pickup}}", "vehicle_requirement": "{{vehicle_requirement}}", "boarding_minutes": "{{boarding_minutes}}" } }],
+      "output": { "vehicle_id": "{{assignment.vehicle_id}}", "vehicle_plate": "{{assignment.plate}}", "vehicle_colour": "{{assignment.colour}}", "eta_minutes": "{{assignment.eta_minutes}}",
+        "pickup_point": "{{assignment.pickup_point}}", "vehicle_assigned": true }
+    },
+    "Explain the ETA": {
+      "takes": "PT4S", "delay_ms": 1500,
+      "calls": [{ "tool": "send_rider_message", "as": "sent", "arguments": { "ride_id": "{{ride_id}}", "channel": "app", "template": "trip_card", "title": "Your car is on its way" } }],
+      "output": {
+        "message": "{{_contexts.rider_profile.first_name}}, your car is the {{vehicle_colour}} one, plate {{vehicle_plate}}, with nobody in the driver's seat. It will stop at {{pickup_point.address}}, {{pickup_point.side}}, by {{pickup_point.landmark}}, in about {{eta_minutes}} minutes. When you are next to it, tap Unlock in the app; tap Help at any time to talk to a person.",
+        "eta_stated": true, "pickup_point_stated": true, "vehicle_described": true, "confidence": 0.94, "message_id": "{{sent.message_id}}"
+      },
+      "agent": { "tier": "fast", "input_tokens": 620, "output_tokens": 110, "confidence": 0.94,
+        "plan": ["Read the assignment", "Describe the car: colour and plate", "Give the ETA the dispatch system gave", "Say exactly where to meet it", "Say how to unlock it and how to reach a person"],
+        "rationale": "A rider looking for a car with nobody in it needs the plate, the side of the street and a landmark more than anything else." }
+    },
+    "Send the vehicle to the pickup point": {
+      "takes": "PT2S", "delay_ms": 600,
+      "calls": [{ "tool": "drive_to", "as": "mission", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}", "destination": "{{pickup_point}}", "purpose": "pickup" } }],
+      "output": { "mission_id": "{{mission.mission_id}}", "route_minutes": "{{mission.route_minutes}}" }
+    },
+    "Tell the rider the car is here": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "send_rider_message", "as": "sent", "arguments": { "ride_id": "{{ride_id}}", "channel": "app", "template": "car_here", "title": "Your car is here",
+        "body": "Your {{vehicle_colour}} car, plate {{vehicle_plate}}, has stopped at {{pickup_point.address}}. Tap Unlock when you are next to it." } }],
+      "output": { "message_id": "{{sent.message_id}}" }
+    },
+    "Guide the rider to the car": {
+      "takes": "PT20S", "delay_ms": 1800,
+      "calls": [
+        { "tool": "signal_vehicle", "as": "lights", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}", "signal": "flash_lights" } },
+        { "tool": "signal_vehicle", "as": "initials", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}", "signal": "roof_initials" } },
+        { "tool": "send_rider_message", "as": "sent", "arguments": { "ride_id": "{{ride_id}}", "channel": "app", "template": "pickup_directions", "title": "Your car is a few steps away" } }
+      ],
+      "output": {
+        "message": "{{_contexts.rider_profile.first_name}}, your car stopped on the {{pickup_side}} side of the street, about {{pickup_offset_m}} metres from your pin, by {{pickup_point.landmark}}. It is flashing its lights and showing your initials on its roof.",
+        "side_of_street_stated": true, "landmark_given": true, "vehicle_signalled": true, "distance_m": "{{pickup_offset_m}}", "confidence": 0.82
+      },
+      "agent": { "tier": "balanced", "input_tokens": 1450, "output_tokens": 160, "confidence": 0.82,
+        "plan": ["Read where the car stopped against the pin", "Say the side of the street and the distance", "Give a landmark the rider can see", "Make the car flash its lights and show the rider's initials"],
+        "rationale": "The rider is looking at the pin; the car is elsewhere. The side of the street and one landmark are what lets them find it." }
+    },
+    "Start the ride": {
+      "takes": "PT30S", "delay_ms": 800,
+      "calls": [{ "tool": "start_trip", "as": "start", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}" } }],
+      "output": { "seat_belts_fastened": "{{start.seat_belts_fastened}}", "ride_started": true }
+    },
+    "Release the vehicle": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "release_vehicle", "as": "release", "arguments": { "ride_id": "{{ride_id}}", "vehicle_id": "{{vehicle_id}}", "reason": "The rider did not reach the car in time." } }],
+      "output": { "release_reason": "{{release.reason}}", "no_show_fee_eur": "{{release.no_show_fee_eur}}" }
+    },
+    "Drive to destination": {
+      "takes": "PT15M", "delay_ms": 3000,
+      "calls": [{ "tool": "drive_to", "as": "report", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}", "destination": "{{destination}}", "purpose": "ride" } }],
+      "output": { "driving_status": "{{report.driving_status}}", "situation": "{{report.situation}}", "minutes_driven": "{{report.minutes_driven}}", "distance_km": "{{report.distance_km}}" }
+    },
+    "Explain the detour": {
+      "takes": "PT15S", "delay_ms": 1800,
+      "calls": [{ "tool": "send_rider_message", "as": "sent", "arguments": { "ride_id": "{{ride_id}}", "channel": "app_and_in_vehicle", "template": "route_change", "title": "Your route has changed" } }],
+      "output": {
+        "message": "The car stopped because of {{detour_cause}} ahead. A remote assistance operator has given it a new route, which adds about {{added_minutes}} minutes. You can press the help button on the screen at any time to talk to a person.",
+        "reason_stated": true, "added_minutes_stated": true, "new_eta_stated": false, "help_offered": true, "confidence": 0.88
+      },
+      "agent": { "tier": "balanced", "input_tokens": 1900, "output_tokens": 170, "confidence": 0.88,
+        "plan": ["Read the operator's guidance", "Say what is in the way", "Say how many minutes it adds", "Say how to reach a person"],
+        "rationale": "A rider in a car that suddenly stops wants to know why, for how long, and that a person is there." }
+    },
+    "Continue to destination": {
+      "takes": "PT10M", "delay_ms": 3000,
+      "calls": [{ "tool": "apply_guidance", "as": "report", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}", "guidance": "{{guidance}}", "route_id": "{{route_id}}" } }],
+      "output": { "driving_status": "{{report.driving_status}}", "minutes_driven": "{{report.minutes_driven}}", "distance_km": "{{report.distance_km}}" }
+    },
+    "Pull over and drop off": {
+      "takes": "PT1M", "delay_ms": 1000,
+      "calls": [{ "tool": "pull_over", "as": "stop", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}", "stop": "{{stop|destination}}", "reason": "{{end_reason}}" } }],
+      "output": { "arrived": true, "dropoff_point": "{{stop.stop}}", "distance_km": "{{stop.distance_km}}", "duration_min": "{{stop.duration_min}}", "added_minutes": "{{added_minutes|0}}" }
+    },
+    "Check the cabin": {
+      "takes": "PT20S", "delay_ms": 800,
+      "calls": [{ "tool": "scan_cabin", "as": "scan", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}" } }],
+      "output": { "item_left_behind": "{{scan.item_left_behind}}", "item_description": "{{scan.item_description}}", "lost_item_open": "{{scan.item_left_behind}}", "cabin_ok": "{{scan.cabin_ok}}" }
+    },
+    "Record the trip": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "record_trip", "as": "trip", "arguments": { "ride_id": "{{ride_id}}", "vehicle_id": "{{vehicle_id}}", "distance_km": "{{distance_km}}", "duration_min": "{{duration_min}}",
+        "added_minutes": "{{added_minutes|0}}", "detour_cause": "{{detour_cause}}", "end_reason": "{{end_reason}}", "assistance": "{{guidance|resolution}}" } }],
+      "output": { "trip_id": "{{trip.trip_id}}" }
+    },
+    "Compute the fare": {
+      "takes": "PT1S", "delay_ms": 400,
+      "calls": [{ "tool": "compute_fare", "as": "fare", "arguments": { "ride_id": "{{ride_id}}", "fare_basis": "{{fare_basis}}", "fare_quote_eur": "{{fare_quote_eur}}", "distance_km": "{{distance_km}}", "planned_distance_km": "{{planned_distance_km}}" } }],
+      "output": { "fare_eur": "{{fare.fare_eur}}" }
+    },
+    "Charge the fare": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "charge_payment", "as": "charge", "arguments": { "ride_id": "{{ride_id}}", "rider_id": "{{rider_id}}", "amount_eur": "{{fare_eur}}" } }],
+      "output": { "charge_id": "{{charge.charge_id}}" }
+    },
+    "Send the receipt": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "issue_receipt", "as": "receipt", "arguments": { "ride_id": "{{ride_id}}", "rider_id": "{{rider_id}}", "fare_eur": "{{fare_eur}}", "fare_basis": "{{fare_basis}}", "charge_id": "{{charge_id}}" } }],
+      "output": { "receipt_id": "{{receipt.receipt_id}}", "fare_settled": true }
+    },
+    "Read the feedback": {
+      "takes": "PT5S", "delay_ms": 1200,
+      "output": { "feedback_category": "praise", "safety_concern": false, "summary": "The rider was pleased with the ride.", "confidence": 0.9 },
+      "agent": { "tier": "fast", "input_tokens": 520, "output_tokens": 70, "confidence": 0.9,
+        "plan": ["Read the rating and the comment", "Choose one category", "Look for anything that says the rider felt unsafe", "Summarise without contact details"],
+        "rationale": "The category routes the comment to the team that can act on it; a safety concern always goes to a person." }
+    },
+    "Close the feedback": { "takes": "PT1S", "delay_ms": 300, "output": { "feedback_closed": true } },
+    "Read the ride's record": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "get_trip", "as": "trip", "arguments": { "ride_id": "{{ride_id}}" } }],
+      "output": { "fare_eur": "{{trip.fare_eur}}", "fare_basis": "{{trip.fare_basis}}", "added_minutes": "{{trip.added_minutes}}", "detour_cause": "{{trip.detour_cause}}",
+        "dropoff_short_m": "{{trip.dropoff_short_m}}", "pickup_offset_m": "{{trip.pickup_offset_m}}", "refunds_90d": "{{trip.refunds_90d}}", "end_reason": "{{trip.end_reason}}" }
+    },
+    "Answer the rider": {
+      "takes": "PT40S", "delay_ms": 2400,
+      "output": { "claim_type": "other", "record_checked": true, "claim_supported_by_record": false,
+        "reply": "Thank you for writing to us. We have read the record of your ride and it does not show what you describe; if you think we have missed something, reply and a person will look again.",
+        "refund_promised": false, "confidence": 0.8 },
+      "agent": { "tier": "balanced", "input_tokens": 3400, "output_tokens": 290, "confidence": 0.8,
+        "plan": ["Read the request", "Read the ride's record", "Check each fact the rider gives against the record", "Classify the claim", "Write the answer without promising a refund"],
+        "rationale": "The refund policy decides refunds from facts; the agent's job is to establish the facts and say them plainly." }
+    },
+    "Work out the refund": {
+      "takes": "PT1S", "delay_ms": 400,
+      "calls": [{ "tool": "quote_refund", "as": "refund", "arguments": { "ride_id": "{{ride_id}}", "fare_eur": "{{fare_eur}}", "refund_percent": "{{refund_percent}}" } }],
+      "output": { "refund_eur": "{{refund.refund_eur}}" }
+    },
+    "Pay the refund": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "refund_payment", "as": "refund", "arguments": { "ride_id": "{{ride_id}}", "amount_eur": "{{refund_eur}}", "reason": "{{claim_type|topic}}" } }],
+      "output": { "refund_id": "{{refund.refund_id}}", "refunded_eur": "{{refund.amount_eur}}" }
+    },
+    "Tell the rider the outcome": {
+      "takes": "PT15S", "delay_ms": 1500,
+      "calls": [{ "tool": "send_rider_message", "as": "sent", "arguments": { "ride_id": "{{ride_id}}", "channel": "app", "template": "support_outcome", "title": "About your ride" } }],
+      "output": {
+        "message": "We have looked at your ride against its record. The record does not show a reason for a refund, so there is none this time. If you think we have missed something, reply to this message and a person will look at it again.",
+        "outcome_stated": true, "person_offered": true, "message_id": "{{sent.message_id}}"
+      },
+      "agent": { "tier": "balanced", "input_tokens": 1500, "output_tokens": 150, "confidence": 0.9,
+        "plan": ["State what the record shows", "State the outcome: the refund paid, or none and why", "Say how to ask a person to look again"],
+        "rationale": "Whatever the outcome, the rider must know it and know a person can look again." }
+    },
+    "Close the case": { "takes": "PT1S", "delay_ms": 300, "output": { "support_open": false, "support_outcome": "answered", "refund_eur": "{{refund_eur|0}}" } },
+    "Log the found item": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "log_found_item", "as": "item", "arguments": { "ride_id": "{{ride_id}}", "vehicle_id": "{{vehicle_id}}", "description": "{{item_description}}" } }],
+      "output": { "item_id": "{{item.item_id}}", "depot": "{{item.depot}}", "keep_until": "{{item.keep_until}}" }
+    },
+    "Drive to the depot": {
+      "takes": "PT25M", "delay_ms": 2500,
+      "calls": [{ "tool": "drive_to", "as": "mission", "arguments": { "vehicle_id": "{{vehicle_id}}", "ride_id": "{{ride_id}}", "destination": { "address": "{{depot}}" }, "purpose": "depot" } }],
+      "output": { "at_depot": "{{mission.at_depot}}" }
+    },
+    "Tell the rider the item is found": {
+      "takes": "PT10S", "delay_ms": 1500,
+      "calls": [{ "tool": "send_rider_message", "as": "sent", "arguments": { "ride_id": "{{ride_id}}", "channel": "sms", "template": "item_found", "title": "We found something in the car" } }],
+      "output": {
+        "message": "{{rider.first_name}}, we found {{item_description}} in the car after your ride. It is kept at {{depot}} until {{keep_until}}. Reply COURIER and we bring it to your address, or show this message at the depot to collect it.",
+        "item_described": true, "options_given": true, "deadline_stated": true, "message_id": "{{sent.message_id}}"
+      },
+      "agent": { "tier": "fast", "input_tokens": 700, "output_tokens": 120, "confidence": 0.93,
+        "plan": ["Describe the item as the attendant did", "Say where it is and until when", "Offer the courier and the collection"],
+        "rationale": "The rider wants to know it is safe and how to get it back, in one message." }
+    },
+    "Send by courier": {
+      "takes": "PT2S", "delay_ms": 500,
+      "calls": [{ "tool": "book_courier", "as": "courier", "arguments": { "item_id": "{{item_id}}", "ride_id": "{{ride_id}}" } }],
+      "output": { "courier_booking_id": "{{courier.courier_booking_id}}", "delivery_window": "{{courier.delivery_window}}" }
+    },
+    "Close the item": { "takes": "PT1S", "delay_ms": 300, "output": { "lost_item_open": false } },
+    "Keep in lost property": { "takes": "PT1S", "delay_ms": 300, "output": { "lost_item_open": false } }
+  }
+}

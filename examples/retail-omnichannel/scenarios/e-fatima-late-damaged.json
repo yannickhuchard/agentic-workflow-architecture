@@ -1,0 +1,68 @@
+{
+  "name": "fatima-late-damaged",
+  "title": "Fatima's lamp arrives three days late and damaged: an honest delay update, a goodwill voucher, and a refund without sending it back",
+  "summary": "Fatima Haddad, 29, a doctoral student, orders a brass table lamp and bulbs in the app for 95.50 EUR. A sorting fault holds the parcel at the regional depot: three days after dispatch it has not arrived, and the delivery update writer tells her, with an apology and the carrier's new day, and no promise it cannot keep. The lamp arrives three days late, and the decision table gives a silver member a 5 EUR voucher for the wait. The shade is dented and the base scratched, the box crushed on one corner. She asks for a return with two photos: the returns assistant reads them, finds the damage, and applies the clause for an item damaged in transit; under 150 EUR the photos are enough, and she is refunded 89 EUR the same evening without having to send anything back.",
+  "starts": "2026-10-15T10:00:00Z",
+  "order": {
+    "order_id": "ORD-61005",
+    "customer": {"customer_id": "C-61005", "first_name": "Fatima", "last_name": "Haddad", "age": 29, "language": "en", "loyalty_tier": "silver", "dietary_needs": [], "substitution_preference": "ask_me", "delivery_country": "EU"},
+    "channel": "app",
+    "delivery_method": "home_delivery",
+    "payment_token": "tok_61005",
+    "lines": [
+      {"line_id": "L1", "sku": "TS-LAMP-ARC", "name": "Arc table lamp, brass", "quantity": 1, "unit_price_eur": 89},
+      {"line_id": "L2", "sku": "TS-BULB-E27-2", "name": "LED bulbs E27, pack of 2", "quantity": 1, "unit_price_eur": 6.5}
+    ]
+  },
+  "world": {
+    "fraud": {"fraud_score": 0.06, "signals": [], "address_mismatch": false},
+    "allocation": {"fulfilment_source": "warehouse", "short": []},
+    "tracking": {"status": "in_transit", "last_event": "held at the regional depot after a sorting fault", "expected_delivery": "2026-10-20"},
+    "photos": {
+      "PH-61005-1": {"damage": "dented lamp shade", "packaging_damaged": true},
+      "PH-61005-2": {"damage": "scratched brass base", "packaging_damaged": true}
+    },
+    "record": {"delivered_at": "2026-10-20T16:05:00Z", "paid_eur": 95.5}
+  },
+  "actors": {
+    "Assess return request": {
+      "output": {
+        "return_category": "damaged_in_transit", "within_withdrawal_period": true,
+        "policy_clause": "Returns policy 3.2: an item damaged in transit is refunded or replaced; up to 150 EUR, photos of the damage are enough and the item need not come back.",
+        "refund_amount_eur": 89, "paid_amount_eur": 89, "refund_exceeds_paid": false, "evidence_sufficient": true,
+        "explanation": "Both photos show damage (a dented shade, a scratched base) and a crushed box: damaged in transit, two hours after delivery. The lamp cost 89 EUR, under the 150 EUR up to which photos are enough.",
+        "confidence": 0.9
+      },
+      "agent": {"confidence": 0.9, "rationale": "The photos and the crushed box point to the transit; the amount is what was paid for the lamp alone."}
+    }
+  },
+  "steps": [
+    {"at": "2026-10-18T12:00:00Z", "say": "Three days after dispatch the parcel has not arrived", "tick": true},
+    {"at": "2026-10-20T16:05:00Z", "say": "The lamp arrives, three days late", "publish": "parcel.delivered", "source": "/carrier/larkline", "data": {"delivered": true, "days_late": 3, "handover": "delivered_to_door", "proof_of_delivery": "POD-61005"}},
+    {"at": "2026-10-20T18:10:00Z", "say": "Fatima asks for a return in the app, with two photos of the damage", "publish": "return.requested", "source": "/app/returns", "data": {"return_reason": "damaged", "return_lines": [{"line_id": "L1", "sku": "TS-LAMP-ARC", "quantity": 1}], "return_message": "The lamp arrived with the shade dented and the brass base scratched. The box was crushed on one corner. Photos attached.", "photos": ["PH-61005-1", "PH-61005-2"], "return_open": true}},
+    {"at": "2026-10-22T09:00:00Z", "say": "Fatima answers the satisfaction survey: 4 out of 5", "publish": "survey.answered", "source": "/survey", "data": {"satisfaction": 4}},
+    {"at": "2026-11-03T06:00:00Z", "say": "The 14 days to send the order back are over", "publish": "return_window.closed", "source": "/oms/calendar", "data": {"return_window_closed": true}}
+  ],
+  "expect": {
+    "runs": {"Order and Payment": ["completed"], "Fulfilment and Delivery": ["completed"], "Return and Refund": ["completed"], "Customer Service Case": []},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["in-hand"],
+    "data": {"refund_issued": true, "refund_amount_eur": 89, "goodwill_voucher_eur": 5},
+    "records": [
+      {"type": "event.timed_out", "node_name": "Parcel delivered"},
+      {"type": "contract.checked", "node_name": "Write delay update", "data": {"passed": true}},
+      {"type": "decision.evaluated", "node_name": "Late delivery gesture", "data": {"outputs": {"goodwill_voucher_eur": 5}}},
+      {"type": "activity.completed", "node_name": "Issue goodwill voucher"},
+      {"type": "decision.evaluated", "node_name": "Return route", "data": {"outputs": {"return_route": "refund_without_return"}}},
+      {"type": "tool.completed", "node_name": "Issue refund", "data": {"tool": "refund_payment", "result": {"amount_eur": 89}}}
+    ],
+    "absent": [
+      {"type": "activity.started", "node_name": "Issue return label"}
+    ],
+    "journey_records": [
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "delay-update"}},
+      {"type": "journey.touchpoint", "data": {"touchpoint_id": "refunded"}}
+    ]
+  }
+}

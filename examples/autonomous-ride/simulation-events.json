@@ -1,0 +1,7 @@
+[
+  {"type": "vehicle.at_pickup", "data": {"vehicle_at_pickup": true, "pickup_side": "same", "pickup_offset_m": 5}},
+  {"type": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+  {"type": "rider.exited", "data": {"rider_out": true}},
+  {"type": "ride.rated", "data": {"rating": 5, "comment": "Smooth and quiet."}},
+  {"type": "return.option_chosen", "data": {"return_method": "courier"}}
+]

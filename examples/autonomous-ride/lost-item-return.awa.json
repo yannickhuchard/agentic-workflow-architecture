@@ -1,0 +1,561 @@
+{
+  "$schema": "https://awa.io/schema/awa.schema.json",
+  "id": "54e72576-6b55-55d8-815e-ca6ef0f51fb7",
+  "name": "Lost Item Return",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "Something left in a car: logged with the lost property office, the car driven to the depot by its driving system, the item taken out by a depot attendant, the rider told and asked how to get it back, then a courier or a hand-over at the depot. An item nobody asks for in seven days stays in lost property.",
+  "roles": [
+    {
+      "id": "02717b9e-8f17-5266-a1c8-1f647d17f26d",
+      "name": "Lost property office",
+      "actor_type": "application",
+      "description": "Northlight's lost property office: items found in vehicles, where they are, and how they go back."
+    },
+    {
+      "id": "c6220f13-fb1e-5a85-beff-bcc0dbd1cb51",
+      "name": "Driving system",
+      "actor_type": "robot",
+      "description": "The vehicle's automated driving system, sent to the depot between rides."
+    },
+    {
+      "id": "d9cb2052-4328-57fb-851a-e832bed5a5f2",
+      "name": "Depot attendant",
+      "actor_type": "human",
+      "description": "A person at the depot who takes items out of the cars, keeps them and hands them over."
+    },
+    {
+      "id": "6addd17f-1d09-5504-b39e-8fdf5fc11d0e",
+      "name": "Lost property assistant",
+      "actor_type": "ai_agent",
+      "description": "Tells the rider what was found and how to get it back. Describes the item without reading out what is written on it.",
+      "capabilities": [
+        "rider communication"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:fast",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "ed6f8e7e-98ed-5d20-aed3-19af87e4a731",
+      "name": "Courier service",
+      "actor_type": "application",
+      "description": "Takes items to riders' addresses."
+    }
+  ],
+  "events": [
+    {
+      "id": "c4be45c5-d155-54f4-ba7f-81e3c011240d",
+      "name": "Item left behind",
+      "event_type": "start",
+      "description": "The cabin check found something in the car after the ride.",
+      "event_definition": {
+        "name": "item.left_behind"
+      }
+    },
+    {
+      "id": "5283f4fe-8dc4-5c45-bbc8-de4974064aef",
+      "name": "Return option chosen",
+      "event_type": "message",
+      "description": "Wait for the rider to choose: a courier to their address, or collection at the depot. After seven days the item stays in lost property.",
+      "event_definition": {
+        "name": "return.option_chosen",
+        "correlation_key": "ride_id",
+        "timeout": "P7D",
+        "timeout_edge_id": "488a02fd-745d-5d85-b01b-5629c3fc36ca"
+      }
+    },
+    {
+      "id": "835229a4-eddf-5127-99b4-17c8a7174ec3",
+      "name": "Item returned",
+      "event_type": "message",
+      "description": "Tell the journey the item is back with the rider.",
+      "event_definition": {
+        "name": "item.returned",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "item_id",
+          "return_method",
+          "lost_item_open"
+        ]
+      }
+    },
+    {
+      "id": "8d1ab87a-4f01-565e-baec-1cd914bf0c23",
+      "name": "Item kept",
+      "event_type": "message",
+      "description": "Tell the journey nobody asked for the item.",
+      "event_definition": {
+        "name": "item.unclaimed",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "item_id",
+          "lost_item_open"
+        ]
+      }
+    },
+    {
+      "id": "85fea921-dbf4-5074-8a7a-bc54d053dfa1",
+      "name": "Returned",
+      "event_type": "end"
+    },
+    {
+      "id": "e1f77cb0-7856-50b6-8f24-8750dcffb685",
+      "name": "Kept",
+      "event_type": "end"
+    }
+  ],
+  "activities": [
+    {
+      "id": "01b15566-e68f-51f4-8464-051de4f3551b",
+      "name": "Log the found item",
+      "role_id": "02717b9e-8f17-5266-a1c8-1f647d17f26d",
+      "actor_type": "application",
+      "description": "Log the item with the lost property office.",
+      "tools": [
+        {
+          "name": "log_found_item",
+          "description": "Log an item found in a vehicle with the lost property office: what it is, the vehicle, the ride, the depot it goes to.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "vehicle_id",
+              "description"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "vehicle_id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/lost-property/v1/items",
+            "headers": {
+              "authorization": "Bearer {{secret:LOST_PROPERTY_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "04fdcb3a-e123-5ce5-aaac-923e8a190c7c",
+      "name": "Drive to the depot",
+      "role_id": "c6220f13-fb1e-5a85-beff-bcc0dbd1cb51",
+      "actor_type": "robot",
+      "description": "Drive to the depot between rides, so that the item can be taken out.",
+      "tools": [
+        {
+          "name": "drive_to",
+          "description": "Give the vehicle a mission: drive to a place. The driving system plans the route and drives it on its own; the answer is its plan and, once it is there or stops, its report.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "ride_id",
+              "destination"
+            ],
+            "properties": {
+              "vehicle_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  },
+                  "landmark": {
+                    "type": "string"
+                  },
+                  "side": {
+                    "type": "string"
+                  }
+                }
+              },
+              "purpose": {
+                "type": "string",
+                "enum": [
+                  "pickup",
+                  "ride",
+                  "depot"
+                ]
+              }
+            }
+          },
+          "binding": {
+            "kind": "jsonrpc",
+            "endpoint": "http://localhost:4570/fleet/rpc",
+            "method": "vehicle.drive_to"
+          }
+        }
+      ]
+    },
+    {
+      "id": "610013be-09c9-5e83-a42a-801d84336cf2",
+      "name": "Retrieve the item",
+      "role_id": "d9cb2052-4328-57fb-851a-e832bed5a5f2",
+      "actor_type": "human",
+      "description": "A depot attendant takes the item out of the car, describes it, bags and labels it.",
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "item_retrieved",
+            "bag_label",
+            "description"
+          ],
+          "properties": {
+            "item_retrieved": {
+              "type": "boolean"
+            },
+            "bag_label": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "8acbeda2-957e-5e64-ba64-e53327221013",
+      "name": "Tell the rider the item is found",
+      "role_id": "6addd17f-1d09-5504-b39e-8fdf5fc11d0e",
+      "actor_type": "ai_agent",
+      "description": "Tell the rider what was found, where it is, and the two ways to get it back: a courier to their address or collection at the depot, within seven days.",
+      "procedure": "Describe the item in a few words, as the attendant did, without reading out labels, names or numbers written on it. Say where it is kept. Offer the courier and the collection at the depot, and say until when. Send it in the app and by text message.",
+      "tools": [
+        {
+          "name": "send_rider_message",
+          "description": "Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "in_vehicle",
+                  "app_and_in_vehicle",
+                  "sms",
+                  "email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/rider-app/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_APP_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "guardrails": [
+        {
+          "id": "56b196b2-8920-584d-aa87-cea94d80acb8",
+          "name": "Phone numbers, e-mail addresses and card numbers in what the agent writes",
+          "stages": [
+            "output"
+          ],
+          "check": {
+            "kind": "personal_data",
+            "categories": [
+              "email",
+              "phone",
+              "credit_card"
+            ]
+          },
+          "action": "redact"
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "message",
+            "item_described",
+            "options_given",
+            "deadline_stated"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 80
+            },
+            "item_described": {
+              "type": "boolean"
+            },
+            "options_given": {
+              "type": "boolean"
+            },
+            "deadline_stated": {
+              "type": "boolean"
+            },
+            "message_id": {
+              "type": "string"
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "Describes the item",
+            "expression": "item_described == true"
+          },
+          {
+            "name": "Gives both ways to get it back",
+            "expression": "options_given == true"
+          },
+          {
+            "name": "Says until when it is kept",
+            "expression": "deadline_stated == true"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT1M",
+          "max_tokens": 4000,
+          "max_tool_calls": 2
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "bb8a9375-810c-59b9-a494-93900403fb6f",
+      "name": "Send by courier",
+      "role_id": "ed6f8e7e-98ed-5d20-aed3-19af87e4a731",
+      "actor_type": "application",
+      "description": "Book a courier to take the item to the rider's address.",
+      "tools": [
+        {
+          "name": "book_courier",
+          "description": "Book a courier to take a found item to the rider's address.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "item_id",
+              "ride_id"
+            ],
+            "properties": {
+              "item_id": {
+                "type": "string"
+              },
+              "ride_id": {
+                "type": "string"
+              },
+              "delivery_window": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/lost-property/v1/couriers",
+            "headers": {
+              "authorization": "Bearer {{secret:LOST_PROPERTY_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0fe253a8-28e3-5959-a71f-bc0c83be5e37",
+      "name": "Hand over at the depot",
+      "role_id": "d9cb2052-4328-57fb-851a-e832bed5a5f2",
+      "actor_type": "human",
+      "description": "A depot attendant hands the item over to the rider, who shows the ride in the app.",
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "handed_over"
+          ],
+          "properties": {
+            "handed_over": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ec470685-3b92-5654-806b-dc13a6ff89ed",
+      "name": "Close the item",
+      "role_id": "02717b9e-8f17-5266-a1c8-1f647d17f26d",
+      "actor_type": "application",
+      "description": "Record the item as returned."
+    },
+    {
+      "id": "4c4d2697-d5ea-59bf-b4c1-04103a093f2e",
+      "name": "Keep in lost property",
+      "role_id": "02717b9e-8f17-5266-a1c8-1f647d17f26d",
+      "actor_type": "application",
+      "description": "Record that nobody asked for the item; it stays in lost property under the office's rules."
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "8758d187-6dfe-5f84-b61c-21d4db2770fe",
+      "name": "Return method",
+      "description": "How the item goes back: a courier, or collection at the depot.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "return_method",
+            "label": "The rider's choice",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "return_route",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "A courier to the rider's address",
+            "input_entries": [
+              "\"courier\""
+            ],
+            "output_entries": [
+              "courier"
+            ],
+            "output_edge_id": "a26d41ce-c699-5333-80c8-9b0eddffb740"
+          }
+        ]
+      },
+      "default_output_edge_id": "d712d184-8e1c-5da1-ab40-56664a677a87"
+    }
+  ],
+  "edges": [
+    {
+      "id": "62d8d060-9435-5773-b9e7-ea11d425be54",
+      "source_id": "c4be45c5-d155-54f4-ba7f-81e3c011240d",
+      "target_id": "01b15566-e68f-51f4-8464-051de4f3551b"
+    },
+    {
+      "id": "d63e535d-2982-5da1-abc9-934784217b49",
+      "source_id": "01b15566-e68f-51f4-8464-051de4f3551b",
+      "target_id": "04fdcb3a-e123-5ce5-aaac-923e8a190c7c"
+    },
+    {
+      "id": "ce91dfa8-b10b-556b-b445-286e0c98dbea",
+      "source_id": "04fdcb3a-e123-5ce5-aaac-923e8a190c7c",
+      "target_id": "610013be-09c9-5e83-a42a-801d84336cf2"
+    },
+    {
+      "id": "cbbc7374-5b67-5eb5-8cef-5e574ab83d6f",
+      "source_id": "610013be-09c9-5e83-a42a-801d84336cf2",
+      "target_id": "8acbeda2-957e-5e64-ba64-e53327221013"
+    },
+    {
+      "id": "5d70b05f-b179-5e0a-a9a9-f958544c09d2",
+      "source_id": "8acbeda2-957e-5e64-ba64-e53327221013",
+      "target_id": "5283f4fe-8dc4-5c45-bbc8-de4974064aef"
+    },
+    {
+      "id": "40ee6e31-4518-5141-bc55-904ed5ab17c3",
+      "source_id": "5283f4fe-8dc4-5c45-bbc8-de4974064aef",
+      "target_id": "8758d187-6dfe-5f84-b61c-21d4db2770fe"
+    },
+    {
+      "id": "488a02fd-745d-5d85-b01b-5629c3fc36ca",
+      "source_id": "5283f4fe-8dc4-5c45-bbc8-de4974064aef",
+      "target_id": "4c4d2697-d5ea-59bf-b4c1-04103a093f2e",
+      "label": "no answer in 7 days"
+    },
+    {
+      "id": "a26d41ce-c699-5333-80c8-9b0eddffb740",
+      "source_id": "8758d187-6dfe-5f84-b61c-21d4db2770fe",
+      "target_id": "bb8a9375-810c-59b9-a494-93900403fb6f",
+      "label": "courier"
+    },
+    {
+      "id": "d712d184-8e1c-5da1-ab40-56664a677a87",
+      "source_id": "8758d187-6dfe-5f84-b61c-21d4db2770fe",
+      "target_id": "0fe253a8-28e3-5959-a71f-bc0c83be5e37",
+      "label": "collects it"
+    },
+    {
+      "id": "4f1b4203-af78-5b9e-a5cb-3480155d40ae",
+      "source_id": "bb8a9375-810c-59b9-a494-93900403fb6f",
+      "target_id": "ec470685-3b92-5654-806b-dc13a6ff89ed"
+    },
+    {
+      "id": "29442a7a-3c72-542a-98ea-23a54e4f6437",
+      "source_id": "0fe253a8-28e3-5959-a71f-bc0c83be5e37",
+      "target_id": "ec470685-3b92-5654-806b-dc13a6ff89ed"
+    },
+    {
+      "id": "0282c38e-0ebb-5646-a0c5-2d5c2a0caa7f",
+      "source_id": "ec470685-3b92-5654-806b-dc13a6ff89ed",
+      "target_id": "835229a4-eddf-5127-99b4-17c8a7174ec3"
+    },
+    {
+      "id": "15ce2200-967f-5ae9-bc0f-f2708da65cd4",
+      "source_id": "835229a4-eddf-5127-99b4-17c8a7174ec3",
+      "target_id": "85fea921-dbf4-5074-8a7a-bc54d053dfa1"
+    },
+    {
+      "id": "710a8b23-97f1-52a0-838a-61ad30800594",
+      "source_id": "4c4d2697-d5ea-59bf-b4c1-04103a093f2e",
+      "target_id": "8d1ab87a-4f01-565e-baec-1cd914bf0c23"
+    },
+    {
+      "id": "a338eabc-a854-5297-90a0-e628b05a2f6a",
+      "source_id": "8d1ab87a-4f01-565e-baec-1cd914bf0c23",
+      "target_id": "e1f77cb0-7856-50b6-8f24-8750dcffb685"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "amara-night-shift",
+  "title": "Amara, a nurse going home after a night shift: a ride with nothing to report",
+  "summary": "Amara Okafor, 41, a nurse at Elmside General Hospital, asks for a ride home at 06:40 after a night shift. The trip explainer tells her the white car, plate PC 217 NL, will be at the main entrance by the blue taxi shelter in six minutes. It stops at the pin; she unlocks it in the app and is home in Old Mill seventeen minutes later. The fare is the upfront quote. She gives five stars: what she wanted was quiet.",
+  "starts": "2026-10-05T06:40:00Z",
+  "request": {
+    "ride_id": "RIDE-26101",
+    "rider_id": "RDR-4101",
+    "rider": {"first_name": "Amara", "last_name": "Okafor", "language": "en"},
+    "pickup": {"address": "Elmside General Hospital, main entrance, Infirmary Road", "lat": 51.4712, "lng": -2.6034},
+    "destination": {"address": "14 Mill Lane, Old Mill", "lat": 51.4589, "lng": -2.5711}
+  },
+  "world": {
+    "route": {"distance_km": 7.8, "duration_min": 17},
+    "assignment": {"vehicle_id": "NL-AV-0217", "plate": "PC 217 NL", "colour": "white", "eta_minutes": 6,
+      "pickup_point": {"side": "hospital side", "landmark": "the blue taxi shelter"}}
+  },
+  "actors": {
+    "Drive to destination": {"takes": "PT17M"},
+    "Read the feedback": {"output": {"feedback_category": "praise", "safety_concern": false, "summary": "A quiet ride home after a night shift; the car was waiting right at the entrance.", "confidence": 0.95}}
+  },
+  "steps": [
+    {"after": "PT6M", "say": "The white car stops at the hospital's main entrance, by the blue taxi shelter", "publish": "vehicle.at_pickup", "source": "/fleet/vehicles/NL-AV-0217", "data": {"vehicle_at_pickup": true, "pickup_side": "same", "pickup_offset_m": 4}},
+    {"after": "PT2M", "say": "Amara unlocks the car in the app and gets in", "publish": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+    {"after": "PT19M", "say": "Amara gets out at home; the car closes its doors", "publish": "rider.exited", "source": "/fleet/vehicles/NL-AV-0217", "data": {"rider_out": true}},
+    {"after": "PT25M", "say": "Amara rates the ride five stars", "publish": "ride.rated", "data": {"rating": 5, "comment": "Exactly what I needed after a night shift: quiet, no small talk, and the car was waiting right at the entrance."}}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["completed"], "Ride and Remote Assistance": ["completed"], "Fare, Receipt and Feedback": ["completed"], "Rider Support and Refund": [], "Lost Item Return": []},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["arrived", "rated-well"],
+    "data": {"fare_basis": "quote", "fare_eur": 18.8, "rating": 5, "arrived_at_destination": true},
+    "records": [
+      {"type": "decision.evaluated", "node_name": "Pickup point check"},
+      {"type": "activity.completed", "node_name": "Drive to destination", "data": {"output": {"driving_status": "arrived"}}}
+    ],
+    "absent": [
+      {"type": "tool.failed"},
+      {"type": "activity.started", "node_name": "Guide the vehicle"},
+      {"type": "activity.started", "node_name": "Guide the rider to the car"}
+    ]
+  }
+}

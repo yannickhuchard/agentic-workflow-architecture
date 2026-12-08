@@ -1,0 +1,59 @@
+{
+  "name": "hana-road-closed",
+  "title": "Hana is dropped short of the arena, and her refund waits for a person who never comes",
+  "summary": "Hana Kowalska, 29, rides from the Central Library to a Saturday concert at Riverside Arena. Wharf Street is closed for the Harbour Festival; the car stops at the barriers and asks for guidance. The remote assistance operators are busy with the festival and Tevita Fifita answers after four minutes, past the three the operator allows itself: there is no way through, so he has the car stop at the nearest safe place, 450 metres from Gate C. Hana walks the rest and writes to support. The refund policy gives the whole fare for a drop-off more than 200 metres short, but asks a support lead to confirm it. Rafael Quintero, a rider support specialist, tries to approve it and is refused: it is not his decision. No support lead picks the request up; the two-day promise to riders is broken, and a week later the journey is still waiting in aftercare.",
+  "starts": "2026-10-10T14:00:00Z",
+  "request": {
+    "ride_id": "RIDE-26109",
+    "rider_id": "RDR-4109",
+    "rider": {"first_name": "Hana", "last_name": "Kowalska", "language": "en"},
+    "pickup": {"address": "Calder Central Library, Market Square", "lat": 51.4545, "lng": -2.5879},
+    "destination": {"address": "Riverside Arena, Gate C, Wharf Street", "lat": 51.4431, "lng": -2.5611}
+  },
+  "world": {
+    "route": {"distance_km": 4.2, "duration_min": 13},
+    "assignment": {"vehicle_id": "NL-AV-0377", "plate": "PC 377 NL", "colour": "white", "eta_minutes": 6,
+      "pickup_point": {"side": "the library side", "landmark": "the stone lions"}},
+    "ride": {"driving_status": "needs_guidance", "situation": "Stopped at barriers across Wharf Street: the street is closed for the Harbour Festival and a police officer is turning vehicles back. No route to Gate C is open.",
+      "minutes_driven": 10, "distance_km": 3.6},
+    "dropoff": {"stop": {"address": "Wharf Street at Ropewalk, by the festival barriers", "landmark": "the festival barriers"}, "distance_km": 3.7, "duration_min": 15},
+    "trip_record": {"dropoff_short_m": 450, "end_reason": "road_closed", "detour_cause": "a road closed for the Harbour Festival"}
+  },
+  "actors": {
+    "Drive to destination": {"takes": "PT10M"},
+    "Explain the detour": {"output": {
+      "message": "The car stopped because Wharf Street is closed for the Harbour Festival and no road to Gate C is open. A remote assistance operator has chosen the nearest safe place to stop, at Ropewalk, about 450 metres from the gate; it adds no time. You can press the help button on the screen at any time to talk to a person."}},
+    "Answer the rider": {"output": {"claim_type": "dropoff_short", "record_checked": true, "claim_supported_by_record": true,
+      "reply": "Thank you for writing. The record of your ride shows Wharf Street was closed for the festival and the car stopped at Ropewalk, about 450 metres from Gate C. A drop-off that far from the destination is covered by our refund policy; a support lead confirms it, and the outcome follows in a separate message.",
+      "refund_promised": false, "confidence": 0.9}, "agent": {"confidence": 0.9, "rationale": "The record shows the drop-off 450 m short; the policy asks a person to confirm that refund."}},
+    "Read the feedback": {"output": {"feedback_category": "route", "safety_concern": false, "summary": "The rider was dropped 450 m from the arena because of the festival closure and walked the rest; she was not told before the ride that the street was closed.", "confidence": 0.9}}
+  },
+  "steps": [
+    {"after": "PT6M", "say": "The car stops by the stone lions of the Central Library", "publish": "vehicle.at_pickup", "source": "/fleet/vehicles/NL-AV-0377", "data": {"vehicle_at_pickup": true, "pickup_side": "same", "pickup_offset_m": 9}},
+    {"after": "PT1M", "say": "Hana gets in", "publish": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+    {"after": "PT14M30S", "say": "Four minutes after the car asked, Tevita Fifita, remote assistance, has it stop at the nearest safe place before the barriers", "complete": "Guide the vehicle", "by": "tevita",
+      "output": {"guidance": "end_ride_near_destination", "added_minutes": 0, "detour_cause": "a road closed for the Harbour Festival", "note": "Wharf Street closed by police for the Harbour Festival from Ropewalk; no access to Gate C by road. Stop at Ropewalk, by the barriers, 450 m walk to Gate C."}},
+    {"after": "PT4M", "say": "Hana gets out at the barriers and walks to the gate", "publish": "rider.exited", "source": "/fleet/vehicles/NL-AV-0377", "data": {"rider_out": true}},
+    {"at": "2026-10-10T14:50:00Z", "say": "From the queue at Gate C, Hana writes to support", "publish": "support.requested",
+      "data": {"support_open": true, "topic": "route", "message": "The car dropped me at the festival barriers, nearly half a kilometre from Gate C, and nobody told me the street was closed when I booked. I paid the full fare to the arena."}},
+    {"at": "2026-10-10T15:30:00Z", "say": "Rafael Quintero, rider support, tries to approve the refund and is refused: a support lead decides it", "complete": "Review the refund", "by": "rafael",
+      "output": {"decision": "approve", "refund_eur": 12.8, "note": "Dropped 450 m short, record confirms."}, "refused": true},
+    {"at": "2026-10-10T15:40:00Z", "say": "Hana rates the ride three stars", "publish": "ride.rated", "data": {"rating": 3, "comment": "The ride was fine but I was left at the barriers and had to walk to the arena. The app should know about the festival."}},
+    {"at": "2026-10-16T12:00:00Z", "say": "Six days later, no support lead has picked up Hana's refund", "tick": true}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["completed"], "Ride and Remote Assistance": ["completed"], "Fare, Receipt and Feedback": ["completed"], "Rider Support and Refund": ["waiting_human"], "Lost Item Return": []},
+    "journey_status": "active",
+    "journey_stage": "aftercare",
+    "stalled": true,
+    "goals": [],
+    "data": {"guidance": "end_ride_near_destination", "end_reason": "road_closed", "arrived_at_destination": false, "fare_eur": 12.8, "support_open": true, "rating": 3},
+    "records": [
+      {"type": "decision.evaluated", "node_name": "Refund policy", "data": {"outputs": {"refund_percent": 100, "refund_route": "review"}}},
+      {"type": "token.waiting", "node_name": "Review the refund"},
+      {"type": "authorization.decided", "node_name": "Review the refund", "data": {"decision": "deny", "principal": {"id": "rafael"}}},
+      {"type": "sla.breached", "data": {"scope": "workflow"}}
+    ],
+    "absent": [{"type": "tool.failed"}, {"type": "activity.completed", "node_name": "Pay the refund"}]
+  }
+}

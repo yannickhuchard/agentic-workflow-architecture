@@ -36,6 +36,7 @@
     "of": "{a} von {b}",
     "mb": "{n} MB",
     "kb": "{n} KB",
+    "seconds": "{n} Sek.",
     "minutes": "{n} Min.",
     "hours": "{n} Std.",
     "days": "{n} Tage",
@@ -83,7 +84,93 @@
     "caption": "Der Workflow für neue Stromkunden in drei Ebenen: Systeme (Antrag erfassen, Bonität und Identität prüfen, Einspeisung anmelden, Vertrag erstellen, Lieferantenwechsel beantragen, Kunden aktivieren), KI-Agenten (Unterlagen prüfen, Tarif empfehlen, Willkommenspaket schreiben) und Menschen (Bonitätsprüfung, Tarif telefonisch bestätigen), unter der Customer Journey mit sieben Phasen vom Antrag bis zur aktiven Belieferung."
   },
   "home": {
-    "title": "AWA, Agentic Workflow Architecture: Agenten wählen den Weg, das Ergebnis steht fest",
+    "title": "AWA, Agentic Workflow Architecture: sehen, was Ihre Kunden erleben, belegen, was Ihre KI-Agenten tun",
+    "scene": {
+      "stages": [
+        "Angebot",
+        "Vertrag",
+        "Versichert",
+        "Gemeldet",
+        "Bewertet und reguliert",
+        "Nachbetreut",
+        "Verlängert"
+      ],
+      "blocks": [
+        "Schaden erfassen",
+        "Schaden bewerten",
+        "Deckung prüfen",
+        "Prüfung durch Sachverständige",
+        "Betrugssignale prüfen",
+        "Ermitteln",
+        "Befunde zusammenführen",
+        "Mittel reservieren",
+        "Auszahlen",
+        "Kunden informieren",
+        "Mittel freigeben"
+      ],
+      "caption": "Die Journey eines Kfz-Versicherungskunden in sieben Phasen, vom Angebot bis zur Verlängerung, über dem Workflow der Schadenregulierung in drei Ebenen: Systeme (Schaden erfassen, Deckung prüfen, Befunde zusammenführen, Mittel reservieren, Auszahlen, Mittel freigeben), KI-Agenten (Schaden bewerten, Betrugssignale prüfen, Kunden informieren) und Menschen (Prüfung durch Sachverständige, Ermitteln)."
+    },
+    "claimsPost": [
+      "Betrag, Schwere und Zusammenfassung angegeben",
+      "Innerhalb der Vollmacht des Agenten"
+    ],
+    "open": {
+      "pill": "Offener Standard",
+      "pill2": "In ChatGPT, Claude und Ihrem Terminal",
+      "h1a": "Sehen, was Ihre Kunden erleben.",
+      "h1b": "Belegen, was Ihre KI-Agenten tun.",
+      "sub": "AWA verbindet Ihre Customer Journeys mit den Workflows dahinter, in denen KI-Agenten, Menschen und Systeme zusammenarbeiten. Beschreiben Sie eine Journey in Ihren eigenen Worten Ihrem KI-Assistenten: AWA zeichnet sie, simuliert sie, misst sie, macht einen Film daraus und schreibt die Nachweise, die Ihre Prüfer verlangen.",
+      "install": "In meinem Assistenten installieren",
+      "whole": "In der Journey-Ansicht öffnen",
+      "works": "Läuft in",
+      "video": "Ein kurzer Film eines Kfz-Schadens, von AWA aus dem Register des Beispiels gemacht",
+      "caption": "Der Kfz-Schaden von A. Okafor, von AWA aus dem Register des Schadenbeispiels gefilmt, mit Bildern, die im Assistenten gezeichnet wurden. Ein simuliertes Register; die Person ist fiktiv und die Bilder sind KI-generiert.",
+      "music": "Musik: {credit}",
+      "sound": "Ton an",
+      "mute": "Ton aus",
+      "pause": "Film anhalten",
+      "play": "Film abspielen"
+    },
+    "problems": {
+      "eyebrow": "Warum AWA",
+      "h2": "KI-Agenten ziehen in Ihre Prozesse ein. Niemand sieht das Ganze.",
+      "sub": "Drei Probleme, die jedes Team trifft, sobald Agenten echte Arbeit für echte Kunden leisten, und was AWA jeweils dagegen tut.",
+      "today": "Heute",
+      "with": "Mit AWA",
+      "items": [
+        [
+          "Journey und Arbeit leben getrennt",
+          "Die Customer Journey ist ein Workshop-Poster, die Prozesse sind Diagramme, die Agenten sind Code. Niemand kann sagen, welcher Schritt Kunden vertreibt.",
+          "AWA verbindet jede Phase der Journey mit den Workflows, die ihr dienen, in einem Register, und misst sie: wo Kunden warten, aufgeben oder begeistert sind."
+        ],
+        [
+          "KI-Agenten handeln ohne Vertrag",
+          "Ein Agent kann jeden Weg nehmen. Ohne festgelegtes Ergebnis, ohne Budget und ohne Rückweg zu einem Menschen lässt ihn niemand in einem regulierten Prozess handeln.",
+          "Jeder Schritt nennt das Ergebnis, das er liefern muss, was er ausgeben darf und wer übernimmt, wenn er es nicht schafft. Guardrails halten auf, was nicht durchgehen darf."
+        ],
+        [
+          "Erklären und belegen dauert Wochen",
+          "Die Geschäftsleitung will verstehen, Kunden wollen Antworten, Prüfer wollen Nachweise, der EU AI Act will Aufzeichnungen.",
+          "Aus demselben Register macht AWA einen Film der Journey, ein Dossier und einen Nachweisbericht, der jeden Eintrag zitiert. In Minuten, in vier Sprachen."
+        ]
+      ]
+    },
+    "demo": {
+      "eyebrow": "Agentisch",
+      "h2": "Fragen Sie in Ihren Worten. Ihr Assistent arbeitet mit AWA.",
+      "sub": "AWA ist ein MCP-Server, ein Plugin und ein Skill: ChatGPT, Claude und die anderen Assistenten rufen seine Werkzeuge auf, und seine Ansichten öffnen sich im Gespräch.",
+      "label": "Darstellung eines Gesprächs mit einem Assistenten, der AWA nutzt",
+      "you": "Sie",
+      "assistant": "Assistent",
+      "u1": "Lade das AWA-Schadensbeispiel und zeig mir, wo Kunden abspringen.",
+      "a1": "{goal} Journeys haben ihr Ziel erreicht. Die Empfehlungen zeigen, wo die anderen stehen geblieben sind und was zuerst zu beheben ist.",
+      "u2": "Mach einen Film vom Schadensfall eines Kunden, auf Französisch, mit Bildern.",
+      "a2": "Hier ist der Film: die Journey Phase für Phase, ihre Momente der Wahrheit illustriert. Jedes Bild ist als KI-generiert gekennzeichnet.",
+      "replay": "Noch einmal",
+      "pause": "Anhalten",
+      "play": "Abspielen",
+      "terminal": "Terminal"
+    },
     "hero": {
       "pill": "Offener Standard",
       "pill2": "Spezifikation {version} · {n} Implementierungen · Apache 2.0",
@@ -97,10 +184,10 @@
       "spec": "Spezifikation lesen"
     },
     "proof": {
-      "from": "Aus der Aufzeichnung zum Strom",
-      "a": "Haushalte werden beliefert",
-      "b": "Schritte ohne menschliches Eingreifen",
-      "c": "versteckte Anweisung von einer Leitplanke gestoppt"
+      "from": "Laut dem Register der Kfz-Schäden",
+      "a": "Journeys haben ihr Ziel erreicht",
+      "b": "Schritte ohne einen Menschen",
+      "c": "Vertragsprüfungen bestanden"
     },
     "contract": {
       "title": "Ergebnisvertrag · {activity}",
@@ -134,11 +221,11 @@
     "code": {
       "eyebrow": "Der Vertrag, wie er geschrieben steht",
       "h2": "Ein Dokument sagt, was jedes Ergebnis sein muss.",
-      "p": "Das ist die Aktivität hinter der Karte oben, wie das Strombeispiel sie schreibt: was der Agent liefern muss, wie viel er verbrauchen darf und was geschieht, wenn er es nicht schafft.",
+      "p": "Das ist die Aktivität hinter der Karte oben, wie das Kfz-Schadenbeispiel sie schreibt: was der Agent liefern muss, was er ausgeben darf und was geschieht, wenn er es nicht schafft.",
       "more": "Schritt für Schritt ansehen",
-      "label": "Der Ergebnisvertrag von Unterlagen prüfen, in JSON",
-      "comment": "examples/electricity-onboarding, Aktivität „{activity}“",
-      "caption": "Echt, aus dem Strombeispiel. Die Engine prüft jedes Ergebnis an seinem Vertrag: {of} Prüfungen bestanden; die übrigen wurden wiederholt oder gingen an eine Person."
+      "label": "Der Ergebnisvertrag von „Assess damage“, in JSON",
+      "comment": "examples/claims-settlement, Aktivität „{activity}“",
+      "caption": "Echt, aus dem Kfz-Schadenbeispiel. Die Engine prüft jedes Ergebnis an seinem Vertrag: {of} Prüfungen bestanden; die anderen wurden wiederholt oder an einen Menschen übergeben."
     },
     "layers": {
       "eyebrow": "Funktionsweise",
@@ -163,19 +250,21 @@
     "proofs": {
       "eyebrow": "Belege aus der Aufzeichnung",
       "h2": "Echte Läufe. Jede Zahl mit ihrer Anzahl.",
-      "sub": "Drei Referenzprozesse laufen von Anfang bis Ende mit gescripteten Agenten und den Referenzadaptern. Die Engine zeichnet jeden Schritt auf; diese Zahlen werden aus diesen Aufzeichnungen mit demselben Code berechnet wie die Kennzahlenseite.",
+      "sub": "Fünf Referenzprozesse laufen von Anfang bis Ende mit gescripteten Agenten und den Referenzadaptern. Die Engine zeichnet jeden Schritt auf; diese Zahlen werden aus diesen Aufzeichnungen mit demselben Code berechnet wie die Kennzahlenseite.",
       "tabs": "Referenzprozesse",
       "goal": {
         "electricity-onboarding": "Haushalte werden beliefert",
         "life-insurance-savings": "Mitglieder erreichten beide Ziele",
-        "claims": "Journeys erreichten ihr Ziel"
+        "claims": "Journeys erreichten ihr Ziel",
+        "retail-omnichannel": "Kunden haben ihre Bestellung erhalten",
+        "autonomous-ride": "Fahrgäste sind angekommen und gaben der Fahrt 4 oder 5"
       },
       "auto": "Schritte ohne menschliches Eingreifen",
       "contract": "Vertragsprüfungen bestanden",
       "tools": "Tool-Aufrufe, jeder im Journal",
       "cost": "Modellkosten pro Journey",
       "autoSub": "{n} durch eine Person, namentlich",
-      "contractSub": "die übrigen {n} wiederholt oder eskaliert",
+      "contractSub": "wiederholt oder eskaliert: {n}",
       "toolsSub": "{n} fehlgeschlagen, {pct}",
       "costSub": "{n} Journeys, {tokens} Eingabe-Tokens",
       "note": "Gescriptete Szenarien, simuliert: keine Produktionszahlen. Beim Build von awa-kpis.js aus `{file}` berechnet.",
@@ -187,13 +276,13 @@
     "examples": {
       "eyebrow": "Beispiele",
       "h2": "Ein Referenzprozess, sofort einsetzbar.",
-      "sub": "Jedes läuft von Anfang bis Ende ohne Modell, ohne Schlüssel und ohne externes System: Integrationsverträge, Referenzadapter, acht Szenarien, eine Live-Vorführung, ein Film und ein Dossier.",
+      "sub": "Jedes läuft von Anfang bis Ende ohne Modell, ohne Schlüssel und ohne externes System: Integrationsverträge, Referenzadapter, acht oder neun Szenarien, ein Film und ein Dossier.",
       "all": "Alle Beispiele"
     },
     "use": {
       "eyebrow": "Nutzung",
-      "h2": "Starten Sie in Ihrem Assistenten. Ohne Installation.",
-      "sub": "Der AWA-MCP-Server prüft, zeigt und simuliert Workflows und Journeys im Gespräch, mit eingebetteter Journey-Ansicht, Film und Kennzahlen.",
+      "h2": "In einer Minute installiert.",
+      "sub": "In ChatGPT, Claude oder Le Chat: eine Adresse, ohne Konto, ohne Schlüssel. In Claude Code, Cursor, Codex oder Gemini CLI: ein Plugin. Ohne Assistenten: die Kommandozeile und die SDKs.",
       "more": "Schritte für jeden Assistenten"
     },
     "compliance": {
@@ -269,7 +358,7 @@
   },
   "examples": {
     "index": {
-      "description": "Drei Referenzprozesse, die von Anfang bis Ende laufen: Neukunden beim Stromversorger, betriebliche Altersvorsorge bei einem luxemburgischen Lebensversicherer und Kfz-Schäden. Jeder mit Film, Kennzahlen, Dossier und Live-Ansichten.",
+      "description": "Fünf Referenzprozesse, die von Anfang bis Ende laufen: Kfz-Schäden, Omnichannel-Handel, eine Fahrt im fahrerlosen Auto, betriebliche Altersvorsorge bei einem luxemburgischen Lebensversicherer und Neukunden beim Stromversorger. Jeder mit Film, Kennzahlen, Dossier und Live-Ansichten.",
       "h1": "Referenzprozesse, sofort einsetzbar.",
       "lead": "Jedes Beispiel läuft von Anfang bis Ende ohne Modell, ohne Schlüssel und ohne externes System. Sehen Sie den Film, öffnen Sie die Aufzeichnung in den echten Ansichten, laden Sie das Dossier herunter und schließen Sie es dann an Ihre eigenen Systeme an.",
       "shelf": {
@@ -371,7 +460,8 @@
       },
       "shelfEyebrow": "Sofort einsetzbar",
       "shelfH": "An Ihre eigenen Systeme anschließen.",
-      "shelfP": "Jedes System, das der Prozess berührt, ist ein Tool mit dokumentiertem Vertrag. Ersetzen Sie die Referenzadapter durch Ihre eigenen; die Workflows bleiben gleich."
+      "shelfP": "Jedes System, das der Prozess berührt, ist ein Tool mit dokumentiertem Vertrag. Ersetzen Sie die Referenzadapter durch Ihre eigenen; die Workflows bleiben gleich.",
+      "dossierOpen": "Das Dossier lesen"
     },
     "electricity-onboarding": {
       "name": "Neukunden beim Stromversorger",
@@ -446,6 +536,104 @@
         ["RECIPE.md", "Wie man den Workflow neu baut, aus einem Lauf geschrieben.", "examples/claims-settlement/RECIPE.md"],
         ["Nachweisbericht", "Abschnitt 32: Vier-Augen-Prinzip, Funktionstrennung, Leitplanken.", "/downloads/claims/evidence-report.html"],
         ["Durchgang nach Personas", "Ein Skript, das die Journeys liest, wie jede Persona es täte.", "examples/claims-journey/persona-walkthrough.mjs"]
+      ]
+    },
+    "retail-omnichannel": {
+      "name": "Omnichannel-Handel",
+      "h1": "Neun Bestellungen vom Warenkorb bis zur Haustür und zurück",
+      "lead": "Eine Journey, Order to Doorstep, über vier Workflows: die Zahlung und ihre Betrugsprüfungen, der Bestand und die Ersatzartikel, die ein KI-Agent vorschlägt, Abholung im Geschäft oder Lieferung, verspätete, verlorene und beschädigte Pakete, Rücksendungen, Erstattungen und Kundenservice.",
+      "card": "Neun Bestellungen bei einem fiktiven Händler: Ersatzartikel, verspätete oder verlorene Pakete, Rücksendungen und Erstattungen.",
+      "meta": "{workflows} Workflows · {stages} Phasen · {subjects} Kunden · {runs} Läufe",
+      "goal": "{of} haben ihre Bestellung erhalten",
+      "statGoal": "{left} abgebrochen, {stalled} festgefahren, in {journeys} Journey",
+      "chips": [
+        "{workflows} Workflows · {stages} Phasen · {subjects} Kunden · {runs} Läufe",
+        "Fiktiver Händler und fiktive Kunden",
+        "Zusammengesetzt aus oft berichteten Erfahrungen"
+      ],
+      "tileGoal": "Bestellung erhalten",
+      "blueprintCustomer": "Fatima Haddad",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build && cd ../..\nnode examples/retail-omnichannel/make-runs.mjs",
+      "shelf": [
+        [
+          "INTEGRATION.md",
+          "Jeder Integrationspunkt: Bindung, Anfrage, Antwort.",
+          "examples/retail-omnichannel/INTEGRATION.md"
+        ],
+        [
+          "Referenzadapter",
+          "Ein Node-Server ohne Abhängigkeiten, der jedes System spielt.",
+          "examples/retail-omnichannel/adapters/"
+        ],
+        [
+          "Neun Szenarien",
+          "Wer was wann tut; was am Ende in der Aufzeichnung stehen muss.",
+          "examples/retail-omnichannel/scenarios/"
+        ],
+        [
+          "FACTS.md",
+          "Die Regeln, denen das Beispiel folgt, ihre Quellen und wie sicher sie sind.",
+          "examples/retail-omnichannel/FACTS.md"
+        ],
+        [
+          "BPMN 2.0 / DMN",
+          "Die Workflows exportiert, mit Entscheidungstabellen.",
+          "examples/retail-omnichannel/bpmn/"
+        ],
+        [
+          "Nachweisbericht",
+          "Abschnitt 32, in HTML, JSON und Markdown.",
+          "/downloads/retail-omnichannel/evidence-report.html"
+        ]
+      ]
+    },
+    "autonomous-ride": {
+      "name": "Fahrt ohne Fahrer",
+      "h1": "Neun Fahrten in einem Auto ohne Fahrer, von der Anfrage bis zum Fundbüro",
+      "lead": "Eine Journey, Driverless Ride, über fünf Workflows: die Anfrage und die Abholung, die Fahrt mit dem Fahrsystem des Autos als Roboter, Fernassistenz durch einen Menschen, wenn das Auto nicht allein weiterkommt, der Hilfeknopf, der immer einen Menschen erreicht, der Fahrpreis, Erstattungen und vergessene Gegenstände.",
+      "card": "Neun Fahrten mit einem fiktiven Betreiber fahrerloser Autos: Fernassistenz, Hilfeknopf, Erstattungen und vergessene Gegenstände.",
+      "meta": "{workflows} Workflows · {stages} Phasen · {subjects} Fahrgäste · {runs} Läufe",
+      "goal": "{of} sind angekommen und gaben 4 oder 5",
+      "statGoal": "{left} abgebrochen, {stalled} festgefahren, in {journeys} Journey",
+      "chips": [
+        "{workflows} Workflows · {stages} Phasen · {subjects} Fahrgäste · {runs} Läufe",
+        "Fiktiver Betreiber und fiktive Fahrgäste",
+        "Zusammengesetzt aus oft berichteten Erfahrungen"
+      ],
+      "tileGoal": "Angekommen und zufrieden",
+      "blueprintCustomer": "Diego Ferreira",
+      "clone": "git clone https://github.com/yannickhuchard/agentic-workflow-architecture\ncd agentic-workflow-architecture/sdk/typescript && npm ci && npm run build && cd ../..\nnode examples/autonomous-ride/make-runs.mjs",
+      "shelf": [
+        [
+          "INTEGRATION.md",
+          "Jeder Integrationspunkt: Bindung, Anfrage, Antwort.",
+          "examples/autonomous-ride/INTEGRATION.md"
+        ],
+        [
+          "Referenzadapter",
+          "Ein Node-Server ohne Abhängigkeiten, der jedes System spielt.",
+          "examples/autonomous-ride/adapters/"
+        ],
+        [
+          "Neun Szenarien",
+          "Wer was wann tut; was am Ende in der Aufzeichnung stehen muss.",
+          "examples/autonomous-ride/scenarios/"
+        ],
+        [
+          "FACTS.md",
+          "Die Regeln, denen das Beispiel folgt, ihre Quellen und wie sicher sie sind.",
+          "examples/autonomous-ride/FACTS.md"
+        ],
+        [
+          "BPMN 2.0 / DMN",
+          "Die Workflows exportiert, mit Entscheidungstabellen.",
+          "examples/autonomous-ride/bpmn/"
+        ],
+        [
+          "Nachweisbericht",
+          "Abschnitt 32, in HTML, JSON und Markdown.",
+          "/downloads/autonomous-ride/evidence-report.html"
+        ]
       ]
     }
   },
@@ -753,7 +941,7 @@
       "status": "Stand vom {date}",
       "steps": [
         ["2.0.0 veröffentlichen", "wait", "wartet auf Zugangsdaten"],
-        ["Offene Governance", "done", "eingerichtet; Maintainer gesucht"],
+        ["Offene Governance", "done", "eingerichtet"],
         ["Nachweise für regulierte Einsätze", "done", "Leitfaden und durchgerechnetes Beispiel"],
         ["Eine dritte Implementierung", "next", "eine unabhängige"],
         ["Ökosystem", "now", "diese Website, SchemaStore"],

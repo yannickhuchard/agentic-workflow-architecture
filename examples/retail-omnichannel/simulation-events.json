@@ -1,0 +1,8 @@
+[
+  {"type": "payment.authenticated", "data": {"authenticated": true}},
+  {"type": "substitution.answered", "data": {"changes": [{"line_id": "L1", "action": "substitute", "substitute_sku": "TS-OAT-1L-TS"}]}},
+  {"type": "order.collected", "data": {"collected": true, "handover": "collected_in_store"}},
+  {"type": "parcel.delivered", "data": {"delivered": true, "days_late": 0, "handover": "delivered_to_door", "proof_of_delivery": "POD-61001"}},
+  {"type": "return.received", "data": {"return_received": true}},
+  {"type": "reshipment.delivered", "data": {"reshipment_delivered": true}}
+]

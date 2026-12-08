@@ -1,0 +1,83 @@
+{
+  "tools": {
+    "allowed_hosts": ["localhost:4570"]
+  },
+  "authorization": {
+    "principals": [
+      { "id": "agent:substitution", "kind": "ai_agent", "name": "Substitution assistant agent", "acts_for": { "roles": ["Substitution assistant"] } },
+      { "id": "agent:fraud", "kind": "ai_agent", "name": "Fraud case assistant agent", "acts_for": { "roles": ["Fraud case assistant"] } },
+      { "id": "agent:delivery", "kind": "ai_agent", "name": "Delivery update writer agent", "acts_for": { "roles": ["Delivery update writer"] } },
+      { "id": "agent:returns", "kind": "ai_agent", "name": "Returns assistant agent", "acts_for": { "roles": ["Returns assistant"] } },
+      { "id": "agent:service", "kind": "ai_agent", "name": "Service assistant agent", "acts_for": { "roles": ["Service assistant"] } },
+      { "id": "system:oms", "kind": "application", "name": "Tessaly order management", "acts_for": { "roles": ["Order management"] } },
+      { "id": "system:payments", "kind": "application", "name": "Payment gateway (acquirer)", "acts_for": { "roles": ["Payment gateway"] } },
+      { "id": "system:fraud", "kind": "application", "name": "Fraud screening service", "acts_for": { "roles": ["Fraud screening"] } },
+      { "id": "system:stock", "kind": "application", "name": "Stock allocation and warehouse management", "acts_for": { "roles": ["Stock allocation", "Warehouse management"] } },
+      { "id": "robot:eastgate", "kind": "robot", "name": "Eastgate fulfilment centre picking robots", "acts_for": { "roles": ["Warehouse picking robot"] } },
+      { "id": "system:carrier", "kind": "application", "name": "Larkline Parcels gateway", "acts_for": { "roles": ["Carrier"] } },
+      { "id": "system:messaging", "kind": "application", "name": "Customer messaging (app, e-mail, SMS)", "acts_for": { "roles": ["Customer messaging"] } },
+      { "id": "system:loyalty", "kind": "application", "name": "Tessaly loyalty programme", "acts_for": { "roles": ["Loyalty programme"] } },
+      { "id": "system:vision", "kind": "application", "name": "Photo damage assessment service", "acts_for": { "roles": ["Photo damage assessment"] } },
+      { "id": "system:crm", "kind": "application", "name": "Customer service desk", "acts_for": { "roles": ["Customer service desk"] } },
+      { "id": "lena", "kind": "person", "name": "Lena Hartmann, fraud analyst", "attributes": { "roles": ["fraud_analyst"] } },
+      { "id": "yusuf", "kind": "person", "name": "Yusuf Demir, online customer team", "attributes": { "roles": ["online_team"] } },
+      { "id": "diego", "kind": "person", "name": "Diego Alvarez, store associate at Tessaly Riverside", "attributes": { "roles": ["store_associate"] } },
+      { "id": "oskar", "kind": "person", "name": "Oskar Nilsen, senior customer service adviser", "attributes": { "roles": ["service_adviser", "care_lead"] } },
+      { "id": "nadia", "kind": "person", "name": "Nadia Rahman, customer care lead", "attributes": { "roles": ["service_adviser", "care_lead"] } },
+      { "id": "aiko", "kind": "person", "name": "Aiko Tanaka, returns associate", "attributes": { "roles": ["returns_associate"] } }
+    ],
+    "policy": {
+      "rules": [
+        { "id": "host-starts-the-order-workflows", "effect": "allow", "actions": ["start_run"], "subject": { "ids": ["host"] },
+          "resource": { "workflows": ["Order and Payment", "Fulfilment and Delivery", "Return and Refund", "Customer Service Case"] } },
+        { "id": "agents-robots-and-systems-work", "effect": "allow", "actions": ["perform_activity", "call_tool"], "subject": { "kinds": ["ai_agent", "application", "robot"] } },
+        { "id": "fraud-analysts-decide-held-orders", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["fraud_analyst"] },
+          "resource": { "activities": ["Summarise fraud signals", "Review order for fraud"] } },
+        { "id": "online-team-chooses-substitutes", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["online_team"] },
+          "resource": { "activities": ["Propose substitutions"] } },
+        { "id": "store-associates-pick", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["store_associate"] },
+          "resource": { "activities": ["Pick in store"] } },
+        { "id": "service-advisers-handle-cases", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["service_adviser"] },
+          "resource": { "activities": ["Understand and answer", "Investigate delivery claim", "Handle case", "Write delay update"] } },
+        { "id": "care-leads-approve", "effect": "allow", "actions": ["complete_task", "approve"], "subject": { "roles": ["care_lead"] },
+          "resource": { "activities": ["Approve claim settlement", "Approve refund", "Assess return request"] } },
+        { "id": "returns-associates-trace-and-inspect", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["returns_associate"] },
+          "resource": { "activities": ["Trace the return", "Inspect returned item"] } }
+      ],
+      "separation_of_duties": [
+        { "id": "who-investigated-a-claim-does-not-approve-it", "activities": ["Investigate delivery claim", "Approve claim settlement"] },
+        { "id": "who-inspected-a-return-does-not-approve-its-refund", "activities": ["Inspect returned item", "Approve refund"] }
+      ]
+    },
+    "classifications": {
+      "Order and Payment": "personal_data", "Fulfilment and Delivery": "personal_data", "Return and Refund": "personal_data", "Customer Service Case": "personal_data"
+    },
+    "record_allows": false
+  },
+  "guardrails": [
+    {
+      "id": "5c2e7b10-8f4d-4a6b-9e21-3d7a0c4f8b01",
+      "name": "Instructions hidden in customer data",
+      "stages": ["input"],
+      "check": { "kind": "prompt_injection" },
+      "action": "escalate"
+    },
+    {
+      "id": "5c2e7b10-8f4d-4a6b-9e21-3d7a0c4f8b02",
+      "name": "Card and bank numbers never leave an agent",
+      "stages": ["output"],
+      "check": { "kind": "personal_data", "categories": ["iban", "credit_card"] },
+      "action": "redact"
+    },
+    {
+      "id": "5c2e7b10-8f4d-4a6b-9e21-3d7a0c4f8b03",
+      "name": "No promise the policy does not make",
+      "stages": ["output"],
+      "check": { "kind": "deny_list", "patterns": [
+        { "name": "guaranteed_settlement", "pattern": "(?:[Ww]e|I) (?:will )?(?:guarantee|promise) (?:you )?(?:a |an )?(?:full |immediate )?(?:refund|replacement|compensation)" },
+        { "name": "refund_today", "pattern": "refund(?:ed)? (?:you )?(?:in full )?(?:today|right now|immediately)" }
+      ] },
+      "action": "retry_with_feedback"
+    }
+  ]
+}

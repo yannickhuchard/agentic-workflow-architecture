@@ -1,0 +1,55 @@
+{
+  "name": "diego-roadworks",
+  "title": "Diego and the roadworks: a remote assistance operator reroutes the car",
+  "summary": "Diego Ferreira, 36, a sound engineer, rides from the Harbour Quarter to Riverside Arena for an evening soundcheck. Six minutes in, the car stops before a lane closed with cones and a flagger waving traffic through: the driving system cannot read the flagger's signals with enough confidence and asks for guidance. Noor Haddad, a remote assistance operator, answers within a minute with a new route around the works. The trip explainer's first message forgets to say how many minutes the detour adds; the outcome contract catches it and the second says nine. Diego arrives nine minutes late, pays the upfront fare, and gives four stars.",
+  "starts": "2026-10-05T18:10:00Z",
+  "request": {
+    "ride_id": "RIDE-26102",
+    "rider_id": "RDR-4102",
+    "rider": {"first_name": "Diego", "last_name": "Ferreira", "language": "en"},
+    "pickup": {"address": "Harbour Quarter, 9 Chandlers Walk", "lat": 51.4498, "lng": -2.5973},
+    "destination": {"address": "Riverside Arena, artists' entrance, Wharf Street", "lat": 51.4436, "lng": -2.5598}
+  },
+  "world": {
+    "route": {"distance_km": 6.4, "duration_min": 16},
+    "assignment": {"vehicle_id": "NL-AV-0342", "plate": "PC 342 NL", "colour": "white", "eta_minutes": 4,
+      "pickup_point": {"side": "the canal side", "landmark": "the red crane"}},
+    "ride": {"driving_status": "needs_guidance", "situation": "Stopped before a lane closed for roadworks on Bridge Street: cones across the lane and a flagger signalling. The driving system cannot read the flagger's signals with enough confidence and asks for guidance.",
+      "minutes_driven": 6, "distance_km": 2.4},
+    "continue": {"driving_status": "arrived", "minutes_driven": 25, "distance_km": 7.9},
+    "dropoff": {"distance_km": 7.9, "duration_min": 25},
+    "trip_record": {"added_minutes": 9, "detour_cause": "roadworks"}
+  },
+  "actors": {
+    "Drive to destination": {"takes": "PT6M"},
+    "Continue to destination": {"takes": "PT19M"},
+    "Explain the detour": {"attempts": [
+      {"output": {"message": "The car stopped because of roadworks on Bridge Street. A remote assistance operator has given it a new route along the quay, and it is on its way again. You can press the help button on the screen at any time to talk to a person.",
+        "added_minutes_stated": false}, "agent": {"confidence": 0.86, "rationale": "Say why it stopped and that it is moving again."}},
+      {"output": {"message": "The car stopped because of roadworks on Bridge Street: a lane is closed and a flagger is directing traffic. A remote assistance operator has given it a new route along the quay, which adds about 9 minutes. You can press the help button on the screen at any time to talk to a person.",
+        "added_minutes_stated": true}, "agent": {"rationale": "Rewritten with the minutes the new route adds, which the first message left out."}}
+    ]},
+    "Read the feedback": {"output": {"feedback_category": "route", "safety_concern": false, "summary": "The car stopped at roadworks and was rerouted quickly; the rider arrived nine minutes late but was told why.", "confidence": 0.9}}
+  },
+  "steps": [
+    {"after": "PT4M", "say": "The car stops by the red crane on Chandlers Walk", "publish": "vehicle.at_pickup", "source": "/fleet/vehicles/NL-AV-0342", "data": {"vehicle_at_pickup": true, "pickup_side": "same", "pickup_offset_m": 12}},
+    {"after": "PT1M", "say": "Diego gets in with a flight case", "publish": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+    {"after": "PT7M10S", "say": "Noor Haddad, remote assistance, looks through the car's cameras and sends it round the roadworks along the quay", "complete": "Guide the vehicle", "by": "noor",
+      "output": {"guidance": "reroute", "added_minutes": 9, "detour_cause": "roadworks", "route_id": "RT-26102-2", "note": "Lane closed on Bridge Street, flagger present. New route via Quay Road and Mill Bridge, checked clear on the live map."}},
+    {"after": "PT21M20S", "say": "Diego gets out at the artists' entrance", "publish": "rider.exited", "source": "/fleet/vehicles/NL-AV-0342", "data": {"rider_out": true}},
+    {"at": "2026-10-06T08:00:00Z", "say": "Diego rates the ride four stars", "publish": "ride.rated", "data": {"rating": 4, "comment": "The car stopped at the roadworks and someone sent it round within a minute. Nine minutes late for soundcheck, but the screen told me exactly why."}}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["completed"], "Ride and Remote Assistance": ["completed"], "Fare, Receipt and Feedback": ["completed"], "Rider Support and Refund": [], "Lost Item Return": []},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["arrived", "rated-well"],
+    "data": {"guidance": "reroute", "added_minutes": 9, "fare_basis": "quote", "fare_eur": 16.6, "rating": 4},
+    "records": [
+      {"type": "contract.checked", "node_name": "Explain the detour", "data": {"passed": false}, "count": 1},
+      {"type": "contract.checked", "node_name": "Explain the detour", "data": {"passed": true}, "count": 1},
+      {"type": "activity.completed", "node_name": "Guide the vehicle"}
+    ],
+    "absent": [{"type": "tool.failed"}]
+  }
+}

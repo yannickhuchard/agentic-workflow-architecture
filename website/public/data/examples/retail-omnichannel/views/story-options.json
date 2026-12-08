@@ -1,0 +1,64 @@
+{
+  "subject_name": ["customer.first_name", "customer.last_name"],
+  "glossary": [
+    {"id": "click-and-collect", "term": "Click-and-collect", "definition": "The customer orders online and collects the order in a store; the store picks it from its own shelves, and the app promises it ready within two hours.", "see": "Example", "aliases": ["click and collect", "collection", "Pick in store"]},
+    {"id": "substitution", "term": "Substitution", "definition": "A product offered in place of one that is out of stock: the same use, a price no higher than the product ordered, and nothing the customer's dietary needs exclude. The customer accepts or declines each one; a declined line is removed and not charged.", "see": "Example", "aliases": ["substitute", "substitutes", "Propose substitutions"]},
+    {"id": "strong-customer-authentication", "term": "Strong customer authentication (3-D Secure)", "definition": "The bank's own check that the cardholder is paying, usually a confirmation in the bank's app. Required for most online card payments in the EU by PSD2; this example releases an order whose payment is not confirmed within 30 minutes.", "see": "https://github.com/yannickhuchard/agentic-workflow-architecture/blob/main/examples/retail-omnichannel/FACTS.md", "aliases": ["3-D Secure", "3DS", "SCA", "Customer authenticated"]},
+    {"id": "fraud-score", "term": "Fraud score", "definition": "A number from 0 to 1 the fraud screening gives an order: the higher, the more it looks like payment fraud. A decision table turns it into accept, review by an analyst, or cancel. THE THRESHOLDS ARE EXAMPLES.", "see": "Example", "aliases": ["Fraud decision", "Screen for fraud"]},
+    {"id": "right-of-withdrawal", "term": "Right of withdrawal", "definition": "The right of a customer who bought at a distance to send the goods back within 14 days of receiving them, without giving a reason, and be refunded within 14 days (Consumer Rights Directive, articles 9 and 13).", "see": "https://github.com/yannickhuchard/agentic-workflow-architecture/blob/main/examples/retail-omnichannel/FACTS.md", "aliases": ["14 days", "change of mind", "withdrawal period", "return window"]},
+    {"id": "proof-of-delivery", "term": "Proof of delivery", "definition": "What the carrier records when it hands a parcel over: a time, a place, often a photo and its GPS position. A photo far from the address is the first thing an adviser checks when a parcel marked delivered never arrived.", "see": "Example", "aliases": ["POD", "delivery photo"]},
+    {"id": "goodwill-voucher", "term": "Goodwill voucher", "definition": "A voucher given as a gesture, not owed under the policy: for a late parcel, or to a gold member whose voucher did not apply. A decision table sets the amount; no agent may promise one. THE AMOUNTS ARE EXAMPLES.", "see": "Example", "aliases": ["Issue goodwill voucher", "Reissue voucher", "voucher"]}
+  ],
+  "recommendations": {
+    "materiality": {"cost_per_journey": 0.05},
+    "wording": {
+      "wait-payment-authenticated": {
+        "title": "Remind the customer to confirm the payment before the basket is released",
+        "finding": "Mei Chen did not confirm the payment in her bank's app within 30 minutes; the order was released and nothing was charged. Mei's mood fell there.",
+        "action": "After 10 minutes without a confirmation, send a notification and an e-mail with a link back to the payment; keep the 30 minutes before the basket is released.",
+        "effect": "Not measurable by replay: the reminder is a touchpoint the recorded runs never had. Measure the share of orders released after a bank challenge, before and after the change."
+      },
+      "wait-parcel-delivered": {
+        "title": "Write the delay update on the day the parcel was promised, not 3 days after dispatch",
+        "action": "Wait until the end of the promised day for “parcel.delivered” before Write delay update, not 3 days."
+      }
+    }
+  },
+  "dossier": {
+    "subject": ["customer", "customers"],
+    "lead": "{Count} Tessaly customers, from the basket to the end of the 14 days to send an order back: their own stories, the work of agents, people and systems behind them, what the record shows, and what to change.",
+    "say": {
+      "places-order": "I placed my order",
+      "confirms-payment": "I confirmed the payment in my bank's app",
+      "basket-released": "the order was not placed: the payment had not been confirmed",
+      "order-cancelled": "my order was cancelled after the checks",
+      "substitutes-offered": "I was told a product was out of stock and offered a substitute",
+      "answers-substitutes": "I answered about the substitute",
+      "order-confirmed": "my order was confirmed",
+      "ready": "I got a text: my order was ready to collect",
+      "not-ready": "I came to the store and my order was not ready",
+      "collects": "I collected my order",
+      "cancels": "I cancelled my order",
+      "dispatched": "my parcel was on its way",
+      "delay-update": "I was told my parcel was late, and when it would come",
+      "delivered": "my parcel was delivered",
+      "goodwill-voucher": "I got a voucher for the wait",
+      "requests-return": "I asked to send something back",
+      "return-label": "I got a return label",
+      "drops-return": "I dropped my return at a parcel point",
+      "refunded": "I was refunded",
+      "return-declined": "my return was declined",
+      "contacts-service": "I wrote to customer service",
+      "service-answer": "customer service answered",
+      "adviser-call": "an adviser called me",
+      "reshipped": "my order was sent again",
+      "voucher-reissued": "I was given a voucher",
+      "survey": "I answered the satisfaction survey"
+    },
+    "facts": [
+      {"label": "Order", "value": "{order_number}, {order_total_eur} EUR"},
+      {"label": "Channel", "value": "{channel}"},
+      {"label": "Delivery", "value": "{delivery_method}"}
+    ]
+  }
+}

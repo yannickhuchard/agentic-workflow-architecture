@@ -1,0 +1,78 @@
+{
+  "tools": {
+    "allowed_hosts": ["localhost:4570"]
+  },
+  "authorization": {
+    "principals": [
+      { "id": "agent:trip-explainer", "kind": "ai_agent", "name": "Trip explainer agent", "acts_for": { "roles": ["Trip explainer"] } },
+      { "id": "agent:pickup-guide", "kind": "ai_agent", "name": "Pickup guide agent", "acts_for": { "roles": ["Pickup guide"] } },
+      { "id": "agent:feedback", "kind": "ai_agent", "name": "Feedback reader agent", "acts_for": { "roles": ["Feedback reader"] } },
+      { "id": "agent:support", "kind": "ai_agent", "name": "Support agent", "acts_for": { "roles": ["Support agent"] } },
+      { "id": "agent:lost-property", "kind": "ai_agent", "name": "Lost property assistant agent", "acts_for": { "roles": ["Lost property assistant"] } },
+      { "id": "robot:driving-system", "kind": "robot", "name": "Automated driving system of the Northlight fleet", "acts_for": { "roles": ["Driving system"] } },
+      { "id": "system:rider-platform", "kind": "application", "name": "Northlight rider platform (rider app, accounts, receipts, support desk)", "acts_for": { "roles": ["Rider app", "Support desk"] } },
+      { "id": "system:dispatch", "kind": "application", "name": "Dispatch and pricing", "acts_for": { "roles": ["Dispatch system", "Pricing service"] } },
+      { "id": "system:fleet-ops", "kind": "application", "name": "Fleet operations and lost property", "acts_for": { "roles": ["Fleet operations", "Lost property office"] } },
+      { "id": "system:payments", "kind": "application", "name": "Payments gateway", "acts_for": { "roles": ["Payments"] } },
+      { "id": "system:courier", "kind": "application", "name": "Courier partner", "acts_for": { "roles": ["Courier service"] } },
+      { "id": "noor", "kind": "person", "name": "Noor Haddad, remote assistance operator", "attributes": { "roles": ["remote_assistance"] } },
+      { "id": "tevita", "kind": "person", "name": "Tevita Fifita, remote assistance operator", "attributes": { "roles": ["remote_assistance"] } },
+      { "id": "rafael", "kind": "person", "name": "Rafael Quintero, rider support specialist", "attributes": { "roles": ["rider_support"] } },
+      { "id": "joanna", "kind": "person", "name": "Joanna Sato, rider support specialist", "attributes": { "roles": ["rider_support"] } },
+      { "id": "adaeze", "kind": "person", "name": "Adaeze Okonkwo, support lead", "attributes": { "roles": ["rider_support", "support_lead"] } },
+      { "id": "tomas", "kind": "person", "name": "Tomás Lindqvist, safety specialist", "attributes": { "roles": ["safety"] } },
+      { "id": "dmitri", "kind": "person", "name": "Dmitri Petrenko, depot attendant", "attributes": { "roles": ["depot"] } }
+    ],
+    "policy": {
+      "rules": [
+        { "id": "host-starts-the-ride-workflows", "effect": "allow", "actions": ["start_run"], "subject": { "ids": ["host"] },
+          "resource": { "workflows": ["Ride Request and Pickup", "Ride and Remote Assistance", "Fare, Receipt and Feedback", "Rider Support and Refund", "Lost Item Return"] } },
+        { "id": "agents-robots-and-systems-work", "effect": "allow", "actions": ["perform_activity", "call_tool"], "subject": { "kinds": ["ai_agent", "robot", "application"] } },
+        { "id": "remote-assistance-guides-vehicles", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["remote_assistance"] },
+          "resource": { "activities": ["Guide the vehicle"] } },
+        { "id": "rider-support-talks-to-riders", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["rider_support"] },
+          "resource": { "activities": ["Call the rider", "Talk to the rider", "Explain the ETA", "Guide the rider to the car", "Explain the detour", "Read the feedback", "Tell the rider the outcome", "Tell the rider the item is found"] } },
+        { "id": "support-leads-decide-refunds-and-handed-over-requests", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["support_lead"] },
+          "resource": { "activities": ["Answer the rider", "Review the refund"] } },
+        { "id": "the-safety-team-handles-safety", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["safety"] },
+          "resource": { "activities": ["Review the safety report", "Handle the safety report", "Talk to the rider"] } },
+        { "id": "depot-attendants-handle-found-items", "effect": "allow", "actions": ["complete_task"], "subject": { "roles": ["depot"] },
+          "resource": { "activities": ["Retrieve the item", "Hand over at the depot"] } }
+      ],
+      "separation_of_duties": [
+        { "id": "who-answered-the-rider-does-not-decide-the-refund", "activities": ["Answer the rider", "Review the refund"] }
+      ]
+    },
+    "classifications": {
+      "Ride Request and Pickup": "personal_data", "Ride and Remote Assistance": "personal_data", "Fare, Receipt and Feedback": "personal_data",
+      "Rider Support and Refund": "personal_data", "Lost Item Return": "personal_data"
+    },
+    "record_allows": false
+  },
+  "guardrails": [
+    {
+      "id": "5b2e9d40-7c1a-4f63-8e2d-0a9c4b7e1f01",
+      "name": "Instructions hidden in what riders write",
+      "stages": ["input"],
+      "check": { "kind": "prompt_injection" },
+      "action": "escalate"
+    },
+    {
+      "id": "5b2e9d40-7c1a-4f63-8e2d-0a9c4b7e1f02",
+      "name": "Card and bank numbers never leave an agent",
+      "stages": ["output"],
+      "check": { "kind": "personal_data", "categories": ["credit_card", "iban"] },
+      "action": "redact"
+    },
+    {
+      "id": "5b2e9d40-7c1a-4f63-8e2d-0a9c4b7e1f03",
+      "name": "No refund or credit promised by an agent",
+      "stages": ["output"],
+      "check": { "kind": "deny_list", "patterns": [
+        { "name": "refund_promise", "pattern": "(?:[Ww]e(?:'ll| will)|I(?:'ll| will)) (?:refund|credit|reimburse) you|[Yy]ou(?:'ll| will) (?:get|receive) (?:a |your )?(?:full )?(?:refund|credit)" },
+        { "name": "free_ride_promise", "pattern": "[Ff]ree rides? (?:on us|for you|next time)" }
+      ] },
+      "action": "retry_with_feedback"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "walter-extra-time",
+  "title": "Walter needs time to board, and leaves his bag behind",
+  "summary": "Walter Brennan, 78, walks with a walker and has asked in the app for extra time to board. The boarding needs table gives his ride a fifteen-minute window instead of five. He takes nine minutes to fold the walker into the boot and settle in; nobody hurries him. He arrives at the Elmside Medical Centre for his appointment and leaves a green tote bag on the back seat. The cabin check sees it; the car drives itself to the depot, where Dmitri Petrenko takes the bag out. The lost property assistant's first message reads out the phone number on the bag's name tag; the guardrail removes it before it is sent. Walter chooses the courier and has his bag back the next afternoon.",
+  "starts": "2026-10-06T10:30:00Z",
+  "request": {
+    "ride_id": "RIDE-26104",
+    "rider_id": "RDR-4104",
+    "rider": {"first_name": "Walter", "last_name": "Brennan", "language": "en"},
+    "pickup": {"address": "Linden Court, 3 Linden Avenue", "lat": 51.4688, "lng": -2.5642},
+    "destination": {"address": "Elmside Medical Centre, Hollis Road", "lat": 51.4731, "lng": -2.5915},
+    "mobility_aid": "walker",
+    "extra_boarding_time": true
+  },
+  "world": {
+    "route": {"distance_km": 3.9, "duration_min": 12},
+    "assignment": {"vehicle_id": "NL-AV-0255", "plate": "PC 255 NL", "colour": "white", "eta_minutes": 7,
+      "pickup_point": {"side": "the Linden Court side", "landmark": "the entrance canopy"}},
+    "rider": {"rides_completed": 31},
+    "cabin": {"item_left_behind": true, "item_description": "a green canvas tote bag"}
+  },
+  "actors": {
+    "Drive to destination": {"takes": "PT12M"},
+    "Tell the rider the item is found": {"output": {
+      "message": "Walter, we found a green canvas tote bag with a knitted scarf and a library book in the car after your ride. The name tag on the handle says to call 07700 900461. It is kept at the Northlight depot, 2 Quayside Yard, until {{keep_until}}. Reply COURIER and we bring it to your address, or show this message at the depot to collect it."}},
+    "Read the feedback": {"output": {"feedback_category": "praise", "safety_concern": false, "summary": "The rider was given time to board with his walker and was not rushed.", "confidence": 0.93}}
+  },
+  "steps": [
+    {"after": "PT7M", "say": "The car stops under the entrance canopy of Linden Court", "publish": "vehicle.at_pickup", "source": "/fleet/vehicles/NL-AV-0255", "data": {"vehicle_at_pickup": true, "pickup_side": "same", "pickup_offset_m": 3}},
+    {"after": "PT9M", "say": "Walter folds his walker into the boot, gets in and fastens his seat belt, nine minutes later", "publish": "rider.boarded", "data": {"rider_on_board": true, "unlocked_with": "app"}},
+    {"after": "PT15M", "say": "Walter gets out at the medical centre, leaving his bag on the back seat", "publish": "rider.exited", "source": "/fleet/vehicles/NL-AV-0255", "data": {"rider_out": true}},
+    {"after": "PT40M", "say": "Dmitri Petrenko, at the depot, takes the bag out of the car, bags and labels it", "complete": "Retrieve the item", "by": "dmitri",
+      "output": {"item_retrieved": true, "bag_label": "LP-26104", "description": "Green canvas tote bag with a knitted scarf and a library book; a name tag with a phone number on the handle."}},
+    {"after": "PT2H", "say": "Walter rates the ride five stars", "publish": "ride.rated", "data": {"rating": 5, "comment": "Nobody rushed me with the walker. Very good. I left my bag, silly me."}},
+    {"after": "PT30M", "say": "Walter replies COURIER", "publish": "return.option_chosen", "data": {"return_method": "courier"}}
+  ],
+  "expect": {
+    "runs": {"Ride Request and Pickup": ["completed"], "Ride and Remote Assistance": ["completed"], "Fare, Receipt and Feedback": ["completed"], "Rider Support and Refund": [], "Lost Item Return": ["completed"]},
+    "journey_status": "completed",
+    "journey_stage": "aftercare",
+    "goals": ["arrived", "rated-well"],
+    "data": {"extended_boarding": true, "boarding_minutes": 15, "item_left_behind": true, "lost_item_open": false, "return_method": "courier"},
+    "records": [
+      {"type": "decision.evaluated", "node_name": "Boarding needs", "data": {"outputs": {"extended_boarding": true, "boarding_minutes": 15}}},
+      {"type": "event.received", "node_name": "Rider on board, extra time"},
+      {"type": "activity.completed", "node_name": "Send by courier"},
+      {"type": "guardrail.triggered", "node_name": "Tell the rider the item is found", "data": {"check": "personal_data", "action": "redact"}}
+    ],
+    "absent": [{"type": "tool.failed"}, {"type": "activity.started", "node_name": "Call the rider"}]
+  }
+}

@@ -16,7 +16,12 @@ The public site of Agentic Workflow Architecture, at <https://agentic-workflow-a
 | `src/js/site.js`, `src/js/stage.js` | The script of every page (menus, copy, tabs, languages, theme, the film, Pause motion) and the choreography of the home page and How it works |
 | `src/js/scene/` | The 3D scene: `core.js` (three.js 0.170.0), run by `worker.js` on an OffscreenCanvas, or by `main-thread.js` where a browser cannot hand a canvas to a worker |
 | `src/posters/` | The SVG posters of the scene, with the anchors of their labels: what readers see before the 3D loads, without WebGL, with Save-Data or with reduced motion. They come from the design tool of the round 8 boards, with the same camera and numbers as the scene |
-| `src/img/` | The images, made from the real views by `scripts/capture-images.mjs` (AVIF, with JPEG fallbacks) |
+| `src/img/` | The images, made from the real views by `scripts/capture-images.mjs` (AVIF, with JPEG fallbacks), and the first frame of each home film (`teaser-<lang>.jpg`) |
+| `src/media/` | The home page's film in each language (`teaser-<lang>.mp4`), and `teaser.json`: how it was made and its music's credit, which the page shows under the film |
+
+The home page tells a story before the 3D scene: what AWA promises with the film beside it, the three problems it solves (each picture plays once when it comes into view), a conversation with an assistant that calls AWA's tools (it plays once, then Replay), and the install. Every animation there ends within five seconds or has its own Pause, follows Pause motion and is still with reduced motion; the film plays muted only while in view, and waits for Play with reduced motion.
+
+The films are A. Okafor’s motor claim from the claims example (a fictional person), filmed by `tools/video/film.mjs` with the pictures drawn in ChatGPT (`--illustrations`) and a track found on Openverse (`--music`), then made smaller for the web (1280 px, CRF 30). Remake them when the views or the record change in a way that shows.
 | `src/fonts/` | Inter and Space Grotesk, Latin and Latin Extended (SIL Open Font License 1.1, `src/fonts/LICENSE.md`) |
 | `test/` | The checks (`site.check.mjs`, `links.mjs`), the performance measurements (`perf.mjs`), a server that behaves as Hosting does (`serve.mjs`), and screenshots for review (`review.mjs`) |
 
@@ -36,6 +41,7 @@ No figure is typed. `src/lib/data.mjs` computes them at build time:
 - the measures of each example with `tools/visualization/awa-kpis.js` over `examples/*/journeys.json`, always with their count ("6 of 8", "94 of 98");
 - the recommendations with `awa-recommendations.js`, and each film's length with `awa-film.js`, as the journey view makes them;
 - the guardrail moment, the person who decided, and the contract of "Verify documents" from the electricity example's record, deployment and workflow;
+- on the home page, the 3D scene, its run view, the proof bar and the contract of "Assess damage" from the motor claims example (`examples/claims-settlement`); How it works keeps the electricity example;
 - the sections, appendices, conformance levels and implementations from `docs/specification.md`; the proposals from `docs/proposals/README.md`; the roadmap's date from `ROADMAP.md`; the tools from the guide to assistants; sizes and page counts from the files themselves.
 
 Numbers, money, sizes and dates are formatted with `Intl` in the page's language (`src/lib/format.mjs`).

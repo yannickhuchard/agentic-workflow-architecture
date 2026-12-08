@@ -1,0 +1,772 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmn:definitions xmlns:dmn="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:awa="https://awa.io/schema/interchange/1.1" id="Definitions_1bc2b64a-6820-525b-aed5-a6120c6656ae" name="Ride Request and Pickup" namespace="https://awa.io/workflows/1bc2b64a-6820-525b-aed5-a6120c6656ae">
+  <dmn:decision id="_d1d444c8-f404-5d56-bbf5-25b2de6abc79" name="Boarding needs">
+    <dmn:description>How long the car waits for the rider to board, and the vehicle the ride needs, from what the rider said in the app. THE WINDOWS ARE TERMS OF THIS FICTIONAL OPERATOR.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_d1d444c8-f404-5d56-bbf5-25b2de6abc79" hitPolicy="FIRST">
+      <dmn:input id="Input_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1" label="Mobility aid">
+        <dmn:inputExpression id="InputExpression_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1" typeRef="string">
+          <dmn:text>mobility_aid</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2" label="Extra time asked for">
+        <dmn:inputExpression id="InputExpression_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2" typeRef="boolean">
+          <dmn:text>extra_boarding_time</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3" label="Service animal">
+        <dmn:inputExpression id="InputExpression_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3" typeRef="boolean">
+          <dmn:text>service_animal</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1" name="extended_boarding" typeRef="boolean" />
+      <dmn:output id="Output_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2" name="boarding_minutes" typeRef="number" />
+      <dmn:output id="Output_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3" name="vehicle_requirement" typeRef="string" />
+      <dmn:rule id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1">
+        <dmn:description>A wheelchair: a vehicle with a ramp, and fifteen minutes to board</dmn:description>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1_in_1">
+          <dmn:text>"wheelchair"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1_out_1">
+          <dmn:text>true</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1_out_2">
+          <dmn:text>15</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_1_out_3">
+          <dmn:text>"ramp"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2">
+        <dmn:description>A walker, a cane or crutches: fifteen minutes to board</dmn:description>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2_in_1">
+          <dmn:text>"walker", "cane", "crutches"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2_out_1">
+          <dmn:text>true</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2_out_2">
+          <dmn:text>15</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_2_out_3">
+          <dmn:text>"standard"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3">
+        <dmn:description>Extra time asked for in the app</dmn:description>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3_in_2">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3_out_1">
+          <dmn:text>true</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3_out_2">
+          <dmn:text>15</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_3_out_3">
+          <dmn:text>"standard"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_4">
+        <dmn:description>A service animal</dmn:description>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_4_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_4_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_4_in_3">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_4_out_1">
+          <dmn:text>true</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_4_out_2">
+          <dmn:text>15</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_4_out_3">
+          <dmn:text>"standard"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_5">
+        <dmn:description>Everyone else: the usual five minutes</dmn:description>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_5_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_5_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_5_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_5_out_1">
+          <dmn:text>false</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_5_out_2">
+          <dmn:text>5</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_d1d444c8-f404-5d56-bbf5-25b2de6abc79_5_out_3">
+          <dmn:text>"standard"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_073a12d5-8bed-5c0a-b34e-f59a565ff860" name="Pickup point check">
+    <dmn:description>Where the car stopped against the pin the rider set: on the other side of the street, or more than 40 metres away, the pickup guide helps at once; otherwise the car waits for the rider for the boarding window of the ride.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_073a12d5-8bed-5c0a-b34e-f59a565ff860" hitPolicy="FIRST">
+      <dmn:input id="Input_073a12d5-8bed-5c0a-b34e-f59a565ff860_1" label="Side of the street">
+        <dmn:inputExpression id="InputExpression_073a12d5-8bed-5c0a-b34e-f59a565ff860_1" typeRef="string">
+          <dmn:text>pickup_side</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_073a12d5-8bed-5c0a-b34e-f59a565ff860_2" label="Distance from the pin (m)">
+        <dmn:inputExpression id="InputExpression_073a12d5-8bed-5c0a-b34e-f59a565ff860_2" typeRef="number">
+          <dmn:text>pickup_offset_m</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_073a12d5-8bed-5c0a-b34e-f59a565ff860_3" label="Longer boarding window">
+        <dmn:inputExpression id="InputExpression_073a12d5-8bed-5c0a-b34e-f59a565ff860_3" typeRef="boolean">
+          <dmn:text>extended_boarding</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_073a12d5-8bed-5c0a-b34e-f59a565ff860_1" name="pickup_guidance" typeRef="string" />
+      <dmn:rule id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_1">
+        <dmn:description>Stopped on the other side of the street</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"daaa2fc8-21db-5540-903e-e40c194a0305"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_1_in_1">
+          <dmn:text>"opposite"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_1_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_1_out_1">
+          <dmn:text>"guide"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_2">
+        <dmn:description>Stopped more than 40 m from the pin</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"daaa2fc8-21db-5540-903e-e40c194a0305"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_2_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_2_in_2">
+          <dmn:text>&gt; 40</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_2_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_2_out_1">
+          <dmn:text>"guide"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_3">
+        <dmn:description>At the pin, a rider who needs time to board</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"647f4c43-2eb7-5bff-99bd-39db9ca25b19"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_3_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_3_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_3_in_3">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_073a12d5-8bed-5c0a-b34e-f59a565ff860_3_out_1">
+          <dmn:text>"extra_time"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" name="Driving situation">
+    <dmn:description>What the driving system reported: arrived, stopped and asking for guidance, or the rider asking for help. A request for guidance goes to a remote assistance operator and the help button to a rider support specialist: both are people.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd" hitPolicy="FIRST">
+      <dmn:input id="Input_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_1" label="What the vehicle reports">
+        <dmn:inputExpression id="InputExpression_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_1" typeRef="string">
+          <dmn:text>driving_status</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_1" name="handled_by" typeRef="string" />
+      <dmn:rule id="Rule_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_1">
+        <dmn:description>The vehicle needs guidance: a remote assistance operator</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"88cb78e7-550a-5312-8f00-0c2efc17fd92"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_1_in_1">
+          <dmn:text>"needs_guidance"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_1_out_1">
+          <dmn:text>"remote_assistance"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_2">
+        <dmn:description>The rider pressed the help button: a person, never an agent</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"6c0517b2-293a-5a26-9441-71a921a9daa9"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_2_in_1">
+          <dmn:text>"rider_help"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_09eef6f9-5d1c-500b-8bfa-a899b69b2bcd_2_out_1">
+          <dmn:text>"rider_support"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_c8aa6146-a98b-5152-ab3b-81f76559d305" name="Where the ride ends">
+    <dmn:description>Where and why the ride ends: at the destination, near it when the road is closed, or where the rider asked to get out.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_c8aa6146-a98b-5152-ab3b-81f76559d305" hitPolicy="FIRST">
+      <dmn:input id="Input_c8aa6146-a98b-5152-ab3b-81f76559d305_1" label="What the rider and support decided">
+        <dmn:inputExpression id="InputExpression_c8aa6146-a98b-5152-ab3b-81f76559d305_1" typeRef="string">
+          <dmn:text>resolution</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_c8aa6146-a98b-5152-ab3b-81f76559d305_2" label="Remote assistance guidance">
+        <dmn:inputExpression id="InputExpression_c8aa6146-a98b-5152-ab3b-81f76559d305_2" typeRef="string">
+          <dmn:text>guidance</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_c8aa6146-a98b-5152-ab3b-81f76559d305_1" name="ended_early" typeRef="boolean" />
+      <dmn:output id="Output_c8aa6146-a98b-5152-ab3b-81f76559d305_2" name="end_reason" typeRef="string" />
+      <dmn:output id="Output_c8aa6146-a98b-5152-ab3b-81f76559d305_3" name="arrived_at_destination" typeRef="boolean" />
+      <dmn:rule id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_1">
+        <dmn:description>The rider asked to get out: the ride ends at a safe place</dmn:description>
+        <dmn:inputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_1_in_1">
+          <dmn:text>"end_ride_here"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_1_out_1">
+          <dmn:text>true</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_1_out_2">
+          <dmn:text>"rider_safety"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_1_out_3">
+          <dmn:text>false</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_2">
+        <dmn:description>The road to the destination is closed: the nearest safe stop</dmn:description>
+        <dmn:inputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_2_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_2_in_2">
+          <dmn:text>"end_ride_near_destination"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_2_out_1">
+          <dmn:text>false</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_2_out_2">
+          <dmn:text>"road_closed"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_2_out_3">
+          <dmn:text>false</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_3">
+        <dmn:description>Everyone else: at the destination</dmn:description>
+        <dmn:inputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_3_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_3_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_3_out_1">
+          <dmn:text>false</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_3_out_2">
+          <dmn:text>"arrived"</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_c8aa6146-a98b-5152-ab3b-81f76559d305_3_out_3">
+          <dmn:text>true</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_1ba8df15-d3b6-5028-a27e-9fdf4e065b86" name="Fare rules">
+    <dmn:description>What the rider pays: the upfront quote, whatever the traffic or a detour; nothing when the rider left the car because they felt unsafe; the share of the route driven when the ride ended early for another reason. THE RULES ARE TERMS OF THIS FICTIONAL OPERATOR.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_1ba8df15-d3b6-5028-a27e-9fdf4e065b86" hitPolicy="FIRST">
+      <dmn:input id="Input_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_1" label="Why the ride ended">
+        <dmn:inputExpression id="InputExpression_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_1" typeRef="string">
+          <dmn:text>end_reason</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_2" label="Ended before the destination">
+        <dmn:inputExpression id="InputExpression_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_2" typeRef="boolean">
+          <dmn:text>ended_early</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_1" name="fare_basis" typeRef="string" />
+      <dmn:rule id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_1">
+        <dmn:description>The rider asked to get out because they felt unsafe: no charge</dmn:description>
+        <dmn:inputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_1_in_1">
+          <dmn:text>"rider_safety"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_1_out_1">
+          <dmn:text>"waived"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_2">
+        <dmn:description>Ended early for another reason: the share of the route driven</dmn:description>
+        <dmn:inputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_2_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_2_in_2">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_2_out_1">
+          <dmn:text>"to_dropoff"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_3">
+        <dmn:description>Everyone else: the upfront quote; a detour never costs the rider more</dmn:description>
+        <dmn:inputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_3_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_3_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_1ba8df15-d3b6-5028-a27e-9fdf4e065b86_3_out_1">
+          <dmn:text>"quote"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_7692151d-3356-53c9-b353-de5989450542" name="Feedback route">
+    <dmn:description>A safety concern goes to a person on the safety team; everything else is recorded.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_7692151d-3356-53c9-b353-de5989450542" hitPolicy="FIRST">
+      <dmn:input id="Input_7692151d-3356-53c9-b353-de5989450542_1" label="Safety concern">
+        <dmn:inputExpression id="InputExpression_7692151d-3356-53c9-b353-de5989450542_1" typeRef="boolean">
+          <dmn:text>safety_concern</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_7692151d-3356-53c9-b353-de5989450542_1" name="feedback_route" typeRef="string" />
+      <dmn:rule id="Rule_7692151d-3356-53c9-b353-de5989450542_1">
+        <dmn:description>A safety concern: a person reviews it</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"55ce8e48-38ae-5a82-aa23-f96d5c88bc14"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_7692151d-3356-53c9-b353-de5989450542_1_in_1">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_7692151d-3356-53c9-b353-de5989450542_1_out_1">
+          <dmn:text>"safety_team"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_ee1fa043-4c74-5e51-9c4b-711afbb40a64" name="Support route">
+    <dmn:description>A rider who reports feeling unsafe talks to a person on the safety team; every other request is read by the support agent first.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_ee1fa043-4c74-5e51-9c4b-711afbb40a64" hitPolicy="FIRST">
+      <dmn:input id="Input_ee1fa043-4c74-5e51-9c4b-711afbb40a64_1" label="Topic the rider chose">
+        <dmn:inputExpression id="InputExpression_ee1fa043-4c74-5e51-9c4b-711afbb40a64_1" typeRef="string">
+          <dmn:text>topic</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_ee1fa043-4c74-5e51-9c4b-711afbb40a64_1" name="support_route" typeRef="string" />
+      <dmn:rule id="Rule_ee1fa043-4c74-5e51-9c4b-711afbb40a64_1">
+        <dmn:description>Safety: a person, never an agent</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"5f121fb4-bae6-53ab-8dbb-3e1be04f2450"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_ee1fa043-4c74-5e51-9c4b-711afbb40a64_1_in_1">
+          <dmn:text>"safety"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_ee1fa043-4c74-5e51-9c4b-711afbb40a64_1_out_1">
+          <dmn:text>"safety_team"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_4b61a8ef-215b-5c64-977b-46fa353bb3a8" name="Refund policy">
+    <dmn:description>The share of the fare refunded, and whether the agent's answer may carry it or a person decides, from the claim and the ride's record. THE SHARES AND THRESHOLDS ARE TERMS OF THIS FICTIONAL OPERATOR.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_4b61a8ef-215b-5c64-977b-46fa353bb3a8" hitPolicy="FIRST">
+      <dmn:input id="Input_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1" label="Claim">
+        <dmn:inputExpression id="InputExpression_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1" typeRef="string">
+          <dmn:text>claim_type</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2" label="Supported by the record">
+        <dmn:inputExpression id="InputExpression_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2" typeRef="boolean">
+          <dmn:text>claim_supported_by_record</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3" label="Minutes a detour added">
+        <dmn:inputExpression id="InputExpression_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3" typeRef="number">
+          <dmn:text>added_minutes</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4" label="Drop-off short of the destination (m)">
+        <dmn:inputExpression id="InputExpression_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4" typeRef="number">
+          <dmn:text>dropoff_short_m</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5" label="Car stopped from the pin (m)">
+        <dmn:inputExpression id="InputExpression_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5" typeRef="number">
+          <dmn:text>pickup_offset_m</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6" label="Refunds in the last 90 days">
+        <dmn:inputExpression id="InputExpression_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6" typeRef="number">
+          <dmn:text>refunds_90d</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1" name="refund_percent" typeRef="number" />
+      <dmn:output id="Output_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2" name="refund_route" typeRef="string" />
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1">
+        <dmn:description>The record does not support the claim: no refund, a person on request</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"cfecf4cd-e826-5183-9bd1-4adac8ead26c"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_in_2">
+          <dmn:text>false</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_in_5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_in_6">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_out_1">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_1_out_2">
+          <dmn:text>"none"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2">
+        <dmn:description>A third refund in 90 days: a person decides</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_in_5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_in_6">
+          <dmn:text>&gt;= 2</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_out_1">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_2_out_2">
+          <dmn:text>"review"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3">
+        <dmn:description>Dropped more than 200 m short of the destination: the fare in full, confirmed by a person</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_in_1">
+          <dmn:text>"dropoff_short"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_in_4">
+          <dmn:text>&gt; 200</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_in_5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_in_6">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_out_1">
+          <dmn:text>100</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_3_out_2">
+          <dmn:text>"review"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4">
+        <dmn:description>A detour that added 10 minutes or more: half the fare</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_in_1">
+          <dmn:text>"detour_delay"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_in_3">
+          <dmn:text>&gt;= 10</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_in_5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_in_6">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_out_1">
+          <dmn:text>50</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_4_out_2">
+          <dmn:text>"automatic"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5">
+        <dmn:description>A detour that added 5 to 9 minutes: a quarter of the fare</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_in_1">
+          <dmn:text>"detour_delay"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_in_3">
+          <dmn:text>&gt;= 5</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_in_5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_in_6">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_out_1">
+          <dmn:text>25</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_5_out_2">
+          <dmn:text>"automatic"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6">
+        <dmn:description>The car stopped more than 40 m from the pin: a fifth of the fare</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_in_1">
+          <dmn:text>"wrong_pickup_point"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_in_5">
+          <dmn:text>&gt; 40</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_in_6">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_out_1">
+          <dmn:text>20</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_6_out_2">
+          <dmn:text>"automatic"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7">
+        <dmn:description>A fare error or a no-show fee disputed: a person decides</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_in_1">
+          <dmn:text>"fare_error", "no_show_fee"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_in_5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_in_6">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_out_1">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_7_out_2">
+          <dmn:text>"review"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8">
+        <dmn:description>Everyone else: no refund</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"cfecf4cd-e826-5183-9bd1-4adac8ead26c"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_in_3">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_in_4">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_in_5">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_in_6">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_out_1">
+          <dmn:text>0</dmn:text>
+        </dmn:outputEntry>
+        <dmn:outputEntry id="Rule_4b61a8ef-215b-5c64-977b-46fa353bb3a8_8_out_2">
+          <dmn:text>"none"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_6a97a846-d775-5be3-aa8f-933baaacbd63" name="Refund approval">
+    <dmn:description>Who decides a refund: paid at once up to 15 EUR when the policy allows; above, or when the policy asks for it, a support lead. When in doubt, a person.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_6a97a846-d775-5be3-aa8f-933baaacbd63" hitPolicy="FIRST">
+      <dmn:input id="Input_6a97a846-d775-5be3-aa8f-933baaacbd63_1" label="Route the policy gave">
+        <dmn:inputExpression id="InputExpression_6a97a846-d775-5be3-aa8f-933baaacbd63_1" typeRef="string">
+          <dmn:text>refund_route</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_6a97a846-d775-5be3-aa8f-933baaacbd63_2" label="Refund (EUR)">
+        <dmn:inputExpression id="InputExpression_6a97a846-d775-5be3-aa8f-933baaacbd63_2" typeRef="number">
+          <dmn:text>refund_eur</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_6a97a846-d775-5be3-aa8f-933baaacbd63_1" name="refund_decided_by" typeRef="string" />
+      <dmn:rule id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_1">
+        <dmn:description>The policy asks for a person</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"d5424673-3818-55d2-ae51-8c860acb0088"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_1_in_1">
+          <dmn:text>"review"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_1_in_2">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_1_out_1">
+          <dmn:text>"support_lead"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_2">
+        <dmn:description>Above the agent's limit of 15 EUR</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"d5424673-3818-55d2-ae51-8c860acb0088"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_2_in_1">
+          <dmn:text>-</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_2_in_2">
+          <dmn:text>&gt; 15</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_2_out_1">
+          <dmn:text>"support_lead"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_3">
+        <dmn:description>Within the limit, as the policy allows</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"692606ed-e5ba-5507-a6b6-d39a5ecbefdb"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_3_in_1">
+          <dmn:text>"automatic"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_3_in_2">
+          <dmn:text>&lt;= 15</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_6a97a846-d775-5be3-aa8f-933baaacbd63_3_out_1">
+          <dmn:text>"policy"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:decision id="_8758d187-6dfe-5f84-b61c-21d4db2770fe" name="Return method">
+    <dmn:description>How the item goes back: a courier, or collection at the depot.</dmn:description>
+    <dmn:decisionTable id="DecisionTable_8758d187-6dfe-5f84-b61c-21d4db2770fe" hitPolicy="FIRST">
+      <dmn:input id="Input_8758d187-6dfe-5f84-b61c-21d4db2770fe_1" label="The rider&#39;s choice">
+        <dmn:inputExpression id="InputExpression_8758d187-6dfe-5f84-b61c-21d4db2770fe_1" typeRef="string">
+          <dmn:text>return_method</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_8758d187-6dfe-5f84-b61c-21d4db2770fe_1" name="return_route" typeRef="string" />
+      <dmn:rule id="Rule_8758d187-6dfe-5f84-b61c-21d4db2770fe_1">
+        <dmn:description>A courier to the rider's address</dmn:description>
+        <dmn:extensionElements>
+          <awa:properties>{"output_edge_id":"a26d41ce-c699-5333-80c8-9b0eddffb740"}</awa:properties>
+        </dmn:extensionElements>
+        <dmn:inputEntry id="Rule_8758d187-6dfe-5f84-b61c-21d4db2770fe_1_in_1">
+          <dmn:text>"courier"</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="Rule_8758d187-6dfe-5f84-b61c-21d4db2770fe_1_out_1">
+          <dmn:text>"courier"</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+</dmn:definitions>

@@ -1,0 +1,868 @@
+{
+  "$schema": "https://awa.io/schema/awa.schema.json",
+  "id": "a0cfbfad-69a5-5dae-905f-b92a2f8c69b8",
+  "name": "Rider Support and Refund",
+  "version": "1.0.0",
+  "awa_version": "1.1",
+  "description": "A rider's request to the support desk after a ride: the ride's record read, a safety report straight to a person, any other claim checked against the record by the support agent, the refund policy as a decision table, refunds above the agent's limit and repeated refunds decided by a support lead, the refund paid and the answer sent.",
+  "sla": {
+    "id": "7a76d27b-14cd-5b1c-97e6-4439be2fc739",
+    "name": "A support request resolved within two days",
+    "target_time": "P1D",
+    "max_time": "P2D",
+    "escalation_policy": {
+      "breach_action": "record",
+      "notify_roles": [
+        "5f9740ad-9868-558c-9609-7103f2daafb0"
+      ]
+    }
+  },
+  "roles": [
+    {
+      "id": "11c72652-b5d7-50a5-ae4d-367c4de69d79",
+      "name": "Fleet operations",
+      "actor_type": "application",
+      "description": "Northlight's fleet operations system: the record of every trip."
+    },
+    {
+      "id": "103372fe-0dd6-5866-b684-a1d822c6ac87",
+      "name": "Support agent",
+      "actor_type": "ai_agent",
+      "description": "Reads a rider's request, checks it against the ride's record, classifies the claim and writes the answer. Never decides a refund and never promises one: the refund policy and the people decide.",
+      "capabilities": [
+        "rider support",
+        "fare and refund policy"
+      ],
+      "ai_model_config": {
+        "model_id": "tier:balanced",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "5f9740ad-9868-558c-9609-7103f2daafb0",
+      "name": "Support lead",
+      "actor_type": "human",
+      "description": "Decides refunds above the support agent's limit, repeated refunds, and every request a guardrail hands to a person."
+    },
+    {
+      "id": "1a0fa551-a3e0-59b5-86aa-b976000d7925",
+      "name": "Safety specialist",
+      "actor_type": "human",
+      "description": "Handles a report of a rider who felt unsafe: calls back, reviews the incident, decides any refund."
+    },
+    {
+      "id": "0244de16-cad3-53cd-95d3-3540087dc157",
+      "name": "Payments",
+      "actor_type": "application",
+      "description": "Works out and pays refunds to the rider's payment method."
+    },
+    {
+      "id": "df767e98-4137-57c1-923c-f3ac592b7f63",
+      "name": "Support desk",
+      "actor_type": "application",
+      "description": "Northlight's support desk: cases and their outcome."
+    }
+  ],
+  "events": [
+    {
+      "id": "15ffa1c9-f60d-5e43-813a-6d51088e95fc",
+      "name": "Support requested",
+      "event_type": "start",
+      "description": "The rider writes to support from the receipt or the app's help page.",
+      "event_definition": {
+        "name": "support.requested"
+      }
+    },
+    {
+      "id": "e8b6460d-82c1-560d-b932-a6e8fcc8ca10",
+      "name": "Support resolved",
+      "event_type": "message",
+      "description": "Tell the journey the request is answered, with any refund.",
+      "event_definition": {
+        "name": "support.resolved",
+        "mode": "publish",
+        "data": [
+          "ride_id",
+          "support_open",
+          "support_outcome",
+          "refund_eur",
+          "claim_type"
+        ]
+      }
+    },
+    {
+      "id": "470eb000-428a-5459-81aa-8150ed85891c",
+      "name": "Resolved",
+      "event_type": "end"
+    }
+  ],
+  "activities": [
+    {
+      "id": "fa8580fc-c736-54f3-8436-a638abb70ebb",
+      "name": "Read the ride's record",
+      "role_id": "11c72652-b5d7-50a5-ae4d-367c4de69d79",
+      "actor_type": "application",
+      "description": "Read the record of the ride the request is about: the fare, the route, any detour and where the car stopped.",
+      "tools": [
+        {
+          "name": "get_trip",
+          "description": "Read the record of a trip: the fare, the planned and the driven route, the minutes added by a detour and why, where the car stopped against the pin, and what the remote assistance did.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "GET",
+            "url": "http://localhost:4570/fleet-ops/v1/trips/{ride_id}",
+            "headers": {
+              "authorization": "Bearer {{secret:FLEET_OPS_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b6d9a452-174b-5e23-a0b7-4309f5467675",
+      "name": "Answer the rider",
+      "role_id": "103372fe-0dd6-5866-b684-a1d822c6ac87",
+      "actor_type": "ai_agent",
+      "description": "Read the rider's request, check what it claims against the ride's record, classify the claim and write the answer. The refund policy decides any refund.",
+      "procedure": "Read the request and the ride's record. Say what the rider claims, as one of the claim types. Check each fact the rider gives against the record (the minutes a detour added, where the car stopped, the fare) and say whether the record supports the claim. Write a short, courteous answer that says what the record shows and that the refund, if any, follows in a separate message. Never promise a refund or an amount. Say how sure you are.",
+      "guardrails": [
+        {
+          "id": "17dad58d-72c8-59f1-a34f-ca84bd855ccb",
+          "name": "Phone numbers, e-mail addresses and card numbers in what the agent writes",
+          "stages": [
+            "output"
+          ],
+          "check": {
+            "kind": "personal_data",
+            "categories": [
+              "email",
+              "phone",
+              "credit_card"
+            ]
+          },
+          "action": "redact"
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "claim_type",
+            "record_checked",
+            "claim_supported_by_record",
+            "reply",
+            "refund_promised",
+            "confidence"
+          ],
+          "properties": {
+            "claim_type": {
+              "type": "string",
+              "enum": [
+                "detour_delay",
+                "dropoff_short",
+                "wrong_pickup_point",
+                "fare_error",
+                "no_show_fee",
+                "other"
+              ]
+            },
+            "record_checked": {
+              "type": "boolean"
+            },
+            "claim_supported_by_record": {
+              "type": "boolean"
+            },
+            "reply": {
+              "type": "string",
+              "minLength": 80
+            },
+            "refund_promised": {
+              "type": "boolean"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "Checks the claim against the ride's record",
+            "expression": "record_checked == true"
+          },
+          {
+            "name": "Never promises a refund",
+            "expression": "refund_promised == false"
+          },
+          {
+            "name": "Sure enough to act on",
+            "expression": "confidence >= 0.75"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT2M",
+          "max_tokens": 12000
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "f5509f9b-068a-5db0-9087-d45334500dde",
+      "name": "Work out the refund",
+      "role_id": "0244de16-cad3-53cd-95d3-3540087dc157",
+      "actor_type": "application",
+      "description": "Work out the refund the policy gives: its share of the fare, to the cent.",
+      "tools": [
+        {
+          "name": "quote_refund",
+          "description": "Work out a refund: the share of the fare the refund policy gives, rounded to the cent.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "fare_eur",
+              "refund_percent"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "fare_eur": {
+                "type": "number",
+                "minimum": 0
+              },
+              "refund_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/payments/v1/refund-quotes",
+            "headers": {
+              "authorization": "Bearer {{secret:PAYMENTS_TOKEN}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2ad866c1-1d51-5f77-a259-9ed16cc8e8a5",
+      "name": "Review the refund",
+      "role_id": "5f9740ad-9868-558c-9609-7103f2daafb0",
+      "actor_type": "human",
+      "description": "A support lead decides a refund the policy does not let the agent pay: above 15 EUR, a rider's third refund in 90 days, a ride that ended short of the destination, a fare error.",
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "decision",
+            "refund_eur",
+            "note"
+          ],
+          "properties": {
+            "decision": {
+              "type": "string",
+              "enum": [
+                "approve",
+                "change",
+                "decline"
+              ]
+            },
+            "refund_eur": {
+              "type": "number",
+              "minimum": 0
+            },
+            "note": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "6b0fc813-4f8b-5640-bfce-1cff378fb9f5",
+      "name": "Handle the safety report",
+      "role_id": "1a0fa551-a3e0-59b5-86aa-b976000d7925",
+      "actor_type": "human",
+      "description": "A safety specialist calls back a rider who reports feeling unsafe, reviews the incident with fleet operations and decides any refund. Never an agent.",
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "called_back",
+            "refund_eur",
+            "note"
+          ],
+          "properties": {
+            "called_back": {
+              "type": "boolean"
+            },
+            "refund_eur": {
+              "type": "number",
+              "minimum": 0
+            },
+            "incident_review_opened": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "8cd39b03-5644-5378-90d3-65843c5bd5d8",
+      "name": "Pay the refund",
+      "role_id": "0244de16-cad3-53cd-95d3-3540087dc157",
+      "actor_type": "application",
+      "description": "Refund the amount decided to the payment method the ride was charged to.",
+      "tools": [
+        {
+          "name": "refund_payment",
+          "description": "Refund an amount to the payment method the ride was charged to.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "amount_eur",
+              "reason"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "amount_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/payments/v1/refunds",
+            "headers": {
+              "authorization": "Bearer {{secret:PAYMENTS_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "retry": {
+        "max_attempts": 3,
+        "initial_delay": "PT5S",
+        "backoff_multiplier": 2
+      }
+    },
+    {
+      "id": "f5bf33b1-fa0d-565e-a034-cad3c79fe6a2",
+      "name": "Tell the rider the outcome",
+      "role_id": "103372fe-0dd6-5866-b684-a1d822c6ac87",
+      "actor_type": "ai_agent",
+      "description": "Tell the rider the outcome: what the record shows, the refund paid and when it reaches the card, or why there is none and how to ask a person to look again.",
+      "procedure": "Write to the rider in two to four sentences: what the record shows, the refund paid and that it reaches the card in three to five working days, or that there is no refund and why. Always say how to ask a person to look at the request again. Send it in the app.",
+      "tools": [
+        {
+          "name": "send_rider_message",
+          "description": "Send the rider a message: in the app, on the screen and speakers inside the vehicle, or by text message.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "ride_id",
+              "channel",
+              "template"
+            ],
+            "properties": {
+              "ride_id": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "in_vehicle",
+                  "app_and_in_vehicle",
+                  "sms",
+                  "email"
+                ]
+              },
+              "template": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "binding": {
+            "kind": "http",
+            "method": "POST",
+            "url": "http://localhost:4570/rider-app/v1/messages",
+            "headers": {
+              "authorization": "Bearer {{secret:RIDER_APP_TOKEN}}"
+            }
+          }
+        }
+      ],
+      "outcome_contract": {
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "message",
+            "outcome_stated",
+            "person_offered"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 60
+            },
+            "outcome_stated": {
+              "type": "boolean"
+            },
+            "person_offered": {
+              "type": "boolean"
+            },
+            "message_id": {
+              "type": "string"
+            }
+          }
+        },
+        "postconditions": [
+          {
+            "name": "States the outcome",
+            "expression": "outcome_stated == true"
+          },
+          {
+            "name": "Says how to ask a person to look again",
+            "expression": "person_offered == true"
+          }
+        ],
+        "budgets": {
+          "max_attempts": 2,
+          "max_duration": "PT1M",
+          "max_tokens": 4000,
+          "max_tool_calls": 2
+        },
+        "on_violation": "escalate_human"
+      }
+    },
+    {
+      "id": "55773694-50fb-5ba5-a836-a437804ab3e0",
+      "name": "Close the case",
+      "role_id": "df767e98-4137-57c1-923c-f3ac592b7f63",
+      "actor_type": "application",
+      "description": "Close the support case with its outcome."
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "ee1fa043-4c74-5e51-9c4b-711afbb40a64",
+      "name": "Support route",
+      "description": "A rider who reports feeling unsafe talks to a person on the safety team; every other request is read by the support agent first.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "topic",
+            "label": "Topic the rider chose",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "support_route",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "Safety: a person, never an agent",
+            "input_entries": [
+              "\"safety\""
+            ],
+            "output_entries": [
+              "safety_team"
+            ],
+            "output_edge_id": "5f121fb4-bae6-53ab-8dbb-3e1be04f2450"
+          }
+        ]
+      },
+      "default_output_edge_id": "49801a6c-6b7f-5ad3-bb60-901f5a8194d7"
+    },
+    {
+      "id": "4b61a8ef-215b-5c64-977b-46fa353bb3a8",
+      "name": "Refund policy",
+      "description": "The share of the fare refunded, and whether the agent's answer may carry it or a person decides, from the claim and the ride's record. THE SHARES AND THRESHOLDS ARE TERMS OF THIS FICTIONAL OPERATOR.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "claim_type",
+            "label": "Claim",
+            "type": "string"
+          },
+          {
+            "name": "claim_supported_by_record",
+            "label": "Supported by the record",
+            "type": "boolean"
+          },
+          {
+            "name": "added_minutes",
+            "label": "Minutes a detour added",
+            "type": "number"
+          },
+          {
+            "name": "dropoff_short_m",
+            "label": "Drop-off short of the destination (m)",
+            "type": "number"
+          },
+          {
+            "name": "pickup_offset_m",
+            "label": "Car stopped from the pin (m)",
+            "type": "number"
+          },
+          {
+            "name": "refunds_90d",
+            "label": "Refunds in the last 90 days",
+            "type": "number"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "refund_percent",
+            "type": "number"
+          },
+          {
+            "name": "refund_route",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "The record does not support the claim: no refund, a person on request",
+            "input_entries": [
+              "-",
+              "false",
+              "-",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              0,
+              "none"
+            ],
+            "output_edge_id": "cfecf4cd-e826-5183-9bd1-4adac8ead26c"
+          },
+          {
+            "description": "A third refund in 90 days: a person decides",
+            "input_entries": [
+              "-",
+              "-",
+              "-",
+              "-",
+              "-",
+              ">= 2"
+            ],
+            "output_entries": [
+              0,
+              "review"
+            ],
+            "output_edge_id": "1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"
+          },
+          {
+            "description": "Dropped more than 200 m short of the destination: the fare in full, confirmed by a person",
+            "input_entries": [
+              "\"dropoff_short\"",
+              "-",
+              "-",
+              "> 200",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              100,
+              "review"
+            ],
+            "output_edge_id": "1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"
+          },
+          {
+            "description": "A detour that added 10 minutes or more: half the fare",
+            "input_entries": [
+              "\"detour_delay\"",
+              "-",
+              ">= 10",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              50,
+              "automatic"
+            ],
+            "output_edge_id": "1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"
+          },
+          {
+            "description": "A detour that added 5 to 9 minutes: a quarter of the fare",
+            "input_entries": [
+              "\"detour_delay\"",
+              "-",
+              ">= 5",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              25,
+              "automatic"
+            ],
+            "output_edge_id": "1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"
+          },
+          {
+            "description": "The car stopped more than 40 m from the pin: a fifth of the fare",
+            "input_entries": [
+              "\"wrong_pickup_point\"",
+              "-",
+              "-",
+              "-",
+              "> 40",
+              "-"
+            ],
+            "output_entries": [
+              20,
+              "automatic"
+            ],
+            "output_edge_id": "1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"
+          },
+          {
+            "description": "A fare error or a no-show fee disputed: a person decides",
+            "input_entries": [
+              "\"fare_error\", \"no_show_fee\"",
+              "-",
+              "-",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              0,
+              "review"
+            ],
+            "output_edge_id": "1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1"
+          },
+          {
+            "description": "Everyone else: no refund",
+            "input_entries": [
+              "-",
+              "-",
+              "-",
+              "-",
+              "-",
+              "-"
+            ],
+            "output_entries": [
+              0,
+              "none"
+            ],
+            "output_edge_id": "cfecf4cd-e826-5183-9bd1-4adac8ead26c"
+          }
+        ]
+      },
+      "default_output_edge_id": "cfecf4cd-e826-5183-9bd1-4adac8ead26c"
+    },
+    {
+      "id": "6a97a846-d775-5be3-aa8f-933baaacbd63",
+      "name": "Refund approval",
+      "description": "Who decides a refund: paid at once up to 15 EUR when the policy allows; above, or when the policy asks for it, a support lead. When in doubt, a person.",
+      "decision_table": {
+        "hit_policy": "first",
+        "inputs": [
+          {
+            "name": "refund_route",
+            "label": "Route the policy gave",
+            "type": "string"
+          },
+          {
+            "name": "refund_eur",
+            "label": "Refund (EUR)",
+            "type": "number"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "refund_decided_by",
+            "type": "string"
+          }
+        ],
+        "rules": [
+          {
+            "description": "The policy asks for a person",
+            "input_entries": [
+              "\"review\"",
+              "-"
+            ],
+            "output_entries": [
+              "support_lead"
+            ],
+            "output_edge_id": "d5424673-3818-55d2-ae51-8c860acb0088"
+          },
+          {
+            "description": "Above the agent's limit of 15 EUR",
+            "input_entries": [
+              "-",
+              "> 15"
+            ],
+            "output_entries": [
+              "support_lead"
+            ],
+            "output_edge_id": "d5424673-3818-55d2-ae51-8c860acb0088"
+          },
+          {
+            "description": "Within the limit, as the policy allows",
+            "input_entries": [
+              "\"automatic\"",
+              "<= 15"
+            ],
+            "output_entries": [
+              "policy"
+            ],
+            "output_edge_id": "692606ed-e5ba-5507-a6b6-d39a5ecbefdb"
+          }
+        ]
+      },
+      "default_output_edge_id": "d5424673-3818-55d2-ae51-8c860acb0088"
+    }
+  ],
+  "edges": [
+    {
+      "id": "103d2d5c-0dec-5bc7-8891-df55c66f0107",
+      "source_id": "15ffa1c9-f60d-5e43-813a-6d51088e95fc",
+      "target_id": "fa8580fc-c736-54f3-8436-a638abb70ebb"
+    },
+    {
+      "id": "e8750f46-99ba-5201-926c-044dbf44b012",
+      "source_id": "fa8580fc-c736-54f3-8436-a638abb70ebb",
+      "target_id": "ee1fa043-4c74-5e51-9c4b-711afbb40a64"
+    },
+    {
+      "id": "5f121fb4-bae6-53ab-8dbb-3e1be04f2450",
+      "source_id": "ee1fa043-4c74-5e51-9c4b-711afbb40a64",
+      "target_id": "6b0fc813-4f8b-5640-bfce-1cff378fb9f5",
+      "label": "safety"
+    },
+    {
+      "id": "49801a6c-6b7f-5ad3-bb60-901f5a8194d7",
+      "source_id": "ee1fa043-4c74-5e51-9c4b-711afbb40a64",
+      "target_id": "b6d9a452-174b-5e23-a0b7-4309f5467675",
+      "label": "any other request"
+    },
+    {
+      "id": "b87cb9e3-2764-59ce-b509-3189f30a6403",
+      "source_id": "b6d9a452-174b-5e23-a0b7-4309f5467675",
+      "target_id": "4b61a8ef-215b-5c64-977b-46fa353bb3a8"
+    },
+    {
+      "id": "1bbe8a6d-ed18-556b-a5f7-3e4a37aeaaa1",
+      "source_id": "4b61a8ef-215b-5c64-977b-46fa353bb3a8",
+      "target_id": "f5509f9b-068a-5db0-9087-d45334500dde",
+      "label": "a refund"
+    },
+    {
+      "id": "cfecf4cd-e826-5183-9bd1-4adac8ead26c",
+      "source_id": "4b61a8ef-215b-5c64-977b-46fa353bb3a8",
+      "target_id": "f5bf33b1-fa0d-565e-a034-cad3c79fe6a2",
+      "label": "no refund"
+    },
+    {
+      "id": "91887f6f-4b2a-5f4e-8b77-b1e1da1ee46c",
+      "source_id": "f5509f9b-068a-5db0-9087-d45334500dde",
+      "target_id": "6a97a846-d775-5be3-aa8f-933baaacbd63"
+    },
+    {
+      "id": "d5424673-3818-55d2-ae51-8c860acb0088",
+      "source_id": "6a97a846-d775-5be3-aa8f-933baaacbd63",
+      "target_id": "2ad866c1-1d51-5f77-a259-9ed16cc8e8a5",
+      "label": "a person decides"
+    },
+    {
+      "id": "692606ed-e5ba-5507-a6b6-d39a5ecbefdb",
+      "source_id": "6a97a846-d775-5be3-aa8f-933baaacbd63",
+      "target_id": "8cd39b03-5644-5378-90d3-65843c5bd5d8",
+      "label": "within the limit"
+    },
+    {
+      "id": "f5b7553a-af07-5b93-a7f4-fd30e6d08d45",
+      "source_id": "2ad866c1-1d51-5f77-a259-9ed16cc8e8a5",
+      "target_id": "8cd39b03-5644-5378-90d3-65843c5bd5d8",
+      "condition": "refund_eur > 0",
+      "label": "refund"
+    },
+    {
+      "id": "b2879338-dd09-5cd6-8401-5e411684eb87",
+      "source_id": "2ad866c1-1d51-5f77-a259-9ed16cc8e8a5",
+      "target_id": "f5bf33b1-fa0d-565e-a034-cad3c79fe6a2",
+      "is_default": true,
+      "label": "no refund"
+    },
+    {
+      "id": "ba1c337f-53b3-5064-9486-3553ecc298fb",
+      "source_id": "6b0fc813-4f8b-5640-bfce-1cff378fb9f5",
+      "target_id": "8cd39b03-5644-5378-90d3-65843c5bd5d8",
+      "condition": "refund_eur > 0",
+      "label": "refund"
+    },
+    {
+      "id": "38401468-a07d-597f-91e9-462150d20fdb",
+      "source_id": "6b0fc813-4f8b-5640-bfce-1cff378fb9f5",
+      "target_id": "f5bf33b1-fa0d-565e-a034-cad3c79fe6a2",
+      "is_default": true,
+      "label": "no refund"
+    },
+    {
+      "id": "e2f80766-6ade-5584-b96a-4614ed0b371e",
+      "source_id": "8cd39b03-5644-5378-90d3-65843c5bd5d8",
+      "target_id": "f5bf33b1-fa0d-565e-a034-cad3c79fe6a2"
+    },
+    {
+      "id": "abdaaa8d-39a9-57e8-974f-bf350f023fd0",
+      "source_id": "f5bf33b1-fa0d-565e-a034-cad3c79fe6a2",
+      "target_id": "55773694-50fb-5ba5-a836-a437804ab3e0"
+    },
+    {
+      "id": "aa60b9c7-8a86-5015-b947-99e2beab0990",
+      "source_id": "55773694-50fb-5ba5-a836-a437804ab3e0",
+      "target_id": "e8b6460d-82c1-560d-b932-a6e8fcc8ca10"
+    },
+    {
+      "id": "ebf37a29-5c39-59ee-8b94-b558c4746d75",
+      "source_id": "e8b6460d-82c1-560d-b932-a6e8fcc8ca10",
+      "target_id": "470eb000-428a-5459-81aa-8150ed85891c"
+    }
+  ]
+}

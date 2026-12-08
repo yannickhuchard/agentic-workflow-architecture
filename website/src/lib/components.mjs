@@ -62,7 +62,9 @@ export function exampleCard(c, id, k = 0) {
   const dossier = (c.data.dossiers[id] || [])[0];
   const meta = c.fill(t(`${X}.meta`), { workflows: c.num(E.workflows), stages: c.num(E.stages), subjects: c.num(E.subjects), instances: c.num(E.instances), runs: c.num(E.runs), journeys: c.num(E.journeys.length) });
   const goal = c.fill(t(`${X}.goal`), { of: c.of(E.goal) });
-  const second = dossier && dossier.files.pdf
+  const second = dossier && !dossier.files.pdf
+    ? `<a class="btn sm s" href="${c.url(`/examples/${E.slug}`)}#dossier"><span>${esc(t('examples.page.dossierOpen'))}</span>${ic('arrow', 15)}</a>`
+    : dossier && dossier.files.pdf
     ? `<a class="btn sm s" href="/downloads/${id}/${dossier.files.pdf.file}" download>${ic('down', 15)}<span>${esc(c.fill(t('common.dossierPdf'), { size: c.bytes(dossier.files.pdf.bytes) }))}</span></a>`
     : `<a class="btn sm s" href="${c.url(`/examples/${E.slug}`)}#replay"><span>${esc(t('examples.claims.replay'))}</span>${ic('arrow', 15)}</a>`;
   return `<article class="card ex rv">

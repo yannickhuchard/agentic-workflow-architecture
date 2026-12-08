@@ -1,0 +1,211 @@
+{
+  "subject_name": ["rider.first_name", "rider.last_name"],
+  "bands": {
+    "Ride Request and Pickup": [{"row": 0, "label": "Request, fare and the car on its way"}, {"row": 2, "label": "Pickup: finding the car and boarding"}],
+    "Ride and Remote Assistance": [{"row": 0, "label": "Driving, remote assistance and the help button"}, {"row": 3, "label": "Drop-off, the cabin and the trip's record"}],
+    "Fare, Receipt and Feedback": [{"row": 0, "label": "Fare and receipt"}, {"row": 2, "label": "Rating and feedback"}],
+    "Rider Support and Refund": [{"row": 0, "label": "The request, the record and the answer"}, {"row": 2, "label": "Refund"}],
+    "Lost Item Return": [{"row": 0, "label": "Found, logged and taken out of the car"}, {"row": 2, "label": "Back to the rider"}]
+  },
+  "layouts": {
+    "Ride Request and Pickup": {
+      "Ride requested": [0, 0],
+      "Quote the fare": [1, 0],
+      "Check rider account": [2, 0],
+      "Boarding needs": [3, 0],
+      "Assign vehicle": [4, 0],
+      "Explain the ETA": [5, 0],
+      "Vehicle assigned": [6, 0],
+      "Send the vehicle to the pickup point": [7, 0],
+      "Vehicle at the pickup point": [8, 0],
+      "Release the vehicle": [9, 1],
+      "Ride released": [10, 1],
+      "Released": [11, 1],
+      "Tell the rider the car is here": [0, 2],
+      "Pickup point check": [1, 2],
+      "Rider on board": [3, 2],
+      "Start the ride": [6, 2],
+      "Ride started": [7, 2],
+      "On the way": [8, 2],
+      "Guide the rider to the car": [2, 3],
+      "Rider on board, extra time": [3, 3],
+      "Call the rider": [4, 4],
+      "Rider on board after a call": [5, 4]
+    },
+    "Ride and Remote Assistance": {
+      "Ride started": [0, 0],
+      "Drive to destination": [1, 0],
+      "Driving situation": [2, 0],
+      "Where the ride ends": [6, 0],
+      "Guide the vehicle": [3, 1],
+      "Explain the detour": [4, 1],
+      "Continue to destination": [5, 1],
+      "Talk to the rider": [4, 2],
+      "Pull over and drop off": [0, 3],
+      "Rider out of the car": [1, 3],
+      "Check the cabin": [2, 3],
+      "Record the trip": [4, 3],
+      "Ride completed": [5, 3],
+      "Trip closed": [6, 3],
+      "Item left behind": [3, 4]
+    },
+    "Fare, Receipt and Feedback": {
+      "Ride completed": [0, 0],
+      "Fare rules": [1, 0],
+      "Compute the fare": [2, 0],
+      "Charge the fare": [3, 1],
+      "Send the receipt": [4, 0],
+      "Fare settled": [5, 0],
+      "Feedback given": [0, 2],
+      "Read the feedback": [1, 2],
+      "Feedback route": [2, 2],
+      "Review the safety report": [3, 3],
+      "Close the feedback": [4, 2],
+      "Feedback closed": [5, 2],
+      "Feedback recorded": [6, 2]
+    },
+    "Rider Support and Refund": {
+      "Support requested": [0, 0],
+      "Read the ride's record": [1, 0],
+      "Support route": [2, 0],
+      "Answer the rider": [3, 0],
+      "Refund policy": [4, 0],
+      "Tell the rider the outcome": [8, 0],
+      "Close the case": [9, 0],
+      "Support resolved": [10, 0],
+      "Resolved": [11, 0],
+      "Handle the safety report": [3, 1],
+      "Work out the refund": [5, 2],
+      "Refund approval": [6, 2],
+      "Pay the refund": [7, 2],
+      "Review the refund": [7, 3]
+    },
+    "Lost Item Return": {
+      "Item left behind": [0, 0],
+      "Log the found item": [1, 0],
+      "Drive to the depot": [2, 0],
+      "Retrieve the item": [3, 0],
+      "Tell the rider the item is found": [4, 0],
+      "Return option chosen": [5, 0],
+      "Keep in lost property": [6, 1],
+      "Item kept": [7, 1],
+      "Kept": [8, 1],
+      "Return method": [0, 2],
+      "Send by courier": [1, 2],
+      "Hand over at the depot": [1, 3],
+      "Close the item": [2, 2],
+      "Item returned": [3, 2],
+      "Returned": [4, 2]
+    }
+  },
+  "glossary": [
+    {"id": "driverless", "term": "Driverless vehicle", "definition": "A car whose automated driving system drives it without a driver on board, within the area and conditions the operator has approved it for (SAE J3016 level 4). Nobody drives it remotely.", "aliases": ["robotaxi", "autonomous vehicle", "level 4"]},
+    {"id": "driving-system", "term": "Driving system", "definition": "The automated driving system of the vehicle: it perceives, plans and drives, and asks a person for guidance when it cannot decide alone. In the workflows it is a robot actor."},
+    {"id": "odd", "term": "Operational design domain", "definition": "The places, roads, times and weather a driving system is designed and approved to drive in. A ride outside it is not offered.", "aliases": ["ODD", "service area"]},
+    {"id": "remote-assistance", "term": "Remote assistance", "definition": "A person in the operator's remote operations centre who answers a vehicle's request for guidance: confirms a path, chooses a new route, or a place to stop. The driving system stays in charge of driving.", "aliases": ["remote assistance operator", "remote operations centre"]},
+    {"id": "help-button", "term": "Help button", "definition": "The button on the screen and in the app that connects a rider to a person at rider support, through the car's speakers, at any time of the ride."},
+    {"id": "pin", "term": "Pickup pin", "definition": "The point on the map where the rider asks to be picked up. The car stops as close to it as it safely can; the pickup point check compares where it stopped with the pin.", "aliases": ["pickup point", "pin"]},
+    {"id": "boarding-window", "term": "Boarding window", "definition": "How long the car waits for the rider to unlock it and get in: five minutes, fifteen for a rider with a mobility aid, a service animal or who asked for extra time. A term of this fictional operator.", "aliases": ["extra time to board"]},
+    {"id": "upfront-fare", "term": "Upfront fare", "definition": "The price of the ride, fixed before it starts from the route's distance and time. A detour never makes it higher; the fare rules can make it lower or waive it.", "aliases": ["fare quote"]},
+    {"id": "fare-rules", "term": "Fare rules", "definition": "The decision table that sets what the rider pays: the upfront fare, nothing for a rider who left the car because they felt unsafe, the share driven for a ride ended early for another reason."},
+    {"id": "refund-policy", "term": "Refund policy", "definition": "The decision table that sets the share of the fare refunded from the claim and the ride's record, and whether it is paid at once or a support lead decides. The shares and thresholds are terms of this fictional operator."},
+    {"id": "cabin-check", "term": "Cabin check", "definition": "After the rider gets out, the interior cameras look for anything left behind, a spill or damage before the car takes its next ride."},
+    {"id": "no-show-fee", "term": "No-show fee", "definition": "A fee charged when the car waited the whole boarding window and the rider never came. Riders can dispute it with support."}
+  ],
+  "recommendations": {
+    "materiality": {"cost_per_journey": 0.1},
+    "wording": {
+      "wait-rider-boarded": {
+        "title": "Call a rider who cannot find the car before the boarding window is over",
+        "finding": "Mei Chen did not reach the car within the five minutes of the boarding window, although the pickup guide had told her where it was; only then did a person call her.",
+        "action": "When the pickup guide has had to help, have rider support call the rider after two minutes instead of waiting for the boarding window to end.",
+        "effect": "The pickup about three minutes shorter for a rider who cannot find the car. An estimate: a replay holds timeouts as recorded."
+      }
+    },
+    "rules": [
+      {
+        "id": "eta-before-confirming",
+        "title": "Show the wait before the rider confirms, and offer to book for a set time",
+        "kind": "experience",
+        "stage": "on-its-way",
+        "owner": "Dispatch desk",
+        "effort": 1,
+        "rules": ["R8"],
+        "for": "customer",
+        "when": {"field": "status", "eq": "abandoned"},
+        "finding": "{names}: cancelled after the trip explainer said how long the car would take to come.",
+        "action": "Show the minutes the car needs before the rider confirms, and when every car nearby is busy, offer to book the ride for a set time instead.",
+        "effect": {"method": "pilot", "text": "Fewer rides cancelled while the car is on its way. Measured by the journeys abandoned at Car on its way."}
+      },
+      {
+        "id": "warn-of-closures",
+        "title": "Warn riders of a road closure before they confirm the ride",
+        "kind": "experience",
+        "stage": "request",
+        "owner": "Dispatch desk",
+        "effort": 2,
+        "for": "customer",
+        "when": {"field": "data.end_reason", "eq": "road_closed"},
+        "finding": "{names}: dropped short of the destination by a road closed for an event the operator could have known of when the ride was booked.",
+        "action": "Feed the city's planned closures and events to dispatch: when a destination lies behind one, show the nearest stop the car can reach and the fare to it before the rider confirms.",
+        "effect": {"method": "estimate", "text": "No drop-off short of the destination that the rider was not told of. Measured by the support requests of type dropoff_short."}
+      },
+      {
+        "id": "pickup-on-the-riders-side",
+        "title": "Move pickup pins the car cannot reach on the rider's side of the street",
+        "kind": "experience",
+        "stage": "pickup",
+        "owner": "Dispatch desk",
+        "effort": 2,
+        "for": "customer",
+        "when": {"any": [{"field": "data.pickup_side", "eq": "opposite"}, {"field": "data.pickup_offset_m", "gt": 40}]},
+        "finding": "{names}: the car stopped across the street or more than 40 metres from the pin, and the rider needed directions, then a call, to find it.",
+        "action": "At places where the car cannot stop at the pin (station exits, bus lanes), move the pin to the nearest point where it can stop on the rider's side, and show it in the app before the rider confirms.",
+        "effect": {"method": "estimate", "text": "Fewer pickups that need the pickup guide or a call. Measured by the share of pickups through Guide the rider to the car."}
+      },
+      {
+        "id": "safe-places-to-wait",
+        "title": "Stop and wait only in lit places at night",
+        "kind": "trust",
+        "stage": "ride",
+        "owner": "Fleet safety",
+        "effort": 3,
+        "for": "customer",
+        "when": {"field": "data.resolution", "eq": "end_ride_here"},
+        "finding": "{names}: pressed the help button and left the ride early because they felt unsafe where the car had stopped.",
+        "action": "With the safety team's incident review, mark unlit side streets at night as places where the driving system does not wait, and have the help button offer the nearest lit, staffed place at once.",
+        "effect": {"method": "pilot", "text": "Fewer rides ended for the rider's safety. Measured by the help button calls ending with end_ride_here, and by the safety reports."}
+      },
+      {
+        "id": "refund-reviews-picked-up",
+        "title": "Make sure a support lead picks up every refund the policy sends to a person",
+        "kind": "speed",
+        "stage": "aftercare",
+        "owner": "Rider support",
+        "effort": 1,
+        "rules": ["R12"],
+        "for": "customer",
+        "when": {"field": "data.support_open", "eq": true},
+        "finding": "{names}: a refund waiting for a support lead past the two days promised to riders, after a rider support specialist was refused the decision.",
+        "action": "Send the refunds the policy hands to a person to a queue the support leads watch, with an alert after one day, and let the rider support specialist see who to hand it to.",
+        "effect": {"method": "estimate", "text": "Every support request resolved within two days. Measured by the service level of Rider Support and Refund."}
+      }
+    ],
+    "replays": "../recommendations/replays.json"
+  },
+  "dossier": {
+    "subject": ["rider", "riders"],
+    "promise": false,
+    "lead": "{Count} riders of Northlight's driverless cars in Port Calder, from the request in the app to the rating and the aftercare: their own stories, the work of agents, people, systems and the driving system behind them, what the record shows, and what to change.",
+    "say": {
+      "fare-quoted": "I saw the upfront fare: {fare_quote_eur} euros",
+      "trip-card": "I was told my car, plate {vehicle_plate}, would be there in {eta_minutes} minutes",
+      "receipt": "I received the receipt: {fare_eur} euros"
+    },
+    "facts": [
+      {"label": "From", "value": "{pickup.address}"},
+      {"label": "To", "value": "{destination.address}"},
+      {"label": "Car", "value": "{vehicle_colour}, plate {vehicle_plate}"}
+    ]
+  }
+}
