@@ -1,6 +1,6 @@
 # The examples, and what to copy from each
 
-All in `examples/` of the repository. Every `.awa.json` file there passes `awa validate`. The four below are maintained with the specification; start from them. Each runs without a model, an API key or an external system: its actors, tools and models are scripted.
+All in `examples/` of the repository. Every `.awa.json` file there passes `awa validate`. The six below are maintained with the specification; start from them. Each runs without a model, an API key or an external system: its actors, tools and models are scripted.
 
 ## Contents
 
@@ -9,6 +9,8 @@ All in `examples/` of the repository. Every `.awa.json` file there passes `awa v
 - claims-journey
 - electricity-onboarding
 - life-insurance-savings
+- retail-omnichannel
+- autonomous-ride
 - Older examples
 
 ## Pick an example by what you need
@@ -29,9 +31,11 @@ All in `examples/` of the repository. Every `.awa.json` file there passes `awa v
 | Service levels on the run and on an activity | electricity-onboarding (onboarding: target 21 days, at most 35) |
 | Decision tables with `collect`, ranges, `ends with`, `matches` | life-insurance-savings (Deduction rules, After the contribution) |
 | Cancellation within a cooling-off period, with compensation | life-insurance-savings (a cancel within 30 days) |
-| View options: names, layouts, bands, glossary, brand, recommendations, dossier | `electricity-onboarding/views/story-options.json`, `life-insurance-savings/views/story-options.json` |
-| An evidence report | `claims-settlement/evidence`, and `evidence/` in both reference examples |
-| BPMN and DMN exports | `bpmn/` in both reference examples |
+| Compensation of a cancelled run, a guardrail that redacts, a deny list that asks for a retry | retail-omnichannel (Priya cancels; card and IBAN redaction; promises the policy does not make) |
+| A robot actor beside agents, people and systems; a person on call for a stuck robot | autonomous-ride (the car's driving system; remote assistance; the help button) |
+| View options: names, layouts, bands, glossary, brand, recommendations, dossier | `views/story-options.json` in each reference example |
+| An evidence report | `claims-settlement/evidence`, and `evidence/` in each reference example |
+| BPMN and DMN exports | `bpmn/` in each reference example |
 | Recorded runs, a recipe, a knowledge bundle, telemetry | `claims-settlement/runs`, `RECIPE.md`, `knowledge/`, `telemetry/` |
 
 ## claims-settlement
@@ -73,6 +77,28 @@ cd examples/life-insurance-savings
 awa journey add *.awa.json workplace-pension-savings.journey.json
 awa journey publish savings.invited --simulate --outputs simulation.json -d '{"enrolment_id": "ENR-26001", "plan_id": "KES-PENSION-111BIS", "tax_residence": "LU"}'
 awa journey show ENR-26001
+```
+
+## retail-omnichannel
+
+A reference process a retailer can take off the shelf: an order from the basket in the app or on the website to the end of the 14 days to send it back. Four workflows (`order-and-payment`, `fulfilment-and-delivery`, `return-and-refund`, `customer-service-case`) and the journey `order-to-doorstep.journey.json`: the payment and its fraud checks, substitutes proposed by an AI agent under an outcome contract, click-and-collect or delivery, a late, missing or damaged parcel, a return and its refund. Three guardrails, two separations of duties, nine scenarios, the adapters on port 4570. The retailer (Tessaly), its carrier and the customers are fictional; the scenarios are composites of commonly reported experiences.
+
+```bash
+cd examples/retail-omnichannel
+awa journey add order-and-payment.awa.json fulfilment-and-delivery.awa.json return-and-refund.awa.json customer-service-case.awa.json order-to-doorstep.journey.json
+awa journey publish order.placed --simulate --outputs simulation.json -d '{"order_id": "ORD-61001", "customer": {"first_name": "Amara", "last_name": "Okafor"}, "delivery_method": "home_delivery"}'
+awa journey show ORD-61001
+```
+
+## autonomous-ride
+
+A reference process for an operator of driverless ride-hailing: a rider's ride from the request in the app to the rating, the support desk and the lost property office. Five workflows and the journey `driverless-ride.journey.json`: the vehicle's driving system as a robot actor, remote assistance by a person when the car cannot go on alone, a help button that always reaches a person, refunds by a decision table and by people above a limit, items left behind. Nine scenarios, the adapters on port 4570. The operator (Northlight Mobility), its city and the riders are fictional; `FACTS.md` marks each legal point to be confirmed by a lawyer.
+
+```bash
+cd examples/autonomous-ride
+awa journey add *.awa.json driverless-ride.journey.json
+awa journey publish ride.requested --simulate --outputs simulation.json -d '{"ride_id": "RIDE-26101", "rider_id": "RDR-4101", "rider": {"first_name": "Amara", "last_name": "Okafor"}}'
+awa journey show RIDE-26101
 ```
 
 ## Older examples

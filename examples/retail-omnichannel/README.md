@@ -25,7 +25,7 @@ Nine scenarios run it with scripted agents and the reference adapters: no model,
 | `journeys.json` | Every journey with its runs, in the form `awa journey export` writes |
 | `evidence/evidence-report.{json,md,html}` | The evidence report (specification section 32) |
 | `bpmn/retail-omnichannel.{bpmn,dmn}` | The four workflows in BPMN 2.0 and their six decision tables in DMN (specification section 27) |
-| `dossier/*.html` | The professional dossier of the journey, and Fatima Haddad's client dossier |
+| `dossier/*.{html,pdf,docx}` | The professional dossier of the journey, and Fatima Haddad's client dossier |
 | `recommendations/replays.json` | The counterfactual replays of the recommendations a replay can measure: none here, see below |
 | `simulation.json`, `simulation-events.json` | What each activity returns, and the events that arrive, for a run in simulation |
 | `views/story-options.json` | The journey view's and the dossier's options: how a customer is named, a glossary, the wording of two recommendations, the customers' own words |
