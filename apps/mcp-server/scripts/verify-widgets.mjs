@@ -130,8 +130,12 @@ await client.close();
 
 // ------------------------------------------------------------------ 2. a fake MCP Apps host
 const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-ancestors 'self'";
-const harness = (widget, theme, max_height, locale) => `<!doctype html><html><head><meta charset="utf-8"><title>Fake MCP Apps host: ${widget}</title></head>
-<body style="margin:0;background:${theme === 'light' ? '#fff' : '#222'}"><iframe id="app" title="AWA widget" sandbox="allow-scripts" src="/widget/${widget}" style="border:0;width:100%;height:${max_height}px;display:block"></iframe><script>
+// Some hosts (Archipelego) write the widget into the frame, srcdoc, with the policy in a <meta> tag ahead of the page:
+// the widget then has no address of its own (about:srcdoc), and a fragment it writes would be read against the host's page
+const SRCDOC_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'";
+const written_into_frame = html => `<!doctype html><meta http-equiv="Content-Security-Policy" content="${SRCDOC_CSP}">${html.replace(/^\uFEFF?\s*(<!doctype[^>]*>)?/i, '')}`.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const harness = (widget, theme, max_height, locale, srcdoc = false) => `<!doctype html><html><head><meta charset="utf-8"><title>Fake MCP Apps host: ${widget}</title></head>
+<body style="margin:0;background:${theme === 'light' ? '#fff' : '#222'}"><iframe id="app" title="AWA widget" sandbox="allow-scripts" ${srcdoc ? `srcdoc="${written_into_frame(widget_html[widget])}"` : `src="/widget/${widget}"`} style="border:0;width:100%;height:${max_height}px;display:block"></iframe><script>
 const frame = document.getElementById('app'), log = window.HOST_LOG = { initialize: null, initialized: false, sizes: [], display: [], context: [], calls: [], other: [], from_widget: [], from_host: [] };
 let mode = 'inline';
 const post = message => { log.from_host.push(message.method ? { method: message.method } : { result_of: message.result_of }); delete message.result_of; frame.contentWindow.postMessage(message, '*'); };
@@ -157,10 +161,11 @@ const web = http.createServer((req, res) => {
     // The widget served without any Content-Security-Policy, to check that it stays off the network by itself
     const bare = /^\/bare\/(\w+)$/.exec(url.pathname)?.[1];
     if (bare && widget_html[bare]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(widget_html[bare]); return; }
+    if (url.pathname === '/favicon.ico') { res.writeHead(204).end(); return; } // a browser asks for it on its own (Edge does)
     if (url.pathname.startsWith('/trap')) { traps.push(req.url); res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); res.end('{}'); return; }
     const widget = /^\/widget\/(\w+)$/.exec(url.pathname)?.[1], host = /^\/host\/(\w+)$/.exec(url.pathname)?.[1];
     if (widget && widget_html[widget]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP }); res.end(widget_html[widget]); }
-    else if (host && widget_html[host]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(harness(host, url.searchParams.get('theme') === 'light' ? 'light' : 'dark', Number(url.searchParams.get('max')) || 640, /^[A-Za-z-]{2,12}$/.test(url.searchParams.get('locale') || '') ? url.searchParams.get('locale') : null)); }
+    else if (host && widget_html[host]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(harness(host, url.searchParams.get('theme') === 'light' ? 'light' : 'dark', Number(url.searchParams.get('max')) || 640, /^[A-Za-z-]{2,12}$/.test(url.searchParams.get('locale') || '') ? url.searchParams.get('locale') : null, url.searchParams.has('srcdoc'))); }
     else { res.writeHead(404).end(); }
 });
 await new Promise(resolve => web.listen(Number(option('--port', 0)), '127.0.0.1', resolve));
@@ -171,14 +176,14 @@ if (args.includes('--serve-only')) {
     const { chromium } = createRequire(import.meta.url)(option('--playwright-module', 'playwright'));
     const browser = await chromium.launch();
     const problems = [], requests = [];
-    const open = async (widget, { theme = 'dark', max = 640, width = 1280, height = 900, locale } = {}) => {
+    const open = async (widget, { theme = 'dark', max = 640, width = 1280, height = 900, locale, srcdoc = false } = {}) => {
         const page = await browser.newPage({ viewport: { width, height } });
         page.on('pageerror', error => problems.push(`${widget}: ${error.message}`));
-        page.on('console', message => { if (message.type() === 'error') problems.push(`${widget}: console: ${message.text()}`); });
+        page.on('console', message => { if (message.type() === 'error') problems.push(`${widget}: console: ${message.text()}${message.location()?.url ? ` (${message.location().url.slice(0, 120)})` : ""}`); });
         page.on('request', request => requests.push(request.url()));
-        await page.goto(`${origin}/host/${widget}?theme=${theme}&max=${max}${locale ? `&locale=${locale}` : ''}`);
+        await page.goto(`${origin}/host/${widget}?theme=${theme}&max=${max}${locale ? `&locale=${locale}` : ''}${srcdoc ? '&srcdoc' : ''}`);
         await page.waitForFunction(() => window.HOST_LOG.initialized, null, { timeout: 10000 });
-        return { page, frame: page.frameLocator('#app'), app: page.frames().find(f => f.url().includes('/widget/')) };
+        return { page, frame: page.frameLocator('#app'), app: page.frames().find(f => f !== page.mainFrame()) };
     };
     const deliver = (page, result) => page.evaluate(r => window.deliver(r), result);
     const settle = page => page.waitForTimeout(900);
@@ -502,6 +507,34 @@ if (args.includes('--serve-only')) {
                 await shot(page, 'workflow-lb'); await conformance(page); await page.close();
             }
             check(R.dossier_lb.structuredContent.lang === 'lb' && /<html lang="lb"/.test(R.dossier_lb.content.find(c => c.type === 'resource').resource.text), 'languages: make_dossier writes the dossier in Luxembourgish');
+        }
+
+        // --- written into the frame (srcdoc), as Archipelego hosts an app: every view stays in its frame
+        {
+            for (const [widget, key, drawn] of [['journeys', 'journeys_example', '.jcard'], ['journeys', 'film_example', '#film-start'], ['dashboard', 'dashboard_example', null], ['map', 'map_example', null], ['workflow', 'workflow', '.node'], ['run', 'run', '.node']]) {
+                const { page, app } = await open(widget, { srcdoc: true });
+                await deliver(page, R[key]); await settle(page);
+                const seen = await app.evaluate(selector => ({ url: location.href, text: document.body.innerText.trim().length, drawn: selector ? document.querySelectorAll(selector).length : 1 }), drawn).catch(error => ({ error: error.message }));
+                check(seen.url === 'about:srcdoc' && seen.text > 100 && seen.drawn > 0, `srcdoc: ${widget} with ${key} is drawn and stays in its frame (${JSON.stringify(seen)})`);
+                if (key === 'film_example') {
+                    await page.frameLocator('#app').locator('#film-start').click(); await page.waitForTimeout(2500);
+                    const playing = await app.evaluate(() => ({ url: location.href, place: window.AWA_place(), at: window.AWA_FILM_PLAYER.state().at }));
+                    check(playing.url === 'about:srcdoc' && playing.at > 1000 && playing.place.length > 1, `srcdoc: the film plays and moves the view without leaving its frame (${JSON.stringify(playing)})`);
+                }
+                await conformance(page); await page.close();
+            }
+            const { page, frame, app } = await open('journeys', { srcdoc: true, max: 800 });
+            await deliver(page, R.journeys_example); await settle(page);
+            await frame.locator('[data-open-j="1"]').click(); await settle(page);
+            await frame.locator('[data-lane="1"]').click(); await settle(page);
+            const place = await app.evaluate(() => ({ url: location.href, place: window.AWA_place(), crumbs: document.getElementById('crumbs').innerText }));
+            check(place.url === 'about:srcdoc' && place.place.startsWith('#story/1/1') && place.crumbs.includes('A. Okafor'), `srcdoc: the journey view keeps the reader's place in the page, not in an address it does not have (${JSON.stringify(place)})`);
+            await page.waitForTimeout(600);
+            check((await page.evaluate(() => window.HOST_LOG.context)).some(c => c.structuredContent?.customer === 'A. Okafor'), 'srcdoc: navigation is still reported to the model with ui/update-model-context');
+            await shot(page, 'journeys-srcdoc-customer');
+            await deliver(page, R.journeys_example); await settle(page);
+            check(await app.evaluate(() => window.AWA_place().startsWith('#atlas')) && await frame.locator('.jcard').count() === 3, 'srcdoc: a new result starts the journey view at the top again');
+            await conformance(page); await page.close();
         }
 
         // --- ChatGPT globals instead of the JSON-RPC bridge
