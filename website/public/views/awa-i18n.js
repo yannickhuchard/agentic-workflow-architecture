@@ -298,7 +298,8 @@ function setPage(lang, { address = true } = {}) {
     document.documentElement.lang = lang;
     // what is drawn around a view (a host's bridge) hears that the language changed, and says its own words again
     if (changed) { try { document.dispatchEvent(new CustomEvent('awa:lang', { detail: { lang } })); } catch (error) { /* an old browser: the view still changes */ } }
-    if (!address) return;
+    // a page written into a frame (srcdoc, about:srcdoc) has no address of its own to carry the language
+    if (!address || root.location.protocol === 'about:') return;
     try {
         const u = new URL(root.location.href);
         if (u.searchParams.get('lang') === lang) return;
