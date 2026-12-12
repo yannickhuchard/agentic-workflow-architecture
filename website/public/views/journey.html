@@ -1147,6 +1147,22 @@ function told() {
 }
 const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>', PAUSE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>';
 let lastCap = '', written = '';
+// The place is written in the address (#level/journey/customer/run/position), so that a link opens the view there.
+// A page written into a frame (srcdoc: its address is about:srcdoc) has no address of its own: a fragment written
+// there is read against the host's page, and the frame leaves the view for that page. There the place is kept in
+// the page instead, and each change is told with an awa:place event.
+const OWN_ADDRESS = location.protocol !== 'about:';
+let kept = '';
+const here = () => (OWN_ADDRESS ? location.hash : kept);
+function writePlace(hash) {
+    if (here() === hash) return;
+    if (OWN_ADDRESS) { location.replace(hash); return; }
+    kept = hash;
+    dispatchEvent(new CustomEvent('awa:place', { detail: { place: hash } }));
+}
+window.AWA_place = here; // for a host's bridge: where the reader is
+/** Forgets the place: the next record starts at the top */
+window.AWA_place_clear = () => { if (!OWN_ADDRESS) kept = ''; else if (location.hash) location.replace('#'); };
 /** When the bar is short of room, the crumbs between the first and the current one give way (the levels still say
  *  where you are), then where the record comes from, then the bar draws closer; the current crumb is shortened last */
 function fitCrumbs() {
@@ -1185,7 +1201,7 @@ function chrome() {
         $('switch').style.visibility = 'hidden';
         fitCrumbs();
         written = '#recommendations' + (RS.open ? '/' + encodeURIComponent(RS.open) : '') + (gloss.open ? '/glossary' + (gloss.term ? '/' + gloss.term : '') : '');
-        if (location.hash !== written) location.replace(written);
+        writePlace(written);
         return;
     }
     const L = LEVELS.indexOf(st.level), t = told(), n = count(), p = pos();
@@ -1208,7 +1224,7 @@ function chrome() {
     $('b-play').innerHTML = st.playing ? PAUSE : PLAY; $('b-play').setAttribute('aria-label', tl(st.playing ? 'jv.pause' : 'jv.play'));
     $('b-pace').textContent = st.fast ? '2x' : '1x';
     written = '#' + [st.level, st.j, st.i, st.r, p].join('/') + (gloss.open ? '/glossary' + (gloss.term ? '/' + gloss.term : '') : '');
-    if (location.hash !== written) location.replace(written);
+    writePlace(written);
 }
 
 // ---------------------------------------------------------------- rendering
@@ -1521,7 +1537,7 @@ addEventListener('drop', async e => {
 });
 
 // A link carries the place: #level/journey/instance/run/position
-const place = (hash = location.hash) => {
+const place = (hash = here()) => {
     const all = hash.replace(/^#/, '').split('/'), g = all.indexOf('glossary'), parts = g >= 0 ? all.slice(0, g) : all;
     if (g >= 0) openGlossary(decodeURIComponent(all[g + 1] || ''), { quiet: true }); else if (gloss.open) closeGlossary(true);
     if (parts[0] === 'recommendations') { st.recs = true; RS.open = parts[1] ? decodeURIComponent(parts[1]) : null; RS.cf = false; RS.after = false; return; }

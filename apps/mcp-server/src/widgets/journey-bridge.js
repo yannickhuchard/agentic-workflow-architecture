@@ -24,8 +24,9 @@
         story = awa.story;
         // the story comes in English with what changes in each other language: the view says it in its own
         translations = awa.translations && typeof awa.translations === 'object' ? awa.translations : null;
-        // The view reads its place from the address when it is shown a record. A new result starts at the top, not where the last one was left.
-        try { if (location.hash) location.replace('#'); } catch (ignored) { /* an address that cannot be changed carries no place */ }
+        // The view reads its place (from its address, or kept in the page in a srcdoc frame) when it is shown a record.
+        // A new result starts at the top, not where the last one was left.
+        try { if (window.AWA_place_clear) window.AWA_place_clear(); } catch (ignored) { /* an address that cannot be changed carries no place */ }
         try { window.AWA_show(story, typeof awa.source === 'string' ? awa.source : 'simulated', false, true, { recommendations: awa.recommendations && typeof awa.recommendations === 'object' ? awa.recommendations : null, lang: story.lang || 'en', translations: translations }); }
         catch (error) { story = null; say(W('w.cannot_journeys', { error: error.message })); return; }
         // A film waits on its title card: nothing moves in a conversation before the reader asks for it
@@ -59,16 +60,20 @@
     expand.onclick = function () { host.toggleFullscreen().catch(function () { }); };
     document.getElementById('top').insertBefore(expand, document.getElementById('switch'));
 
-    // The address of the view carries the place (#level/journey/customer/run/position): tell the model where the reader is
+    // The view carries its place (#level/journey/customer/run/position) in its address, or in the page when it is
+    // written into a srcdoc frame (an awa:place event then tells each change): tell the model where the reader is
     var timer;
-    window.addEventListener('hashchange', function () {
+    function moved() {
         clearTimeout(timer);
         if (!story) return;
         timer = setTimeout(function () {
-            var parts = location.hash.slice(1).split('/'), journey = story.journeys[Number(parts[1])];
+            var at = window.AWA_place ? window.AWA_place() : location.hash;
+            var parts = String(at).slice(1).split('/'), journey = story.journeys[Number(parts[1])];
             if (!journey) return;
             var customer = parts[0] === 'story' || parts[0] === 'run' ? journey.instances[Number(parts[2])] : undefined;
             host.tell({ view: 'journeys', level: String(parts[0]).slice(0, 12), journey: String(journey.name).slice(0, 120), customer: customer ? String(customer.name).slice(0, 80) : undefined });
         }, 400);
-    });
+    }
+    window.addEventListener('hashchange', moved);
+    window.addEventListener('awa:place', moved);
 })();
