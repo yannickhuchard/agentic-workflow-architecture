@@ -104,7 +104,7 @@ The embedded views appear in clients that support MCP Apps. In other clients the
 The HTTP entry point ([`src/http.js`](src/http.js)):
 
 - listens on the loopback only, and refuses to start on another interface unless `AWA_MCP_PUBLIC_URL` is set;
-- answers only requests whose `Host` header is a loopback name (in public mode: the configured host names). This stops DNS rebinding;
+- answers only requests whose `Host` header is a loopback name (in public mode: the configured host names). This stops DNS rebinding. In public mode `GET /health` is the exception: what it says is public, and the platform's own probe may give any `Host`;
 - refuses any request with an `Origin` that was not allowed by name. This stops a web page from calling the server;
 - reads at most 1 MB of body, declared or streamed, and answers 413 beyond;
 - answers `POST /mcp`, `GET /health` (also `/healthz`, which Cloud Run keeps for itself) and, if configured, the domain-verification token; everything else is 404 or 405;
@@ -114,7 +114,7 @@ The HTTP entry point ([`src/http.js`](src/http.js)):
 
 Public mode needs no authentication, because the server holds no data and no account: every tool is declared `noauth`. An optional API key raises a client's limits; it grants nothing else. [docs/oauth.md](docs/oauth.md) describes what OAuth would take, for directories that ask for it.
 
-Inputs ([`src/schemas.js`](src/schemas.js), bounds in [`src/limits.js`](src/limits.js)): every tool takes a strict object (unknown properties are refused). A document is at most 400 kB, a portfolio 900 kB, a brand 300 kB, the dossier's options 100 kB and its evidence report 300 kB, nesting at most 48 levels; at most 12 workflows, 6 journeys and 100 events per call; every text has a maximum length; property names `__proto__`, `constructor` and `prototype` are refused. A document is never an address: the server does not fetch. A simulation stops after 400 steps, 200 tokens or 8 seconds, and any tool call is answered with an error after 20 seconds. `tests/limits.test.js` reads every tool's published schema, checks that each input has a bound, and sends each one a value past it.
+Inputs ([`src/schemas.js`](src/schemas.js), bounds in [`src/limits.js`](src/limits.js)): every tool takes a strict object (unknown properties are refused). A document is at most 400 kB, a portfolio 900 kB, a brand 300 kB, the dossier's options 100 kB and its evidence report 300 kB, nesting at most 48 levels; at most 12 workflows, 6 journeys and 100 events per call; every text has a maximum length; property names `__proto__`, `constructor` and `prototype` are refused. A document is never an address: the server does not fetch. A simulation stops after 400 steps, 200 tokens or 8 seconds; it runs in a worker thread of its own, which is terminated after 10 seconds or past 256 MB of heap, two at a time per process; and any tool call is answered with an error after 20 seconds. `tests/limits.test.js` reads every tool's published schema, checks that each input has a bound, and sends each one a value past it.
 
 ### Rate limits and API keys
 
@@ -152,7 +152,8 @@ A document comes from a conversation and is not trusted. [`src/simulation.js`](s
 - the engine runs with `simulate: true`: its tool runner records a call as simulated and executes no binding. Command bindings are also refused by policy and are not attempted;
 - no model provider, API key, knowledge base, journal file, checkpoint directory, runtime store, decision engine or event sink is supplied;
 - the clock is virtual: timers, deadlines and retry delays advance it instead of waiting;
-- a run stops after 400 steps, 200 tokens or 8 seconds.
+- a run stops after 400 steps, 200 tokens or 8 seconds;
+- each simulation runs in a worker thread of its own ([`src/isolation.js`](src/isolation.js)), with none of the server's environment, which is terminated after 10 seconds or past 256 MB of heap. A journey whose stages go round a loop can start run after run inside one business event, where the limits above do not look, and code that never yields can only be stopped from outside its thread: the worker keeps the server answering whatever a document makes the simulation do.
 
 A simulated activity returns what the caller scripts in `simulated_outputs` and nothing else. A run whose conditions read business data therefore stops with `NO_ROUTE` or `CONTRACT_VIOLATION` until the caller supplies it; the tool says so. A cost is computed only from the rates and usage the caller gives.
 

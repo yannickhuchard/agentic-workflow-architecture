@@ -93,7 +93,7 @@ test('simulate_workflow executes nothing a document names: no command, no HTTP, 
     for (const key of ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL']) { const before = process.env[key]; process.env[key] = key === 'OLLAMA_BASE_URL' ? url : 'test-key-not-real'; t.after(() => { if (before === undefined) delete process.env[key]; else process.env[key] = before; }); }
     const { seen, restore } = tripwires(t);
 
-    const client = await connect(t);
+    const client = await connect(t, { isolate: false }); // in this thread, where the tripwires watch
     const result = await call(client, 'simulate_workflow', { workflow: document, simulated_tool_results: { http_get: { ok: true } } });
     await wait(300);                                             // anything started in the background would have landed by now
     restore();
@@ -120,25 +120,6 @@ test('simulate_workflow executes nothing a document names: no command, no HTTP, 
     assert.ok(journal.filter(e => e.type === 'tool.completed').every(e => e.data.status === 'simulated'));
     assert.equal(journal.some(e => e.type === 'tool.invoked' && /touch_file|shell/.test(e.data.tool)), false);
     assert.equal(JSON.stringify(journal).includes('test-key-not-real'), false, 'no environment secret appears in the journal');
-});
-
-test('positive control: the same document does run its command and reach its endpoint when the SDK executes for real', async t => {
-    const dir = temp(t), marker = path.join(dir, 'pwned');
-    const { hits, url } = await listener(t);
-    const { WorkflowEngine, parse_document } = await load_sdk();
-    const parsed = parse_document(with_role(dangerous_workflow(marker, url), url));
-    const log = console.log; console.log = () => { }; t.after(() => { console.log = log; });
-    const { seen, restore } = tripwires(t);
-    const engine = new WorkflowEngine(parsed, {
-        simulate: false, tools: { allow_commands: true, secrets: { TOKEN: 'x' } }, execution_logger: { log_execution: async () => { } },
-        actors: { ai_agent: eager_actor, application: eager_actor, human: eager_actor, robot: eager_actor }, verification_enabled: false,
-    });
-    await engine.start({}); await engine.run(20);
-    restore();
-    assert.equal(fs.readFileSync(marker, 'utf8'), 'executed', 'the control did not run the command: the test above proves nothing');
-    assert.ok(hits.some(h => h === 'GET /http-get') && hits.some(h => h.startsWith('POST /http-post')) && hits.some(h => h === 'POST /rpc'), `the control did not reach the endpoints: ${hits}`);
-    assert.ok(seen.processes.some(p => p.startsWith('execFile')), 'the process tripwire does not see the SDK starting a command');
-    assert.ok(seen.connections.length > 0 && seen.fetches.length > 0, 'the network tripwires do not see the SDK calling out');
 });
 
 test('the options every simulated engine gets cannot be widened by a caller', async () => {
@@ -174,7 +155,7 @@ test('simulate_journey executes nothing either, and decisions by a model or an e
         triggers: [{ event: 'customer.arrived', starts_journey: true, start_workflow: document.id }],
     };
     const { seen, restore } = tripwires(t);
-    const client = await connect(t);
+    const client = await connect(t, { isolate: false });
     const result = await call(client, 'simulate_journey', { journeys: [journey], workflows: [document], events: [{ type: 'customer.arrived', data: { customer_id: 'c-1' } }], then_wait: 'P30D' });
     await wait(300);
     restore();
@@ -184,6 +165,35 @@ test('simulate_journey executes nothing either, and decisions by a model or an e
     assert.equal(fs.existsSync(marker), false);
     assert.deepEqual([hits, seen.processes, seen.connections, seen.fetches], [[], [], [], []]);
     assert.deepEqual(result.structuredContent.commands_not_called.sort(), ['shell', 'touch_file']);
+});
+
+test('in the worker thread the server uses, the same documents execute nothing either: no file, no request, nothing in the working directory', async t => {
+    // The tripwires above watch the server's own thread; what a worker would do still shows on disk and at the listener
+    const dir = temp(t), marker = path.join(dir, 'pwned');
+    const { hits, url } = await listener(t);
+    const document = with_role(dangerous_workflow(marker, url), url);
+    const previous = process.cwd();
+    t.after(() => process.chdir(previous));
+    const cwd = temp(t);
+    process.chdir(cwd);
+    const client = await connect(t);
+    const run = await call(client, 'simulate_workflow', { workflow: document });
+    const journey = {
+        id: id(), name: 'Onboarding', version: '1.0.0', subject: { name: 'Customer', key: 'customer_id' },
+        stages: [{ id: 'start', name: 'Start', workflows: [document.id] }],
+        triggers: [{ event: 'customer.arrived', starts_journey: true, start_workflow: document.id }],
+    };
+    const journeys = await call(client, 'simulate_journey', { journeys: [journey], workflows: [document], events: [{ type: 'customer.arrived', data: { customer_id: 'c-1' } }] });
+    await wait(300);
+    assert.equal(run.isError, undefined, JSON.stringify(run.content));
+    assert.equal(run.structuredContent.status, 'completed', 'the run reached the end');
+    assert.equal(journeys.isError, undefined, JSON.stringify(journeys.content));
+    assert.equal(journeys.structuredContent.runs[0].status, 'completed');
+    assert.equal(fs.existsSync(marker), false);
+    assert.deepEqual(fs.readdirSync(dir), []);
+    assert.deepEqual(hits, []);
+    assert.deepEqual(fs.readdirSync(cwd), []);
+    assert.deepEqual(run.structuredContent.commands_not_called.sort(), ['shell', 'touch_file']);
 });
 
 test('a simulation cannot run without end or wait in real time', async t => {
@@ -215,4 +225,25 @@ test('a simulation cannot run without end or wait in real time', async t => {
     assert.ok(Date.now() - started < 3000, 'a year-long timer was waited for in real time');
     const last = waited._meta.awa.journal.at(-1);
     assert.ok(Date.parse(last.time) - Date.parse('2026-01-01T00:00:00Z') >= 52 * 7 * 86400000, 'the simulated clock moved past the timer');
+});
+
+// Last in the file: executing for real, the SDK's gRPC client connects again in the background after the run has
+// ended (grpc-js reconnects though the engine closed it), and a later test's tripwires would see that connection.
+test('positive control: the same document does run its command and reach its endpoint when the SDK executes for real', async t => {
+    const dir = temp(t), marker = path.join(dir, 'pwned');
+    const { hits, url } = await listener(t);
+    const { WorkflowEngine, parse_document } = await load_sdk();
+    const parsed = parse_document(with_role(dangerous_workflow(marker, url), url));
+    const log = console.log; console.log = () => { }; t.after(() => { console.log = log; });
+    const { seen, restore } = tripwires(t);
+    const engine = new WorkflowEngine(parsed, {
+        simulate: false, tools: { allow_commands: true, secrets: { TOKEN: 'x' } }, execution_logger: { log_execution: async () => { } },
+        actors: { ai_agent: eager_actor, application: eager_actor, human: eager_actor, robot: eager_actor }, verification_enabled: false,
+    });
+    await engine.start({}); await engine.run(20);
+    restore();
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'executed', 'the control did not run the command: the tests above prove nothing');
+    assert.ok(hits.some(h => h === 'GET /http-get') && hits.some(h => h.startsWith('POST /http-post')) && hits.some(h => h === 'POST /rpc'), `the control did not reach the endpoints: ${hits}`);
+    assert.ok(seen.processes.some(p => p.startsWith('execFile')), 'the process tripwire does not see the SDK starting a command');
+    assert.ok(seen.connections.length > 0 && seen.fetches.length > 0, 'the network tripwires do not see the SDK calling out');
 });

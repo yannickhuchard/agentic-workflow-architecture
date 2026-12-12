@@ -15,7 +15,8 @@
 //     the engine has nothing to call and nowhere to write;
 //   - the clock is virtual: timers and retry delays advance it instead of waiting.
 //
-// tests/simulation-safety.test.js checks these properties.
+// tests/simulation-safety.test.js checks these properties. The server runs these functions in a
+// worker thread of their own (src/isolation.js), which bounds what the limits below cannot see.
 import { LIMITS } from './limits.js';
 import { load_sdk } from './sdk.js';
 
