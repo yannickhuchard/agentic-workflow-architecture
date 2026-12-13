@@ -293,10 +293,9 @@
     },
     "community": {
       "eyebrow": "Communauté et gouvernance",
-      "h2": "Un standard ouvert, en route vers une maison neutre.",
-      "sub": "Des décisions prises au grand jour, par consensus tacite ; tout changement normatif commence par une proposition d’amélioration AWA ; deux implémentations valident une règle avant sa publication.",
-      "cta1": "Lire la gouvernance",
-      "cta2": "Devenir mainteneur"
+      "h2": "Un standard ouvert, piloté par son auteur.",
+      "sub": "Des décisions prises au grand jour, approuvées par le responsable du projet ; tout changement normatif commence par une proposition d’amélioration AWA ; deux implémentations valident une règle avant sa publication.",
+      "cta1": "Lire la gouvernance"
     }
   },
   "how": {
@@ -841,7 +840,7 @@
     "passedBy": "réussi par {list}",
     "confMore": "Niveaux, cas, et comment en revendiquer un",
     "changesH": "Comment elle évolue",
-    "changesP": "Tout changement normatif commence par une proposition d’amélioration AWA : sept jours de revue, deux mainteneurs dont un éditeur de la spécification, et une publication dès qu’une seconde implémentation réussit ses cas.",
+    "changesP": "Tout changement normatif commence par une proposition d’amélioration AWA : sept jours de revue, l’approbation du responsable du projet, et une publication dès qu’une seconde implémentation réussit ses cas.",
     "propose": "Proposer un changement",
     "conf": {
       "title": "Conformité",
@@ -921,8 +920,8 @@
     "checklist": ["Décidez, avec vos conseils, si votre système est concerné et dans quelle classe de risque.", "Donnez une identité à chaque agent, application et personne dans le déploiement.", "Écrivez une politique qui ne laisse décider que les rôles compétents, avec séparation des tâches et double validation là où une décision l’exige.", "Donnez à chaque activité d’IA un contrat de résultat, et une escalade vers une personne quand l’enjeu l’exige.", "Ajoutez des garde-fous en entrée et en sortie contre l’injection de prompt et pour les données personnelles.", "Conservez les journaux dans un répertoire d’exécution ou un stockage partagé pendant la durée qu’exigent vos obligations.", "Produisez le rapport de preuves de chaque période de surveillance à une date fixée, et archivez-le avec les journaux qu’il cite.", "Relisez à chaque période les parties oversight, refusals, failures et guardrails, et agissez sur ce qu’elles montrent."]
   },
   "community": {
-    "h1": "Un standard ouvert, en route vers une maison neutre.",
-    "lead": "Des décisions prises au grand jour, par consensus tacite. Tout changement normatif commence par une proposition d’amélioration AWA, et deux implémentations valident une règle avant sa publication.",
+    "h1": "Un standard ouvert, piloté par son auteur.",
+    "lead": "Des décisions prises au grand jour, approuvées par le responsable du projet. Tout changement normatif commence par une proposition d’amélioration AWA, et deux implémentations valident une règle avant sa publication.",
     "stats": {
       "spec": "spécification, {n} sections",
       "specDraft": "brouillon jusqu’à la v2.0.0",
@@ -940,41 +939,37 @@
       "status": "état au {date}",
       "steps": [
         ["Publier la 2.0.0", "wait", "en attente des accès"],
-        ["Gouvernance ouverte", "done", "en place"],
+        ["Gouvernance", "done", "dirigée par son responsable"],
         ["Preuves pour un usage réglementé", "done", "guide et exemple complet"],
         ["Une troisième implémentation", "next", "une implémentation indépendante"],
         ["Écosystème", "now", "ce site, SchemaStore"],
         ["Certification", "later", "une marque de conformité"],
-        ["Une maison neutre", "later", "une fondation"]
+        ["Une fondation, seulement si l’adoption l’exige", "later", "une option, non un projet"]
       ],
       "states": { "done": "fait", "wait": "en attente", "now": "en cours", "next": "ensuite", "later": "plus tard" }
     },
     "govEyebrow": "Gouvernance",
-    "govH": "Le consensus tacite, au grand jour.",
-    "govP": "Une proposition ou une pull request est acceptée quand un mainteneur l’approuve et qu’aucun mainteneur ne s’y oppose pendant la période de revue. Cette période s’allonge avec ce que touche le changement.",
+    "govH": "Décidé au grand jour, par le responsable du projet.",
+    "govP": "Chaque changement se fait dans une pull request et reste ouvert pendant sa période de revue, afin que chacun puisse le commenter. Le responsable du projet répond aux commentaires, puis décide. Cette période s’allonge avec ce que touche le changement.",
     "govMore": "Lire la gouvernance",
-    "cols": { "change": "Type de changement", "review": "Période de revue", "approvals": "Approbations" },
+    "cols": { "change": "Type de changement", "review": "Période de revue", "approvals": "Approbation" },
     "decisions": [
-      ["Une correction d’un SDK, de la documentation ou d’un exemple", "Aucune au-delà de la revue", "Un mainteneur"],
-      ["Une nouvelle fonction d’un SDK qui laisse la spécification inchangée", "Trois jours ouvrés", "Un mainteneur"],
-      ["Un changement de la spécification, des schémas ou de la suite de conformité", "Sept jours, par une proposition", "Deux mainteneurs, dont un éditeur de la spécification"],
-      ["Un changement de la gouvernance", "Quatorze jours", "Deux tiers des mainteneurs"]
+      ["Une correction d’un SDK, de la documentation ou d’un exemple", "Aucune au-delà de la revue", "Le responsable du projet, ou un mainteneur désigné pour ce domaine"],
+      ["Une nouvelle fonction d’un SDK qui laisse la spécification inchangée", "Trois jours ouvrés", "Le responsable du projet, ou un mainteneur désigné pour ce domaine"],
+      ["Un changement de la spécification, des schémas ou de la suite de conformité", "Sept jours, par une proposition", "Le responsable du projet"],
+      ["Un changement de la gouvernance", "Quatorze jours", "Le responsable du projet"]
     ],
     "rolesH": "Rôles",
     "roles": [
+      ["Responsable du projet", "Dirige le projet et fixe son orientation, tient le texte de la spécification, approuve chaque changement, et désigne des mainteneurs quand le projet en a besoin."],
       ["Contributeur", "Toute personne qui ouvre une issue, une proposition ou une pull request."],
-      ["Mainteneur", "Relit et fusionne, trie les issues, garde cohérents les SDK, la suite et la documentation, prépare les publications."],
-      ["Éditeur de la spécification", "Tient le texte de la spécification, ses termes et sa numérotation, et décide quand une proposition est prête."],
+      ["Mainteneur", "Désigné par le responsable du projet pour un domaine : relit, trie les issues, garde cohérents les SDK, la suite et la documentation."],
       ["Implémenteur", "Construit une implémentation, dans le dépôt ou ailleurs, et rend compte de sa conformité."]
     ],
     "aepH": "Propositions d’amélioration AWA",
     "aepP": "Tout changement d’un artefact normatif : le problème, le texte normatif, les cas de conformité, l’effet sur les documents existants.",
     "aepAll": "Comment fonctionnent les propositions",
     "aepStatus": { "final": "définitive", "implemented": "implémentée", "accepted": "acceptée", "review": "en revue", "draft": "brouillon", "withdrawn": "retirée", "superseded": "remplacée" },
-    "maintainEyebrow": "Mainteneurs recherchés",
-    "maintainH": "Devenir mainteneur.",
-    "maintainP": "Le projet accueille des mainteneurs pour chaque SDK, pour la suite de conformité et pour les vues, venus de plusieurs organisations : c’est la condition d’une maison neutre.",
-    "maintainSteps": ["Lisez [comment se prennent les rôles]({governance}) et [qui maintient quoi aujourd’hui]({maintainers}).", "Commencez par une issue ou une pull request : [la page de contribution]({contributing}) explique comment.", "Relisez les propositions et les pull requests de votre domaine ; des contributions suivies mènent à une nomination.", "Ou faites lister votre implémentation : ouvrez une [issue]({issues}) avec son rapport de conformité."],
     "moreH": "Pour aller plus loin",
     "links": {
       "governance": "Gouvernance",

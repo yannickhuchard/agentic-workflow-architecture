@@ -294,10 +294,9 @@
     },
     "community": {
       "eyebrow": "Communautéit a Gouvernance",
-      "h2": "En oppene Standard, ënnerwee bei en neutralt Doheem.",
-      "sub": "Entscheedungen am Ëffentlechen, am stëllen Averständnis; all normativ Ännerung fänkt als AWA Enhancement Proposal un; zwou Implementatioune bestätegen eng Regel, éier se publizéiert gëtt.",
-      "cta1": "D'Gouvernance liesen",
-      "cta2": "Maintainer ginn"
+      "h2": "En oppene Standard, vu sengem Auteur gestéiert.",
+      "sub": "Entscheedungen am Ëffentlechen, vum Proprietär vum Projet approuvéiert; all normativ Ännerung fänkt als AWA Enhancement Proposal un; zwou Implementatioune bestätegen eng Regel, ier se publizéiert gëtt.",
+      "cta1": "D'Gouvernance liesen"
     }
   },
   "how": {
@@ -842,7 +841,7 @@
     "passedBy": "bestanen vun {list}",
     "confMore": "Stufen, Testfäll a wéi een eng reklaméiert",
     "changesH": "Wéi se sech ännert",
-    "changesP": "All normativ Ännerung fänkt als AWA Enhancement Proposal un: siwen Deeg Iwwerpréiwung, zwee Maintainer, ee vun hinnen Editeur vun der Spezifikatioun, an eng Publikatioun, soubal eng zweet Implementatioun d'Testfäll besteet.",
+    "changesP": "All normativ Ännerung fänkt als AWA Enhancement Proposal un: siwen Deeg Iwwerpréiwung, d'Zoustëmmung vum Proprietär vum Projet, an eng Publikatioun, soubal eng zweet Implementatioun d'Testfäll besteet.",
     "propose": "Eng Ännerung proposéieren",
     "conf": {
       "title": "Konformitéit",
@@ -922,8 +921,8 @@
     "checklist": ["Entscheet mat Äre Beroder, ob Äre System betraff ass an a wéi enger Risikoklass.", "Gitt all Agent, all Applikatioun an all Persoun am Deployment eng Identitéit.", "Schreift eng Politik, déi nëmme kompetent Rollen entscheede léisst, mat Trennung vun de Funktiounen a Véier-Aen-Prinzip, wou eng Entscheedung se brauch.", "Gitt all KI-Aktivitéit e Resultatskontrakt, an eng Eskalatioun un eng Persoun, wou vill um Spill steet.", "Setzt Leitplanke fir Inputen an Outputen géint Prompt Injection a fir perséinlech Donnéeën derbäi.", "Haalt d'Journaler an engem Lafzäitverzeechnes oder engem gedeelte Späicher esou laang, wéi Är Flichten et verlaangen.", "Maacht den Nowäisbericht fir all Iwwerwaachungsperiod mat engem fixen Datum, an archivéiert en mat de Journaler, op déi e referéiert.", "Kuckt bei all Period d'Deeler oversight, refusals, failures a guardrails no, a handelt no deem, wat se weisen."]
   },
   "community": {
-    "h1": "En oppene Standard, ënnerwee bei en neutralt Doheem.",
-    "lead": "Entscheedungen am Ëffentlechen, am stëllen Averständnis. All normativ Ännerung fänkt als AWA Enhancement Proposal un, an zwou Implementatioune bestätegen eng Regel, éier se publizéiert gëtt.",
+    "h1": "En oppene Standard, vu sengem Auteur gestéiert.",
+    "lead": "Entscheedungen am Ëffentlechen, vum Proprietär vum Projet approuvéiert. All normativ Ännerung fänkt als AWA Enhancement Proposal un, an zwou Implementatioune bestätegen eng Regel, ier se publizéiert gëtt.",
     "stats": {
       "spec": "Spezifikatioun, {n} Abschnitter",
       "specDraft": "Entworf bis v2.0.0",
@@ -941,41 +940,37 @@
       "status": "Stand vum {date}",
       "steps": [
         ["2.0.0 publizéieren", "wait", "waart op d'Zougäng"],
-        ["Oppe Gouvernance", "done", "ageriicht"],
+        ["Gouvernance", "done", "vun hirem Proprietär gefouert"],
         ["Beweiser fir reguléiert Asätz", "done", "Guide a komplett Beispill"],
         ["Eng drëtt Implementatioun", "next", "eng onofhängeg"],
         ["Ökosystem", "now", "dëse Site, SchemaStore"],
         ["Zertifizéierung", "later", "e Konformitéitszeechen"],
-        ["En neutralt Doheem", "later", "eng Fondatioun"]
+        ["Eng Fondatioun, nëmme wann d'Aféierung et verlaangt", "later", "eng Optioun, kee Plang"]
       ],
       "states": { "done": "gemaach", "wait": "waart", "now": "amgaang", "next": "als Nächst", "later": "méi spéit" }
     },
     "govEyebrow": "Gouvernance",
-    "govH": "Stëllt Averständnis, am Ëffentlechen.",
-    "govP": "E Virschlag oder e Pull Request ass ugeholl, wann e Maintainer zoustëmmt a kee Maintainer bannent der Iwwerpréiwungsfrëscht widdersprécht. D'Frëscht wiisst mat deem, wat d'Ännerung beréiert.",
+    "govH": "Am Ëffentlechen entscheet, vum Proprietär vum Projet.",
+    "govP": "All Ännerung geschitt an engem Pull Request a bleift während hirer Iwwerpréiwungsfrëscht op, fir datt jiddereen se kommentéiere kann. De Proprietär vum Projet äntwert op d'Kommentaren an entscheet dann. D'Frëscht wiisst mat deem, wat d'Ännerung beréiert.",
     "govMore": "D'Gouvernance liesen",
-    "cols": { "change": "Aart vun Ännerung", "review": "Iwwerpréiwungsfrëscht", "approvals": "Zoustëmmungen" },
+    "cols": { "change": "Aart vun Ännerung", "review": "Iwwerpréiwungsfrëscht", "approvals": "Zoustëmmung" },
     "decisions": [
-      ["Eng Korrektur un engem SDK, der Dokumentatioun oder engem Beispill", "Keng iwwer d'Iwwerpréiwung eraus", "Ee Maintainer"],
-      ["Eng nei SDK-Funktioun, déi d'Spezifikatioun net ännert", "Dräi Aarbechtsdeeg", "Ee Maintainer"],
-      ["Eng Ännerung un der Spezifikatioun, de Schemaen oder der Konformitéitssuite", "Siwen Deeg, iwwer e Virschlag", "Zwee Maintainer, ee vun hinnen Editeur vun der Spezifikatioun"],
-      ["Eng Ännerung vun der Gouvernance", "Véierzéng Deeg", "Zwee Drëttel vun de Maintainer"]
+      ["Eng Korrektur un engem SDK, der Dokumentatioun oder engem Beispill", "Keng iwwer d'Iwwerpréiwung eraus", "De Proprietär vum Projet, oder e Maintainer, deen fir dee Beräich ernannt gouf"],
+      ["Eng nei SDK-Funktioun, déi d'Spezifikatioun net ännert", "Dräi Aarbechtsdeeg", "De Proprietär vum Projet, oder e Maintainer, deen fir dee Beräich ernannt gouf"],
+      ["Eng Ännerung un der Spezifikatioun, de Schemaen oder der Konformitéitssuite", "Siwen Deeg, iwwer e Virschlag", "De Proprietär vum Projet"],
+      ["Eng Ännerung vun der Gouvernance", "Véierzéng Deeg", "De Proprietär vum Projet"]
     ],
     "rolesH": "Rollen",
     "roles": [
+      ["Proprietär vum Projet", "Féiert de Projet a leet seng Richtung fest, verantwort den Text vun der Spezifikatioun, approuvéiert all Ännerung a nennt Maintainer, wann de Projet se brauch."],
       ["Contributeur", "Jiddereen, deen en Issue, e Virschlag oder e Pull Request opmécht."],
-      ["Maintainer", "Préift a féiert zesummen, sortéiert Issues, hält d'SDKen, d'Suite an d'Dokumentatioun stëmmeg, preparéiert d'Releasen."],
-      ["Editeur vun der Spezifikatioun", "Verantwort den Text vun der Spezifikatioun, hir Begrëffer an hir Nummeréierung, an entscheet, wéini e Virschlag prett ass."],
+      ["Maintainer", "Vum Proprietär vum Projet fir e Beräich ernannt: préift, sortéiert Issues, hält d'SDKen, d'Suite an d'Dokumentatioun stëmmeg."],
       ["Implementéierend", "Baut eng Implementatioun, am Repository oder dobaussen, a bericht iwwer hir Konformitéit."]
     ],
     "aepH": "AWA Enhancement Proposals",
     "aepP": "All Ännerung un engem normativen Artefakt: de Problem, den normativen Text, d'Konformitéitsfäll, d'Wierkung op bestoend Dokumenter.",
     "aepAll": "Wéi Virschléi funktionéieren",
     "aepStatus": { "final": "definitiv", "implemented": "ëmgesat", "accepted": "ugeholl", "review": "an Iwwerpréiwung", "draft": "Entworf", "withdrawn": "zréckgezunn", "superseded": "ersat" },
-    "maintainEyebrow": "Maintainer gesicht",
-    "maintainH": "Maintainer ginn.",
-    "maintainP": "De Projet sicht Maintainer fir all SDK, fir d'Konformitéitssuite a fir d'Usiichten, aus verschiddenen Organisatiounen: dat ass d'Bedéngung fir en neutralt Doheem.",
-    "maintainSteps": ["Liest, [wéi Rollen iwwerholl ginn]({governance}) a [wien haut wat betreit]({maintainers}).", "Fänkt mat engem Issue oder engem Pull Request un: [d'Hiweiser fir matzemaachen]({contributing}) soen, wéi.", "Kuckt Virschléi a Pull Requests an Ärem Beräich no; dauerhaft Bäiträg féieren zu enger Nominatioun.", "Oder loosst Är Implementatioun oplëschten: maacht en [Issue]({issues}) mat hirem Konformitéitsbericht op."],
     "moreH": "Weideres",
     "links": {
       "governance": "Gouvernance",

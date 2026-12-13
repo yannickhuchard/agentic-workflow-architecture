@@ -16,27 +16,24 @@ The project follows five principles.
 
 | Role | Responsibilities | How someone takes the role |
 |---|---|---|
+| **Project owner** | Leads the project and sets its direction. Approves every change, issues the mark "AWA conformant", and appoints maintainers and specification editors when the project needs them. | The founder of the project, named in [`MAINTAINERS.md`](MAINTAINERS.md). |
 | **Contributor** | Anyone who opens an issue, a proposal or a pull request. | By contributing. |
-| **Maintainer** | Reviews and merges pull requests, triages issues, keeps the SDKs, the conformance suite and the documentation consistent, and prepares releases. | Nominated by a maintainer and accepted by the maintainers, after sustained contributions. |
-| **Specification editor** | Owns the text of `docs/specification.md`, keeps its terminology and numbering consistent, and decides when a proposal is ready for a vote. | Appointed by the maintainers from among the maintainers. |
+| **Maintainer** | Reviews and merges pull requests, triages issues, keeps the SDKs, the conformance suite and the documentation consistent, and prepares releases. | Appointed by the project owner. The project does not recruit maintainers. |
+| **Specification editor** | Owns the text of `docs/specification.md`, keeps its terminology and numbering consistent, and decides when a proposal is ready for approval. | Appointed by the project owner. |
 | **Implementer** | Builds an implementation of AWA in or outside this repository and reports its conformance. | By publishing an implementation and its conformance report. |
 
 The current maintainers and specification editors are listed in [`MAINTAINERS.md`](MAINTAINERS.md).
 
 ## Decision making
 
-The project decides by **lazy consensus**. A proposal or a pull request is accepted when a maintainer approves it and no maintainer objects within the review period.
+The **project owner decides**. Every change is made in the open, in a pull request, and stays open for its review period so that anyone can comment. Comments and objections are answered in the pull request before the owner decides.
 
-| Kind of change | Review period | Approvals |
+| Kind of change | Review period | Approval |
 |---|---|---|
-| A fix to an SDK, the documentation or an example | None beyond review | One maintainer |
-| A new SDK feature that leaves the specification unchanged | Three working days | One maintainer |
-| A change to the specification, the JSON Schemas or the conformance suite | Seven days, through an AWA Enhancement Proposal | Two maintainers, one of them a specification editor |
-| A change to this governance document | Fourteen days | A two-thirds majority of the maintainers |
-
-When a maintainer objects, the discussion continues until the objection is resolved. When consensus remains out of reach, the maintainers vote, and a simple majority decides. A specification editor holds the casting vote on specification matters.
-
-While the project has fewer than three maintainers, the project owner fulfils every approval in the table, and each review period applies in full so that the community can comment.
+| A fix to an SDK, the documentation or an example | None beyond review | The project owner, or a maintainer the owner appointed for that area |
+| A new SDK feature that leaves the specification unchanged | Three working days | The project owner, or a maintainer the owner appointed for that area |
+| A change to the specification, the JSON Schemas or the conformance suite | Seven days, through an AWA Enhancement Proposal | The project owner |
+| A change to this governance document | Fourteen days | The project owner |
 
 ## Changing the specification
 
@@ -64,7 +61,7 @@ An implementation claims a conformance level when it passes every case of that l
 2. the levels claimed, for example `core`, `decision`, `verified`;
 3. the commit of the conformance suite the implementation ran.
 
-An implementer publishes the claim with the output of the test runner, so that anyone can reproduce it. The implementations table of the specification (section 2.2) lists the implementations whose claims the maintainers have reproduced. An implementer requests a listing by opening an issue with the conformance template.
+An implementer publishes the claim with the output of the test runner, so that anyone can reproduce it. The implementations table of the specification (section 2.2) lists the implementations whose claims the project has reproduced. An implementer requests a listing by opening an issue with the conformance template.
 
 The phrase **"AWA conformant at level X"** describes an implementation with a reproducible claim at level X. A certification programme that issues a mark under these rules is part of the roadmap in [`ROADMAP.md`](ROADMAP.md).
 
@@ -72,9 +69,9 @@ The phrase **"AWA conformant at level X"** describes an implementation with a re
 
 The code, the specification and the conformance suite are released under the Apache License 2.0 ([`LICENSE`](LICENSE)). Under section 5 of that license, every contribution is offered under the same license. Section 3 of the license grants a patent license from each contributor for their contributions.
 
-## Path to a foundation
+## Stewardship
 
-The project intends to move to a neutral foundation once it has an independent third implementation and maintainers from several organisations. The steps are listed in [`ROADMAP.md`](ROADMAP.md). This governance document is written so that it can transfer to a foundation's charter with few changes.
+The project is led by its owner, who remains its steward. The specification, the SDKs and the conformance suite stay open under the license above. The project does not plan to move to a foundation: it would consider one only if a major adopter made that a condition of adoption, and on terms that keep the direction of the specification with its owner ([`ROADMAP.md`](ROADMAP.md), step 7).
 
 ## Code of conduct and security
 

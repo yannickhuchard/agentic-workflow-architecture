@@ -1,13 +1,13 @@
 ---
 translation_of: ROADMAP.md
-source_sha256: f31fc407b10d20328740ee2929f7275f21d2421395d250ded37b5ed0a289b608
+source_sha256: 0a6a2fdb6cc134633de93e5e3dedddc02950eab751c5ca2d9371d873cf670ea7
 ---
 
 # Feuille de route
 
 Cette feuille de route décrit les étapes qui mènent AWA d’une spécification dotée de deux implémentations à une norme internationale pour les workflows agentiques. Chaque étape indique ce qu’elle livre et comment le projet sait qu’elle est achevée.
 
-**État au 26 novembre 2026.** L’étape 1 attend les identifiants de publication et l’étiquette `v2.0.0`. L’étape 2 a ses fichiers de gouvernance et son processus de propositions sur `main`, et accueille volontiers des mainteneurs issus d’autres organisations. L’étape 3 dispose du rapport de preuves étendu, du guide de conformité réglementaire et de l’exemple détaillé. Les étapes 4 à 7 suivent.
+**État au 13 décembre 2026.** L’étape 1 attend les identifiants de publication et l’étiquette `v2.0.0`. L’étape 2 a ses fichiers de gouvernance et son processus de propositions sur `main`, et le projet est dirigé par son responsable. L’étape 3 dispose du rapport de preuves étendu, du guide de conformité réglementaire et de l’exemple complet. Les étapes 4 à 6 suivent. L’étape 7 est une option, non un projet.
 
 ## 1. Publier la version 2.0.0
 
@@ -30,7 +30,7 @@ Le projet fonctionne selon des règles écrites que chacun peut suivre.
 |---|---|
 | [`GOVERNANCE.md`](GOVERNANCE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md) | Les fichiers sont sur `main` |
 | Le processus des AWA Enhancement Proposals | Chaque modification normative postérieure à la 1.1 commence par une proposition dans [`docs/proposals`](docs/proposals) |
-| Des mainteneurs issus de plusieurs organisations | [`MAINTAINERS.md`](MAINTAINERS.md) liste des mainteneurs issus d’au moins trois organisations |
+| Un garant responsable | [`GOVERNANCE.md`](GOVERNANCE.md) indique que le responsable du projet dirige le projet et approuve ses modifications, et [`MAINTAINERS.md`](MAINTAINERS.md) nomme le responsable |
 
 ## 3. Des preuves pour les déploiements réglementés
 
@@ -69,13 +69,12 @@ Les implémenteurs et les éditeurs de logiciels attestent leur conformité au m
 | Livrable | Achevé lorsque |
 |---|---|
 | Un format de rapport de conformité | Une implémentation publie sa revendication sous la forme d’un rapport lisible par machine que chacun peut reproduire |
-| Un programme de certification | Les mainteneurs délivrent la marque « AWA conformant » selon les règles de [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) |
+| Un programme de certification | Le responsable du projet délivre la marque « AWA conformant » selon les règles de [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) |
 
-## 7. Un foyer neutre
+## 7. Une fondation, seulement si l’adoption l’exige
 
-Le projet rejoint une fondation qui héberge des normes ouvertes, et la spécification suit le processus de normalisation de cette fondation.
+Le projet reste dirigé par son responsable. Il ne rejoindrait une fondation qui héberge des normes ouvertes que si un adoptant majeur en faisait une condition de son adoption, et à des conditions qui laissent l’orientation de la spécification à son responsable.
 
 | Livrable | Achevé lorsque |
 |---|---|
-| Une fondation | Une fondation accepte le projet, et la gouvernance est transposée dans sa charte |
-| Un processus de normalisation | La spécification entre dans le processus de la fondation en vue de devenir une norme approuvée |
+| Une décision | À la demande d’un adoptant, le responsable du projet décide si le projet rejoint une fondation, et laquelle |

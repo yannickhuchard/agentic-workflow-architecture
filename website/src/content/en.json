@@ -340,10 +340,9 @@
     },
     "community": {
       "eyebrow": "Community and governance",
-      "h2": "An open standard, on its way to a neutral home.",
-      "sub": "Decisions in the open by lazy consensus; every normative change starts as an AWA Enhancement Proposal; two implementations prove a rule before it is released.",
-      "cta1": "Read the governance",
-      "cta2": "Become a maintainer"
+      "h2": "An open standard, steered by its author.",
+      "sub": "Decisions in the open, approved by the project owner; every normative change starts as an AWA Enhancement Proposal; two implementations prove a rule before it is released.",
+      "cta1": "Read the governance"
     }
   },
   "how": {
@@ -1170,7 +1169,7 @@
     "passedBy": "passed by {list}",
     "confMore": "Levels, cases and how to claim one",
     "changesH": "How it changes",
-    "changesP": "Every normative change starts as an AWA Enhancement Proposal: seven days of review, two maintainers, one of them a specification editor, and a release once a second implementation passes its cases.",
+    "changesP": "Every normative change starts as an AWA Enhancement Proposal: seven days of review, the approval of the project owner, and a release once a second implementation passes its cases.",
     "propose": "Propose a change",
     "conf": {
       "title": "Conformance",
@@ -1338,8 +1337,8 @@
     ]
   },
   "community": {
-    "h1": "An open standard, on its way to a neutral home.",
-    "lead": "Decisions in the open by lazy consensus. Every normative change starts as an AWA Enhancement Proposal, and two implementations prove a rule before it is released.",
+    "h1": "An open standard, steered by its author.",
+    "lead": "Decisions in the open, approved by the project owner. Every normative change starts as an AWA Enhancement Proposal, and two implementations prove a rule before it is released.",
     "stats": {
       "spec": "specification, {n} sections",
       "specDraft": "draft until v2.0.0",
@@ -1362,9 +1361,9 @@
           "waiting for credentials"
         ],
         [
-          "Open governance",
+          "Governance",
           "done",
-          "in place"
+          "led by its owner"
         ],
         [
           "Evidence for regulated use",
@@ -1387,9 +1386,9 @@
           "a conformance mark"
         ],
         [
-          "A neutral home",
+          "A foundation, only if adoption requires it",
           "later",
-          "a foundation"
+          "an option, not a plan"
         ]
       ],
       "states": {
@@ -1401,49 +1400,49 @@
       }
     },
     "govEyebrow": "Governance",
-    "govH": "Lazy consensus, in the open.",
-    "govP": "A proposal or a pull request is accepted when a maintainer approves it and no maintainer objects within the review period. The review period grows with what the change touches.",
+    "govH": "Decided in the open, by the project owner.",
+    "govP": "Every change is made in a pull request and stays open for its review period, so that anyone can comment. The project owner answers the comments, then decides. The review period grows with what the change touches.",
     "govMore": "Read the governance",
     "cols": {
       "change": "Kind of change",
       "review": "Review period",
-      "approvals": "Approvals"
+      "approvals": "Approval"
     },
     "decisions": [
       [
         "A fix to an SDK, the documentation or an example",
         "None beyond review",
-        "One maintainer"
+        "The project owner, or a maintainer appointed for that area"
       ],
       [
         "A new SDK feature that leaves the specification unchanged",
         "Three working days",
-        "One maintainer"
+        "The project owner, or a maintainer appointed for that area"
       ],
       [
         "A change to the specification, the schemas or the conformance suite",
         "Seven days, through a proposal",
-        "Two maintainers, one a specification editor"
+        "The project owner"
       ],
       [
         "A change to the governance",
         "Fourteen days",
-        "Two thirds of the maintainers"
+        "The project owner"
       ]
     ],
     "rolesH": "Roles",
     "roles": [
+      [
+        "Project owner",
+        "Leads the project and sets its direction, edits the specification, approves every change, and appoints maintainers when the project needs them."
+      ],
       [
         "Contributor",
         "Anyone who opens an issue, a proposal or a pull request."
       ],
       [
         "Maintainer",
-        "Reviews and merges, triages issues, keeps the SDKs, the suite and the documentation consistent, prepares releases."
-      ],
-      [
-        "Specification editor",
-        "Owns the text of the specification, its terms and numbering, and decides when a proposal is ready."
+        "Appointed by the project owner for an area: reviews, triages issues, keeps the SDKs, the suite and the documentation consistent."
       ],
       [
         "Implementer",
@@ -1462,15 +1461,6 @@
       "withdrawn": "withdrawn",
       "superseded": "superseded"
     },
-    "maintainEyebrow": "Maintainers wanted",
-    "maintainH": "Become a maintainer.",
-    "maintainP": "The project welcomes maintainers for each SDK, for the conformance suite and for the views, from several organisations: it is the condition for a neutral home.",
-    "maintainSteps": [
-      "Read [how roles are taken]({governance}) and [who maintains what today]({maintainers}).",
-      "Start with an issue or a pull request: [contributing]({contributing}) says how.",
-      "Review proposals and pull requests in your area; sustained contributions lead to a nomination.",
-      "Or list your implementation: open an [issue]({issues}) with its conformance report."
-    ],
     "moreH": "More",
     "links": {
       "governance": "Governance",

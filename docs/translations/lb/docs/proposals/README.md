@@ -1,6 +1,6 @@
 ---
 translation_of: docs/proposals/README.md
-source_sha256: 284aaced032a5cb6c41e0a0e671ad585e64c95f702b3f02c125164aa6192d5f6
+source_sha256: 10fa0f7b3796bc1533ba116119d83f923573a1e8c2e3a438e96607da6eeb6dba
 ---
 # AWA Enhancement Proposals
 
@@ -22,7 +22,7 @@ Korrekturen un der Formuléierung, déi d'Bedeitung vun enger Reegel behalen, SD
 |---|---|
 | `draft` | Den Auteur schreift de Virschlag a begréisst fréi Kommentaren. |
 | `review` | De Virschlag ass komplett, an d'Iwwerpréiwungsperiod aus [`GOVERNANCE.md`](../../GOVERNANCE.md#decision-making) leeft. |
-| `accepted` | D'Maintainer hunn de Virschlag approuvéiert. D'Ännerung ka implementéiert ginn. |
+| `accepted` | De Proprietär vum Projet huet de Virschlag approuvéiert. D'Ännerung ka implementéiert ginn. |
 | `implemented` | Den normativen Text, d'Schemaen, d'Konformitéitstestfäll an d'Referenzimplementatioun sinn agefouert. |
 | `final` | Eng zweet Implementatioun besteet d'Testfäll, an d'Ännerung ass Deel vun enger publizéierter Versioun vun der Spezifikatioun. |
 | `withdrawn` | Den Auteur huet de Virschlag zréckgezunn. De Fichier bleift als Dokument bestoen. |

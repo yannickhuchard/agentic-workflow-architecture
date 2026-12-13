@@ -1,6 +1,6 @@
 ---
 translation_of: GOVERNANCE.md
-source_sha256: b44ebef4aa194a646977610542bc1c129a5c174daec360ff8e4d4c4991c31a47
+source_sha256: 7af92d34093f16ce00c28a36a28582ef20b10568c86644c2adf0e0c61fceb008
 ---
 # Gouvernance
 
@@ -20,27 +20,24 @@ De Projet hält sech u fënnef Prinzipien.
 
 | Roll | Verantwortung | Wéi een d'Roll kritt |
 |---|---|---|
+| **Proprietär vum Projet** | Féiert de Projet a leet seng Richtung fest. Approuvéiert all Ännerung, gëtt d'Siegel „AWA conformant“ a nennt Maintainer an Editeure vun der Spezifikatioun, wann de Projet se brauch. | De Grënner vum Projet, genannt an [`MAINTAINERS.md`](MAINTAINERS.md). |
 | **Contributeur** | Jiddereen, deen en Issue, e Virschlag oder e Pull Request opmécht. | Andeems e bäidréit. |
-| **Maintainer** | Iwwerpréift Pull Requests a féiert se zesummen, sortéiert Issuen, hält d'SDKen, d'Konformitéitssuite an d'Dokumentatioun kohärent a bereet d'Publikatiounen vir. | Vun engem Maintainer nominéiert a vun de Maintainer ugeholl, no dauerhafte Bäiträg. |
-| **Editeur vun der Spezifikatioun** | Ass verantwortlech fir den Text vun `docs/specification.md`, hält seng Terminologie a seng Nummeréierung kohärent an entscheet, wéini e Virschlag prett fir e Vote ass. | Vun de Maintainer aus hire Reien ernannt. |
+| **Maintainer** | Iwwerpréift Pull Requests a féiert se zesummen, sortéiert Issuen, hält d'SDKen, d'Konformitéitssuite an d'Dokumentatioun kohärent a bereet d'Publikatiounen vir. | Vum Proprietär vum Projet ernannt. De Projet rekrutéiert keng Maintainer. |
+| **Editeur vun der Spezifikatioun** | Ass verantwortlech fir den Text vun `docs/specification.md`, hält seng Terminologie a seng Nummeréierung kohärent an entscheet, wéini e Virschlag prett fir d'Zoustëmmung ass. | Vum Proprietär vum Projet ernannt. |
 | **Implementateur** | Baut eng Implementatioun vun AWA an oder ausserhalb vun dësem Repository a mellt hir Konformitéit. | Andeems en eng Implementatioun an hire Konformitéitsbericht publizéiert. |
 
 Déi aktuell Maintainer an Editeure vun der Spezifikatioun stinn an [`MAINTAINERS.md`](MAINTAINERS.md).
 
 ## Entscheedungen huelen
 
-De Projet entscheet am **stëllen Averständnis** (lazy consensus). E Virschlag oder e Pull Request ass ugeholl, wann e Maintainer en approuvéiert a kee Maintainer bannent der Iwwerpréiwungsperiod widdersprécht.
+De **Proprietär vum Projet entscheet**. All Ännerung geschitt ëffentlech, an engem Pull Request, a bleift während hirer Iwwerpréiwungsperiod op, fir datt jiddereen se kommentéiere kann. Kommentaren a Widderspréch kréien eng Äntwert am Pull Request, ier de Proprietär entscheet.
 
-| Aart vun Ännerung | Iwwerpréiwungsperiod | Zoustëmmungen |
+| Aart vun Ännerung | Iwwerpréiwungsperiod | Zoustëmmung |
 |---|---|---|
-| Eng Korrektur un engem SDK, un der Dokumentatioun oder un engem Beispill | Keng iwwer d'Iwwerpréiwung eraus | Ee Maintainer |
-| Eng nei SDK-Funktioun, déi d'Spezifikatioun net ännert | Dräi Aarbechtsdeeg | Ee Maintainer |
-| Eng Ännerung un der Spezifikatioun, un de JSON-Schemaen oder un der Konformitéitssuite | Siwen Deeg, iwwer en AWA Enhancement Proposal | Zwee Maintainer, ee vun hinnen Editeur vun der Spezifikatioun |
-| Eng Ännerung un dësem Gouvernance-Dokument | Véierzéng Deeg | Eng Zweedrëttelmajoritéit vun de Maintainer |
-
-Wann e Maintainer widdersprécht, geet d'Diskussioun weider, bis de Widdersproch geléist ass. Wann et kee Konsens gëtt, stëmmen d'Maintainer of, an déi einfach Majoritéit entscheet. Bei Froen zur Spezifikatioun huet en Editeur vun der Spezifikatioun déi entscheedend Stëmm.
-
-Soulaang de Projet manner wéi dräi Maintainer huet, gëtt de Proprietär vum Projet all Zoustëmmung aus der Tabell, an all Iwwerpréiwungsperiod gëllt voll, fir datt d'Communautéit sech äussere kann.
+| Eng Korrektur un engem SDK, un der Dokumentatioun oder un engem Beispill | Keng iwwer d'Iwwerpréiwung eraus | De Proprietär vum Projet, oder e Maintainer, deen hien fir dee Beräich ernannt huet |
+| Eng nei SDK-Funktioun, déi d'Spezifikatioun net ännert | Dräi Aarbechtsdeeg | De Proprietär vum Projet, oder e Maintainer, deen hien fir dee Beräich ernannt huet |
+| Eng Ännerung un der Spezifikatioun, un de JSON-Schemaen oder un der Konformitéitssuite | Siwen Deeg, iwwer en AWA Enhancement Proposal | De Proprietär vum Projet |
+| Eng Ännerung un dësem Gouvernance-Dokument | Véierzéng Deeg | De Proprietär vum Projet |
 
 ## D'Spezifikatioun änneren
 
@@ -68,7 +65,7 @@ Eng Implementatioun reklaméiert eng Konformitéitsstuf, wa se all Testfall vun 
 2. déi reklaméiert Stufen, zum Beispill `core`, `decision`, `verified`;
 3. de Commit vun der Konformitéitssuite, déi d'Implementatioun duerchlaf huet.
 
-En Implementateur publizéiert d'Reklamatioun mat der Ausgab vum Testrunner, fir datt jiddereen se nospille kann. D'Tabell vun den Implementatiounen an der Spezifikatioun (Abschnitt 2.2) lëscht d'Implementatiounen op, deenen hir Reklamatiounen d'Maintainer nogespillt hunn. En Implementateur freet eng Opnam an d'Lëscht un, andeems en en Issue mat der Konformitéitsvirlag opmécht.
+En Implementateur publizéiert d'Reklamatioun mat der Ausgab vum Testrunner, fir datt jiddereen se nospille kann. D'Tabell vun den Implementatiounen an der Spezifikatioun (Abschnitt 2.2) lëscht d'Implementatiounen op, deenen hir Reklamatiounen de Projet nogespillt huet. En Implementateur freet eng Opnam an d'Lëscht un, andeems en en Issue mat der Konformitéitsvirlag opmécht.
 
 Den Ausdrock **„AWA-konform op der Stuf X“** beschreift eng Implementatioun mat enger nospillbarer Reklamatioun op der Stuf X. E Zertifizéierungsprogramm, deen no dëse Reegelen e Siegel vergëtt, ass Deel vum Fuerplang an [`ROADMAP.md`](ROADMAP.md).
 
@@ -76,9 +73,9 @@ Den Ausdrock **„AWA-konform op der Stuf X“** beschreift eng Implementatioun 
 
 De Code, d'Spezifikatioun an d'Konformitéitssuite si ënnert der Apache License 2.0 publizéiert ([`LICENSE`](LICENSE)). Nom Abschnitt 5 vun dëser Lizenz gëtt all Bäitrag ënnert där selwechter Lizenz ugebueden. Den Abschnitt 3 vun der Lizenz gëtt vun all Contributeur eng Patentlizenz fir seng Bäiträg.
 
-## De Wee bei eng Fondatioun
+## Verantwortung fir de Projet
 
-De Projet huet vir, bei eng neutral Fondatioun ze wiesselen, soubal en eng drëtt onofhängeg Implementatioun a Maintainer aus e puer Organisatiounen huet. D'Schrëtt stinn an [`ROADMAP.md`](ROADMAP.md). Dëst Gouvernance-Dokument ass esou geschriwwen, datt et mat wéinegen Ännerungen an d'Statute vun enger Fondatioun iwwerholl ka ginn.
+De Projet gëtt vu sengem Proprietär gefouert, deen dofir verantwortlech bleift. D'Spezifikatioun, d'SDKen an d'Konformitéitssuite bleiwen ënner der Lizenz hei uewen op. De Projet plangt net, bei eng Fondatioun ze wiesselen: en géif et nëmmen iwwerleeën, wann e grousse Benotzer et zur Bedingung vu senger Aféierung géif maachen, an zu Konditiounen, déi d'Richtung vun der Spezifikatioun bei hirem Proprietär loossen ([`ROADMAP.md`](ROADMAP.md), Schrëtt 7).
 
 ## Verhalenskodex a Sécherheet
 

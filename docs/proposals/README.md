@@ -18,7 +18,7 @@ Fixes to wording that keep the meaning of a rule, SDK features that the specific
 |---|---|
 | `draft` | The author is writing the proposal and welcomes early comments. |
 | `review` | The proposal is complete, and the review period of [`GOVERNANCE.md`](../../GOVERNANCE.md#decision-making) runs. |
-| `accepted` | The maintainers approved the proposal. The change can be implemented. |
+| `accepted` | The project owner approved the proposal. The change can be implemented. |
 | `implemented` | The normative text, the schemas, the conformance cases and the reference implementation are merged. |
 | `final` | A second implementation passes the cases, and the change is part of a released version of the specification. |
 | `withdrawn` | The author withdrew the proposal. The file stays as a record. |
