@@ -18,7 +18,7 @@ The TypeScript command, from a built clone: `node sdk/typescript/dist/cli/index.
 
 ## Documents: validate, run, init, generate
 
-`awa validate <files...> [--json]`: schema and integrity of workflows (`.awa.json`) and journeys. Give a journey's workflows beside it to check its references; without any workflow, the references are not checked and the command says so.
+`awa validate <files...> [--json]`: schema and integrity of workflows (`.awa.json`) and journeys. Give a journey's workflows beside it to check its references; without any workflow, the references are not checked and the command says so. With the workflows given, a valid journey may also get notes, which do not make it invalid: a workflow publishes an event the journey reacts to without the subject's key in `event_definition.data` (the journey cannot tell whose it is), or waits for a message without `correlation_key` (anyone's event releases it).
 
 `awa run <file>` options:
 
@@ -30,7 +30,7 @@ The TypeScript command, from a built clone: `node sdk/typescript/dist/cli/index.
 | `-j, --journal <file>` | Write the journal to this `.jsonl` file |
 | `-c, --checkpoint-dir <dir>` | Checkpoint the run after every step |
 | `-p, --providers <list>` | `google`, `openai`, `ollama`, `embedded`, in order of preference |
-| `-k, --key <key>` | Gemini API key (or `GEMINI_API_KEY`) |
+| `-k, --key <key>` | API key of the `google` provider (Gemini), instead of `GEMINI_API_KEY`; the other providers read their own variables (`OPENAI_API_KEY`, `OLLAMA_BASE_URL`) |
 | `--allow-commands [list]` | Let `command` tools run: `all`, or a comma-separated list of programs |
 | `--deployment <file>` | What the workflow may reach (`tools`, `a2a`), who may do what (`authorization`), and the deployment's `guardrails` |
 | `--as <principal>` | Start the run as this principal of the deployment (default: the host) |
@@ -89,7 +89,7 @@ Every subcommand takes `--dir <dir>` (default `.awa`) or `--store <url>` (a shar
 
 | Command | Does |
 |---|---|
-| `awa import bpmn <file.bpmn> [--dmn <files...>] [-o file.awa.json]` | One workflow per process. Task types give actor types; `awa:actorType="ai_agent"` marks an agent's task; lanes are roles. Refused, with the element and the reason: complex gateways, transactions, terminate end events, error boundary events, loops, timers at a date, FEEL that AWA cannot express |
+| `awa import bpmn <file.bpmn> [--dmn <files...>] [-o file.awa.json]` | One workflow per process. Task types give actor types; `awa:actorType="ai_agent"` marks an agent's task; lanes are roles. Refused, with the element and the reason: complex gateways, transactions, terminate end events, error boundary events, loops, timers at a date, FEEL that AWA cannot express. Advised, as notes: a message it publishes with no `event_definition.data`, a message it waits for with no `correlation_key`, which BPMN does not say |
 | `awa import dmn <file.dmn> [-o file]` | Decision tables of DMN 1.1 to 1.5 as decision nodes |
 | `awa export bpmn <files...> [-o file.bpmn] [--no-diagram]` | BPMN 2.0, with decision tables as DMN beside it; importing the export gives the same workflows |
 | `awa export dmn <files...> [-o file.dmn]` | DMN 1.3 |

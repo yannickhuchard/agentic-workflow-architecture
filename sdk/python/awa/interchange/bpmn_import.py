@@ -936,7 +936,30 @@ def import_bpmn(xml: str, dmn: list[str] | None = None, native: bool = False) ->
     if not native:
         for document in documents:
             check_imported(document)
+        warnings.extend(business_event_advice(documents))
     return ImportBpmnResult(documents=documents, warnings=warnings)
+
+
+def business_event_advice(documents: list[dict[str, Any]]) -> list[InterchangeWarning]:
+    """What BPMN does not say about the business events an imported workflow publishes and waits for (section 18):
+    what a published event carries, and whose event a wait is for. Without them a run cannot tell one customer's event
+    from another's, and a journey (section 19) cannot follow it. The documents are valid without them, so this is advice"""
+    advice: list[InterchangeWarning] = []
+    for document in documents:
+        workflow = document["workflow"] if isinstance(document.get("workflow"), dict) else document
+        for event in workflow.get("events") or []:
+            definition = event.get("event_definition") if isinstance(event.get("event_definition"), dict) else {}
+            where = f'Workflow "{workflow.get("name")}", event "{event.get("name")}"'
+            kind = event.get("event_type")
+            if kind in ("message", "signal") and definition.get("mode") == "publish" and not definition.get("data"):
+                advice.append(InterchangeWarning(element=event.get("id"), message=(
+                    f'{where}: it publishes "{definition.get("name")}" with no data, so whoever receives it cannot tell whose it is. '
+                    "List in event_definition.data what it carries, such as the key of the customer or the order (18.2)")))
+            if kind == "message" and definition.get("mode") != "publish" and not definition.get("correlation_key"):
+                advice.append(InterchangeWarning(element=event.get("id"), message=(
+                    f'{where}: it waits for "{definition.get("name")}" without a correlation_key, so the first such event of anyone releases it. '
+                    "Name in event_definition.correlation_key the path that identifies whose event it is (18.3)")))
+    return advice
 
 
 def check_imported(document: dict[str, Any], verb: str = "read from BPMN") -> None:

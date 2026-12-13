@@ -18,6 +18,7 @@ from awa.interchange import (
 )
 from awa.interchange.common import AWA_INTERCHANGE_NAMESPACE, apply_residual, clone, residual
 from awa.interchange.dmn import decision_projection
+from awa.interchange.bpmn_import import business_event_advice
 from awa.cli import interchange as cli
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -154,6 +155,22 @@ def test_reading_bpmn_warns_about_what_it_leaves_out():
                    "text annotations are not imported", 'decision "Missing" is not in the DMN documents given'):
         assert phrase in text
     assert result.documents[0]["decision_nodes"][0]["decision_engine"]["ruleset"] == "Missing"
+
+
+def test_reading_bpmn_advises_on_business_events_that_say_neither_what_they_carry_nor_whose_they_are():
+    xml = (f'{BPMN_HEAD}<bpmn:message id="Mq" name="quote.sent"/><bpmn:message id="Mp" name="payment.received"/><bpmn:process id="P" name="P">'
+           '<bpmn:startEvent id="S"/><bpmn:sendTask id="Send" name="Send quote" messageRef="Mq"/><bpmn:receiveTask id="Wait" name="Payment received" messageRef="Mp"/><bpmn:endEvent id="E"/>'
+           '<bpmn:sequenceFlow id="F1" sourceRef="S" targetRef="Send"/><bpmn:sequenceFlow id="F2" sourceRef="Send" targetRef="Wait"/><bpmn:sequenceFlow id="F3" sourceRef="Wait" targetRef="E"/>'
+           '</bpmn:process></bpmn:definitions>')
+    result = import_bpmn(xml)
+    text = "\n".join(w.message for w in result.warnings)
+    assert 'event "Send quote": it publishes "quote.sent" with no data' in text
+    assert 'event "Payment received": it waits for "payment.received" without a correlation_key' in text
+    # Once the workflow says both, there is nothing to advise
+    events = {e["name"]: e for e in result.documents[0]["events"]}
+    events["Send quote"]["event_definition"]["data"] = ["customer_id"]
+    events["Payment received"]["event_definition"]["correlation_key"] = "customer_id"
+    assert business_event_advice(result.documents) == []
 
 
 def test_awa_attributes_are_read_whatever_the_prefix():
