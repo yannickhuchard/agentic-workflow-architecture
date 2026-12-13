@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: c613b7c2a3a84fffff406481720c83a38f2ad046d3466bdd3dab1516b06f7adf
+source_sha256: f03774278bd223a5dda3b9056cb340a6fcd747a19cb679ea2e204dc07d29da6c
 ---
 # AWA-Spezifikatioun
 
@@ -645,6 +645,7 @@ Verschidde Feeler widderhuele sech bei all Versuch genee esou, egal wat d'Neiver
 | `FORBIDDEN` | D'Richtlinn refuséiert dësem Principal dës Aktioun | 30.5 |
 | `GUARDRAIL_BLOCKED`, `GUARDRAIL_ERROR` | Eng Leitplank huet de Wäert gestoppt, oder konnt en net kontrolléieren an huet am Zweiwel refuséiert | 31.5 |
 | `SUBWORKFLOW_NOT_FOUND`, `SUBWORKFLOW_DEPTH_EXCEEDED` | Den opgeruffene Workflow ass net registréiert, oder den Opruff ass ze déif verschachtelt | 24.1 |
+| `TOKEN_LIMIT_EXCEEDED` | Den Duerchlaf hätt méi Tokens amgaang, wéi de Motor erlaabt | 13.1 |
 
 En Ënnerduerchlaf, dee wéinst engem permanente Code feelgeschloen ass, oder wéinst engem Code, deen d'`non_retryable_errors` vun der opruffender Aktivitéit opzielen, beent seng opruffend Aktivitéit direkt (24.3).
 
@@ -806,6 +807,8 @@ D'Stuf `routing` deckt 12.1, 12.2, 12.5 an d'Reegel vun 12.3 of, datt keen anere
 Wann d'Routing (5.4) méi Kanten ouni Konditioun auswielt, verzweigt sech den Token. Den Token follegt der éischter ausgewielter Kant an der Reiefolleg vum Dokument. Fir all weider Kant erstellt de Motor en neien Token, deem säin `parent_token_id` den urspréngleche Token ass an deem seng Daten eng Kopie vun deene vum urspréngleche sinn. Vun do un huet all Token seng eegen Daten.
 
 Tokens op parallele Zweige kommen zur selwechter Zäit weider. D'Reiefolleg, an där Aktivitéiten op verschiddene Zweigen ausgefouert ginn, ass net spezifizéiert.
+
+**Grenz.** E Motor begrenzt d'Tokens vun engem Duerchlaf, déi nach amgaang sinn (`active`, `waiting` oder `joining`): 1000, ausser den Deployment setzt eng aner Grenz (`limits.tokens`). Eng Verzweigung, déi den Duerchlaf iwwer dës Grenz géif bréngen, erstellt keen Token: Den Token, dee sech géif verzweigen, schléit mat `TOKEN_LIMIT_EXCEEDED` feel. Ouni dës Grenz verduebelt eng Schleif, déi sech parallel verzweigt, hir Tokens bei all Duerchgang, bis den Host keen Erënnerungsspäicher méi huet.
 
 ### 13.2 Zesummeféierung
 
@@ -1283,7 +1286,7 @@ Eng Parcoursinstanz huet eng `id`, de Wäert vum `subject_key`, en `status` (`ac
 | `journey.goal_reached` | D'Konditioun vun engem Zil gouf wouer |
 | `journey.touchpoint` | E Kontaktpunkt huet stattfonnt (19.8) |
 | `journey.sentiment_changed` | D'Schätzung vun der Stëmmung vum Sujet huet geännert (19.9) |
-| `journey.stalled` | Eng Etapp huet hir `max_duration` iwwerschratt, oder en Duerchlaf vun der Etapp ass net gelongen |
+| `journey.stalled` | Eng Etapp huet hir `max_duration` iwwerschratt, en Duerchlaf vun der Etapp ass net gelongen, oder den Host huet Aarbecht ugehalen, déi net op en Enn géif kommen (19.11) |
 | `journey.completed`, `journey.abandoned` | De Parcours ass eriwwer |
 
 `run_id` ass déi eenzeg Verbindung tëscht deenen zwou Schichten, an et geet duer: Vun engem Parcoursevenement aus erreecht e Lieser all Schrëtt, all Versuch, all Begrënnungsentrée an all Tool-Opruff vum Duerchlaf; vum Journal vun engem Duerchlaf aus erreecht e Lieser de Parcours iwwer déi selwecht ID.
@@ -1397,7 +1400,29 @@ En Host DÄERF NET zur selwechter Zäit wéi en anere vum selwechte gespäichert
 
 De Referenzhost hält dat an engem **Runtime-Verzeechnes**: `definitions/` mat de Workflows an de Parcoure, `runtime.json` mam Zoustand uewendriwwer, `journals/` mat engem Journal pro Duerchlaf. `awa journey` an d'HTTP-Interface ënner `/journeys` schaffen allebéid op esou engem Verzeechnes, sou datt e Kommando, e Server an eng geplangten Aufgab et all eenzel kënnen opmaachen, eng Saach maachen an et dem Nächste loossen.
 
-### 19.11 Konformitéit
+### 19.11 Aarbecht, déi net op en Enn kënnt
+
+Eng Operatioun vun engem Host (en Evenement unhuelen, Zäit vergoe loossen, eng Aufgab ofschléissen, en Duerchlaf starten) kann méi Aarbecht ausléisen, wéi se nennt. En Duerchlaf, deen op en Enn kënnt, beweegt säi Parcours, de Parcours start en aneren Duerchlaf, an d'Enn vun deem beweegt de Parcours erëm (19.5). Wann d'Etappe vun engem Parcours eng Schleif bilden an hir Konditioune wouer bleiwen, géif dat ouni Enn weidergoen, an den Host géif ni méi eppes vu baussen unhuelen. En Host, deen Parcoursen ausféiert, MUSS begrenzen, wat eng Operatioun mécht, a MUSS et um Parcours vermierken, wann en een uhält.
+
+**Eng Schleif, an där sech näischt geännert huet.** Den Host evaluéiert e Parcours no engem Evenement (19.5, Schrëtt 5) an nodeems en Duerchlaf ofgeschloss ass. Wärend enger Evaluatioun änneren d'Date vum Parcours sech net. Wann also eng ofgeschloss Etapp, direkt oder iwwer Etappen, déi ofgeschloss sinn, soubal een an se erageet, zréck op eng Etapp féiert, an där de Parcours wärend dëser Evaluatioun scho war, géif de Parcours fir ëmmer deeselwechte Wee goen. Den Host DARF dës Etapp NET nach eng Kéier betrieden. E léisst de Parcours an der Etapp blockéieren, an där en ass, a start keen vun de Workflowe vun den Etappen, déi wärend dëser Evaluatioun betruede goufen. E Parcours, deen extra eng Schleif mécht, verléisst se iwwer e Workflow, deen d'Fakten ännert, déi en zréckbréngen: Well d'Date vun engem Duerchlaf an déi vum Parcours iwwerholl ginn (19.5), muss de Workflow, deen d'Aarbecht nach eng Kéier mécht, se och zrécksetzen.
+
+**Duerchleef pro Operatioun.** Eng Operatioun start héchstens 100 Duerchleef, ausser den Deployment setzt eng aner Grenz (`limits.runs_per_operation`). Dat fänkt Schleifen of, an deenen all Ronn d'Daten tatsächlech ännert, an Evenementer, déi Duerchleef sech ouni Enn géigesäiteg publizéieren. En Duerchlaf, deen e Parcours iwwer d'Grenz eraus géif starten, gëtt net gestart, an de Parcours ass blockéiert; den Host blockéiert e Parcours wéinst dëser Grenz eemol pro Operatioun. En Duerchlaf ausserhalb vun all Parcours, deen iwwer d'Grenz eraus géif starten, gëtt och net gestart, an den Host mellt en am Resultat vun der Operatioun. D'Grenz zielt d'Duerchleef, déi den Host start, net d'Kand-Duerchleef, déi d'Déiftegrenz begrenzt (24.1).
+
+**Schrëtt pro Duerchlaf.** An enger Operatioun léisst den Host en Duerchlaf héchstens 1000 Schrëtt maachen, ausser den Deployment setzt eng aner Grenz (`limits.steps_per_run`). E Schrëtt beweegt all aktiven Token vum Duerchlaf eemol. En Duerchlaf, deen no dëse Schrëtt nach leeft, bleift, wéi en ass: Den Host fiert domat weider, wann en déi nächst Kéier Zäit vergoe léisst (10.3). Wann den Duerchlaf zu engem Parcours gehéiert, ass de Parcours blockéiert.
+
+**D'Blockéieren.** An all Fall zeechent den Host `journey.stalled` op, mat:
+
+| Eegenschaft | Bedeitung |
+|---|---|
+| `reason_code` | `loop`, `runs_per_operation` oder `steps_per_run` |
+| `reason` | Wat geschitt ass, a Wierder, no deenen eng Persoun handele kann |
+| `stages` | D'IDe vun den Etappen, déi de Parcours an der Ronn duerchlaf huet, an der Reiefolleg. Bei `steps_per_run` d'Etapp vum Duerchlaf |
+| `limit` | D'Grenz, déi erreecht gouf, bei `runs_per_operation` a `steps_per_run` |
+| `owner` | De Verantwortleche vun der Etapp, wann se een huet |
+
+E Blockéiere wéinst `steps_per_run` dréit och d'`run_id` vum Duerchlaf. E Parcours, dee wéinst `loop` oder `runs_per_operation` blockéiert ass, gëtt wärend der Operatioun, déi e blockéiert huet, net nach eng Kéier evaluéiert. Wéi bei all Blockéiere schléit de Parcours net feel a behält seng Daten. Déi nächst Operatioun, déi hie betrëfft, evaluéiert e wéi gewinnt, a mécht d'Ronn nëmme sou wäit nach eng Kéier, wéi dës Grenzen et erlaben.
+
+### 19.12 Konformitéit
 
 D'Stuf `journeys` huet hir eegen Testfäll, an `spec/conformance/journeys/` (Annex A).
 
@@ -3123,7 +3148,7 @@ E Runner ersetzt all Akteur duerch een, deen `actors` follegt, féiert de Workfl
 
 Ausféierungstestfäll op der Stuf `guardrails` ginn zousätzlech un: an `options`, `guardrails`, d'Leitplanke vum Deployment, déi dem Motor mat hirer Konfiguratioun iwwerginn ginn (31.1); `classifiers`, fir den Numm vun all Klassifikator, deen den Deployment registréiert, d'Uerteel, dat e jiddwer Kéier gëtt (`flagged` a `categories`); an an `expect`, `given_inputs`, fir en Aktivitéitsnumm eng Deelmeng, déi den Input, deen säin Akteur bei senger leschter Ausféierung kritt huet, enthale muss (ouni d'Eegeschaften, déi dem Motor reservéiert sinn), `journal_excludes_text`, Strings, déi kee Journal-Evenement iergendwou enthaalen däerf, als JSON serialiséiert, a `guardrail_sources`, d'`source` vun all `guardrail.triggered`, an der Reiefolleg vum Journal. E Guard-Modell gëtt als `model.replies` geskript, all Äntwert en `text`.
 
-**Parcours-Testfäll** (`journeys/*.json`) ginn all `workflows`, `journeys`, `actors` wéi uewen, eng Startzäit (`start`) fir d'Auer vum Testfall, a Schrëtt (`steps`) un, déi an der Reiefolleg ausgefouert ginn:
+**Parcours-Testfäll** (`journeys/*.json`) ginn all `workflows`, `journeys`, `actors` wéi uewen, eng Startzäit (`start`) fir d'Auer vum Testfall, optional `limits`, d'Grenzen, déi den Host amplaz vun de Referenzgrenze kritt (`runs_per_operation` a `steps_per_run`, 19.11; `tokens`, 13.1), a Schrëtt (`steps`) un, déi an der Reiefolleg ausgefouert ginn:
 
 | Schrëtt | Bedeitung |
 |---|---|

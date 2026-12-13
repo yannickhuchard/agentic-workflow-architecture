@@ -142,7 +142,12 @@ export interface WorkflowEngineOptions {
     guardrail_classifiers?: Record<string, GuardrailClassifier>;
     /** The workflows call activities may run as child runs, and how deep they may nest (spec 24) */
     subworkflows?: SubworkflowOptions;
+    /** The bounds of one run: `tokens`, the most tokens still under way at once (spec 13.1, default 1000) */
+    limits?: { tokens?: number };
 }
+
+/** The most tokens a run may have under way at once, unless the deployment sets another bound (spec 13.1) */
+export const DEFAULT_TOKEN_LIMIT = 1000;
 
 export interface SimulatedOutput {
     output?: Record<string, unknown>;
@@ -179,7 +184,7 @@ interface AwaitedEvent {
 }
 
 /** Error codes that are never retried, whatever the retry policy says */
-const NEVER_RETRIED = new Set(['SUBWORKFLOW_NOT_FOUND', 'SUBWORKFLOW_DEPTH_EXCEEDED', 'VERIFICATION_FAILED', 'CONTRACT_VIOLATION', 'NO_ROUTE', 'SLA_BREACH', 'CONTEXT_MISSING', 'CONTEXT_ACCESS_DENIED', 'CONTEXT_INVALID', 'CONTEXT_NOT_FOUND', 'AGENT_UNSUPPORTED', 'PERMISSION_DENIED', 'FORBIDDEN']);
+const NEVER_RETRIED = new Set(['SUBWORKFLOW_NOT_FOUND', 'SUBWORKFLOW_DEPTH_EXCEEDED', 'TOKEN_LIMIT_EXCEEDED', 'VERIFICATION_FAILED', 'CONTRACT_VIOLATION', 'NO_ROUTE', 'SLA_BREACH', 'CONTEXT_MISSING', 'CONTEXT_ACCESS_DENIED', 'CONTEXT_INVALID', 'CONTEXT_NOT_FOUND', 'AGENT_UNSUPPORTED', 'PERMISSION_DENIED', 'FORBIDDEN']);
 /** Access modes that let an activity read a context, and those that let it write (22.2) */
 const CAN_READ = new Set(['read', 'read_write', 'subscribe']);
 const CAN_WRITE = new Set(['write', 'read_write', 'publish']);
@@ -2146,6 +2151,13 @@ export class WorkflowEngine {
         // Parallel split: the token follows the first edge, and a new token,
         // carrying a copy of its data, follows each of the others.
         const [first, ...others] = selected.edges;
+        // A split past the bound creates no token: a loop that splits in parallel would grow without end (spec 13.1)
+        const limit = this.options.limits?.tokens ?? DEFAULT_TOKEN_LIMIT;
+        const under_way = this.tokens.filter(t => t.status === 'active' || t.status === 'waiting' || t.status === 'joining').length;
+        if (others.length && under_way + others.length > limit) {
+            this.failToken(token, new ActivityError(`Token limit: this split would give the run ${under_way + others.length} tokens under way, and the bound is ${limit}. A loop that splits in parallel grows without end.`, 'TOKEN_LIMIT_EXCEEDED'), analytics);
+            return;
+        }
         const siblings = others.map(edge => {
             const sibling = new Token(currentNodeId, JSON.parse(JSON.stringify(token.contextData)), token.id, this.workflow.id);
             this.tokens.push(sibling);

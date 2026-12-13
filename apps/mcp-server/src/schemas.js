@@ -58,7 +58,7 @@ const simulated_step = z.strictObject({
     duration: iso_duration.optional().describe('How long the activity takes on the simulated clock.'),
 });
 export const simulated_outputs = z.record(name, simulated_step.extend({
-    attempts: z.array(simulated_step).min(1).max(10).optional().describe('One entry per attempt; the last repeats.'),
+    attempts: z.array(simulated_step).min(1).max(10).optional().describe('One entry per attempt within one execution of the activity: retries after an error, a rejected verification or a broken contract. The last repeats. It does not count the times a loop or a journey comes back to the activity: each of those starts again at the first entry.'),
 })).refine(value => Object.keys(value).length <= 200, 'At most 200 simulated outputs.')
     .describe('What each activity returns in the simulation, by activity name: { "<activity name>": { "output": { ... } } }. For a decision node decided by a model, use { "<decision name>": { "output": { "option": "<option id>" } } }. Activities not listed return no business data.');
 

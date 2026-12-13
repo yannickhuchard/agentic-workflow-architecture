@@ -1,0 +1,143 @@
+{
+  "id": "journey-stalls-when-a-run-takes-too-many-steps",
+  "level": "journeys",
+  "spec": "19.11",
+  "description": "A run still running after the steps one operation allows it is left as it is, to be continued when time passes, and its journey is stalled with the run's id.",
+  "start": "2026-01-05T09:00:00Z",
+  "workflows": [
+    {
+      "id": "d26ca33a-e695-53b1-b74d-d1b2bf82d081",
+      "name": "Challenge",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "af2b8da6-c63e-58a9-8d0e-a69de4c2ce17",
+          "name": "Challenge",
+          "role_id": "cea83cc7-d6d2-5240-9012-0b972e491bac",
+          "actor_type": "application"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "6bd7d8fb-b81b-5607-a593-e58abd770cdf",
+      "name": "Build",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "f46d59ca-f31f-5072-a7b0-52c88e6c4ab8",
+          "name": "Build",
+          "role_id": "dc41ffed-0760-5bb1-9406-579d6ffc56c8",
+          "actor_type": "application"
+        },
+        {
+          "id": "ef066c2a-3506-5141-a76b-cd0db078ad9d",
+          "name": "Check",
+          "role_id": "dc41ffed-0760-5bb1-9406-579d6ffc56c8",
+          "actor_type": "application"
+        }
+      ],
+      "edges": [
+        {
+          "id": "c95283ad-1c80-5b93-8141-442ae43a4aa3",
+          "source_id": "f46d59ca-f31f-5072-a7b0-52c88e6c4ab8",
+          "target_id": "ef066c2a-3506-5141-a76b-cd0db078ad9d"
+        },
+        {
+          "id": "3cac39bf-b0e2-54d8-8222-1585e2df12d7",
+          "source_id": "ef066c2a-3506-5141-a76b-cd0db078ad9d",
+          "target_id": "f46d59ca-f31f-5072-a7b0-52c88e6c4ab8"
+        }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "a903accb-120d-5a42-b17f-a1e23f97d003",
+      "name": "Project",
+      "version": "1.0.0",
+      "subject": {
+        "name": "customer",
+        "key": "customer_id"
+      },
+      "stages": [
+        {
+          "id": "challenged",
+          "name": "Challenged",
+          "workflows": [
+            "d26ca33a-e695-53b1-b74d-d1b2bf82d081"
+          ],
+          "complete_when": "challenged == true"
+        },
+        {
+          "id": "building",
+          "name": "Building",
+          "on_enter": {
+            "start_workflow": "6bd7d8fb-b81b-5607-a593-e58abd770cdf"
+          },
+          "workflows": [
+            "6bd7d8fb-b81b-5607-a593-e58abd770cdf"
+          ],
+          "complete_when": "built == true"
+        }
+      ],
+      "triggers": [
+        {
+          "event": "project.opened",
+          "starts_journey": true,
+          "start_workflow": "d26ca33a-e695-53b1-b74d-d1b2bf82d081"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "steps_per_run": 40
+  },
+  "actors": {
+    "Challenge": {
+      "output": {
+        "challenged": true
+      }
+    }
+  },
+  "steps": [
+    {
+      "publish": {
+        "type": "project.opened",
+        "data": {
+          "customer_id": "c-1"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "instances": [
+      {
+        "journey": "Project",
+        "stage_id": "building",
+        "stalled": true,
+        "runs": [
+          "completed",
+          "running"
+        ],
+        "events_contain": [
+          {
+            "type": "journey.stalled",
+            "has": [
+              "run_id"
+            ],
+            "data": {
+              "reason_code": "steps_per_run",
+              "limit": 40,
+              "stages": [
+                "building"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

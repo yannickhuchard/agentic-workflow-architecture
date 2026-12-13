@@ -88,7 +88,9 @@ class EngineStatus(str, Enum):
 # Error codes that are never retried, whatever the retry policy says
 NEVER_RETRIED = {"SUBWORKFLOW_NOT_FOUND", "SUBWORKFLOW_DEPTH_EXCEEDED", "VERIFICATION_FAILED", "CONTRACT_VIOLATION", "NO_ROUTE", "SLA_BREACH",
                  "CONTEXT_MISSING", "CONTEXT_ACCESS_DENIED", "CONTEXT_INVALID", "CONTEXT_NOT_FOUND", "AGENT_UNSUPPORTED", "PERMISSION_DENIED",
-                 "FORBIDDEN"}
+                 "FORBIDDEN", "TOKEN_LIMIT_EXCEEDED"}
+# The most tokens a run may have under way at once, unless the deployment sets another bound (13.1)
+DEFAULT_TOKEN_LIMIT = 1000
 # Codes that end an activity at once whatever its retry policy (10.1): the same failure would follow on every
 # attempt. A child run that failed with one of them is not started again (24.3)
 PERMANENT_ERRORS = frozenset(NEVER_RETRIED | {"GUARDRAIL_BLOCKED", "GUARDRAIL_ERROR"})
@@ -224,6 +226,7 @@ class WorkflowEngine:
       subworkflows:        {"workflows": the workflows call activities may run as child runs (a list, or a dict by id),
                            "max_depth": how deep child runs may nest (default 8), "actor": an actor that performs
                            call activities instead (replay uses it)} (specification 24)
+      limits:              the bounds of one run: {"tokens": the most tokens under way at once (default 1000)} (13.1)
 
     Contexts (22): while an actor executes an activity bound to contexts, the token's data holds
     `_contexts`, the values the activity may read, by context name. An actor writes to contexts by
@@ -2294,6 +2297,14 @@ class WorkflowEngine:
         # Parallel split: the token follows the first edge, and a new token,
         # carrying a copy of its data, follows each of the others.
         first, others = edges[0], edges[1:]
+        # A split past the bound creates no token: a loop that splits in parallel would grow without end (13.1)
+        limit = int((self.options.get("limits") or {}).get("tokens") or DEFAULT_TOKEN_LIMIT)
+        under_way = sum(1 for t in self._tokens.values() if t.status in (TokenStatus.ACTIVE, TokenStatus.WAITING, TokenStatus.JOINING))
+        if others and under_way + len(others) > limit:
+            self._fail_token(token, ActivityError(
+                f"Token limit: this split would give the run {under_way + len(others)} tokens under way, and the bound is {limit}. "
+                "A loop that splits in parallel grows without end.", "TOKEN_LIMIT_EXCEEDED"), analytics)
+            return
         siblings = []
         for edge in others:
             sibling = Token(node_id, copy.deepcopy(token.context_data), token.id, str(self.workflow.id))
