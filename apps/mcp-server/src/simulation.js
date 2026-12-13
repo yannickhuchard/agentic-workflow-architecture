@@ -167,8 +167,29 @@ export async function simulate_workflow_run(workflow, { input = {}, outputs, too
 }
 
 /**
+ * The journeys a bound of the runtime stopped (specification 19.11): a loop with nothing changed, too many runs in one
+ * operation, a run that took too many steps. Their records go on as far as they went; the simulation is not stopped.
+ */
+function bounds_reached(runtime, journeys) {
+    const names = new Map(journeys.map(j => [j.id, j]));
+    const found = [];
+    for (const instance of runtime.list_journey_instances()) {
+        const definition = names.get(instance.journey_id);
+        const stage_name = id => definition?.stages.find(s => s.id === id)?.name ?? id;
+        for (const event of instance.events) {
+            if (event.type !== 'journey.stalled' || !event.data?.reason_code) continue;
+            found.push({
+                journey: definition?.name, subject_key: instance.subject_key, reason_code: event.data.reason_code,
+                stopped_in: stage_name(event.stage_id), stages: (event.data.stages || []).map(stage_name), reason: event.data.reason,
+            });
+        }
+    }
+    return found;
+}
+
+/**
  * Play business events through an in-memory runtime in simulation.
- * @returns {{ portfolio, played, notes }}
+ * @returns {{ portfolio, played, stopped?, bounds_reached, commands_not_called }}
  */
 export async function simulate_journeys(workflows, journeys, events, { outputs, tool_results, pricing, start_time, end_after_ms } = {}) {
     const { AwaRuntime, business_event } = await load_sdk();
@@ -176,7 +197,13 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
     const notes = { commands_not_called: new Set() };
     return quietly(async () => {
         // No store is given: everything the runtime knows lives in this object and is dropped when the call returns.
-        const runtime = new AwaRuntime({ now: clock.now, engine: engine_options({ outputs, tool_results, pricing, clock, notes }) });
+        // The runtime's own bounds stop a journey that would loop without end and record why (specification 19.11);
+        // the worker thread (src/isolation.js) remains the guarantee for anything they do not cover.
+        const runtime = new AwaRuntime({
+            now: clock.now,
+            limits: { runs_per_operation: LIMITS.runs_per_operation, steps_per_run: LIMITS.steps },
+            engine: { ...engine_options({ outputs, tool_results, pricing, clock, notes }), limits: { tokens: LIMITS.tokens } },
+        });
         for (const workflow of workflows) runtime.register_workflow(workflow);
         for (const journey of journeys) runtime.register_journey(journey);
         const started = Date.now();
@@ -193,10 +220,14 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
                 type: event.type, time: new Date(clock.now()).toISOString(), accepted: result.accepted,
                 resumed_runs: result.resumed_runs.length, started_runs: result.started_runs.length, journeys: result.journeys.length,
                 waits_timed_out_before: passed.timed_out_runs.length,
+                ...(result.runs_not_started?.length ? { runs_not_started: result.runs_not_started.length } : {}),
             });
         }
         if (end_after_ms && !stopped) { clock.advance(end_after_ms); await runtime.tick(clock.now()); }
         const portfolio = await runtime.export_portfolio();
-        return { portfolio: JSON.parse(JSON.stringify(portfolio)), played, stopped, commands_not_called: [...notes.commands_not_called] };
+        return {
+            portfolio: JSON.parse(JSON.stringify(portfolio)), played, stopped, bounds_reached: bounds_reached(runtime, journeys).slice(0, 20),
+            commands_not_called: [...notes.commands_not_called],
+        };
     });
 }

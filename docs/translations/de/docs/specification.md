@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: c613b7c2a3a84fffff406481720c83a38f2ad046d3466bdd3dab1516b06f7adf
+source_sha256: f03774278bd223a5dda3b9056cb340a6fcd747a19cb679ea2e204dc07d29da6c
 ---
 # AWA-Spezifikation
 
@@ -645,6 +645,7 @@ Manche Fehlschläge wiederholen sich bei jedem Versuch identisch, was auch immer
 | `FORBIDDEN` | Die Richtlinie verweigert diesem Principal diese Aktion | 30.5 |
 | `GUARDRAIL_BLOCKED`, `GUARDRAIL_ERROR` | Eine Leitplanke hat den Wert gestoppt oder konnte ihn nicht prüfen und hat im Zweifel abgelehnt | 31.5 |
 | `SUBWORKFLOW_NOT_FOUND`, `SUBWORKFLOW_DEPTH_EXCEEDED` | Der aufgerufene Workflow ist nicht registriert, oder der Aufruf ist zu tief verschachtelt | 24.1 |
+| `TOKEN_LIMIT_EXCEEDED` | Der Durchlauf hätte mehr laufende Token, als die Engine zulässt | 13.1 |
 
 Ein Kind-Durchlauf, der mit einem dauerhaften Code oder mit einem Code fehlgeschlagen ist, den `non_retryable_errors` der aufrufenden Aktivität aufführt, beendet seine aufrufende Aktivität sofort (24.3).
 
@@ -806,6 +807,8 @@ Die Stufe `routing` umfasst 12.1, 12.2, 12.5 und die Regel aus 12.3, dass kein a
 Wählt das Routing (5.4) mehrere unbedingte Kanten, verzweigt sich das Token. Das Token folgt der ersten gewählten Kante in Dokumentreihenfolge. Für jede weitere Kante erzeugt die Engine ein neues Token, dessen `parent_token_id` das ursprüngliche Token ist und dessen Daten eine Kopie der Daten des ursprünglichen sind. Von da an hat jedes Token seine eigenen Daten.
 
 Token auf parallelen Zweigen kommen nebenläufig voran. Die Reihenfolge, in der Aktivitäten auf verschiedenen Zweigen ausgeführt werden, ist nicht festgelegt.
+
+**Grenze.** Eine Engine begrenzt die Token eines Durchlaufs, die noch laufen (`active`, `waiting` oder `joining`): 1000, sofern das Deployment keine andere Grenze festlegt (`limits.tokens`). Eine Verzweigung, die den Durchlauf über diese Grenze brächte, erzeugt kein Token: Das Token, das sich verzweigen würde, schlägt mit `TOKEN_LIMIT_EXCEEDED` fehl. Ohne diese Grenze verdoppelt eine Schleife, die sich parallel verzweigt, ihre Token bei jedem Durchgang, bis dem Host der Speicher ausgeht.
 
 ### 13.2 Zusammenführung
 
@@ -1284,7 +1287,7 @@ Eine Instanz einer Customer Journey hat eine `id`, den Wert `subject_key`, einen
 | `journey.goal_reached` | Die Bedingung eines Ziels ist wahr geworden |
 | `journey.touchpoint` | Ein Kontaktpunkt hat stattgefunden (19.8) |
 | `journey.sentiment_changed` | Die Schätzung der Stimmung des Subjekts hat sich geändert (19.9) |
-| `journey.stalled` | Eine Phase hat ihre `max_duration` überschritten, oder ein Durchlauf der Phase ist fehlgeschlagen |
+| `journey.stalled` | Eine Phase hat ihre `max_duration` überschritten, ein Durchlauf der Phase ist fehlgeschlagen, oder der Host hat Arbeit angehalten, die nicht enden würde (19.11) |
 | `journey.completed`, `journey.abandoned` | Die Customer Journey ist beendet |
 
 `run_id` ist die einzige Verbindung zwischen den beiden Ebenen, und sie genügt: Von einem Journey-Ereignis aus erreicht man jeden Schritt, jeden Versuch, jeden Begründungseintrag und jeden Tool-Aufruf des Durchlaufs; vom Journal eines Durchlaufs aus erreicht man über dieselbe ID die Customer Journey.
@@ -1398,7 +1401,29 @@ Ein Host DARF NICHT mit demselben gespeicherten Zustand arbeiten wie gleichzeiti
 
 Der Referenz-Host bewahrt dies in einem **Laufzeitverzeichnis** auf: `definitions/` mit den Workflows und Customer Journeys, `runtime.json` mit dem oben beschriebenen Zustand, `journals/` mit einem Journal pro Durchlauf. `awa journey` und die HTTP-Schnittstelle unter `/journeys` arbeiten beide auf einem solchen Verzeichnis, sodass ein Befehl, ein Server und ein geplanter Job es jeweils öffnen, eine Sache erledigen und es für den nächsten zurücklassen können.
 
-### 19.11 Konformität
+### 19.11 Arbeit, die nicht endet
+
+Eine Operation eines Hosts (ein Ereignis annehmen, Zeit verstreichen lassen, eine Aufgabe abschließen, einen Durchlauf starten) kann mehr Arbeit auslösen, als sie nennt. Ein Durchlauf, der endet, bewegt seine Customer Journey, die Customer Journey startet einen weiteren Durchlauf, und dessen Ende bewegt die Customer Journey erneut (19.5). Bilden die Phasen einer Customer Journey eine Schleife und bleiben ihre Bedingungen wahr, ginge das ohne Ende weiter, und der Host nähme nie wieder etwas von außen an. Ein Host, der Customer Journeys ausführt, MUSS begrenzen, was eine Operation tut, und MUSS es an der Customer Journey vermerken, wenn er eine anhält.
+
+**Eine Schleife, in der sich nichts geändert hat.** Der Host wertet eine Customer Journey nach einem Ereignis (19.5, Schritt 5) und nach dem Abschluss eines Durchlaufs aus. Während einer Auswertung ändern sich die Daten der Customer Journey nicht. Führt also eine abgeschlossene Phase, direkt oder über Phasen, die abgeschlossen sind, sobald sie betreten werden, zurück zu einer Phase, in der die Customer Journey während dieser Auswertung schon war, liefe die Customer Journey für immer denselben Weg. Der Host DARF diese Phase NICHT erneut betreten. Er lässt die Customer Journey in der Phase stocken, in der sie sich befindet, und startet keinen der Workflows der Phasen, die während dieser Auswertung betreten wurden. Eine Customer Journey, die absichtlich eine Schleife durchläuft, verlässt sie über einen Workflow, der die Fakten ändert, die sie zurückführen: Da die Daten eines Durchlaufs in die der Customer Journey übernommen werden (19.5), muss der Workflow, der die Arbeit wiederholt, sie auch zurücksetzen.
+
+**Durchläufe pro Operation.** Eine Operation startet höchstens 100 Durchläufe, sofern das Deployment keine andere Grenze festlegt (`limits.runs_per_operation`). Das fängt Schleifen ab, in denen jede Runde die Daten tatsächlich ändert, sowie Ereignisse, die Durchläufe einander ohne Ende veröffentlichen. Ein Durchlauf, den eine Customer Journey jenseits der Grenze starten würde, wird nicht gestartet, und die Customer Journey stockt; der Host lässt eine Customer Journey wegen dieser Grenze einmal pro Operation stocken. Ein Durchlauf außerhalb jeder Customer Journey, der jenseits der Grenze starten würde, wird ebenfalls nicht gestartet, und der Host meldet ihn im Ergebnis der Operation. Die Grenze zählt die Durchläufe, die der Host startet, nicht die Kind-Durchläufe, die die Tiefengrenze begrenzt (24.1).
+
+**Schritte pro Durchlauf.** In einer Operation lässt der Host einen Durchlauf höchstens 1000 Schritte machen, sofern das Deployment keine andere Grenze festlegt (`limits.steps_per_run`). Ein Schritt bewegt jedes aktive Token des Durchlaufs einmal. Ein Durchlauf, der nach diesen Schritten noch läuft, bleibt, wie er ist: Der Host setzt ihn fort, wenn er das nächste Mal Zeit verstreichen lässt (10.3). Gehört der Durchlauf zu einer Customer Journey, stockt die Customer Journey.
+
+**Das Stocken.** In jedem Fall zeichnet der Host `journey.stalled` auf, mit:
+
+| Eigenschaft | Bedeutung |
+|---|---|
+| `reason_code` | `loop`, `runs_per_operation` oder `steps_per_run` |
+| `reason` | Was geschehen ist, in Worten, nach denen eine Person handeln kann |
+| `stages` | Die IDs der Phasen, die die Customer Journey im Kreis durchlaufen hat, in Reihenfolge. Bei `steps_per_run` die Phase des Durchlaufs |
+| `limit` | Die erreichte Grenze, bei `runs_per_operation` und `steps_per_run` |
+| `owner` | Der Verantwortliche der Phase, sofern sie einen hat |
+
+Ein Stocken wegen `steps_per_run` trägt außerdem die `run_id` des Durchlaufs. Eine Customer Journey, die wegen `loop` oder `runs_per_operation` stockt, wird während der Operation, die sie stocken ließ, nicht erneut ausgewertet. Wie bei jedem Stocken schlägt die Customer Journey nicht fehl und behält ihre Daten. Die nächste Operation, die sie betrifft, wertet sie wie gewohnt aus und durchläuft die Schleife nur so weit erneut, wie diese Grenzen es zulassen.
+
+### 19.12 Konformität
 
 Die Stufe `journeys` hat eigene Testfälle, in `spec/conformance/journeys/` (Anhang A).
 
@@ -3124,7 +3149,7 @@ Ein Runner ersetzt jeden Akteur durch einen, der `actors` folgt, führt den Work
 
 Ausführungsfälle der Stufe `guardrails` ergänzen: in `options` `guardrails`, die Leitplanken des Deployments, die der Engine mit ihrer Konfiguration übergeben werden (31.1); `classifiers`, für den Namen jedes Klassifikators, den das Deployment registriert, das Urteil, das er jedes Mal gibt (`flagged` und `categories`); und in `expect` `given_inputs`, für einen Aktivitätsnamen, eine Teilmenge, die die Eingabe enthalten muss, die ihr Akteur bei ihrer letzten Ausführung erhalten hat (der Engine vorbehaltene Eigenschaften ausgenommen), `journal_excludes_text`, Zeichenketten, die kein Journal-Ereignis irgendwo enthalten darf, als JSON serialisiert, und `guardrail_sources`, die `source` jedes `guardrail.triggered`, in Journal-Reihenfolge. Ein Prüfmodell (Guard Model) wird als `model.replies` geskriptet, jede Antwort ein `text`.
 
-**Customer-Journey-Fälle** (`journeys/*.json`) geben jeweils `workflows`, `journeys`, `actors` wie oben, eine Startzeit `start` für die Uhr des Falls und `steps` an, die in Reihenfolge ausgeführt werden:
+**Customer-Journey-Fälle** (`journeys/*.json`) geben jeweils `workflows`, `journeys`, `actors` wie oben, eine Startzeit `start` für die Uhr des Falls, optional `limits`, die Grenzen, die der Host anstelle der Referenzgrenzen erhält (`runs_per_operation` und `steps_per_run`, 19.11; `tokens`, 13.1), und `steps` an, die in Reihenfolge ausgeführt werden:
 
 | Schritt | Bedeutung |
 |---|---|

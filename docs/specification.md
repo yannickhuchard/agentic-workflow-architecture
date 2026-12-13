@@ -641,6 +641,7 @@ Some failures repeat identically on every attempt, whatever the retry policy say
 | `FORBIDDEN` | The policy refuses this principal this action | 30.5 |
 | `GUARDRAIL_BLOCKED`, `GUARDRAIL_ERROR` | A guardrail stopped the value, or could not check it and failed closed | 31.5 |
 | `SUBWORKFLOW_NOT_FOUND`, `SUBWORKFLOW_DEPTH_EXCEEDED` | The called workflow is not registered, or the call is too deep | 24.1 |
+| `TOKEN_LIMIT_EXCEEDED` | The run would have more tokens under way than the engine allows | 13.1 |
 
 A child run that failed for a permanent code, or for a code the call activity's `non_retryable_errors` lists, ends its call activity at once (24.3).
 
@@ -802,6 +803,8 @@ Level `routing` covers 12.1, 12.2, 12.5 and the rule of 12.3 that no other model
 When routing (5.4) selects several unconditional edges, the token splits. The token follows the first selected edge in document order. For each further edge the engine creates a new token whose `parent_token_id` is the original token and whose data is a copy of the original's. From then on each token has its own data.
 
 Tokens on parallel branches make progress concurrently. The order in which activities on different branches execute is unspecified.
+
+**Bound.** An engine bounds the tokens of a run that are still under way (`active`, `waiting` or `joining`): 1000, unless the deployment sets another bound (`limits.tokens`). A split that would take the run past it creates no token: the token that would split fails with `TOKEN_LIMIT_EXCEEDED`. Without this bound, a loop that splits in parallel doubles its tokens on every pass until the host runs out of memory.
 
 ### 13.2 Join
 
@@ -1280,7 +1283,7 @@ A journey instance has an `id`, the `subject_key` value, a `status` (`active`, `
 | `journey.goal_reached` | A goal's condition became true |
 | `journey.touchpoint` | A touchpoint took place (19.8) |
 | `journey.sentiment_changed` | The estimate of the subject's mood changed (19.9) |
-| `journey.stalled` | A stage outlasted its `max_duration`, or a run of the stage failed |
+| `journey.stalled` | A stage outlasted its `max_duration`, a run of the stage failed, or the host stopped work that would not end (19.11) |
 | `journey.completed`, `journey.abandoned` | The journey ended |
 
 `run_id` is the only join between the two layers, and it is enough: from a journey event a reader reaches every step, attempt, reasoning record and tool call of the run; from a run's journal a reader reaches the journey through the same id.
@@ -1394,7 +1397,29 @@ Two hosts MUST NOT work from the same saved state at once: each would load it, a
 
 The reference host keeps this in a **runtime directory**: `definitions/` holding the workflows and journeys, `runtime.json` holding the state above, `journals/` holding one journal per run. `awa journey` and the HTTP interface under `/journeys` both work on such a directory, so a command, a server and a scheduled job can each open it, do one thing and leave it for the next.
 
-### 19.11 Conformance
+### 19.11 Work that does not end
+
+One operation of a host (accepting an event, letting time pass, completing a task, starting a run) can set off more work than it names. A run that ends moves its journey, the journey starts another run, and that run's end moves the journey again (19.5). When a journey's stages loop and their conditions stay true, this would go on without end, and the host would never take in anything from outside again. A host that runs journeys MUST bound what one operation does, and MUST say so on the journey when it stops one.
+
+**A loop with nothing changed.** The host evaluates a journey after an event (19.5, step 5) and after a run settles. During one evaluation the journey's data does not change. So when a completed stage leads, directly or through stages that complete as soon as they are entered, back to a stage the journey has already been in during that evaluation, the journey would go round the same way for ever. The host MUST NOT enter that stage again. It stalls the journey in the stage it is in, and starts none of the workflows of the stages entered during that evaluation. A journey that loops on purpose leaves through a workflow that changes the facts that bring it back: since a run's data is merged into the journey's (19.5), the workflow that redoes the work must also reset them.
+
+**Runs per operation.** One operation starts at most 100 runs, unless the deployment sets another bound (`limits.runs_per_operation`). This catches loops in which each round does change the data, and events that runs publish to one another without end. A run that a journey would start past the bound is not started, and the journey is stalled; the host stalls a journey for this bound once in an operation. A run outside any journey that would start past the bound is not started either, and the host reports it in the result of the operation. The bound counts the runs the host starts, not child runs, which the depth limit bounds (24.1).
+
+**Steps per run.** In one operation the host lets a run take at most 1000 steps, unless the deployment sets another bound (`limits.steps_per_run`). A step moves each of the run's active tokens once. A run still running after these steps is left as it is: the host continues it the next time it lets time pass (10.3). If the run belongs to a journey, the journey is stalled.
+
+**The stall.** In each case the host records `journey.stalled` with:
+
+| Property | Meaning |
+|---|---|
+| `reason_code` | `loop`, `runs_per_operation` or `steps_per_run` |
+| `reason` | What happened, in words a person can act on |
+| `stages` | The ids of the stages the journey went round, in order. For `steps_per_run`, the stage of the run |
+| `limit` | The bound that was reached, for `runs_per_operation` and `steps_per_run` |
+| `owner` | The stage's owner, where it has one |
+
+A stall for `steps_per_run` also carries the run's `run_id`. A journey stalled for `loop` or `runs_per_operation` is not evaluated again during the operation that stalled it. As with any stall, the journey does not fail and keeps its data. The next operation that concerns it evaluates it as usual, and goes round again only as far as these bounds let it.
+
+### 19.12 Conformance
 
 Level `journeys` has its own cases, in `spec/conformance/journeys/` (Appendix A).
 
@@ -3122,7 +3147,7 @@ A runner replaces every actor with one that follows `actors`, runs the workflow,
 
 Execution cases at level `guardrails` add: in `options`, `guardrails`, the deployment's guardrails, given to the engine with its configuration (31.1); `classifiers`, for the name of each classifier the deployment registers, the verdict it gives every time (`flagged` and `categories`); and in `expect`, `given_inputs`, for an activity name, a subset that the input its actor was given at its last execution must contain (properties reserved to the engine left out), `journal_excludes_text`, strings that no journal event may contain anywhere, serialised as JSON, and `guardrail_sources`, the `source` of every `guardrail.triggered`, in journal order. A guard model is scripted as `model.replies`, each reply a `text`.
 
-**Journey cases** (`journeys/*.json`) each give `workflows`, `journeys`, `actors` as above, a `start` time for the case's clock, and `steps` performed in order:
+**Journey cases** (`journeys/*.json`) each give `workflows`, `journeys`, `actors` as above, a `start` time for the case's clock, optionally `limits`, the bounds the host is given in place of the reference ones (`runs_per_operation` and `steps_per_run`, 19.11; `tokens`, 13.1), and `steps` performed in order:
 
 | Step | Meaning |
 |---|---|

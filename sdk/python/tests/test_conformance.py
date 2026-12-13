@@ -540,9 +540,13 @@ def test_journeys(case):
 
     def host(recover):
         """A new host over what the previous one kept: the same store and the same journals, nothing else"""
+        # The bounds the case gives in place of the reference ones: of an operation (19.11) and of a run's tokens (13.1)
+        limits = dict(case.get("limits") or {})
+        tokens = limits.pop("tokens", None)
         runtime = AwaRuntime(
-            now=lambda: clock["now"], store=store,
-            engine={"actors": {actor_type: actor for actor_type in ActorType}, "journal": journal, "sleep": lambda ms: None})
+            now=lambda: clock["now"], store=store, limits=limits or None,
+            engine={"actors": {actor_type: actor for actor_type in ActorType}, "journal": journal, "sleep": lambda ms: None,
+                    **({"limits": {"tokens": tokens}} if tokens else {})})
         for workflow in case["workflows"]:
             runtime.register_workflow(workflow)
         for journey in case["journeys"]:

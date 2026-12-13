@@ -427,9 +427,11 @@ describe('Conformance: journeys', () => {
             const store = new InMemoryRuntimeStore(), journal = new InMemoryJournalStore();
             const actor = new ConformanceActor(c.actors, ms => { now += ms; });
             const host = async (recover: boolean) => {
+                // The bounds the case gives in place of the reference ones: of an operation (19.11) and of a run's tokens (13.1)
+                const { tokens, ...operation } = c.limits || {};
                 const runtime = new AwaRuntime({
-                    now: () => now, store,
-                    engine: { actors: { application: actor, ai_agent: actor, human: actor, robot: actor }, journal, execution_logger: silent_logger, sleep: async () => { } },
+                    now: () => now, store, ...(c.limits ? { limits: operation } : {}),
+                    engine: { actors: { application: actor, ai_agent: actor, human: actor, robot: actor }, journal, execution_logger: silent_logger, sleep: async () => { }, ...(tokens ? { limits: { tokens } } : {}) },
                 });
                 for (const workflow of c.workflows) runtime.register_workflow(parse_document(workflow));
                 for (const journey of c.journeys) {

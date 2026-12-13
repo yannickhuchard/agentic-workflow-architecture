@@ -1,0 +1,160 @@
+{
+  "id": "journey-loop-with-nothing-changed-stalls",
+  "level": "journeys",
+  "spec": "19.11",
+  "description": "A completed stage that leads back, through stages complete as soon as entered, to a stage the journey has been in during the same evaluation would go round for ever. The host stalls the journey where it is, starts nothing from that evaluation, and names the stages.",
+  "start": "2026-01-05T09:00:00Z",
+  "workflows": [
+    {
+      "id": "17cefc15-3323-5f7c-b9f6-b7c3ba0231be",
+      "name": "Challenge",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "2bcec07e-4c21-5232-9810-6aa064f0b779",
+          "name": "Challenge",
+          "role_id": "a75392a3-937b-531f-98d6-f60aed66b54c",
+          "actor_type": "application"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "6866c24f-0e0f-5a73-9fba-8dae7e11cd69",
+      "name": "Build",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "3fe44d46-0f5a-5944-87fd-90c5b24134f7",
+          "name": "Build",
+          "role_id": "f4cda2bf-ed43-576c-bea6-33963798d506",
+          "actor_type": "application"
+        }
+      ],
+      "edges": []
+    }
+  ],
+  "journeys": [
+    {
+      "id": "22f13ba7-420f-5fa4-8e52-96a032e470fe",
+      "name": "Project",
+      "version": "1.0.0",
+      "subject": {
+        "name": "customer",
+        "key": "customer_id"
+      },
+      "stages": [
+        {
+          "id": "challenged",
+          "name": "Challenged",
+          "on_enter": {
+            "start_workflow": "17cefc15-3323-5f7c-b9f6-b7c3ba0231be"
+          },
+          "workflows": [
+            "17cefc15-3323-5f7c-b9f6-b7c3ba0231be"
+          ],
+          "complete_when": "challenged == true",
+          "owner": "Architecture board",
+          "transitions": [
+            {
+              "to": "building",
+              "condition": "rework_needed == true"
+            },
+            {
+              "to": "done",
+              "is_default": true
+            }
+          ]
+        },
+        {
+          "id": "building",
+          "name": "Building",
+          "on_enter": {
+            "start_workflow": "6866c24f-0e0f-5a73-9fba-8dae7e11cd69"
+          },
+          "workflows": [
+            "6866c24f-0e0f-5a73-9fba-8dae7e11cd69"
+          ],
+          "complete_when": "built == true",
+          "transitions": [
+            {
+              "to": "challenged",
+              "is_default": true
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "name": "Done"
+        }
+      ],
+      "triggers": [
+        {
+          "event": "project.opened",
+          "starts_journey": true,
+          "start_workflow": "17cefc15-3323-5f7c-b9f6-b7c3ba0231be"
+        }
+      ]
+    }
+  ],
+  "actors": {
+    "Challenge": {
+      "output": {
+        "challenged": true,
+        "rework_needed": true
+      }
+    },
+    "Build": {
+      "output": {
+        "built": true
+      }
+    }
+  },
+  "steps": [
+    {
+      "publish": {
+        "type": "project.opened",
+        "data": {
+          "customer_id": "c-1"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "instances": [
+      {
+        "journey": "Project",
+        "status": "active",
+        "stage_id": "challenged",
+        "stalled": true,
+        "runs": [
+          "completed",
+          "completed"
+        ],
+        "events_count": {
+          "journey.stalled": 1,
+          "journey.run_started": 2
+        },
+        "events_contain": [
+          {
+            "type": "journey.stalled",
+            "has": [
+              "data.reason"
+            ],
+            "data": {
+              "reason_code": "loop",
+              "stages": [
+                "building",
+                "challenged",
+                "building"
+              ],
+              "owner": "Architecture board"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "journey-stalls-past-the-runs-of-one-operation",
+  "level": "journeys",
+  "spec": "19.11",
+  "description": "A loop whose rounds change the data is stopped by the bound on the runs one operation starts: the run past it is not started, the journey is stalled once, naming the stages it went round, and the next operation counts afresh.",
+  "start": "2026-01-05T09:00:00Z",
+  "workflows": [
+    {
+      "id": "6be74b80-f8ab-5330-a771-cbf8bc804039",
+      "name": "Challenge",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "971d51b0-6fde-5f69-9a98-2f359bebd4d6",
+          "name": "Challenge",
+          "role_id": "87ee02e1-ed9c-5199-b4a7-eaaa47f189ea",
+          "actor_type": "application"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "9786dd8d-69f2-567d-9213-0e171dfc79ac",
+      "name": "Build",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "b3788720-ff1d-57d6-9f35-e64935259ea7",
+          "name": "Build",
+          "role_id": "71a82017-5dfd-51c3-ac12-92d50b5063eb",
+          "actor_type": "application"
+        }
+      ],
+      "edges": []
+    }
+  ],
+  "journeys": [
+    {
+      "id": "18886631-8f5d-56d5-a171-140aa3df4e10",
+      "name": "Project",
+      "version": "1.0.0",
+      "subject": {
+        "name": "customer",
+        "key": "customer_id"
+      },
+      "stages": [
+        {
+          "id": "challenged",
+          "name": "Challenged",
+          "on_enter": {
+            "start_workflow": "6be74b80-f8ab-5330-a771-cbf8bc804039"
+          },
+          "workflows": [
+            "6be74b80-f8ab-5330-a771-cbf8bc804039"
+          ],
+          "complete_when": "challenged == true",
+          "owner": "Architecture board",
+          "transitions": [
+            {
+              "to": "building",
+              "condition": "rework_needed == true"
+            },
+            {
+              "to": "done",
+              "is_default": true
+            }
+          ]
+        },
+        {
+          "id": "building",
+          "name": "Building",
+          "on_enter": {
+            "start_workflow": "9786dd8d-69f2-567d-9213-0e171dfc79ac"
+          },
+          "workflows": [
+            "9786dd8d-69f2-567d-9213-0e171dfc79ac"
+          ],
+          "complete_when": "built == true",
+          "transitions": [
+            {
+              "to": "challenged",
+              "is_default": true
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "name": "Done"
+        }
+      ],
+      "triggers": [
+        {
+          "event": "project.opened",
+          "starts_journey": true,
+          "start_workflow": "6be74b80-f8ab-5330-a771-cbf8bc804039"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "runs_per_operation": 6
+  },
+  "actors": {
+    "Challenge": {
+      "output": {
+        "challenged": true,
+        "built": false,
+        "rework_needed": true
+      }
+    },
+    "Build": {
+      "output": {
+        "built": true,
+        "challenged": false
+      }
+    }
+  },
+  "steps": [
+    {
+      "publish": {
+        "type": "project.opened",
+        "data": {
+          "customer_id": "c-1"
+        }
+      }
+    },
+    {
+      "publish": {
+        "type": "project.opened",
+        "data": {
+          "customer_id": "c-1",
+          "note": "again"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "instances": [
+      {
+        "journey": "Project",
+        "status": "active",
+        "stalled": true,
+        "events_count": {
+          "journey.run_started": 12,
+          "journey.stalled": 2
+        },
+        "events_contain": [
+          {
+            "type": "journey.stalled",
+            "data": {
+              "reason_code": "runs_per_operation",
+              "limit": 6,
+              "stages": [
+                "challenged",
+                "building"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

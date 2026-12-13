@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: c613b7c2a3a84fffff406481720c83a38f2ad046d3466bdd3dab1516b06f7adf
+source_sha256: f03774278bd223a5dda3b9056cb340a6fcd747a19cb679ea2e204dc07d29da6c
 ---
 # Spécification AWA
 
@@ -645,6 +645,7 @@ Certaines défaillances se répètent à l’identique à chaque tentative, quoi
 | `FORBIDDEN` | La politique d’autorisation refuse cette action à ce principal | 30.5 |
 | `GUARDRAIL_BLOCKED`, `GUARDRAIL_ERROR` | Un garde-fou a arrêté la valeur, ou n’a pas pu la contrôler et a échoué en mode fermé | 31.5 |
 | `SUBWORKFLOW_NOT_FOUND`, `SUBWORKFLOW_DEPTH_EXCEEDED` | Le workflow appelé n’est pas enregistré, ou l’appel est trop profond | 24.1 |
+| `TOKEN_LIMIT_EXCEEDED` | L’exécution aurait plus de jetons en cours que le moteur n’en autorise | 13.1 |
 
 Une exécution enfant qui a échoué pour un code permanent, ou pour un code que liste le `non_retryable_errors` de l’activité d’appel, met fin immédiatement à son activité d’appel (24.3).
 
@@ -806,6 +807,8 @@ Le niveau `routing` couvre 12.1, 12.2, 12.5 et la règle de 12.3 selon laquelle 
 Lorsque le routage (5.4) sélectionne plusieurs arêtes inconditionnelles, le jeton se divise. Le jeton suit la première arête sélectionnée dans l’ordre du document. Pour chaque arête supplémentaire, le moteur crée un nouveau jeton dont le `parent_token_id` est le jeton d’origine et dont les données sont une copie de celles de l’original. Dès lors, chaque jeton a ses propres données.
 
 Les jetons sur des branches parallèles progressent de manière concurrente. L’ordre dans lequel s’exécutent les activités de branches différentes n’est pas spécifié.
+
+**Borne.** Un moteur borne les jetons d’une exécution qui sont encore en cours (`active`, `waiting` ou `joining`) : 1000, sauf si le déploiement fixe une autre borne (`limits.tokens`). Une division qui ferait dépasser cette borne à l’exécution ne crée aucun jeton : le jeton qui se diviserait échoue avec `TOKEN_LIMIT_EXCEEDED`. Sans cette borne, une boucle qui se divise en parallèle double ses jetons à chaque passage, jusqu’à ce que l’hôte manque de mémoire.
 
 ### 13.2 Jonction
 
@@ -1283,7 +1286,7 @@ Une instance de parcours a un `id`, la valeur `subject_key`, un `status` (`activ
 | `journey.goal_reached` | La condition d’un objectif est devenue vraie |
 | `journey.touchpoint` | Un point de contact a eu lieu (19.8) |
 | `journey.sentiment_changed` | L’estimation de l’humeur du sujet a changé (19.9) |
-| `journey.stalled` | Une étape a dépassé sa `max_duration`, ou une exécution de l’étape a échoué |
+| `journey.stalled` | Une étape a dépassé sa `max_duration`, une exécution de l’étape a échoué, ou l’hôte a arrêté un travail qui ne finirait pas (19.11) |
 | `journey.completed`, `journey.abandoned` | Le parcours a pris fin |
 
 `run_id` est la seule jointure entre les deux couches, et elle suffit : depuis un événement de parcours, un lecteur atteint chaque étape, tentative, trace de raisonnement et appel d’outil de l’exécution ; depuis le journal d’une exécution, un lecteur atteint le parcours par le même identifiant.
@@ -1397,7 +1400,29 @@ Deux hôtes NE DOIVENT PAS travailler à partir du même état sauvegardé en m�
 
 L’hôte de référence conserve cela dans un **répertoire d’exécution** : `definitions/` contenant les workflows et les parcours, `runtime.json` contenant l’état décrit ci-dessus, `journals/` contenant un journal par exécution. `awa journey` et l’interface HTTP sous `/journeys` travaillent tous deux sur un tel répertoire, de sorte qu’une commande, un serveur et une tâche planifiée peuvent chacun l’ouvrir, y faire une chose et le laisser au suivant.
 
-### 19.11 Conformité
+### 19.11 Le travail qui ne finit pas
+
+Une opération d’un hôte (accepter un événement, laisser passer le temps, terminer une tâche, démarrer une exécution) peut déclencher plus de travail qu’elle n’en nomme. Une exécution qui se termine fait avancer son parcours, le parcours démarre une autre exécution, et la fin de celle-ci fait de nouveau avancer le parcours (19.5). Lorsque les étapes d’un parcours forment une boucle et que leurs conditions restent vraies, cela continuerait sans fin, et l’hôte ne prendrait plus jamais rien en compte de l’extérieur. Un hôte qui exécute des parcours DOIT borner ce que fait une opération, et DOIT le dire sur le parcours lorsqu’il en arrête un.
+
+**Une boucle sans rien de changé.** L’hôte évalue un parcours après un événement (19.5, étape 5) et après qu’une exécution s’est terminée. Pendant une évaluation, les données du parcours ne changent pas. Ainsi, lorsqu’une étape terminée ramène, directement ou par des étapes terminées dès qu’on y entre, à une étape où le parcours est déjà passé pendant cette évaluation, le parcours tournerait de la même façon pour toujours. L’hôte NE DOIT PAS entrer de nouveau dans cette étape. Il bloque le parcours dans l’étape où il se trouve, et ne démarre aucun des workflows des étapes entrées pendant cette évaluation. Un parcours qui boucle volontairement en sort par un workflow qui change les faits qui l’y ramènent : comme les données d’une exécution sont fusionnées dans celles du parcours (19.5), le workflow qui refait le travail doit aussi les réinitialiser.
+
+**Exécutions par opération.** Une opération démarre au plus 100 exécutions, sauf si le déploiement fixe une autre borne (`limits.runs_per_operation`). Cela arrête les boucles dont chaque tour change bien les données, et les événements que des exécutions se publient les unes aux autres sans fin. Une exécution qu’un parcours démarrerait au-delà de la borne n’est pas démarrée, et le parcours est bloqué ; l’hôte bloque un parcours pour cette borne une fois par opération. Une exécution hors de tout parcours qui démarrerait au-delà de la borne n’est pas démarrée non plus, et l’hôte la signale dans le résultat de l’opération. La borne compte les exécutions que l’hôte démarre, pas les exécutions enfants, que la limite de profondeur borne (24.1).
+
+**Étapes par exécution.** Pendant une opération, l’hôte laisse une exécution faire au plus 1000 pas, sauf si le déploiement fixe une autre borne (`limits.steps_per_run`). Un pas fait avancer une fois chacun des jetons actifs de l’exécution. Une exécution encore en cours après ces pas est laissée telle quelle : l’hôte la poursuit la prochaine fois qu’il laisse passer le temps (10.3). Si l’exécution appartient à un parcours, le parcours est bloqué.
+
+**Le blocage.** Dans chaque cas, l’hôte enregistre `journey.stalled` avec :
+
+| Propriété | Signification |
+|---|---|
+| `reason_code` | `loop`, `runs_per_operation` ou `steps_per_run` |
+| `reason` | Ce qui s’est passé, en des termes sur lesquels une personne peut agir |
+| `stages` | Les identifiants des étapes que le parcours a parcourues en boucle, dans l’ordre. Pour `steps_per_run`, l’étape de l’exécution |
+| `limit` | La borne atteinte, pour `runs_per_operation` et `steps_per_run` |
+| `owner` | Le responsable de l’étape, si elle en a un |
+
+Un blocage pour `steps_per_run` porte aussi le `run_id` de l’exécution. Un parcours bloqué pour `loop` ou `runs_per_operation` n’est pas évalué de nouveau pendant l’opération qui l’a bloqué. Comme pour tout blocage, le parcours n’échoue pas et garde ses données. La prochaine opération qui le concerne l’évalue comme d’habitude, et ne refait le tour que dans la mesure où ces bornes le permettent.
+
+### 19.12 Conformité
 
 Le niveau `journeys` a ses propres cas, dans `spec/conformance/journeys/` (annexe A).
 
@@ -3123,7 +3148,7 @@ Un lanceur remplace chaque acteur par un acteur qui suit `actors`, exécute le w
 
 Les cas d’exécution de niveau `guardrails` ajoutent : dans `options`, `guardrails`, les garde-fous du déploiement, donnés au moteur avec sa configuration (31.1) ; `classifiers`, pour le nom de chaque classifieur que le déploiement enregistre, le verdict qu’il rend à chaque fois (`flagged` et `categories`) ; et dans `expect`, `given_inputs`, pour un nom d’activité, un sous-ensemble que doit contenir l’entrée donnée à son acteur lors de sa dernière exécution (propriétés réservées au moteur exclues), `journal_excludes_text`, des chaînes qu’aucun événement du journal ne peut contenir où que ce soit, sérialisé en JSON, et `guardrail_sources`, la `source` de chaque `guardrail.triggered`, dans l’ordre du journal. Un modèle de garde est scripté sous forme de `model.replies`, chaque réponse étant un `text`.
 
-Les **cas de parcours** (`journeys/*.json`) donnent chacun `workflows`, `journeys`, `actors` comme ci-dessus, une heure de départ `start` pour l’horloge du cas, et des `steps` effectuées dans l’ordre :
+Les **cas de parcours** (`journeys/*.json`) donnent chacun `workflows`, `journeys`, `actors` comme ci-dessus, une heure de départ `start` pour l’horloge du cas, éventuellement `limits`, les bornes données à l’hôte à la place de celles de référence (`runs_per_operation` et `steps_per_run`, 19.11 ; `tokens`, 13.1), et des `steps` effectuées dans l’ordre :
 
 | Étape | Signification |
 |---|---|

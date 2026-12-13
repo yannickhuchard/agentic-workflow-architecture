@@ -27,7 +27,7 @@ from awa.runtime.business_event import BusinessEvent
 from awa.runtime.expression import resolve_path
 from awa.runtime.journal import FileJournalStore, public_payload
 from awa.runtime.journey import (
-    JourneyDefinition, JourneyInstance, advance_journey, apply_sentiment, check_stalled, end_journey, enter_stage,
+    JourneyDefinition, JourneyInstance, advance_journey, apply_sentiment, check_stalled, end_journey, enter_stage, stall_journey,
     journey_analytics, journey_transitions, new_journey_instance, parse_journey, record_journey_event,
     record_touchpoint, time_text, touchpoints_for, validate_journey,
 )
@@ -42,6 +42,22 @@ from awa.validator import validate_workflow_integrity
 
 RuntimeState = dict[str, Any]
 _SETTLED = ("completed", "failed", "cancelled")
+# The bounds of one operation, unless the deployment sets others (19.11)
+DEFAULT_RUNS_PER_OPERATION = 100
+DEFAULT_STEPS_PER_RUN = 1000
+
+
+class _OperationWork:
+    """What the operation under way has done, for its bounds (19.11)"""
+
+    def __init__(self) -> None:
+        self.runs = 0
+        # journey instance id -> the stages of the runs started for it, in order
+        self.stages: dict[str, list[str]] = {}
+        # Stalls already recorded: "runs:<instance id>", "steps:<run id>"; and "journey:<instance id>", a journey not to evaluate again
+        self.stalled: set[str] = set()
+        # Workflows outside any journey that were not started
+        self.not_started: list[str] = []
 
 
 def _jsonable(value: Any) -> Any:
@@ -143,12 +159,18 @@ class AwaRuntime:
       shared: a store that several hosts use at once (29), instead of `store`. Each operation then works on
               what it holds of the store, and keeps it there.
       pinned_versions: workflow id -> the version new runs of it start on, instead of the newest registered (25.1)
+      limits: what one operation may do (19.11): {"runs_per_operation": the runs it starts (default 100),
+              "steps_per_run": the steps it lets one run take (default 1000)}
     """
 
     def __init__(self, engine: dict[str, Any] | None = None, now: Callable[[], float] | None = None,
                  store: RuntimeStore | None = None, shadow: dict[str, Any] | None = None,
-                 telemetry: Any = None, shared: Any = None, pinned_versions: dict[str, str] | None = None) -> None:
+                 telemetry: Any = None, shared: Any = None, pinned_versions: dict[str, str] | None = None,
+                 limits: dict[str, int] | None = None) -> None:
         self._engine_defaults = dict(engine or {})
+        self._limits = dict(limits or {})
+        # What the operation under way has done, for its bounds (19.11)
+        self._work = _OperationWork()
         # Where the spans of journeys and of their runs go (specification 26); runs take it unless engine says otherwise
         resolved = resolve_telemetry(telemetry)
         self._journey_telemetry = JourneyTelemetry(resolved[0], resolved[1]) if resolved else None
@@ -306,6 +328,8 @@ class AwaRuntime:
         """One operation of the host. When the outermost one ends, what the host knows is saved."""
         if self._shared is not None:
             return self._shared_op(work)
+        if self._depth == 0:
+            self._work = _OperationWork()
         self._depth += 1
         try:
             return work()
@@ -388,7 +412,7 @@ class AwaRuntime:
             for saved, engine in engines:
                 if engine.status == EngineStatus.RUNNING:
                     continued.append(saved["run_id"])
-                    engine.run()
+                    self._advance(engine)
                 self._sync(engine)
             return {"instances": len(self._instances), "runs": len(self._runs), "continued": continued}
 
@@ -479,6 +503,7 @@ class AwaRuntime:
             engine.authorize_start(_jsonable(input or {}))
             self._runs[run_id] = engine
             self._run_order.append(run_id)
+            self._work.runs += 1
 
             if instance is not None:
                 definition = self._journeys[instance["journey_id"]]
@@ -492,16 +517,61 @@ class AwaRuntime:
                 }
                 instance["runs"].append(ref)
                 self._run_journey[run_id] = instance["id"]
+                self._work.stages.setdefault(instance["id"], []).append(ref["stage_id"])
                 record_journey_event(instance, "journey.run_started", ref["started_at"], {
                     "workflow_id": str(workflow_id), "workflow_name": workflow.name, "caused_by_event": caused_by_event or None,
                 }, run_id=run_id, stage_id=ref["stage_id"])
                 self._watch(engine, definition, instance, run_id)
 
-            engine.run(_jsonable(input or {}))
+            engine.start(_jsonable(input or {}))
+            self._advance(engine)
             self._sync(engine)
             return engine
 
         return self._op(work)
+
+    def _may_start(self, workflow_id: str, instance: JourneyInstance | None = None) -> bool:
+        """
+        Whether the operation under way may start one more run (19.11). Past its bound, a journey that would
+        start it is stalled, once in the operation, and a workflow outside any journey is reported as not started.
+        """
+        work = self._work
+        limit = int(self._limits.get("runs_per_operation") or DEFAULT_RUNS_PER_OPERATION)
+        if work.runs < limit:
+            return True
+        if instance is None:
+            work.not_started.append(str(workflow_id))
+            return False
+        if f"runs:{instance['id']}" in work.stalled:
+            return False
+        work.stalled.update({f"runs:{instance['id']}", f"journey:{instance['id']}"})
+        definition = self._journeys[instance["journey_id"]]
+        # The stages it went round: each once, in the order first reached
+        stages = list(dict.fromkeys(work.stages.get(instance["id"]) or [instance["stage_id"]]))
+        names = [(definition.stage(s).name if definition.stage(s) else s) for s in stages]
+        stall_journey(definition, instance, self._time(), reason_code="runs_per_operation", stages=stages, limit=limit, reason=(
+            f"One operation started {limit} runs, as many as it may, and the journey would have started another. It went round "
+            f"{', '.join(names)}. Each round changes the journey's data, but never so that it leaves: check the stages' conditions "
+            "and what their workflows establish."))
+        return False
+
+    def _advance(self, engine: WorkflowEngine) -> None:
+        """Let a run make progress, for as many steps as one operation allows it (19.11)"""
+        limit = int(self._limits.get("steps_per_run") or DEFAULT_STEPS_PER_RUN)
+        engine.run(max_steps=limit)
+        if engine.status != EngineStatus.RUNNING:
+            return
+        work, run_id = self._work, engine.run_id
+        instance = self._instances.get(self._run_journey.get(run_id) or "")
+        if not instance or instance["status"] != "active" or f"steps:{run_id}" in work.stalled:
+            return
+        work.stalled.add(f"steps:{run_id}")
+        definition = self._journeys[instance["journey_id"]]
+        ref = next((r for r in instance["runs"] if r["run_id"] == run_id), None)
+        stall_journey(definition, instance, self._time(), reason_code="steps_per_run", limit=limit, run_id=run_id,
+                      stages=[ref["stage_id"] if ref else instance["stage_id"]], reason=(
+                          f"The {ref['workflow_name'] if ref else 'run' + chr(39) + 's'} workflow took {limit} steps in one operation without settling, "
+                          "as many as it may. It continues the next time the host lets time pass. Check it for a loop that never waits and never exits."))
 
     def _sync(self, engine: WorkflowEngine) -> None:
         """After a run has made progress: if it ended, fold its result into its journey and move the journey on"""
@@ -562,7 +632,17 @@ class AwaRuntime:
             position += 1
 
     def _progress(self, definition: JourneyDefinition, instance: JourneyInstance, time: str, caused_by_event: str | None = None) -> None:
-        for workflow_id in advance_journey(definition, instance, time):
+        # A journey a bound stopped is not evaluated again in the same operation (19.11)
+        stopped = self._work.stalled
+        if f"journey:{instance['id']}" in stopped:
+            return
+        before = len(instance["events"])
+        to_start = advance_journey(definition, instance, time)
+        if any(e["type"] == "journey.stalled" and e["data"].get("reason_code") == "loop" for e in instance["events"][before:]):
+            stopped.add(f"journey:{instance['id']}")
+        for workflow_id in to_start:
+            if not self._may_start(workflow_id, instance):
+                break
             self.start(workflow_id, dict(instance["data"]), instance=instance, caused_by_event=caused_by_event)
 
     # -- business events (19.5) ----------------------------------------------
@@ -598,7 +678,13 @@ class AwaRuntime:
         """
         if not isinstance(event, dict) or not event.get("id") or not event.get("type"):
             raise ValueError("A business event needs an id and a type")
-        return self._op(lambda: self._accept(event))
+        def work() -> dict[str, Any]:
+            result = self._accept(event)
+            # Including those not started by what the operation's runs published in turn
+            if self._work.not_started:
+                result["runs_not_started"] = list(self._work.not_started)
+            return result
+        return self._op(work)
 
     def _accept(self, event: BusinessEvent) -> dict[str, Any]:
         result: dict[str, Any] = {"accepted": False, "resumed_runs": [], "started_runs": [], "journeys": []}
@@ -632,7 +718,7 @@ class AwaRuntime:
         for engine in self._each_run():
             if engine.deliver_event(event) > 0:
                 result["resumed_runs"].append(engine.run_id)
-                engine.run()
+                self._advance(engine)
                 self._sync(engine)
 
         # 3. Journeys the event concerns
@@ -687,11 +773,11 @@ class AwaRuntime:
             for trigger in triggers:
                 if trigger.enter_stage and trigger.enter_stage != instance["stage_id"]:
                     workflow_id = enter_stage(definition, instance, trigger.enter_stage, time, f'event "{event["type"]}"')
-                    if workflow_id:
+                    if workflow_id and self._may_start(workflow_id, instance):
                         run = self.start(workflow_id, dict(instance["data"]), instance=instance, caused_by_event=event["id"])
                         result["started_runs"].append(run.run_id)
                         in_journey.add(workflow_id)
-                if trigger.start_workflow:
+                if trigger.start_workflow and self._may_start(trigger.start_workflow, instance):
                     run = self.start(trigger.start_workflow, dict(instance["data"]), instance=instance, caused_by_event=event["id"])
                     result["started_runs"].append(run.run_id)
                     in_journey.add(trigger.start_workflow)
@@ -702,6 +788,8 @@ class AwaRuntime:
             if str(workflow.id) in in_journey:
                 continue
             if not any(e.event_type == "start" and (e.event_definition or {}).get("name") == event["type"] for e in workflow.events):
+                continue
+            if not self._may_start(str(workflow.id)):
                 continue
             run = self.start(str(workflow.id), public_payload(data))
             result["started_runs"].append(run.run_id)
@@ -726,16 +814,16 @@ class AwaRuntime:
             for engine in self._each_run():
                 # A run left in the middle of an activity is continued (10.3)
                 if engine.status == EngineStatus.RUNNING:
-                    engine.run()
+                    self._advance(engine)
                     self._sync(engine)
                 if engine.expire_events(moment) > 0:
                     timed_out_runs.append(engine.run_id)
-                    engine.run()
+                    self._advance(engine)
                     self._sync(engine)
                 # Work that waits is compared with its service levels on the same schedule (23.2)
                 levels = engine.check_service_levels(moment)
                 if levels["failed"] > 0:
-                    engine.run()
+                    self._advance(engine)
                 if levels["failed"] > 0 or levels["breaches"] > 0 or levels["warnings"] > 0:
                     self._sync(engine)
             stalled_journeys = [i["id"] for i in list(self._instances.values())
@@ -761,7 +849,7 @@ class AwaRuntime:
             if not engine:
                 return False
             resumed = engine.resume_token(token_id, output or {}, principal)
-            engine.run()
+            self._advance(engine)
             self._sync(engine)
             return resumed
 
@@ -827,7 +915,7 @@ class AwaRuntime:
             result["applied"] = True
             # A token that gave up its wait starts afresh at once (25.3)
             if any(t["outcome"] == "restarted" for t in result["tokens"]):
-                moved.run()
+                self._advance(moved)
             self._sync(moved)
             result["status"] = moved.status.value
             return result
@@ -940,6 +1028,7 @@ class AwaRuntime:
 
             def unit_work(unit: Any) -> Any:
                 self._instances, self._runs, self._run_order, self._run_journey, self._outbox = {}, {}, [], {}, {}
+                self._work = _OperationWork()
                 self._operation = SharedOperation(unit, _SharedView(self))
                 try:
                     result = work()

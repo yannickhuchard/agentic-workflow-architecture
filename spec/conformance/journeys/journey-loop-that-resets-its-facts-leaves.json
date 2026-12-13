@@ -1,0 +1,139 @@
+{
+  "id": "journey-loop-that-resets-its-facts-leaves",
+  "level": "journeys",
+  "spec": "19.11",
+  "description": "When the workflow that redoes the work resets the facts that send the journey back, the journey takes the loop once and leaves. Nothing is stalled.",
+  "start": "2026-01-05T09:00:00Z",
+  "workflows": [
+    {
+      "id": "0492a6f3-c41e-55cb-85e2-d9160916a111",
+      "name": "Challenge",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "ca4bf8d2-94a5-574f-a898-886083da4445",
+          "name": "Challenge",
+          "role_id": "71a5eac6-e1fe-578c-b36b-076dc04020d7",
+          "actor_type": "application"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "f24222ff-f678-5ac0-a5c1-b1c193fe2217",
+      "name": "Build",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "ca103b1a-3e08-5916-b77b-bdac4d5e61d3",
+          "name": "Build",
+          "role_id": "40f5b2e5-2b39-5faf-890c-f3d8b6a1b547",
+          "actor_type": "application"
+        }
+      ],
+      "edges": []
+    }
+  ],
+  "journeys": [
+    {
+      "id": "9cd8c93c-68ea-52c4-8f03-95be1d55778e",
+      "name": "Project",
+      "version": "1.0.0",
+      "subject": {
+        "name": "customer",
+        "key": "customer_id"
+      },
+      "stages": [
+        {
+          "id": "challenged",
+          "name": "Challenged",
+          "on_enter": {
+            "start_workflow": "0492a6f3-c41e-55cb-85e2-d9160916a111"
+          },
+          "workflows": [
+            "0492a6f3-c41e-55cb-85e2-d9160916a111"
+          ],
+          "complete_when": "challenged == true",
+          "owner": "Architecture board",
+          "transitions": [
+            {
+              "to": "building",
+              "condition": "rework_needed == true"
+            },
+            {
+              "to": "done",
+              "is_default": true
+            }
+          ]
+        },
+        {
+          "id": "building",
+          "name": "Building",
+          "on_enter": {
+            "start_workflow": "f24222ff-f678-5ac0-a5c1-b1c193fe2217"
+          },
+          "workflows": [
+            "f24222ff-f678-5ac0-a5c1-b1c193fe2217"
+          ],
+          "complete_when": "built == true",
+          "transitions": [
+            {
+              "to": "challenged",
+              "is_default": true
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "name": "Done"
+        }
+      ],
+      "triggers": [
+        {
+          "event": "project.opened",
+          "starts_journey": true,
+          "start_workflow": "0492a6f3-c41e-55cb-85e2-d9160916a111"
+        }
+      ]
+    }
+  ],
+  "actors": {
+    "Challenge": {
+      "output": {
+        "challenged": true,
+        "rework_needed": true
+      }
+    },
+    "Build": {
+      "output": {
+        "built": true,
+        "rework_needed": false
+      }
+    }
+  },
+  "steps": [
+    {
+      "publish": {
+        "type": "project.opened",
+        "data": {
+          "customer_id": "c-1"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "instances": [
+      {
+        "journey": "Project",
+        "stage_id": "done",
+        "stalled": false,
+        "events_count": {
+          "journey.stalled": 0,
+          "journey.stage_entered": 4
+        }
+      }
+    ]
+  }
+}

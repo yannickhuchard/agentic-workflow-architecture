@@ -14,6 +14,11 @@ export const LIMITS = Object.freeze({
     steps: 400,
     /** Tokens alive or finished in one run */
     tokens: 200,
+    /**
+     * Runs one business event may start in a journey simulation, its consequences included (specification 19.11):
+     * past it the journey is stalled, with the stages it went round, and the record returned as far as it goes
+     */
+    runs_per_operation: 100,
     /** Journal events returned for one run */
     journal_events: 4000,
     /** Wall-clock time of one simulation, in milliseconds: checked between engine steps and between events */

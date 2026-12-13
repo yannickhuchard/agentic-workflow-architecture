@@ -14,7 +14,7 @@ import { BusinessEvent } from './business_event';
 import { resolve_path } from './expression';
 import { JournalEvent, public_payload } from './journal';
 import {
-    JourneyDefinition, JourneyInstance, advance_journey, check_stalled, enter_stage,
+    JourneyDefinition, JourneyInstance, advance_journey, check_stalled, enter_stage, stall_journey,
     apply_sentiment, journey_analytics, journey_transitions, new_journey_instance, record_journey_event, record_touchpoint, touchpoints_for, validate_journey,
 } from './journey';
 import { WorkflowState } from './persistence';
@@ -44,7 +44,16 @@ export interface RuntimeOptions {
     shared?: SharedRuntimeStore;
     /** Workflow id -> the version new runs of it start on, instead of the newest registered (spec 25.1) */
     pinned_versions?: Record<string, string>;
+    /**
+     * What one operation may do (spec 19.11): `runs_per_operation`, the runs it starts (default 100), and
+     * `steps_per_run`, the steps it lets one run take (default 1000)
+     */
+    limits?: { runs_per_operation?: number; steps_per_run?: number };
 }
+
+/** The bounds of one operation, unless the deployment sets others (spec 19.11) */
+export const DEFAULT_RUNS_PER_OPERATION = 100;
+export const DEFAULT_STEPS_PER_RUN = 1000;
 
 /** Which runs of a workflow can be moved to a version, and how each position of each older version fares (spec 25.4) */
 export interface MigrationCheck {
@@ -109,6 +118,8 @@ export interface PublishResult {
     started_runs: string[];
     /** Journey instances the event concerned */
     journeys: string[];
+    /** Workflows outside any journey that the operation did not start, because it had started as many runs as it may (spec 19.11) */
+    runs_not_started?: string[];
 }
 
 /** Everything about one journey, for a visualisation or an audit: its definition, its record, and the journal of each of its runs */
@@ -241,10 +252,25 @@ export class AwaRuntime {
         return journey_analytics(definition, this.list_journey_instances(journey_id));
     }
 
+    /** What the operation under way has done, for its bounds (spec 19.11) */
+    private operation_work = AwaRuntime.no_work();
+    private static no_work() {
+        return {
+            runs: 0,
+            /** journey instance id -> the stages of the runs started for it, in order */
+            stages: new Map<string, string[]>(),
+            /** Stalls already recorded: "runs:<instance id>", "steps:<run id>"; and "journey:<instance id>", a journey not to evaluate again */
+            stalled: new Set<string>(),
+            /** Workflows outside any journey that were not started */
+            not_started: [] as string[],
+        };
+    }
+
     /** One operation of the host. When the outermost one ends, what the runtime knows is saved. */
     private depth = 0;
     private async op<T>(work: () => Promise<T>): Promise<T> {
         if (this.options.shared) return this.shared_op(work);
+        if (this.depth === 0) this.operation_work = AwaRuntime.no_work();
         this.depth++;
         try { return await work(); } finally {
             this.depth--;
@@ -303,7 +329,7 @@ export class AwaRuntime {
                 }
             }
             for (const { saved, engine } of engines) {
-                if (engine.getStatus() === 'running') { continued.push(saved.run_id); await engine.run(); }
+                if (engine.getStatus() === 'running') { continued.push(saved.run_id); await this.advance(engine); }
                 await this.sync(engine);
             }
             return { instances: this.instances.size, runs: this.runs.size, continued };
@@ -369,6 +395,7 @@ export class AwaRuntime {
             await engine.authorizeStart(input);
             made.engine = engine;
             this.runs.set(engine.getRunId(), engine);
+            this.operation_work.runs++;
 
             if (journey) {
                 const definition = this.journeys.get(journey.instance.journey_id)!;
@@ -380,15 +407,59 @@ export class AwaRuntime {
                 };
                 journey.instance.runs.push(ref);
                 this.run_journey.set(ref.run_id, journey.instance.id);
+                const went = this.operation_work.stages.get(journey.instance.id) || [];
+                this.operation_work.stages.set(journey.instance.id, [...went, ref.stage_id]);
                 record_journey_event(journey.instance, 'journey.run_started', ref.started_at,
                     { workflow_id, workflow_name: workflow.name, caused_by_event: journey.caused_by_event }, { run_id: ref.run_id, stage_id: ref.stage_id });
                 this.watch(engine, definition, journey.instance, ref.run_id);
             }
 
             await engine.start(input);
-            await engine.run();
+            await this.advance(engine);
             await this.sync(engine);
             return engine;
+        });
+    }
+
+    /**
+     * Whether the operation under way may start one more run (spec 19.11). Past its bound, a journey that would
+     * start it is stalled, once in the operation, and a workflow outside any journey is reported as not started.
+     */
+    private may_start(workflow_id: string, instance?: JourneyInstance): boolean {
+        const work = this.operation_work;
+        const limit = this.options.limits?.runs_per_operation ?? DEFAULT_RUNS_PER_OPERATION;
+        if (work.runs < limit) return true;
+        if (!instance) { work.not_started.push(workflow_id); return false; }
+        if (work.stalled.has(`runs:${instance.id}`)) return false;
+        work.stalled.add(`runs:${instance.id}`);
+        work.stalled.add(`journey:${instance.id}`);
+        const definition = this.journeys.get(instance.journey_id)!;
+        // The stages it went round: each once, in the order first reached
+        const stages = [...new Set(work.stages.get(instance.id) || [instance.stage_id])];
+        const names = stages.map(id => definition.stages.find(s => s.id === id)?.name ?? id);
+        stall_journey(definition, instance, this.time(), {
+            reason_code: 'runs_per_operation', stages, limit,
+            reason: `One operation started ${limit} runs, as many as it may, and the journey would have started another. It went round ${names.join(', ')}. `
+                + `Each round changes the journey's data, but never so that it leaves: check the stages' conditions and what their workflows establish.`,
+        });
+        return false;
+    }
+
+    /** Let a run make progress, for as many steps as one operation allows it (spec 19.11) */
+    private async advance(engine: WorkflowEngine): Promise<void> {
+        const limit = this.options.limits?.steps_per_run ?? DEFAULT_STEPS_PER_RUN;
+        await engine.run(limit);
+        if (engine.getStatus() !== 'running') return;
+        const work = this.operation_work, run_id = engine.getRunId();
+        const instance = this.instances.get(this.run_journey.get(run_id) || '');
+        if (!instance || instance.status !== 'active' || work.stalled.has(`steps:${run_id}`)) return;
+        work.stalled.add(`steps:${run_id}`);
+        const definition = this.journeys.get(instance.journey_id)!;
+        const ref = instance.runs.find(r => r.run_id === run_id);
+        stall_journey(definition, instance, this.time(), {
+            reason_code: 'steps_per_run', stages: [ref?.stage_id ?? instance.stage_id], limit, run_id,
+            reason: `The ${ref?.workflow_name ?? 'run\'s'} workflow took ${limit} steps in one operation without settling, as many as it may. `
+                + `It continues the next time the host lets time pass. Check it for a loop that never waits and never exits.`,
         });
     }
 
@@ -451,7 +522,14 @@ export class AwaRuntime {
     list_journeys(): JourneyDefinition[] { return [...this.journeys.values()]; }
 
     private async progress(definition: JourneyDefinition, instance: JourneyInstance, time: string, caused_by_event?: string): Promise<void> {
-        for (const workflow_id of advance_journey(definition, instance, time)) {
+        // A journey a bound stopped is not evaluated again in the same operation (spec 19.11)
+        const stopped = this.operation_work.stalled;
+        if (stopped.has(`journey:${instance.id}`)) return;
+        const before = instance.events.length;
+        const to_start = advance_journey(definition, instance, time);
+        if (instance.events.slice(before).some(e => e.type === 'journey.stalled' && e.data.reason_code === 'loop')) stopped.add(`journey:${instance.id}`);
+        for (const workflow_id of to_start) {
+            if (!this.may_start(workflow_id, instance)) break;
             await this.start(workflow_id, { ...instance.data }, { instance, caused_by_event });
         }
     }
@@ -461,7 +539,12 @@ export class AwaRuntime {
      * already seen is ignored.
      */
     async publish(event: BusinessEvent): Promise<PublishResult> {
-        return this.op(() => this.take_in(event));
+        return this.op(async () => {
+            const result = await this.take_in(event);
+            // Including those not started by what the operation's runs published in turn
+            const not_started = this.operation_work.not_started;
+            return not_started.length ? { ...result, runs_not_started: [...not_started] } : result;
+        });
     }
 
     private async take_in(event: BusinessEvent): Promise<PublishResult> {
@@ -495,7 +578,7 @@ export class AwaRuntime {
         for (const engine of this.runs.values()) {
             if (await engine.deliverEvent(event) > 0) {
                 result.resumed_runs.push(engine.getRunId());
-                await engine.run();
+                await this.advance(engine);
                 await this.sync(engine);
             }
         }
@@ -552,13 +635,13 @@ export class AwaRuntime {
             for (const trigger of triggers) {
                 if (trigger.enter_stage && trigger.enter_stage !== instance.stage_id) {
                     const workflow_id = enter_stage(definition, instance, trigger.enter_stage, time, `event "${event.type}"`);
-                    if (workflow_id) {
+                    if (workflow_id && this.may_start(workflow_id, instance)) {
                         const run = await this.start(workflow_id, { ...instance.data }, { instance, caused_by_event: event.id });
                         result.started_runs.push(run.getRunId());
                         in_journey.add(workflow_id);
                     }
                 }
-                if (trigger.start_workflow) {
+                if (trigger.start_workflow && this.may_start(trigger.start_workflow, instance)) {
                     const run = await this.start(trigger.start_workflow, { ...instance.data }, { instance, caused_by_event: event.id });
                     result.started_runs.push(run.getRunId());
                     in_journey.add(trigger.start_workflow);
@@ -571,7 +654,7 @@ export class AwaRuntime {
         for (const workflow of this.workflows.values()) {
             if (in_journey.has(workflow.id)) continue;
             const start = workflow.events.find(e => e.event_type === 'start' && (e.event_definition as { name?: string } | undefined)?.name === event.type);
-            if (!start) continue;
+            if (!start || !this.may_start(workflow.id)) continue;
             const run = await this.start(workflow.id, { ...public_payload(data) });
             result.started_runs.push(run.getRunId());
         }
@@ -592,15 +675,15 @@ export class AwaRuntime {
         const timed_out_runs: string[] = [];
         for (const engine of this.runs.values()) {
             // A run left in the middle of an activity is continued (10.3)
-            if (engine.getStatus() === 'running') { await engine.run(); await this.sync(engine); }
+            if (engine.getStatus() === 'running') { await this.advance(engine); await this.sync(engine); }
             if (await engine.expireEvents(now) > 0) {
                 timed_out_runs.push(engine.getRunId());
-                await engine.run();
+                await this.advance(engine);
                 await this.sync(engine);
             }
             // Work that waits is compared with its service levels on the same schedule (spec 23.2)
             const levels = await engine.checkServiceLevels(now);
-            if (levels.failed > 0) await engine.run();
+            if (levels.failed > 0) await this.advance(engine);
             if (levels.failed > 0 || levels.breaches > 0 || levels.warnings > 0) await this.sync(engine);
         }
         const stalled_journeys: string[] = [];
@@ -619,7 +702,7 @@ export class AwaRuntime {
             const engine = this.holding(run_id);
             if (!engine) return false;
             const resumed = await engine.resumeToken(token_id, output, principal);
-            await engine.run();
+            await this.advance(engine);
             await this.sync(engine);
             return resumed;
         });
@@ -669,7 +752,7 @@ export class AwaRuntime {
             if (instance) this.watch(moved, this.journeys.get(instance.journey_id)!, instance, run_id);
             result.applied = true;
             // A token that gave up its wait starts afresh at once (25.3)
-            if (result.tokens.some(t => t.outcome === 'restarted')) await moved.run();
+            if (result.tokens.some(t => t.outcome === 'restarted')) await this.advance(moved);
             await this.sync(moved);
             result.status = moved.getStatus();
             return result;
@@ -760,6 +843,7 @@ export class AwaRuntime {
         let kept: SharedOperation | undefined;
         const result = await this.serialise(() => this.options.shared!.operation(async unit => {
             this.instances = new Map(); this.runs = new Map(); this.run_journey = new Map(); this.outbox = new Map();
+            this.operation_work = AwaRuntime.no_work();
             this.operation = new SharedOperation(unit, this.shared_view());
             try {
                 const result = await work();

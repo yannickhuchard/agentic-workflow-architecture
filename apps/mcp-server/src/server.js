@@ -103,9 +103,13 @@ function journeys_result(story, played, extra = {}, branded, portfolio, lang) {
     const view = summary.journeys.length && portfolio ? journeys_view(portfolio, story) : null;
     const customers = summary.journeys.reduce((n, j) => n + j.customers.length, 0);
     const empty = 'No journey has started: none of the events played is one that begins a journey (a trigger with starts_journey), or its data lacks the property that identifies the subject.';
+    // What stopped part of the simulation goes in the text too: the assistant reads it, the view does not show it
+    const bounds = extra.bounds_reached || [];
+    const told = (extra.stopped ? ` ${extra.stopped}` : '')
+        + (bounds.length ? ` Stopped by the runtime's bounds (specification 19.11): ${bounds.slice(0, 3).map(b => `${b.journey}, ${b.subject_key}: ${b.reason}`).join(' ')}${bounds.length > 3 ? ` And ${bounds.length - 3} more, in bounds_reached.` : ''}` : '');
     const text = summary.journeys.length
-        ? `Simulated: ${plural(summary.journeys.length, 'journey')}, ${plural(customers, 'journey record')}. ${summary.journeys.map(j => `${j.name}: ${j.customers.map(c => `${c.name} (${c.outcome || 'under way'})`).join(', ')}`).join('. ')}. Tools and models were simulated; nothing was executed.`
-        : empty;
+        ? `Simulated: ${plural(summary.journeys.length, 'journey')}, ${plural(customers, 'journey record')}. ${summary.journeys.map(j => `${j.name}: ${j.customers.map(c => `${c.name} (${c.outcome || 'under way'})`).join(', ')}`).join('. ')}. Tools and models were simulated; nothing was executed.${told}`
+        : empty + told;
     return text_result(text, ...with_brand(branded, { simulated: true, ...summary, ...(played ? { events_played: played } : {}), ...extra },
         { awa: { view: 'journeys', story, source: 'simulated', ...(view ? { recommendations: view.recommendations, translations: view.translations } : {}), ...(summary.journeys.length ? {} : { empty }), ...(lang ? { lang } : {}) } }));
 }
@@ -263,7 +267,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             }
             if (!args.journeys || !args.workflows) throw new DocumentError('Give a portfolio, or both journeys and workflows (with the events to play).');
             const { story, result } = await play(args, sim);
-            return journeys_result(story, result.played, result.stopped ? { stopped: result.stopped } : {}, branded, result.portfolio, args.lang);
+            return journeys_result(story, result.played, { ...(result.stopped ? { stopped: result.stopped } : {}), ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}) }, branded, result.portfolio, args.lang);
         }, { widget: 'journeys', invoking: 'Opening the journey view…', invoked: 'Journeys shown' });
 
     tool('simulate_journey', 'Simulate customer journeys',
@@ -283,6 +287,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             return journeys_result(story, result.played, {
                 ...(args.return_record ? { portfolio: result.portfolio } : {}),
                 ...(result.stopped ? { stopped: result.stopped } : {}),
+                ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}),
                 ...(result.commands_not_called.length ? { commands_not_called: result.commands_not_called } : {}),
                 runs: result.portfolio.journeys.flatMap(j => j.instances.flatMap(i => i.instance.runs.map(r => ({ journey: String(j.definition.name).slice(0, 120), subject: String(i.instance.subject_key).slice(0, 80), workflow: String(r.workflow_name).slice(0, 120), status: String(r.status).slice(0, 40) })))).slice(0, 200),
             }, branded, result.portfolio, args.lang);

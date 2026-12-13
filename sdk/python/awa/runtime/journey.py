@@ -453,8 +453,10 @@ def advance_journey(definition: JourneyDefinition, instance: JourneyInstance, ti
             record_journey_event(instance, "journey.goal_reached", time, {"goal_id": goal.id, "goal_name": goal.name})
             apply_sentiment(definition, instance, time, "goal_reached", goal=goal.id)
 
-    # A stage may complete at once on entry, so this repeats; the bound stops a cycle of always-true stages
-    for _ in range(len(definition.stages) + 1):
+    # A stage may complete at once on entry, so this repeats. The data does not change while it does: coming back
+    # to a stage already been in would go round the same way for ever, so the journey is stalled instead (19.11)
+    been: list[str] = [instance["stage_id"]]
+    while True:
         stage = definition.stage(instance["stage_id"])
         if not stage or not stage.complete_when or not _safe(stage.complete_when, instance["data"]):
             break
@@ -477,10 +479,35 @@ def advance_journey(definition: JourneyDefinition, instance: JourneyInstance, ti
             end_journey(instance, "completed", time)
             record_journey_event(instance, "journey.completed", time, {"goals_reached": list(instance["goals_reached"])})
             break
+        if following in been:
+            stages = [*been[been.index(following):], following]
+            names = [(definition.stage(s).name if definition.stage(s) else s) for s in stages]
+            stall_journey(definition, instance, time, reason_code="loop", stages=stages, reason=(
+                f"The journey went round {' → '.join(names)} with nothing changed: each of these stages is complete as soon as it is entered, "
+                f"so it would go round for ever. It was stopped in {stage.name}. Journey data accumulates: the workflow that redoes the work "
+                "must reset the facts that send the journey back."))
+            # Nothing changed, so nothing is started: the stages entered on the way were passed through, not reached
+            return []
         workflow = enter_stage(definition, instance, following, time, f'stage "{stage.name}" completed')
+        been.append(following)
         if workflow:
             to_start.append(workflow)
     return to_start
+
+
+def stall_journey(definition: JourneyDefinition, instance: JourneyInstance, time: str, *, reason_code: str, reason: str,
+                  stages: list[str], limit: int | None = None, run_id: str | None = None) -> None:
+    """
+    Stall a journey because the host stopped work that would not end (19.11): `reason_code` is `loop`,
+    `runs_per_operation` or `steps_per_run`. The journey keeps its stage and data.
+    """
+    stage = definition.stage(instance["stage_id"])
+    instance["stalled"] = True
+    record_journey_event(instance, "journey.stalled", time, {
+        "stage_name": stage.name if stage else None, "reason_code": reason_code, "reason": reason, "stages": list(stages),
+        **({"limit": limit} if limit is not None else {}), **({"owner": stage.owner} if stage and stage.owner else {}),
+    }, **({"run_id": run_id} if run_id else {}))
+    apply_sentiment(definition, instance, time, "stalled", stage=instance["stage_id"])
 
 
 def check_stalled(definition: JourneyDefinition, instance: JourneyInstance, now: float) -> bool:

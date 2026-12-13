@@ -351,8 +351,10 @@ export function advance_journey(definition: JourneyDefinition, instance: Journey
         }
     }
 
-    // A stage may complete at once on entry, so this repeats; the bound stops a cycle of always-true stages
-    for (let guard = 0; guard < definition.stages.length + 1; guard++) {
+    // A stage may complete at once on entry, so this repeats. The data does not change while it does: coming back
+    // to a stage already been in would go round the same way for ever, so the journey is stalled instead (spec 19.11)
+    const been: string[] = [instance.stage_id];
+    for (;;) {
         const stage = definition.stages.find(s => s.id === instance.stage_id)!;
         if (!stage.complete_when || !safe(stage.complete_when, instance.data)) break;
 
@@ -373,10 +375,45 @@ export function advance_journey(definition: JourneyDefinition, instance: Journey
             record_journey_event(instance, 'journey.completed', time, { goals_reached: instance.goals_reached });
             break;
         }
+        if (been.includes(next)) {
+            const stages = [...been.slice(been.indexOf(next)), next];
+            const names = stages.map(id => definition.stages.find(s => s.id === id)?.name ?? id);
+            stall_journey(definition, instance, time, {
+                reason_code: 'loop', stages,
+                reason: `The journey went round ${names.join(' → ')} with nothing changed: each of these stages is complete as soon as it is entered, so it would go round for ever. `
+                    + `It was stopped in ${stage.name}. Journey data accumulates: the workflow that redoes the work must reset the facts that send the journey back.`,
+            });
+            // Nothing changed, so nothing is started: the stages entered on the way were passed through, not reached
+            return [];
+        }
         const workflow = enter_stage(definition, instance, next, time, `stage "${stage.name}" completed`);
+        been.push(next);
         if (workflow) to_start.push(workflow);
     }
     return to_start;
+}
+
+/** Why a host stopped work that would not end (spec 19.11) */
+export interface BoundStall {
+    reason_code: 'loop' | 'runs_per_operation' | 'steps_per_run';
+    reason: string;
+    /** The stages the journey went round, in order; for steps_per_run, the stage of the run */
+    stages: string[];
+    /** The bound that was reached */
+    limit?: number;
+    /** For steps_per_run: the run that took them */
+    run_id?: string;
+}
+
+/** Stall a journey because the host stopped work that would not end (spec 19.11). The journey keeps its stage and data. */
+export function stall_journey(definition: JourneyDefinition, instance: JourneyInstance, time: string, stall: BoundStall): void {
+    const stage = definition.stages.find(s => s.id === instance.stage_id);
+    instance.stalled = true;
+    record_journey_event(instance, 'journey.stalled', time, {
+        stage_name: stage?.name, reason_code: stall.reason_code, reason: stall.reason, stages: stall.stages,
+        ...(stall.limit !== undefined ? { limit: stall.limit } : {}), ...(stage?.owner ? { owner: stage.owner } : {}),
+    }, stall.run_id ? { run_id: stall.run_id } : {});
+    apply_sentiment(definition, instance, time, { on: 'stalled', stage: instance.stage_id });
 }
 
 /** Mark the journey stalled if it has been in its stage longer than the stage allows */

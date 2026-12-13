@@ -457,6 +457,14 @@ def execution_cases() -> list[Case]:
     c.expect = {"status": "failed", "not_visited": ["D", "E"], "journal": ["token.failed", "token.cancelled", "run.failed"]}
     cases.append(c)
 
+    c = Case("split-past-the-token-bound-fails", "flow", "13.1", "A loop that splits in parallel doubles its tokens on every pass. The split that would take the run past the bound on tokens under way creates no token: that token fails with TOKEN_LIMIT_EXCEEDED, and the run fails.")
+    c.act("Split").act("Left").act("Right")
+    c.edge("Split", "Left").edge("Split", "Right").edge("Left", "Split").edge("Right", "Split")
+    c.options = {"limits": {"tokens": 16}}
+    c.expect = {"status": "failed", "journal": ["token.created", "token.failed", "run.failed"],
+                "journal_contains": [{"type": "token.failed", "data": {"error": {"code": "TOKEN_LIMIT_EXCEEDED"}}}]}
+    cases.append(c)
+
     c = Case("start-and-end-events", "flow", "13.4", "A run starts at the start event, and a token that reaches an end event completes.")
     c.event("Begin", "start").event("Done", "end").act("Orphan").act("A")
     c.edge("Begin", "A").edge("A", "Done")
@@ -1037,6 +1045,7 @@ def journey_cases() -> list[dict]:
         def emit(self):
             case = {"id": self.id, "level": "journeys", "spec": self.spec, "description": self.description, "start": START,
                     "workflows": self.workflows, "journeys": self.journeys}
+            if getattr(self, "limits", None): case["limits"] = self.limits
             if self.actors: case["actors"] = self.actors
             case["steps"] = self.steps; case["expect"] = self.expect
             cases.append(case)
@@ -1122,6 +1131,68 @@ def journey_cases() -> list[dict]:
     j.publish("claim.submitted")
     j.expect = {"instances": [{"journey": "Claim", "status": "active", "stalled": True, "runs": ["failed"], "events": ["journey.run_ended", "journey.stalled"],
                                "events_contain": [{"type": "journey.run_ended", "data": {"status": "failed"}}]}]}
+    j.emit()
+
+    # ---- work that does not end (19.11) ----
+    def rework(j):
+        """Challenged -> Building -> Challenged while rework is needed, Done otherwise"""
+        challenge = j.workflow("Challenge", lambda c: c.act("Challenge"))
+        build = j.workflow("Build", lambda c: c.act("Build"))
+        j.journey("Project", [
+            {"id": "challenged", "name": "Challenged", "on_enter": {"start_workflow": challenge}, "workflows": [challenge], "complete_when": "challenged == true",
+             "owner": "Architecture board", "transitions": [{"to": "building", "condition": "rework_needed == true"}, {"to": "done", "is_default": True}]},
+            {"id": "building", "name": "Building", "on_enter": {"start_workflow": build}, "workflows": [build], "complete_when": "built == true",
+             "transitions": [{"to": "challenged", "is_default": True}]},
+            {"id": "done", "name": "Done"},
+        ], [{"event": "project.opened", "starts_journey": True, "start_workflow": challenge}])
+
+    j = J("journey-loop-with-nothing-changed-stalls", "19.11", "A completed stage that leads back, through stages complete as soon as entered, to a stage the journey has been in during the same evaluation would go round for ever. The host stalls the journey where it is, starts nothing from that evaluation, and names the stages.")
+    rework(j); j.actors = {"Challenge": {"output": {"challenged": True, "rework_needed": True}}, "Build": {"output": {"built": True}}}
+    j.publish("project.opened")
+    j.expect = {"instances": [{"journey": "Project", "status": "active", "stage_id": "challenged", "stalled": True, "runs": ["completed", "completed"],
+                               "events_count": {"journey.stalled": 1, "journey.run_started": 2},
+                               "events_contain": [{"type": "journey.stalled", "has": ["data.reason"],
+                                                   "data": {"reason_code": "loop", "stages": ["building", "challenged", "building"], "owner": "Architecture board"}}]}]}
+    j.emit()
+
+    j = J("journey-loop-that-resets-its-facts-leaves", "19.11", "When the workflow that redoes the work resets the facts that send the journey back, the journey takes the loop once and leaves. Nothing is stalled.")
+    rework(j); j.actors = {"Challenge": {"output": {"challenged": True, "rework_needed": True}}, "Build": {"output": {"built": True, "rework_needed": False}}}
+    j.publish("project.opened")
+    j.expect = {"instances": [{"journey": "Project", "stage_id": "done", "stalled": False, "events_count": {"journey.stalled": 0, "journey.stage_entered": 4}}]}
+    j.emit()
+
+    j = J("journey-stalls-past-the-runs-of-one-operation", "19.11", "A loop whose rounds change the data is stopped by the bound on the runs one operation starts: the run past it is not started, the journey is stalled once, naming the stages it went round, and the next operation counts afresh.")
+    rework(j); j.limits = {"runs_per_operation": 6}
+    j.actors = {"Challenge": {"output": {"challenged": True, "built": False, "rework_needed": True}}, "Build": {"output": {"built": True, "challenged": False}}}
+    j.publish("project.opened").publish("project.opened", {"note": "again"})
+    j.expect = {"instances": [{"journey": "Project", "status": "active", "stalled": True, "events_count": {"journey.run_started": 12, "journey.stalled": 2},
+                               "events_contain": [{"type": "journey.stalled", "data": {"reason_code": "runs_per_operation", "limit": 6, "stages": ["challenged", "building"]}}]}]}
+    j.emit()
+
+    j = J("journey-stalls-when-a-run-takes-too-many-steps", "19.11", "A run still running after the steps one operation allows it is left as it is, to be continued when time passes, and its journey is stalled with the run's id.")
+    def endless(c):
+        c.act("Build").act("Check").edge("Build", "Check").edge("Check", "Build")
+    challenge = j.workflow("Challenge", lambda c: c.act("Challenge"))
+    build = j.workflow("Build", endless)
+    j.journey("Project", [{"id": "challenged", "name": "Challenged", "workflows": [challenge], "complete_when": "challenged == true"},
+                          {"id": "building", "name": "Building", "on_enter": {"start_workflow": build}, "workflows": [build], "complete_when": "built == true"}],
+              [{"event": "project.opened", "starts_journey": True, "start_workflow": challenge}])
+    j.limits = {"steps_per_run": 40}; j.actors = {"Challenge": {"output": {"challenged": True}}}
+    j.publish("project.opened")
+    j.expect = {"instances": [{"journey": "Project", "stage_id": "building", "stalled": True, "runs": ["completed", "running"],
+                               "events_contain": [{"type": "journey.stalled", "has": ["run_id"], "data": {"reason_code": "steps_per_run", "limit": 40, "stages": ["building"]}}]}]}
+    j.emit()
+
+    j = J("journey-stalls-when-a-run-splits-without-end", "13.1", "A loop that splits in parallel is stopped by the bound on tokens under way: the run fails with TOKEN_LIMIT_EXCEEDED, and its journey is stalled.")
+    def forks(c):
+        c.act("Split").act("Left").act("Right").edge("Split", "Left").edge("Split", "Right").edge("Left", "Split").edge("Right", "Split")
+    wf = j.workflow("Fork", forks)
+    j.journey("Fork", [{"id": "open", "name": "Open", "workflows": [wf], "complete_when": "done == true"}],
+              [{"event": "claim.submitted", "starts_journey": True, "start_workflow": wf}])
+    j.limits = {"tokens": 32}
+    j.publish("claim.submitted")
+    j.expect = {"instances": [{"journey": "Fork", "stalled": True, "runs": ["failed"],
+                               "events": ["journey.run_ended", "journey.stalled"], "events_contain": [{"type": "journey.run_ended", "data": {"status": "failed"}}]}]}
     j.emit()
 
     j = J("journey-deadline-takes-planned-path", "18.3", "When the host lets time pass, a wait whose deadline has run out takes its timeout edge, and the journey learns what that path established.")

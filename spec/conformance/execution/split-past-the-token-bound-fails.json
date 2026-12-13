@@ -1,0 +1,77 @@
+{
+  "id": "split-past-the-token-bound-fails",
+  "level": "flow",
+  "spec": "13.1",
+  "description": "A loop that splits in parallel doubles its tokens on every pass. The split that would take the run past the bound on tokens under way creates no token: that token fails with TOKEN_LIMIT_EXCEEDED, and the run fails.",
+  "workflow": {
+    "id": "4501ad67-9d57-5f9c-bfe6-1e2c44303693",
+    "name": "split-past-the-token-bound-fails",
+    "version": "1.0.0",
+    "awa_version": "1.1",
+    "activities": [
+      {
+        "id": "52d42df5-74f6-5e5e-939a-9a3c919e265c",
+        "name": "Split",
+        "role_id": "e0d8c942-20e4-538c-ad0f-8a41decf8e67",
+        "actor_type": "application"
+      },
+      {
+        "id": "08865192-41ff-5013-9a6d-7df819f55134",
+        "name": "Left",
+        "role_id": "e0d8c942-20e4-538c-ad0f-8a41decf8e67",
+        "actor_type": "application"
+      },
+      {
+        "id": "b2c28dc2-c034-5786-bb69-9de05c5d70b1",
+        "name": "Right",
+        "role_id": "e0d8c942-20e4-538c-ad0f-8a41decf8e67",
+        "actor_type": "application"
+      }
+    ],
+    "edges": [
+      {
+        "id": "796f3b9b-22d9-50ea-ab62-5c4b18de6a8b",
+        "source_id": "52d42df5-74f6-5e5e-939a-9a3c919e265c",
+        "target_id": "08865192-41ff-5013-9a6d-7df819f55134"
+      },
+      {
+        "id": "b8c787b6-afd1-5e5c-8b46-1db507cc2fb4",
+        "source_id": "52d42df5-74f6-5e5e-939a-9a3c919e265c",
+        "target_id": "b2c28dc2-c034-5786-bb69-9de05c5d70b1"
+      },
+      {
+        "id": "01c7cf2f-cda3-55e1-9286-149a5fa19955",
+        "source_id": "08865192-41ff-5013-9a6d-7df819f55134",
+        "target_id": "52d42df5-74f6-5e5e-939a-9a3c919e265c"
+      },
+      {
+        "id": "f880c8af-fb32-5012-8846-367d8b885034",
+        "source_id": "b2c28dc2-c034-5786-bb69-9de05c5d70b1",
+        "target_id": "52d42df5-74f6-5e5e-939a-9a3c919e265c"
+      }
+    ]
+  },
+  "options": {
+    "limits": {
+      "tokens": 16
+    }
+  },
+  "expect": {
+    "status": "failed",
+    "journal": [
+      "token.created",
+      "token.failed",
+      "run.failed"
+    ],
+    "journal_contains": [
+      {
+        "type": "token.failed",
+        "data": {
+          "error": {
+            "code": "TOKEN_LIMIT_EXCEEDED"
+          }
+        }
+      }
+    ]
+  }
+}

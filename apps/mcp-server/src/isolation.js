@@ -1,9 +1,10 @@
 // Every simulation runs in a worker thread of its own, which is terminated when it is done.
 //
 // How long a simulation runs depends on what the documents say, and documents come from an untrusted
-// chat. One business event can make a journey start run after run without end, and since every step of
-// that chain resolves at once, the thread running it never yields: no timer fires and no other request is
-// answered there. JavaScript cannot interrupt such code from inside its own thread, so it runs in another:
+// chat. The runtime bounds what one business event may set off (specification 19.11) and the tokens of a
+// run (13.1), and the simulation checks its time between events; but code that never yields cannot be
+// interrupted from inside its own thread, and the next unbounded path would block the server's. So every
+// simulation runs in another thread:
 //
 //   - past LIMITS.simulation_ms, the worker is terminated, which stops even code that never yields;
 //   - its heap is capped at LIMITS.simulation_heap_mb, so a loop that grows stops the worker, not the server;
@@ -20,8 +21,8 @@ const SCRIPT = new URL('./simulation-worker.js', import.meta.url);
 const LOOP_HINT = 'Check for a loop that never exits. In a journey: stages that send it back while their conditions stay true; journey data accumulates, so the workflow that redoes the work must reset the facts that send the journey back. In a workflow: a loop that splits in parallel.';
 
 /** A worker that loads the SDK and waits for its one simulation */
-function spawn() {
-    const worker = new Worker(SCRIPT, {
+function spawn(script = SCRIPT) {
+    const worker = new Worker(script, {
         // None of the server's environment, its keys included. Standard output, which belongs to the stdio
         // transport, is not taken from the worker: the worker drops what is written to its own.
         env: process.env.AWA_MCP_DEBUG ? { AWA_MCP_DEBUG: process.env.AWA_MCP_DEBUG } : {},
@@ -97,13 +98,16 @@ function answer(worker, kind, args) {
     });
 }
 
-/** Run one simulation of src/simulation.js in a worker thread of its own */
-export async function run_isolated(kind, args) {
+/**
+ * Run one simulation of src/simulation.js in a worker thread of its own.
+ * @param script  another worker script in place of the simulator, for the tests of this module: one that never yields
+ */
+export async function run_isolated(kind, args, script) {
     await turn();
     let slot;
     try {
-        slot = spare && !spare.exited ? spare : spawn();
-        spare = undefined;
+        if (script) slot = spawn(script);
+        else { slot = spare && !spare.exited ? spare : spawn(); spare = undefined; }
         // The next call finds its worker loaded while this one runs
         prepare();
         slot.worker.ref();

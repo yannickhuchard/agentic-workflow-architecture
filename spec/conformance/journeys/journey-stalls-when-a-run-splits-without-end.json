@@ -1,0 +1,121 @@
+{
+  "id": "journey-stalls-when-a-run-splits-without-end",
+  "level": "journeys",
+  "spec": "13.1",
+  "description": "A loop that splits in parallel is stopped by the bound on tokens under way: the run fails with TOKEN_LIMIT_EXCEEDED, and its journey is stalled.",
+  "start": "2026-01-05T09:00:00Z",
+  "workflows": [
+    {
+      "id": "2e76aaa6-88da-592e-bfd2-0f0a6dd4e861",
+      "name": "Fork",
+      "version": "1.0.0",
+      "awa_version": "1.1",
+      "activities": [
+        {
+          "id": "6d5d37fc-d450-5025-b285-352d25410d0c",
+          "name": "Split",
+          "role_id": "e95f0642-7078-5794-a796-d3a4cb975171",
+          "actor_type": "application"
+        },
+        {
+          "id": "98e1d88c-e492-5120-8cf1-f128bf981329",
+          "name": "Left",
+          "role_id": "e95f0642-7078-5794-a796-d3a4cb975171",
+          "actor_type": "application"
+        },
+        {
+          "id": "29677b5a-1da3-5625-b2ec-991e2065a00a",
+          "name": "Right",
+          "role_id": "e95f0642-7078-5794-a796-d3a4cb975171",
+          "actor_type": "application"
+        }
+      ],
+      "edges": [
+        {
+          "id": "8043831a-d4bd-50cc-940f-56964d6076f2",
+          "source_id": "6d5d37fc-d450-5025-b285-352d25410d0c",
+          "target_id": "98e1d88c-e492-5120-8cf1-f128bf981329"
+        },
+        {
+          "id": "9c178a82-2a9e-58f5-ab51-a07ca5b8c5fc",
+          "source_id": "6d5d37fc-d450-5025-b285-352d25410d0c",
+          "target_id": "29677b5a-1da3-5625-b2ec-991e2065a00a"
+        },
+        {
+          "id": "51c32f84-3836-5025-ae87-204e63084dea",
+          "source_id": "98e1d88c-e492-5120-8cf1-f128bf981329",
+          "target_id": "6d5d37fc-d450-5025-b285-352d25410d0c"
+        },
+        {
+          "id": "f477105e-a012-5132-9e66-a30861ecfe6c",
+          "source_id": "29677b5a-1da3-5625-b2ec-991e2065a00a",
+          "target_id": "6d5d37fc-d450-5025-b285-352d25410d0c"
+        }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "28c5c015-8e24-5fe9-9873-820fea7cd1e8",
+      "name": "Fork",
+      "version": "1.0.0",
+      "subject": {
+        "name": "customer",
+        "key": "customer_id"
+      },
+      "stages": [
+        {
+          "id": "open",
+          "name": "Open",
+          "workflows": [
+            "2e76aaa6-88da-592e-bfd2-0f0a6dd4e861"
+          ],
+          "complete_when": "done == true"
+        }
+      ],
+      "triggers": [
+        {
+          "event": "claim.submitted",
+          "starts_journey": true,
+          "start_workflow": "2e76aaa6-88da-592e-bfd2-0f0a6dd4e861"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "tokens": 32
+  },
+  "steps": [
+    {
+      "publish": {
+        "type": "claim.submitted",
+        "data": {
+          "customer_id": "c-1"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "instances": [
+      {
+        "journey": "Fork",
+        "stalled": true,
+        "runs": [
+          "failed"
+        ],
+        "events": [
+          "journey.run_ended",
+          "journey.stalled"
+        ],
+        "events_contain": [
+          {
+            "type": "journey.run_ended",
+            "data": {
+              "status": "failed"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
