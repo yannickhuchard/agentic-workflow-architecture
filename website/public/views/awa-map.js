@@ -100,13 +100,15 @@ function from_journey(journey, workflows, instances, words) {
     };
 }
 /**
- * The stage a goal is reached in, from the definition alone: the first stage whose completion condition is the goal's,
- * or one of the conditions the goal joins with && ("delivered == true && veto != true" is reached where
- * "delivered == true" completes a stage). Undefined when no stage says.
+ * The stage a goal is reached in, from the definition alone: the first stage whose completion condition establishes the
+ * whole goal, every condition the goal joins with && among those the stage's condition joins ("delivered == true" is not
+ * enough for "delivered == true && veto != true"). Undefined when no stage says; an expression with || is never inferred.
  */
 function goal_stage(journey, goal) {
-    const parts = str(goal && goal.expression).split('&&').map(p => p.trim().replace(/^\((.*)\)$/, '$1').trim()).filter(Boolean);
-    const at = list(journey.stages).findIndex(s => s.complete_when && (s.complete_when.trim() === str(goal.expression).trim() || parts.includes(s.complete_when.trim())));
+    const parts = text => (/\|\|/.test(text) ? null : text.split('&&').map(p => p.trim().replace(/^\((.*)\)$/, '$1').replace(/\s+/g, ' ').trim()).filter(Boolean));
+    const want = parts(str(goal && goal.expression));
+    if (!want || !want.length) return undefined;
+    const at = list(journey.stages).findIndex(s => { const has = s.complete_when ? parts(str(s.complete_when)) : null; return !!has && want.every(p => has.includes(p)); });
     return at >= 0 ? at : undefined;
 }
 /** A workflow's activities in the order they are reached from its start */

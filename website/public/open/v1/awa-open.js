@@ -102,13 +102,15 @@ function from_journey(journey, workflows, instances, words) {
     };
 }
 /**
- * The stage a goal is reached in, from the definition alone: the first stage whose completion condition is the goal's,
- * or one of the conditions the goal joins with && ("delivered == true && veto != true" is reached where
- * "delivered == true" completes a stage). Undefined when no stage says.
+ * The stage a goal is reached in, from the definition alone: the first stage whose completion condition establishes the
+ * whole goal, every condition the goal joins with && among those the stage's condition joins ("delivered == true" is not
+ * enough for "delivered == true && veto != true"). Undefined when no stage says; an expression with || is never inferred.
  */
 function goal_stage(journey, goal) {
-    const parts = str(goal && goal.expression).split('&&').map(p => p.trim().replace(/^\((.*)\)$/, '$1').trim()).filter(Boolean);
-    const at = list(journey.stages).findIndex(s => s.complete_when && (s.complete_when.trim() === str(goal.expression).trim() || parts.includes(s.complete_when.trim())));
+    const parts = text => (/\|\|/.test(text) ? null : text.split('&&').map(p => p.trim().replace(/^\((.*)\)$/, '$1').replace(/\s+/g, ' ').trim()).filter(Boolean));
+    const want = parts(str(goal && goal.expression));
+    if (!want || !want.length) return undefined;
+    const at = list(journey.stages).findIndex(s => { const has = s.complete_when ? parts(str(s.complete_when)) : null; return !!has && want.every(p => has.includes(p)); });
     return at >= 0 ? at : undefined;
 }
 /** A workflow's activities in the order they are reached from its start */
@@ -377,6 +379,7 @@ code.ao-x{font:500 .9em/1.5 var(--o-mono);padding:1px 6px;border-radius:6px;back
 .ao-br:hover{transform:translateY(-2px);box-shadow:0 12px 28px -18px rgb(15 23 42/.35);border-color:color-mix(in srgb,var(--o-accent) 45%,transparent)}
 .ao-if{font-size:13.5px;line-height:1.45}.ao-if b{font-weight:600}.ao-if .ao-k{font-weight:700;color:var(--o-accent)}
 .ao-if>strong{display:block;margin-top:3px;font:600 15px/1.3 var(--o-display)}
+.ao-alt{display:block;margin-top:2px}.ao-or{display:block;margin:3px 0 1px;font:700 11px/1.2 var(--o-body);letter-spacing:.08em;text-transform:uppercase;color:var(--o-accent)}
 .ao-br>.ao-flow{margin-top:4px}
 .ao-br:has(.ao-dec){grid-column:1/-1}
 .ao-none-more{margin:8px 0 10px;font-size:13.5px;color:var(--o-soft);font-style:italic}
@@ -593,22 +596,31 @@ function rule_condition(table, rule, W) {
     }).filter(Boolean).join(` ${esc(W('open.and'))} `);
 }
 
-/** The branches out of a node with several ways on, each with what it takes: { id, head (HTML), text }; .parallel when all are taken */
+/**
+ * The branches out of a node with several ways on, each with what it takes: { id (the target), head (HTML), text }; .parallel
+ * when all are taken. A decision table's branches come in the order the table is evaluated, the branch of no rule last; a
+ * branch that several rules lead to says each of their conditions.
+ */
 function branch_heads(entry, edges, W) {
     const d = entry.kind === 'decision' ? entry.node : null, table = d && d.decision_table;
     const rules = list(table && table.rules), first = !table || !table.hit_policy || table.hit_policy === 'first' || table.hit_policy === 'priority';
     const def = (entry.kind === 'event' && entry.node.event_definition) || {};
     const parallel = !d && edges.every(e => !e.condition && !e.is_default && e.id !== def.timeout_edge_id);
-    const ways = edges.map((e, k) => {
-        const rule = rules.find(r => r.output_edge_id === e.id);
+    const order = edges.map((e, k) => ({ e, k, rules: rules.map((r, i) => ({ r, i })).filter(x => x.r.output_edge_id === e.id) }));
+    if (rules.length) order.sort((a, b) => (a.rules.length ? a.rules[0].i : 1e9) - (b.rules.length ? b.rules[0].i : 1e9) || a.k - b.k);
+    const key = (k, w) => `<span class="ao-k">${esc(W(w || (k && first ? 'open.else_if' : 'open.if')))}</span>`;
+    const ways = order.map(({ e, rules: own }, k) => {
         let cond;
-        if (parallel) cond = `<span class="ao-k">${esc(W('open.parallel'))}</span>`;
+        if (parallel) cond = key(k, 'open.parallel');
         else if (e.id === def.timeout_edge_id) cond = `<span class="ao-k">${W.H('open.after_timeout', { time: esc(duration(def.timeout, W)) })}</span>`;
-        else if (rule) { const c = rule_condition(table, rule, W); cond = c ? `<span class="ao-k">${esc(W(k && first ? 'open.else_if' : 'open.if'))}</span> ${c}` : `<span class="ao-k">${esc(W(k ? 'open.otherwise' : 'open.always'))}</span>`; }
-        else if (e.condition) cond = `<span class="ao-k">${esc(W(k && first ? 'open.else_if' : 'open.if'))}</span> ${expression(e.condition, W)}`;
-        else if (e.is_default || (d && d.default_output_edge_id === e.id)) cond = `<span class="ao-k">${esc(W('open.otherwise'))}</span>`;
-        else cond = `<span class="ao-k">${esc(W(entry.kind === 'event' ? 'open.when_arrives' : 'open.otherwise'))}</span>`;
-        const title = str(e.label || (rule && rule.description));
+        else if (own.length) {
+            const said = own.map(x => rule_condition(table, x.r, W));
+            cond = said.every(Boolean) ? `${key(k)} ${said.length > 1 ? said.map(c => `<span class="ao-alt">${c}</span>`).join(`<span class="ao-or">${esc(W('open.or'))}</span>`) : said[0]}` : key(k, k ? 'open.otherwise' : 'open.always');
+        }
+        else if (e.condition) cond = `${key(k)} ${expression(e.condition, W)}`;
+        else if (e.is_default || (d && d.default_output_edge_id === e.id) || (table && rules.length)) cond = key(k, 'open.otherwise');
+        else cond = key(k, entry.kind === 'event' ? 'open.when_arrives' : 'open.otherwise');
+        const title = str(e.label || (own[0] && own[0].r.description));
         return { id: e.target_id, head: `${cond}${title ? `<strong>${esc(title)}</strong>` : ''}`, text: title || text_of(cond) };
     });
     ways.parallel = parallel;
@@ -957,7 +969,7 @@ function player(j, doc, ctx) {
             if (ways) {
                 if (!(pick >= 0 && pick < ways.length)) return null;
                 const e = f.nodes.get(st.node);
-                return walk({ ...st, path: [...st.path, { s: st.s, at: e.node.name || e.node.id, took: ways[pick].text }] }, edges[pick].target_id);
+                return walk({ ...st, path: [...st.path, { s: st.s, at: e.node.name || e.node.id, took: ways[pick].text }] }, ways[pick].id);
             }
             return walk(st, edges[0] && edges[0].target_id);
         }
