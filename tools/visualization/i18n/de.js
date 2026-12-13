@@ -1974,6 +1974,24 @@ const messages = {
     'w.wf.then': ', dann ',
     'w.wf.rules': ', {n} Regeln über {inputs}',
     'w.wf.none': 'keine',
+    // ------------------------------------------------------------ the page that opens a folder of documents (awa-open.js)
+    'open.contents': 'Inhalt',
+    'open.files': 'Dateien',
+    'open.print': 'Drucken oder als PDF speichern',
+    'open.workflows': 'Workflows',
+    'open.workflows_say': 'Die Arbeit hinter der Customer Journey: jeder Workflow, seine Aktivitäten in der Reihenfolge, in der sie erreicht werden, und wer sie ausführt.',
+    'open.activity': 'Aktivität',
+    'open.activities': 'Aktivitäten',
+    'open.decision': 'Entscheidung',
+    'open.decisions': 'Entscheidungen',
+    'open.more': 'Alle Aktivitäten',
+    'open.close': 'Schließen',
+    'open.nothing': 'Diese Seite enthält keine Customer Journey und keinen Workflow zum Anzeigen.',
+    'open.designed': 'Entworfen mit Agentic Workflow Architecture. Alles auf dieser Seite ist ein Entwurf: Nichts wurde ausgeführt.',
+    'open.actor.ai_agent': 'KI-Agent',
+    'open.actor.human': 'Person',
+    'open.actor.application': 'System',
+    'open.actor.robot': 'Roboter',
 };
 const catalogue = { lang: 'de', name: 'Deutsch', messages };
 (root.AWA_I18N_CATALOGUES = root.AWA_I18N_CATALOGUES || {}).de = catalogue;

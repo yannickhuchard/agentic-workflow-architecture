@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 import { loadData } from './src/lib/data.mjs';
 import { LANGS, COLLAPSE, documentFor, urlFor, SITE } from './src/lib/layout.mjs';
@@ -107,9 +107,16 @@ const viewFiles = [];
     if (fs.statSync(abs).isDirectory()) { walk(abs, r); continue; }
     if (/\.(mjs|md)$/.test(f) && !/DESIGN\.md$/.test(f)) continue;          // Node scripts and documentation stay in the repository
     if (/^(index|live)\.html$/.test(r)) continue;                          // the 2D/3D diagram and the live page load scripts from other hosts
+    if (r === 'awa-open.js') continue;                                     // served whole, with its words and the map, under /open/ (below)
     copy(abs, `views/${r}`); viewFiles.push(r);
   }
 })(VIS, '');
+// the page that opens a folder of AWA documents: the index.html an assistant hands over loads this one script, from any
+// address (file:// included), and its typefaces beside it (tools/visualization/awa-open.js). v1 is the page's format
+const { open_bundle } = await import(pathToFileURL(path.join(VIS, 'awa-open-bundle.mjs')).href);
+write('open/v1/awa-open.js', open_bundle());
+copy(path.join(VIS, 'awa-fonts.css'), 'open/v1/awa-fonts.css');
+for (const f of fs.readdirSync(path.join(VIS, 'fonts')).sort()) copy(path.join(VIS, 'fonts', f), `open/v1/fonts/${f}`);
 const dataFiles = [];
 const mirror = (rel) => { copy(path.join(REPO, rel), `data/${rel}`); dataFiles.push(rel); };
 for (const E of Object.values(data.examples)) {
@@ -191,6 +198,7 @@ const headers = [
   { source: '/views/**', headers: [{ key: 'Content-Security-Policy', value: VIEWS_CSP }, { key: 'Cache-Control', value: 'public, max-age=3600' }] },
   { source: '/data/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }, { key: 'Access-Control-Allow-Origin', value: '*' }] },
   { source: '/downloads/**', headers: [{ key: 'Content-Security-Policy', value: DOWNLOADS_CSP }, { key: 'Cache-Control', value: 'public, max-age=3600' }] },
+  { source: '/open/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }, { key: 'Access-Control-Allow-Origin', value: '*' }, { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }] },
   { source: '/spec/schemas/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }, { key: 'Access-Control-Allow-Origin', value: '*' }] },
   { source: '/mcp', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   { source: '/health', headers: [{ key: 'Cache-Control', value: 'no-store' }] },

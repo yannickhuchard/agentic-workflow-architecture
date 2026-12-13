@@ -212,6 +212,6 @@ function mount(root, map, words) {
     new ResizeObserver(fit).observe(sheet); fit();
 }
 
-const api = { from_journey, html, mount, WORDS };
+const api = { from_journey, html, mount, in_order, WORDS, LANES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.AWA_MAP = api;
 })();

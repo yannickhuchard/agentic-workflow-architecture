@@ -146,6 +146,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
       - run: node examples/claims-journey/make-journeys.mjs && node examples/claims-journey/make-story.mjs
       - run: node tools/visualization/journey.check.mjs
+      - run: node tools/visualization/open.check.mjs
       - run: npm run build:measures && git diff --exit-code ../../tools/visualization/awa-kpis.js
         working-directory: sdk/typescript
       - run: node tools/visualization/dashboard.check.mjs

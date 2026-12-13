@@ -310,6 +310,12 @@ const map = from_journey(journey, workflows, instances);   // a draft: title, st
 
 The draft can be edited, or the map written by hand: the top of `awa-map.js` says how. Where one workflow serves several stages, the records say in which stage each activity was done; without a record, an activity stands in the first of them. The MCP server's `show_map` shows the same map in a conversation.
 
+## A folder of documents: index.html
+
+An assistant that hands over documents as files puts an `index.html` beside them, so that a double click shows them (`skills/agentic-workflow-architecture/references/handover.md` gives the page; the MCP server's instructions give it in short). The page holds the documents in a `<script type="application/json" id="awa-data">` block and loads one script, `https://agentic-workflow-architecture.web.app/open/v1/awa-open.js`. That script draws each journey as its map (`awa-map.js`) and each workflow as a card listing its activities in the order they are reached. A card takes the colours of the map's lanes. The bar links to the files beside the page and prints the page, or saves it as a PDF, one journey per landscape page.
+
+`awa-open-bundle.mjs` builds that script: the page's and the map's words in the four languages (the `open.*` and `map.*` messages), then `awa-map.js`, then `awa-open.js`. The website writes it to `/open/v1/` with the typefaces, served to any origin, `file://` included. `v1` is the format of the data block. `node tools/visualization/open.check.mjs` opens the skill's page from the file system and checks it, in every language, on a phone and on paper (`PW_CHANNEL=msedge` drives an installed Edge).
+
 ## Languages
 
 The journey view, the measures page, the replay, the film, the glossary and the dossier speak English, French, German and Luxembourgish. The words of the views are messages in a catalogue, one file per language in `i18n/` (`en.js` is the source); `awa-i18n.js` reads them and writes numbers, dates, lists and plurals as each language does. What a record holds (the names of journeys, stages, steps and customers, the values in its data) is shown as written, in every language.
