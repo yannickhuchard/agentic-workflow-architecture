@@ -43,6 +43,20 @@ from awa.validator import validate_workflow_integrity
 RuntimeState = dict[str, Any]
 _SETTLED = ("completed", "failed", "cancelled")
 # The bounds of one operation, unless the deployment sets others (19.11)
+def cycle_of(went: list[str]) -> tuple[list[str], bool]:
+    """
+    The loop in the stages where an operation started its runs (19.11): from the first stage reached again to its
+    repeat, without the stages passed through once on the way in. A stage that starts several runs in a row is not a
+    loop. With no stage reached again, every stage, each once, and False.
+    """
+    path = [s for i, s in enumerate(went) if i == 0 or s != went[i - 1]]
+    for j in range(1, len(path)):
+        i = path.index(path[j])
+        if i < j:
+            return path[i:j], True
+    return list(dict.fromkeys(path)), False
+
+
 DEFAULT_RUNS_PER_OPERATION = 100
 DEFAULT_STEPS_PER_RUN = 1000
 
@@ -546,13 +560,14 @@ class AwaRuntime:
             return False
         work.stalled.update({f"runs:{instance['id']}", f"journey:{instance['id']}"})
         definition = self._journeys[instance["journey_id"]]
-        # The stages it went round: each once, in the order first reached
-        stages = list(dict.fromkeys(work.stages.get(instance["id"]) or [instance["stage_id"]]))
-        names = [(definition.stage(s).name if definition.stage(s) else s) for s in stages]
-        stall_journey(definition, instance, self._time(), reason_code="runs_per_operation", stages=stages, limit=limit, reason=(
-            f"One operation started {limit} runs, as many as it may, and the journey would have started another. It went round "
-            f"{', '.join(names)}. Each round changes the journey's data, but never so that it leaves: check the stages' conditions "
-            "and what their workflows establish."))
+        stages, loop = cycle_of(work.stages.get(instance["id"]) or [instance["stage_id"]])
+        names = ", ".join((definition.stage(s).name if definition.stage(s) else s) for s in stages)
+        started = f"One operation started {limit} runs, as many as it may, and the journey would have started another."
+        reason = (f"{started} It went round {names}. Each round changes the journey's data, but never so that it leaves: "
+                  "check the stages' conditions and what their workflows establish." if loop else
+                  f"{started} It passed through {names} without repeating a stage: check whether one operation should start "
+                  "this much work, or raise limits.runs_per_operation.")
+        stall_journey(definition, instance, self._time(), reason_code="runs_per_operation", stages=stages, limit=limit, reason=reason)
         return False
 
     def _advance(self, engine: WorkflowEngine) -> None:

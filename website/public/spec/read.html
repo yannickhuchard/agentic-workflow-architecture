@@ -919,7 +919,7 @@ literal  := number | &quot;string&quot; | 'string' | true | false | null | word<
 <p><strong>The stall.</strong> In each case the host records <code>journey.stalled</code> with:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Property</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>reason_code</code></td><td><code>loop</code>, <code>runs_per_operation</code> or <code>steps_per_run</code></td></tr>
 <tr><td><code>reason</code></td><td>What happened, in words a person can act on</td></tr>
-<tr><td><code>stages</code></td><td>The ids of the stages the journey went round, in order. For <code>steps_per_run</code>, the stage of the run</td></tr>
+<tr><td><code>stages</code></td><td>The ids of the stages the journey went round, in order: from the first stage it came back to, without those it passed through once on the way in. For <code>runs_per_operation</code> when no stage came back, every stage reached, and <code>reason</code> says so. For <code>steps_per_run</code>, the stage of the run</td></tr>
 <tr><td><code>limit</code></td><td>The bound that was reached, for <code>runs_per_operation</code> and <code>steps_per_run</code></td></tr>
 <tr><td><code>owner</code></td><td>The stage&#39;s owner, where it has one</td></tr></tbody></table></div>
 <p>A stall for <code>steps_per_run</code> also carries the run&#39;s <code>run_id</code>. A journey stalled for <code>loop</code> or <code>runs_per_operation</code> is not evaluated again during the operation that stalled it. As with any stall, the journey does not fail and keeps its data. The next operation that concerns it evaluates it as usual, and goes round again only as far as these bounds let it.</p>

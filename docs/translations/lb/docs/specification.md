@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: f03774278bd223a5dda3b9056cb340a6fcd747a19cb679ea2e204dc07d29da6c
+source_sha256: 9850698e9ae53ab0190b45a3ade58c35ac7ae0ad2eae04a7d8c3de9c9f69de97
 ---
 # AWA-Spezifikatioun
 
@@ -1416,7 +1416,7 @@ Eng Operatioun vun engem Host (en Evenement unhuelen, Zäit vergoe loossen, eng 
 |---|---|
 | `reason_code` | `loop`, `runs_per_operation` oder `steps_per_run` |
 | `reason` | Wat geschitt ass, a Wierder, no deenen eng Persoun handele kann |
-| `stages` | D'IDe vun den Etappen, déi de Parcours an der Ronn duerchlaf huet, an der Reiefolleg. Bei `steps_per_run` d'Etapp vum Duerchlaf |
+| `stages` | D'IDe vun den Etappen, déi de Parcours an der Ronn duerchlaf huet, an der Reiefolleg: vun der éischter Etapp un, op déi en zréckkoum, ouni déi, déi en um Wee eran nëmmen eemol duerchlaf huet. Bei `runs_per_operation`, wann keng Etapp erëmkoum, all Etapp, déi erreecht gouf, an `reason` seet et. Bei `steps_per_run` d'Etapp vum Duerchlaf |
 | `limit` | D'Grenz, déi erreecht gouf, bei `runs_per_operation` a `steps_per_run` |
 | `owner` | De Verantwortleche vun der Etapp, wann se een huet |
 

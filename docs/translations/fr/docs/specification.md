@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: f03774278bd223a5dda3b9056cb340a6fcd747a19cb679ea2e204dc07d29da6c
+source_sha256: 9850698e9ae53ab0190b45a3ade58c35ac7ae0ad2eae04a7d8c3de9c9f69de97
 ---
 # Spécification AWA
 
@@ -1416,7 +1416,7 @@ Une opération d’un hôte (accepter un événement, laisser passer le temps, t
 |---|---|
 | `reason_code` | `loop`, `runs_per_operation` ou `steps_per_run` |
 | `reason` | Ce qui s’est passé, en des termes sur lesquels une personne peut agir |
-| `stages` | Les identifiants des étapes que le parcours a parcourues en boucle, dans l’ordre. Pour `steps_per_run`, l’étape de l’exécution |
+| `stages` | Les identifiants des étapes que le parcours a parcourues en boucle, dans l’ordre : à partir de la première étape où il est revenu, sans celles qu’il a traversées une seule fois avant d’y entrer. Pour `runs_per_operation`, quand aucune étape n’est revenue, chaque étape atteinte, et `reason` le dit. Pour `steps_per_run`, l’étape de l’exécution |
 | `limit` | La borne atteinte, pour `runs_per_operation` et `steps_per_run` |
 | `owner` | Le responsable de l’étape, si elle en a un |
 

@@ -52,6 +52,20 @@ export interface RuntimeOptions {
 }
 
 /** The bounds of one operation, unless the deployment sets others (spec 19.11) */
+/**
+ * The loop in the stages where an operation started its runs (spec 19.11): from the first stage reached again to its
+ * repeat, without the stages passed through once on the way in. A stage that starts several runs in a row is not a
+ * loop. With no stage reached again, every stage, each once, and loop false.
+ */
+export function cycle_of(went: string[]): { stages: string[]; loop: boolean } {
+    const path = went.filter((id, i) => i === 0 || id !== went[i - 1]);
+    for (let j = 1; j < path.length; j++) {
+        const i = path.indexOf(path[j]);
+        if (i < j) return { stages: path.slice(i, j), loop: true };
+    }
+    return { stages: [...new Set(path)], loop: false };
+}
+
 export const DEFAULT_RUNS_PER_OPERATION = 100;
 export const DEFAULT_STEPS_PER_RUN = 1000;
 
@@ -434,13 +448,14 @@ export class AwaRuntime {
         work.stalled.add(`runs:${instance.id}`);
         work.stalled.add(`journey:${instance.id}`);
         const definition = this.journeys.get(instance.journey_id)!;
-        // The stages it went round: each once, in the order first reached
-        const stages = [...new Set(work.stages.get(instance.id) || [instance.stage_id])];
-        const names = stages.map(id => definition.stages.find(s => s.id === id)?.name ?? id);
+        const { stages, loop } = cycle_of(work.stages.get(instance.id) || [instance.stage_id]);
+        const names = stages.map(id => definition.stages.find(s => s.id === id)?.name ?? id).join(', ');
+        const started = `One operation started ${limit} runs, as many as it may, and the journey would have started another.`;
         stall_journey(definition, instance, this.time(), {
             reason_code: 'runs_per_operation', stages, limit,
-            reason: `One operation started ${limit} runs, as many as it may, and the journey would have started another. It went round ${names.join(', ')}. `
-                + `Each round changes the journey's data, but never so that it leaves: check the stages' conditions and what their workflows establish.`,
+            reason: loop
+                ? `${started} It went round ${names}. Each round changes the journey's data, but never so that it leaves: check the stages' conditions and what their workflows establish.`
+                : `${started} It passed through ${names} without repeating a stage: check whether one operation should start this much work, or raise limits.runs_per_operation.`,
         });
         return false;
     }

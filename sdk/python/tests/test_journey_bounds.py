@@ -8,7 +8,7 @@ import tracemalloc
 from uuid import uuid4
 
 from awa.runtime.business_event import business_event
-from awa.runtime.runtime_host import DEFAULT_RUNS_PER_OPERATION, AwaRuntime
+from awa.runtime.runtime_host import DEFAULT_RUNS_PER_OPERATION, AwaRuntime, cycle_of
 from awa.runtime.workflow_engine import WorkflowEngine
 from awa.types import Workflow
 
@@ -160,6 +160,65 @@ def test_each_operation_is_counted_apart():
     runtime.publish(business_event("project.opened", {"project_id": "p-1", "note": "again"}))
     instance = runtime.list_journey_instances()[0]
     assert len(instance["runs"]) == 12 and len(stalls(instance)) == 2
+
+
+def stage(id_, name, flow, complete_when, transitions=None):
+    return {"id": id_, "name": name, "on_enter": {"start_workflow": flow["id"]}, "workflows": [flow["id"]],
+            "complete_when": complete_when, **({"transitions": transitions} if transitions is not None else {})}
+
+
+def test_the_stall_names_only_the_loop_not_the_stages_passed_through_once_on_the_way_in():
+    # Opened once, then Building <-> Challenged, each round changing the data
+    open_, build, challenge = workflow("Open", [act("Open")]), workflow("Build", [act("Build")]), workflow("Challenge", [act("Challenge")])
+    journey = {
+        "id": str(uuid4()), "name": "Project", "version": "1.0.0", "subject": {"name": "project", "key": "project_id"},
+        "stages": [
+            stage("opened", "Opened", open_, "opened == true", [{"to": "building"}]),
+            stage("building", "Building", build, "built == true", [{"to": "challenged"}]),
+            stage("challenged", "Challenged", challenge, "challenged == true",
+                  [{"to": "building", "condition": "rework_needed == true"}, {"to": "done", "is_default": True}]),
+            {"id": "done", "name": "Done"},
+        ],
+        "triggers": [{"event": "project.opened", "starts_journey": True, "start_workflow": open_["id"]}],
+    }
+    _, kinds = actors({"Open": {"opened": True}, **ALTERNATING})
+    runtime = AwaRuntime(engine={"actors": kinds, **QUIET}, limits={"runs_per_operation": 12})
+    runtime.register_workflow(open_).register_workflow(build).register_workflow(challenge).register_journey(journey)
+    runtime.publish(business_event("project.opened", {"project_id": "p-1"}))
+    [stall] = stalls(runtime.list_journey_instances()[0])
+    assert stall["data"]["reason_code"] == "runs_per_operation" and stall["data"]["limit"] == 12
+    assert stall["data"]["stages"] == ["building", "challenged"]
+    assert "It went round Building, Challenged." in stall["data"]["reason"]
+    assert "Opened" not in stall["data"]["reason"]
+
+
+def test_the_stall_says_when_nothing_repeats_and_the_operation_simply_starts_more_runs_than_it_may():
+    # Five stages in a line, each starting a workflow when entered: no stage is reached twice
+    flows = [workflow(name, [act(name)]) for name in "ABCDE"]
+    journey = {
+        "id": str(uuid4()), "name": "Line", "version": "1.0.0", "subject": {"name": "project", "key": "project_id"},
+        "stages": [stage(f["name"].lower(), f"Stage {f['name']}", f, f"{f['name'].lower()} == true") for f in flows] + [{"id": "end", "name": "End"}],
+        "triggers": [{"event": "project.opened", "starts_journey": True, "start_workflow": flows[0]["id"]}],
+    }
+    _, kinds = actors({f["name"]: {f["name"].lower(): True} for f in flows})
+    runtime = AwaRuntime(engine={"actors": kinds, **QUIET}, limits={"runs_per_operation": 3})
+    for f in flows:
+        runtime.register_workflow(f)
+    runtime.register_journey(journey)
+    runtime.publish(business_event("project.opened", {"project_id": "p-1"}))
+    [stall] = stalls(runtime.list_journey_instances()[0])
+    assert stall["data"]["stages"] == ["a", "b", "c"] and stall["data"]["limit"] == 3
+    assert "passed through Stage A, Stage B, Stage C without repeating a stage" in stall["data"]["reason"]
+    assert "limits.runs_per_operation" in stall["data"]["reason"] and "went round" not in stall["data"]["reason"]
+
+
+def test_the_loop_is_found_in_the_stages_where_runs_started():
+    assert cycle_of(["opened", "building", "challenged", "building", "challenged"]) == (["building", "challenged"], True)
+    assert cycle_of(["challenged", "building", "challenged"]) == (["challenged", "building"], True)
+    # A stage that starts several runs in a row is not a loop
+    assert cycle_of(["a", "a", "b", "b", "c"]) == (["a", "b", "c"], False)
+    assert cycle_of(["a", "a", "b", "a"]) == (["a", "b"], True)
+    assert cycle_of(["x"]) == (["x"], False)
 
 
 def test_workflows_outside_a_journey_are_not_started_past_the_bound_and_are_named():
