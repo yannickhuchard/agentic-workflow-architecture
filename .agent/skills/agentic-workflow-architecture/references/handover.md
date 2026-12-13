@@ -1,6 +1,6 @@
 # Handing over documents: the folder and its index.html
 
-When you hand a user AWA documents as files (a folder, a zip, a download), put an `index.html` beside them. A double click opens it in any browser and shows the documents. Each journey is drawn as its map: stages, milestones, and who does what in each stage. Each workflow is drawn as a card listing its activities in order and who does them. A button prints the page or saves it as a PDF. The JSON files stay the source; the page only shows them.
+When you hand a user AWA documents as files (a folder, a zip, a download), put an `index.html` beside them. A double click opens it in any browser and shows the documents. Each journey is drawn as its map: stages, milestones, and who does what in each stage. Then it is told stage by stage: how each stage starts, its workflows step by step with each decision and the condition of each branch, and when the stage is complete. The workflows no journey names are drawn as cards. A button prints the page or saves it as a PDF. The JSON files stay the source; the page only shows them.
 
 ## What the folder holds
 
@@ -45,10 +45,12 @@ The `awa-offline` block shows when the script cannot load, for example with no c
 
 ## What the page shows
 
-- A bar with the title, a link to each journey and to the workflows, the files, and "Print or save as PDF".
-- Each journey as its map, the one `show_map` draws. Without a record, each activity stands in the first stage that lists its workflow.
-- The workflows as cards: their activities in the order they are reached, the role and the kind of actor of each, with the colours of the map's lanes.
+- A bar with the title, a link to each journey, to its stages and to the other workflows, the files, and "Print or save as PDF".
+- Each journey as its map, the one `show_map` draws. Without a record, each activity stands in the first stage that lists its workflow. A milestone stands in the stage whose `complete_when` reaches it. A stage of the map leads to its story.
+- Each journey stage by stage. For each stage: its owner and its longest duration; what opens it (the trigger, the stage before and the condition of the transition, the workflow started on entering); its workflows step by step, from the start event, each activity with its role and kind of actor in the colours of the map's lanes, each wait with the event and the key it waits on, each decision with the condition of each branch (only one branch is taken) and where the branches meet again, each touchpoint at the step it happens at, with what is exchanged and its effect on the mood; then when the stage is complete, the milestones reached there and the stage that follows. After the stages: the touchpoints of no stage, the ways out, and the rules of the mood. A workflow named by two stages is told once.
+- The workflows no journey names, as cards told the same way.
 - The words of the page in English, French, German or Luxembourgish. The documents' own words stay as written.
-- Light or dark, as the computer is set. On paper: one journey per page, landscape, then the workflows.
+- Light or dark, as the computer is set. On paper: one journey per page, landscape, then its stages, then the workflows.
+- The page moves as it is read: the map draws its curve and its lanes, each part comes in when it is seen, a rail follows the stage being read. A reader whose computer asks for less motion gets a still page.
 
 The script is served at `/open/v1/awa-open.js` and built from `tools/visualization/awa-open.js` in the AWA repository. `v1` is the format of the `awa-data` block; a later format would get a new address, so a page once written keeps working.
