@@ -57,6 +57,7 @@ The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give as
 | Measure journeys and workflows | `awa measures`, `awa journey export`, `tools/visualization/dashboard.html` | `references/journeys-and-measures.md` |
 | Show journeys, a run, recommendations, a brand | `journey.html`, `replay.html`, `dashboard.html` with `?data=`, `?options=`, `?brand=` | `references/journeys-and-measures.md` |
 | Hand over a document of a journey | `awa dossier --file <portfolio> --options <options> --format html,pdf,docx` | `references/journeys-and-measures.md` |
+| Hand over documents as files (a folder, a zip) | Put `index.html` beside them: a double click shows each journey's map and its workflows, and prints as PDF | `references/handover.md` |
 | Present a journey as a film or a video | The journey view's Film button or `show_film`; an MP4 with `node tools/video/film.mjs --file <portfolio> --out film.mp4` | `tools/video/README.md` |
 | Illustrate a journey in its film or dossier | Mark `moment_of_truth` and write `scene`s; `plan_illustrations` or `illustrate.mjs plan`, draw with the host's image model, `illustrate.mjs collect`, then `--illustrations <folder>` | "Illustrating a journey" below, `references/journeys-and-measures.md` |
 | Show compliance evidence | `awa evidence <sources> --format html -o evidence.html` | `references/trust-and-compliance.md` |
@@ -312,3 +313,4 @@ Read the one the task needs; each is self-contained.
 - `references/journeys-and-measures.md`: journeys at run time, measures, the views, view options, glossary, brand, recommendations, dossier.
 - `references/trust-and-compliance.md`: outcome contracts, verification, guardrails, evidence reports, the EU AI Act mapping, counterfactual replay, evaluation, shadow runs, knowledge.
 - `references/examples.md`: what each example in `examples/` shows and which file to copy from.
+- `references/handover.md`: the `index.html` to put beside documents handed over as files, so that a double click shows them.

@@ -24,6 +24,7 @@ export const INSTRUCTIONS = [
     'A simulated activity returns no business data unless you script it with simulated_outputs. When a run stops with NO_ROUTE or CONTRACT_VIOLATION, supply outputs for the named activities and simulate again.',
     'Validate a document before showing or simulating it when the user wrote or edited it. Report problems in the plain words the tool returns.',
     'If the user has no document yet, call load_claims_example.',
+    'When you hand the user AWA documents as files (a folder or a zip), add an index.html beside them, so that a double click shows each journey as its map and each workflow as a card: <!doctype html><html lang="LANG (en, fr, de or lb)"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TITLE</title></head><body><div id="awa-offline">TITLE, and a sentence saying that the page loads the AWA view from agentic-workflow-architecture.web.app and that the .json files are beside it</div><script type="application/json" id="awa-data">{"title":"TITLE","lang":"LANG","journeys":[the journey definitions],"workflows":[the workflow definitions],"files":["the names of the files beside it"]}</script><script src="https://agentic-workflow-architecture.web.app/open/v1/awa-open.js"></script></body></html>. Write that JSON with a serializer and replace every "<" in it with \\u003c.',
 ].join(' ');
 
 /**

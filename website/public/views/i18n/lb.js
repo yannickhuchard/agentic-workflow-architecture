@@ -1976,6 +1976,24 @@ const messages = {
     'w.wf.then': ', dann ',
     'w.wf.rules': ', {n} Reegelen iwwer {inputs}',
     'w.wf.none': 'keng',
+    // ------------------------------------------------------------ the page that opens a folder of documents (awa-open.js)
+    'open.contents': 'Inhalt',
+    'open.files': 'Fichieren',
+    'open.print': 'Drécken oder als PDF späicheren',
+    'open.workflows': 'Workflows',
+    'open.workflows_say': 'D’Aarbecht hannert dem Parcours: all Workflow, seng Aktivitéiten an der Reiefolleg, an där se erreecht ginn, a wien se mécht.',
+    'open.activity': 'Aktivitéit',
+    'open.activities': 'Aktivitéiten',
+    'open.decision': 'Decisioun',
+    'open.decisions': 'Decisiounen',
+    'open.more': 'All d’Aktivitéiten',
+    'open.close': 'Zoumaachen',
+    'open.nothing': 'Op dëser Säit ass kee Parcours a kee Workflow fir ze weisen.',
+    'open.designed': 'Entworf mat Agentic Workflow Architecture. Alles op dëser Säit ass en Entworf: Näischt gouf ausgefouert.',
+    'open.actor.ai_agent': 'KI-Agent',
+    'open.actor.human': 'Persoun',
+    'open.actor.application': 'System',
+    'open.actor.robot': 'Roboter',
 };
 const catalogue = { lang: 'lb', name: 'Lëtzebuergesch', review: 'to be reviewed by a native speaker', messages };
 (root.AWA_I18N_CATALOGUES = root.AWA_I18N_CATALOGUES || {}).lb = catalogue;

@@ -1976,6 +1976,24 @@ const messages = {
     'w.wf.then': ', puis ',
     'w.wf.rules': ', {n} règles sur {inputs}',
     'w.wf.none': 'aucun',
+    // ------------------------------------------------------------ the page that opens a folder of documents (awa-open.js)
+    'open.contents': 'Sommaire',
+    'open.files': 'Fichiers',
+    'open.print': 'Imprimer ou enregistrer en PDF',
+    'open.workflows': 'Workflows',
+    'open.workflows_say': 'Le travail derrière le parcours : chaque workflow, ses activités dans l’ordre où elles sont atteintes, et qui les réalise.',
+    'open.activity': 'activité',
+    'open.activities': 'activités',
+    'open.decision': 'décision',
+    'open.decisions': 'décisions',
+    'open.more': 'Toutes les activités',
+    'open.close': 'Fermer',
+    'open.nothing': 'Cette page ne contient aucun parcours ni aucun workflow à afficher.',
+    'open.designed': 'Conçu avec Agentic Workflow Architecture. Tout ce que montre cette page est une conception : rien n’a été exécuté.',
+    'open.actor.ai_agent': 'Agent IA',
+    'open.actor.human': 'Personne',
+    'open.actor.application': 'Système',
+    'open.actor.robot': 'Robot',
 };
 /** French typography: a no-break space before : and %, a narrow one before ; ? !, no-break spaces inside « » */
 const typo = s => s.replace(/ ([:%])/g, '\u00a0$1').replace(/ ([;?!])/g, '\u202f$1').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»');

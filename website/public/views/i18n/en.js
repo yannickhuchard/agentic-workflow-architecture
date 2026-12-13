@@ -1811,6 +1811,24 @@ const messages = {
     'w.wf.then': ', then ',
     'w.wf.rules': ', {n} rules on {inputs}',
     'w.wf.none': 'none',
+    // ------------------------------------------------------------ the page that opens a folder of documents (awa-open.js)
+    'open.contents': 'Contents',
+    'open.files': 'Files',
+    'open.print': 'Print or save as PDF',
+    'open.workflows': 'Workflows',
+    'open.workflows_say': 'The work behind the journey: each workflow, its activities in the order they are reached, and who does them.',
+    'open.activity': 'activity',
+    'open.activities': 'activities',
+    'open.decision': 'decision',
+    'open.decisions': 'decisions',
+    'open.more': 'All the activities',
+    'open.close': 'Close',
+    'open.nothing': 'This page holds no journey and no workflow to show.',
+    'open.designed': 'Designed with Agentic Workflow Architecture. Everything on this page is a design: nothing has been executed.',
+    'open.actor.ai_agent': 'AI agent',
+    'open.actor.human': 'Person',
+    'open.actor.application': 'System',
+    'open.actor.robot': 'Robot',
     // @end
 };
 const catalogue = { lang: 'en', name: 'English', messages };
