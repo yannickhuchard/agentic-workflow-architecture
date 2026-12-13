@@ -1,6 +1,6 @@
 ---
 translation_of: docs/specification.md
-source_sha256: f03774278bd223a5dda3b9056cb340a6fcd747a19cb679ea2e204dc07d29da6c
+source_sha256: 9850698e9ae53ab0190b45a3ade58c35ac7ae0ad2eae04a7d8c3de9c9f69de97
 ---
 # AWA-Spezifikation
 
@@ -1417,7 +1417,7 @@ Eine Operation eines Hosts (ein Ereignis annehmen, Zeit verstreichen lassen, ein
 |---|---|
 | `reason_code` | `loop`, `runs_per_operation` oder `steps_per_run` |
 | `reason` | Was geschehen ist, in Worten, nach denen eine Person handeln kann |
-| `stages` | Die IDs der Phasen, die die Customer Journey im Kreis durchlaufen hat, in Reihenfolge. Bei `steps_per_run` die Phase des Durchlaufs |
+| `stages` | Die IDs der Phasen, die die Customer Journey im Kreis durchlaufen hat, in Reihenfolge: ab der ersten Phase, zu der sie zurückkam, ohne die, die sie auf dem Weg hinein nur einmal durchlief. Bei `runs_per_operation`, wenn keine Phase wiederkam, jede erreichte Phase, und `reason` sagt es. Bei `steps_per_run` die Phase des Durchlaufs |
 | `limit` | Die erreichte Grenze, bei `runs_per_operation` und `steps_per_run` |
 | `owner` | Der Verantwortliche der Phase, sofern sie einen hat |
 

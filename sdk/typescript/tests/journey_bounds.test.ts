@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { randomUUID as uuidv4 } from 'crypto';
 import { WorkflowEngine } from '../src/runtime/workflow_engine';
-import { AwaRuntime, DEFAULT_RUNS_PER_OPERATION } from '../src/runtime/runtime';
+import { AwaRuntime, DEFAULT_RUNS_PER_OPERATION, cycle_of } from '../src/runtime/runtime';
 import { business_event } from '../src/runtime/business_event';
 import { JourneyDefinitionSchema, JourneyInstance } from '../src/runtime/journey';
 import { activity, edge, workflow, scripted, silent_logger } from './helpers';
@@ -129,6 +129,61 @@ describe('Runs per operation (spec 19.11)', () => {
         const instance = runtime.list_journey_instances()[0];
         expect(instance.runs).toHaveLength(12);
         expect(stalls(instance)).toHaveLength(2);
+    });
+
+    it('names only the loop, not the stages passed through once on the way in', async () => {
+        // Opened once, then Building <-> Challenged, each round changing the data
+        const open = workflow([activity('Open')], [], { name: 'Open' });
+        const build = workflow([activity('Build')], [], { name: 'Build' });
+        const challenge = workflow([activity('Challenge')], [], { name: 'Challenge' });
+        const journey = JourneyDefinitionSchema.parse({
+            id: uuidv4(), name: 'Project', version: '1.0.0', subject: { name: 'project', key: 'project_id' },
+            stages: [
+                { id: 'opened', name: 'Opened', on_enter: { start_workflow: open.id }, workflows: [open.id], complete_when: 'opened == true', transitions: [{ to: 'building' }] },
+                { id: 'building', name: 'Building', on_enter: { start_workflow: build.id }, workflows: [build.id], complete_when: 'built == true', transitions: [{ to: 'challenged' }] },
+                { id: 'challenged', name: 'Challenged', on_enter: { start_workflow: challenge.id }, workflows: [challenge.id], complete_when: 'challenged == true',
+                  transitions: [{ to: 'building', condition: 'rework_needed == true' }, { to: 'done', is_default: true }] },
+                { id: 'done', name: 'Done' },
+            ],
+            triggers: [{ event: 'project.opened', starts_journey: true, start_workflow: open.id }],
+        });
+        const s = scripted({ Open: { opened: true }, Build: { built: true, challenged: false }, Challenge: { challenged: true, built: false, rework_needed: true } });
+        const runtime = new AwaRuntime({ engine: { actors: s.actors, ...quiet }, limits: { runs_per_operation: 12 } })
+            .register_workflow(open).register_workflow(build).register_workflow(challenge).register_journey(journey);
+        await runtime.publish(business_event('project.opened', { project_id: 'p-1' }));
+        const [stall] = stalls(runtime.list_journey_instances()[0]);
+        expect(stall.data).toMatchObject({ reason_code: 'runs_per_operation', limit: 12, stages: ['building', 'challenged'] });
+        expect(String(stall.data.reason)).toContain('It went round Building, Challenged.');
+        expect(String(stall.data.reason)).not.toContain('Opened');
+    });
+
+    it('says when nothing repeats: the operation simply starts more runs than it may', async () => {
+        // Five stages in a line, each starting a workflow when entered: no stage is reached twice
+        const flows = ['A', 'B', 'C', 'D', 'E'].map(name => workflow([activity(name)], [], { name }));
+        const journey = JourneyDefinitionSchema.parse({
+            id: uuidv4(), name: 'Line', version: '1.0.0', subject: { name: 'project', key: 'project_id' },
+            stages: [...flows.map((w, i) => ({ id: w.name.toLowerCase(), name: `Stage ${w.name}`, on_enter: { start_workflow: w.id }, workflows: [w.id], complete_when: `${w.name.toLowerCase()} == true` })), { id: 'end', name: 'End' }],
+            triggers: [{ event: 'project.opened', starts_journey: true, start_workflow: flows[0].id }],
+        });
+        const s = scripted(Object.fromEntries(flows.map(w => [w.name, { [w.name.toLowerCase()]: true }])));
+        const runtime = new AwaRuntime({ engine: { actors: s.actors, ...quiet }, limits: { runs_per_operation: 3 } });
+        for (const w of flows) runtime.register_workflow(w);
+        runtime.register_journey(journey);
+        await runtime.publish(business_event('project.opened', { project_id: 'p-1' }));
+        const [stall] = stalls(runtime.list_journey_instances()[0]);
+        expect(stall.data).toMatchObject({ reason_code: 'runs_per_operation', limit: 3, stages: ['a', 'b', 'c'] });
+        expect(String(stall.data.reason)).toContain('passed through Stage A, Stage B, Stage C without repeating a stage');
+        expect(String(stall.data.reason)).toContain('limits.runs_per_operation');
+        expect(String(stall.data.reason)).not.toContain('went round');
+    });
+
+    it('finds the loop in the stages where runs started', () => {
+        expect(cycle_of(['opened', 'building', 'challenged', 'building', 'challenged'])).toEqual({ stages: ['building', 'challenged'], loop: true });
+        expect(cycle_of(['challenged', 'building', 'challenged'])).toEqual({ stages: ['challenged', 'building'], loop: true });
+        // A stage that starts several runs in a row is not a loop
+        expect(cycle_of(['a', 'a', 'b', 'b', 'c'])).toEqual({ stages: ['a', 'b', 'c'], loop: false });
+        expect(cycle_of(['a', 'a', 'b', 'a'])).toEqual({ stages: ['a', 'b'], loop: true });
+        expect(cycle_of(['x'])).toEqual({ stages: ['x'], loop: false });
     });
 
     it('does not start workflows outside a journey past the bound, and says which', async () => {

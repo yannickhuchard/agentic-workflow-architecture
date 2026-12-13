@@ -1413,7 +1413,7 @@ One operation of a host (accepting an event, letting time pass, completing a tas
 |---|---|
 | `reason_code` | `loop`, `runs_per_operation` or `steps_per_run` |
 | `reason` | What happened, in words a person can act on |
-| `stages` | The ids of the stages the journey went round, in order. For `steps_per_run`, the stage of the run |
+| `stages` | The ids of the stages the journey went round, in order: from the first stage it came back to, without those it passed through once on the way in. For `runs_per_operation` when no stage came back, every stage reached, and `reason` says so. For `steps_per_run`, the stage of the run |
 | `limit` | The bound that was reached, for `runs_per_operation` and `steps_per_run` |
 | `owner` | The stage's owner, where it has one |
 
