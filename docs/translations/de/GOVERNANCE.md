@@ -1,6 +1,6 @@
 ---
 translation_of: GOVERNANCE.md
-source_sha256: b44ebef4aa194a646977610542bc1c129a5c174daec360ff8e4d4c4991c31a47
+source_sha256: 7af92d34093f16ce00c28a36a28582ef20b10568c86644c2adf0e0c61fceb008
 ---
 # Governance
 
@@ -20,27 +20,24 @@ Das Projekt folgt fünf Grundsätzen.
 
 | Rolle | Aufgaben | Wie jemand die Rolle übernimmt |
 |---|---|---|
+| **Projektinhaber** | Leitet das Projekt und bestimmt seine Richtung. Genehmigt jede Änderung, vergibt das Zeichen „AWA conformant“ und ernennt Maintainer und Herausgeber der Spezifikation, wenn das Projekt sie braucht. | Der Gründer des Projekts, genannt in [`MAINTAINERS.md`](MAINTAINERS.md). |
 | **Mitwirkende** | Alle, die ein Issue, einen Vorschlag oder einen Pull Request eröffnen. | Durch Mitwirkung. |
-| **Maintainer** | Prüft und merged Pull Requests, sichtet Issues, hält die SDKs, die Konformitätssuite und die Dokumentation konsistent und bereitet Releases vor. | Nach anhaltenden Beiträgen von einem Maintainer vorgeschlagen und von den Maintainern angenommen. |
-| **Herausgeber der Spezifikation** | Verantwortet den Text von `docs/specification.md`, hält dessen Terminologie und Nummerierung konsistent und entscheidet, wann ein Vorschlag abstimmungsreif ist. | Von den Maintainern aus dem Kreis der Maintainer ernannt. |
+| **Maintainer** | Prüft und merged Pull Requests, sichtet Issues, hält die SDKs, die Konformitätssuite und die Dokumentation konsistent und bereitet Releases vor. | Vom Projektinhaber ernannt. Das Projekt wirbt keine Maintainer an. |
+| **Herausgeber der Spezifikation** | Verantwortet den Text von `docs/specification.md`, hält dessen Terminologie und Nummerierung konsistent und entscheidet, wann ein Vorschlag zur Genehmigung bereit ist. | Vom Projektinhaber ernannt. |
 | **Implementierer** | Baut eine Implementierung von AWA innerhalb oder außerhalb dieses Repositorys und meldet deren Konformität. | Durch Veröffentlichung einer Implementierung und ihres Konformitätsberichts. |
 
 Die aktuellen Maintainer und Herausgeber der Spezifikation sind in [`MAINTAINERS.md`](MAINTAINERS.md) aufgeführt.
 
 ## Entscheidungsfindung
 
-Das Projekt entscheidet im **Lazy Consensus**. Ein Vorschlag oder ein Pull Request ist angenommen, wenn ein Maintainer ihn genehmigt und innerhalb der Prüffrist kein Maintainer widerspricht.
+Der **Projektinhaber entscheidet**. Jede Änderung geschieht öffentlich, in einem Pull Request, und bleibt während ihrer Prüffrist offen, damit alle sie kommentieren können. Kommentare und Einwände werden im Pull Request beantwortet, bevor der Projektinhaber entscheidet.
 
-| Art der Änderung | Prüffrist | Genehmigungen |
+| Art der Änderung | Prüffrist | Genehmigung |
 |---|---|---|
-| Eine Korrektur an einem SDK, an der Dokumentation oder an einem Beispiel | Keine über die Prüfung hinaus | Ein Maintainer |
-| Eine neue SDK-Funktion, die die Spezifikation unverändert lässt | Drei Arbeitstage | Ein Maintainer |
-| Eine Änderung an der Spezifikation, den JSON Schemas oder der Konformitätssuite | Sieben Tage, über einen AWA Enhancement Proposal | Zwei Maintainer, darunter ein Herausgeber der Spezifikation |
-| Eine Änderung an diesem Governance-Dokument | Vierzehn Tage | Eine Zweidrittelmehrheit der Maintainer |
-
-Widerspricht ein Maintainer, wird die Diskussion fortgesetzt, bis der Einwand ausgeräumt ist. Bleibt ein Konsens außer Reichweite, stimmen die Maintainer ab, und die einfache Mehrheit entscheidet. In Fragen der Spezifikation gibt ein Herausgeber der Spezifikation bei Stimmengleichheit den Ausschlag.
-
-Solange das Projekt weniger als drei Maintainer hat, erteilt der Projektinhaber jede Genehmigung der Tabelle, und jede Prüffrist gilt in voller Länge, damit die Community Stellung nehmen kann.
+| Eine Korrektur an einem SDK, an der Dokumentation oder an einem Beispiel | Keine über die Prüfung hinaus | Der Projektinhaber oder ein Maintainer, den er für diesen Bereich ernannt hat |
+| Eine neue SDK-Funktion, die die Spezifikation unverändert lässt | Drei Arbeitstage | Der Projektinhaber oder ein Maintainer, den er für diesen Bereich ernannt hat |
+| Eine Änderung an der Spezifikation, den JSON Schemas oder der Konformitätssuite | Sieben Tage, über einen AWA Enhancement Proposal | Der Projektinhaber |
+| Eine Änderung an diesem Governance-Dokument | Vierzehn Tage | Der Projektinhaber |
 
 ## Änderung der Spezifikation
 
@@ -68,7 +65,7 @@ Eine Implementierung beansprucht eine Konformitätsstufe, wenn sie jeden Fall di
 2. die beanspruchten Stufen, zum Beispiel `core`, `decision`, `verified`;
 3. den Commit der Konformitätssuite, den die Implementierung ausgeführt hat.
 
-Ein Implementierer veröffentlicht den Anspruch zusammen mit der Ausgabe des Test-Runners, sodass jede und jeder ihn nachvollziehen kann. Die Tabelle der Implementierungen in der Spezifikation (Abschnitt 2.2) führt die Implementierungen auf, deren Ansprüche die Maintainer nachvollzogen haben. Ein Implementierer beantragt die Aufnahme, indem er ein Issue mit der Konformitätsvorlage eröffnet.
+Ein Implementierer veröffentlicht den Anspruch zusammen mit der Ausgabe des Test-Runners, sodass jede und jeder ihn nachvollziehen kann. Die Tabelle der Implementierungen in der Spezifikation (Abschnitt 2.2) führt die Implementierungen auf, deren Ansprüche das Projekt nachvollzogen hat. Ein Implementierer beantragt die Aufnahme, indem er ein Issue mit der Konformitätsvorlage eröffnet.
 
 Die Formulierung **„AWA-konform auf Stufe X“** bezeichnet eine Implementierung mit einem nachvollziehbaren Anspruch auf Stufe X. Ein Zertifizierungsprogramm, das nach diesen Regeln ein Zeichen vergibt, ist Teil der Roadmap in [`ROADMAP.md`](ROADMAP.md).
 
@@ -76,9 +73,9 @@ Die Formulierung **„AWA-konform auf Stufe X“** bezeichnet eine Implementieru
 
 Der Code, die Spezifikation und die Konformitätssuite stehen unter der Apache License 2.0 ([`LICENSE`](LICENSE)). Nach Abschnitt 5 dieser Lizenz wird jeder Beitrag unter derselben Lizenz eingebracht. Abschnitt 3 der Lizenz gewährt von jeder und jedem Mitwirkenden eine Patentlizenz für die eigenen Beiträge.
 
-## Weg zu einer Stiftung
+## Verantwortung für das Projekt
 
-Das Projekt beabsichtigt, zu einer neutralen Stiftung zu wechseln, sobald es eine unabhängige dritte Implementierung und Maintainer aus mehreren Organisationen hat. Die Schritte sind in [`ROADMAP.md`](ROADMAP.md) aufgeführt. Dieses Governance-Dokument ist so geschrieben, dass es mit wenigen Änderungen in die Satzung einer Stiftung übernommen werden kann.
+Das Projekt wird von seinem Inhaber geleitet, der dafür verantwortlich bleibt. Die Spezifikation, die SDKs und die Konformitätssuite bleiben unter der obigen Lizenz offen. Das Projekt plant keinen Wechsel zu einer Stiftung: Es würde ihn nur erwägen, wenn ein großer Anwender ihn zur Bedingung seiner Einführung machte, und zu Bedingungen, die die Richtung der Spezifikation bei ihrem Inhaber lassen ([`ROADMAP.md`](ROADMAP.md), Schritt 7).
 
 ## Verhaltenskodex und Sicherheit
 

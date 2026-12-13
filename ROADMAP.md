@@ -2,7 +2,7 @@
 
 This roadmap describes the steps that take AWA from a specification with two implementations to an international standard for agentic workflows. Each step names what it delivers and how the project knows it is complete.
 
-**Status on 2026-11-26.** Step 1 waits for the publication credentials and the `v2.0.0` tag. Step 2 has its governance files and its proposal process on `main`, and welcomes maintainers from other organisations. Step 3 has the extended evidence report, the compliance guide and the worked example. Steps 4 to 7 come next.
+**Status on 2026-12-13.** Step 1 waits for the publication credentials and the `v2.0.0` tag. Step 2 has its governance files and its proposal process on `main`, and the project is led by its owner. Step 3 has the extended evidence report, the compliance guide and the worked example. Steps 4 to 6 come next. Step 7 is an option, not a plan.
 
 ## 1. Publish version 2.0.0
 
@@ -25,7 +25,7 @@ The project runs under written rules that anyone can follow.
 |---|---|
 | [`GOVERNANCE.md`](GOVERNANCE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md) | The files are on `main` |
 | The AWA Enhancement Proposal process | Every normative change after 1.1 starts as a proposal in [`docs/proposals`](docs/proposals) |
-| Maintainers from several organisations | [`MAINTAINERS.md`](MAINTAINERS.md) lists maintainers from at least three organisations |
+| One accountable steward | [`GOVERNANCE.md`](GOVERNANCE.md) says that the project owner leads the project and approves its changes, and [`MAINTAINERS.md`](MAINTAINERS.md) names the owner |
 
 ## 3. Evidence for regulated deployments
 
@@ -64,13 +64,12 @@ Implementers and vendors show conformance with a recognised mark.
 | Deliverable | Complete when |
 |---|---|
 | A conformance report format | An implementation publishes its claim as a machine-readable report that anyone can reproduce |
-| A certification programme | The maintainers issue the mark "AWA conformant" under the rules of [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) |
+| A certification programme | The project owner issues the mark "AWA conformant" under the rules of [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) |
 
-## 7. A neutral home
+## 7. A foundation, only if adoption requires it
 
-The project moves to a foundation that hosts open standards, and the specification follows that foundation's standards track.
+The project stays led by its owner. It would move to a foundation that hosts open standards only if a major adopter made that a condition of adoption, and on terms that keep the direction of the specification with its owner.
 
 | Deliverable | Complete when |
 |---|---|
-| A foundation | A foundation accepts the project, and the governance moves into its charter |
-| A standards track | The specification enters the foundation's process towards an approved standard |
+| A decision | On an adopter's request, the project owner decides whether the project moves, and to which foundation |

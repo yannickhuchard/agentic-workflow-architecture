@@ -1,6 +1,6 @@
 ---
 translation_of: GOVERNANCE.md
-source_sha256: b44ebef4aa194a646977610542bc1c129a5c174daec360ff8e4d4c4991c31a47
+source_sha256: 7af92d34093f16ce00c28a36a28582ef20b10568c86644c2adf0e0c61fceb008
 ---
 
 # Gouvernance
@@ -21,27 +21,24 @@ Le projet suit cinq principes.
 
 | Rôle | Responsabilités | Comment on accède au rôle |
 |---|---|---|
+| **Responsable du projet** | Dirige le projet et en fixe l’orientation. Approuve chaque modification, délivre la marque « AWA conformant », et désigne des mainteneurs et des éditeurs de la spécification lorsque le projet en a besoin. | Le fondateur du projet, nommé dans [`MAINTAINERS.md`](MAINTAINERS.md). |
 | **Contributeur** | Toute personne qui ouvre un ticket, une proposition ou une pull request. | En contribuant. |
-| **Mainteneur** | Relit et fusionne les pull requests, trie les tickets, maintient la cohérence des SDK, de la suite de conformité et de la documentation, et prépare les versions. | Proposé par un mainteneur et accepté par les mainteneurs, après des contributions soutenues. |
-| **Éditeur de la spécification** | Est responsable du texte de `docs/specification.md`, veille à la cohérence de sa terminologie et de sa numérotation, et décide quand une proposition est prête à être soumise au vote. | Désigné par les mainteneurs parmi les mainteneurs. |
+| **Mainteneur** | Relit et fusionne les pull requests, trie les tickets, maintient la cohérence des SDK, de la suite de conformité et de la documentation, et prépare les versions. | Désigné par le responsable du projet. Le projet ne recrute pas de mainteneurs. |
+| **Éditeur de la spécification** | Est responsable du texte de `docs/specification.md`, veille à la cohérence de sa terminologie et de sa numérotation, et décide quand une proposition est prête à être approuvée. | Désigné par le responsable du projet. |
 | **Implémenteur** | Construit une implémentation d’AWA, dans ce dépôt ou en dehors, et rend compte de sa conformité. | En publiant une implémentation et son rapport de conformité. |
 
 Les mainteneurs et les éditeurs de la spécification actuels sont listés dans [`MAINTAINERS.md`](MAINTAINERS.md).
 
 ## Prise de décision
 
-Le projet décide par **consensus tacite** (lazy consensus). Une proposition ou une pull request est acceptée lorsqu’un mainteneur l’approuve et qu’aucun mainteneur ne s’y oppose pendant la période d’examen.
+Le **responsable du projet décide**. Chaque modification se fait en public, dans une pull request, et reste ouverte pendant sa période d’examen afin que chacun puisse la commenter. Les commentaires et les objections reçoivent une réponse dans la pull request avant que le responsable ne décide.
 
-| Type de modification | Période d’examen | Approbations |
+| Type de modification | Période d’examen | Approbation |
 |---|---|---|
-| Une correction d’un SDK, de la documentation ou d’un exemple | Aucune au-delà de la relecture | Un mainteneur |
-| Une nouvelle fonctionnalité d’un SDK qui laisse la spécification inchangée | Trois jours ouvrés | Un mainteneur |
-| Une modification de la spécification, des JSON Schemas ou de la suite de conformité | Sept jours, au moyen d’une AWA Enhancement Proposal | Deux mainteneurs, dont un éditeur de la spécification |
-| Une modification de ce document de gouvernance | Quatorze jours | Une majorité des deux tiers des mainteneurs |
-
-Lorsqu’un mainteneur s’oppose, la discussion se poursuit jusqu’à ce que l’objection soit levée. Lorsque le consensus reste hors d’atteinte, les mainteneurs votent et la majorité simple l’emporte. Un éditeur de la spécification a voix prépondérante sur les questions relatives à la spécification.
-
-Tant que le projet compte moins de trois mainteneurs, le responsable du projet assure chacune des approbations du tableau, et chaque période d’examen s’applique intégralement afin que la communauté puisse s’exprimer.
+| Une correction d’un SDK, de la documentation ou d’un exemple | Aucune au-delà de la relecture | Le responsable du projet, ou un mainteneur qu’il a désigné pour ce domaine |
+| Une nouvelle fonctionnalité d’un SDK qui laisse la spécification inchangée | Trois jours ouvrés | Le responsable du projet, ou un mainteneur qu’il a désigné pour ce domaine |
+| Une modification de la spécification, des JSON Schemas ou de la suite de conformité | Sept jours, au moyen d’une AWA Enhancement Proposal | Le responsable du projet |
+| Une modification de ce document de gouvernance | Quatorze jours | Le responsable du projet |
 
 ## Modifier la spécification
 
@@ -69,7 +66,7 @@ Une implémentation revendique un niveau de conformité lorsqu’elle réussit c
 2. les niveaux revendiqués, par exemple `core`, `decision`, `verified` ;
 3. le commit de la suite de conformité que l’implémentation a exécutée.
 
-Un implémenteur publie sa revendication avec la sortie de l’exécuteur de tests, afin que chacun puisse la reproduire. Le tableau des implémentations de la spécification (section 2.2) liste les implémentations dont les mainteneurs ont reproduit les revendications. Un implémenteur demande à y figurer en ouvrant un ticket avec le modèle de conformité.
+Un implémenteur publie sa revendication avec la sortie de l’exécuteur de tests, afin que chacun puisse la reproduire. Le tableau des implémentations de la spécification (section 2.2) liste les implémentations dont le projet a reproduit les revendications. Un implémenteur demande à y figurer en ouvrant un ticket avec le modèle de conformité.
 
 L’expression **« conforme à AWA au niveau X »** désigne une implémentation dont la revendication au niveau X est reproductible. Un programme de certification délivrant une marque selon ces règles fait partie de la feuille de route de [`ROADMAP.md`](ROADMAP.md).
 
@@ -77,9 +74,9 @@ L’expression **« conforme à AWA au niveau X »** désigne une implémentat
 
 Le code, la spécification et la suite de conformité sont publiés sous la licence Apache 2.0 ([`LICENSE`](LICENSE)). En vertu de la section 5 de cette licence, chaque contribution est proposée sous la même licence. La section 3 de la licence accorde une licence de brevet de la part de chaque contributeur pour ses contributions.
 
-## Vers une fondation
+## Gouvernance du projet
 
-Le projet entend rejoindre une fondation neutre dès qu’il disposera d’une troisième implémentation indépendante et de mainteneurs issus de plusieurs organisations. Les étapes sont listées dans [`ROADMAP.md`](ROADMAP.md). Ce document de gouvernance est rédigé de manière à pouvoir être transposé dans la charte d’une fondation avec peu de modifications.
+Le projet est dirigé par son responsable, qui en reste le garant. La spécification, les SDK et la suite de conformité restent ouverts sous la licence ci-dessus. Le projet ne prévoit pas de rejoindre une fondation : il ne l’envisagerait que si un adoptant majeur en faisait une condition de son adoption, et à des conditions qui laissent l’orientation de la spécification à son responsable ([`ROADMAP.md`](ROADMAP.md), étape 7).
 
 ## Code de conduite et sécurité
 

@@ -294,10 +294,9 @@
     },
     "community": {
       "eyebrow": "Community und Governance",
-      "h2": "Ein offener Standard auf dem Weg zu einer neutralen Heimat.",
-      "sub": "Entscheidungen offen und im stillen Einvernehmen; jede normative Änderung beginnt als AWA Enhancement Proposal; zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
-      "cta1": "Governance lesen",
-      "cta2": "Maintainer werden"
+      "h2": "Ein offener Standard, von seinem Autor gesteuert.",
+      "sub": "Entscheidungen offen, vom Projektinhaber genehmigt; jede normative Änderung beginnt als AWA Enhancement Proposal; zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
+      "cta1": "Governance lesen"
     }
   },
   "how": {
@@ -842,7 +841,7 @@
     "passedBy": "bestanden von {list}",
     "confMore": "Stufen, Testfälle und wie man eine beansprucht",
     "changesH": "Wie sie sich ändert",
-    "changesP": "Jede normative Änderung beginnt als AWA Enhancement Proposal: sieben Tage Prüfung, zwei Maintainer, einer davon Herausgeber der Spezifikation, und eine Veröffentlichung, sobald eine zweite Implementierung die Testfälle besteht.",
+    "changesP": "Jede normative Änderung beginnt als AWA Enhancement Proposal: sieben Tage Prüfung, die Genehmigung des Projektinhabers und eine Veröffentlichung, sobald eine zweite Implementierung die Testfälle besteht.",
     "propose": "Eine Änderung vorschlagen",
     "conf": {
       "title": "Konformität",
@@ -922,8 +921,8 @@
     "checklist": ["Entscheiden Sie mit Ihren Beratern, ob Ihr System in den Anwendungsbereich fällt und in welche Risikoklasse.", "Geben Sie jedem Agenten, jeder Anwendung und jeder Person im Deployment eine Identität.", "Schreiben Sie eine Richtlinie, die nur kompetente Rollen entscheiden lässt, mit Funktionstrennung und Vier-Augen-Prinzip, wo eine Entscheidung sie braucht.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag und eine Eskalation an eine Person, wo es um viel geht.", "Fügen Sie Leitplanken für Eingaben und Ausgaben gegen Prompt Injection und für personenbezogene Daten hinzu.", "Bewahren Sie die Journale in einem Laufzeitverzeichnis oder einem gemeinsamen Speicher so lange auf, wie Ihre Pflichten es verlangen.", "Erstellen Sie den Nachweisbericht für jeden Überwachungszeitraum mit festem Stichtag und archivieren Sie ihn mit den Journalen, auf die er verweist.", "Prüfen Sie in jedem Zeitraum die Teile oversight, refusals, failures und guardrails, und handeln Sie nach dem, was sie zeigen."]
   },
   "community": {
-    "h1": "Ein offener Standard auf dem Weg zu einer neutralen Heimat.",
-    "lead": "Entscheidungen offen und im stillen Einvernehmen. Jede normative Änderung beginnt als AWA Enhancement Proposal, und zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
+    "h1": "Ein offener Standard, von seinem Autor gesteuert.",
+    "lead": "Entscheidungen offen, vom Projektinhaber genehmigt. Jede normative Änderung beginnt als AWA Enhancement Proposal, und zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
     "stats": {
       "spec": "Spezifikation, {n} Abschnitte",
       "specDraft": "Entwurf bis v2.0.0",
@@ -941,41 +940,37 @@
       "status": "Stand vom {date}",
       "steps": [
         ["2.0.0 veröffentlichen", "wait", "wartet auf Zugangsdaten"],
-        ["Offene Governance", "done", "eingerichtet"],
+        ["Governance", "done", "von ihrem Inhaber geleitet"],
         ["Nachweise für regulierte Einsätze", "done", "Leitfaden und durchgerechnetes Beispiel"],
         ["Eine dritte Implementierung", "next", "eine unabhängige"],
         ["Ökosystem", "now", "diese Website, SchemaStore"],
         ["Zertifizierung", "later", "ein Konformitätszeichen"],
-        ["Eine neutrale Heimat", "later", "eine Stiftung"]
+        ["Eine Stiftung, nur wenn die Einführung es verlangt", "later", "eine Option, kein Plan"]
       ],
       "states": { "done": "erledigt", "wait": "wartet", "now": "in Arbeit", "next": "als Nächstes", "later": "später" }
     },
     "govEyebrow": "Governance",
-    "govH": "Stilles Einvernehmen, offen.",
-    "govP": "Ein Vorschlag oder Pull Request ist angenommen, wenn ein Maintainer zustimmt und kein Maintainer innerhalb der Prüfungsfrist widerspricht. Die Frist wächst mit dem, was die Änderung berührt.",
+    "govH": "Offen entschieden, vom Projektinhaber.",
+    "govP": "Jede Änderung geschieht in einem Pull Request und bleibt während ihrer Prüfungsfrist offen, damit alle sie kommentieren können. Der Projektinhaber beantwortet die Kommentare und entscheidet dann. Die Frist wächst mit dem, was die Änderung berührt.",
     "govMore": "Governance lesen",
-    "cols": { "change": "Art der Änderung", "review": "Prüfungsfrist", "approvals": "Zustimmungen" },
+    "cols": { "change": "Art der Änderung", "review": "Prüfungsfrist", "approvals": "Genehmigung" },
     "decisions": [
-      ["Eine Korrektur an einem SDK, der Dokumentation oder einem Beispiel", "Keine über die Prüfung hinaus", "Ein Maintainer"],
-      ["Eine neue SDK-Funktion, die die Spezifikation unverändert lässt", "Drei Arbeitstage", "Ein Maintainer"],
-      ["Eine Änderung an der Spezifikation, den Schemas oder der Konformitätssuite", "Sieben Tage, über einen Vorschlag", "Zwei Maintainer, einer davon Herausgeber der Spezifikation"],
-      ["Eine Änderung der Governance", "Vierzehn Tage", "Zwei Drittel der Maintainer"]
+      ["Eine Korrektur an einem SDK, der Dokumentation oder einem Beispiel", "Keine über die Prüfung hinaus", "Der Projektinhaber oder ein für diesen Bereich ernannter Maintainer"],
+      ["Eine neue SDK-Funktion, die die Spezifikation unverändert lässt", "Drei Arbeitstage", "Der Projektinhaber oder ein für diesen Bereich ernannter Maintainer"],
+      ["Eine Änderung an der Spezifikation, den Schemas oder der Konformitätssuite", "Sieben Tage, über einen Vorschlag", "Der Projektinhaber"],
+      ["Eine Änderung der Governance", "Vierzehn Tage", "Der Projektinhaber"]
     ],
     "rolesH": "Rollen",
     "roles": [
+      ["Projektinhaber", "Leitet das Projekt und bestimmt seine Richtung, verantwortet den Text der Spezifikation, genehmigt jede Änderung und ernennt Maintainer, wenn das Projekt sie braucht."],
       ["Mitwirkende", "Alle, die ein Issue, einen Vorschlag oder einen Pull Request eröffnen."],
-      ["Maintainer", "Prüft und führt zusammen, sortiert Issues, hält SDKs, Suite und Dokumentation stimmig, bereitet Releases vor."],
-      ["Herausgeber der Spezifikation", "Verantwortet den Text der Spezifikation, ihre Begriffe und Nummerierung, und entscheidet, wann ein Vorschlag bereit ist."],
+      ["Maintainer", "Vom Projektinhaber für einen Bereich ernannt: prüft, sortiert Issues, hält SDKs, Suite und Dokumentation stimmig."],
       ["Implementierende", "Bauen eine Implementierung, im Repository oder außerhalb, und berichten über ihre Konformität."]
     ],
     "aepH": "AWA Enhancement Proposals",
     "aepP": "Jede Änderung an einem normativen Artefakt: das Problem, der normative Text, die Konformitätsfälle, die Wirkung auf bestehende Dokumente.",
     "aepAll": "Wie Vorschläge funktionieren",
     "aepStatus": { "final": "endgültig", "implemented": "umgesetzt", "accepted": "angenommen", "review": "in Prüfung", "draft": "Entwurf", "withdrawn": "zurückgezogen", "superseded": "ersetzt" },
-    "maintainEyebrow": "Maintainer gesucht",
-    "maintainH": "Maintainer werden.",
-    "maintainP": "Das Projekt sucht Maintainer für jedes SDK, für die Konformitätssuite und für die Ansichten, aus mehreren Organisationen: Das ist die Bedingung für eine neutrale Heimat.",
-    "maintainSteps": ["Lesen Sie, [wie Rollen übernommen werden]({governance}) und [wer heute was betreut]({maintainers}).", "Beginnen Sie mit einem Issue oder einem Pull Request: [die Hinweise zum Mitwirken]({contributing}) sagen, wie.", "Prüfen Sie Vorschläge und Pull Requests in Ihrem Bereich; anhaltende Beiträge führen zu einer Nominierung.", "Oder lassen Sie Ihre Implementierung aufführen: Eröffnen Sie ein [Issue]({issues}) mit ihrem Konformitätsbericht."],
     "moreH": "Weiteres",
     "links": {
       "governance": "Governance",

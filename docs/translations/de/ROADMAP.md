@@ -1,12 +1,12 @@
 ---
 translation_of: ROADMAP.md
-source_sha256: f31fc407b10d20328740ee2929f7275f21d2421395d250ded37b5ed0a289b608
+source_sha256: 0a6a2fdb6cc134633de93e5e3dedddc02950eab751c5ca2d9371d873cf670ea7
 ---
 # Roadmap
 
 Diese Roadmap beschreibt die Schritte, die AWA von einer Spezifikation mit zwei Implementierungen zu einem internationalen Standard für agentische Workflows führen. Jeder Schritt nennt, was er liefert und woran das Projekt erkennt, dass er abgeschlossen ist.
 
-**Stand am 2026-11-26.** Schritt 1 wartet auf die Zugangsdaten für die Veröffentlichung und auf den Tag `v2.0.0`. Für Schritt 2 liegen die Governance-Dateien und der Vorschlagsprozess auf `main`, und Maintainer aus anderen Organisationen sind willkommen. Für Schritt 3 liegen der erweiterte Nachweisbericht, der Compliance-Leitfaden und das durchgearbeitete Beispiel vor. Die Schritte 4 bis 7 folgen.
+**Stand am 2026-12-13.** Schritt 1 wartet auf die Zugangsdaten für die Veröffentlichung und auf den Tag `v2.0.0`. Für Schritt 2 liegen die Governance-Dateien und der Vorschlagsprozess auf `main`, und das Projekt wird von seinem Inhaber geleitet. Für Schritt 3 liegen der erweiterte Nachweisbericht, der Compliance-Leitfaden und das durchgearbeitete Beispiel vor. Die Schritte 4 bis 6 folgen. Schritt 7 ist eine Option, kein Plan.
 
 ## 1. Version 2.0.0 veröffentlichen
 
@@ -29,7 +29,7 @@ Das Projekt arbeitet nach schriftlichen Regeln, denen jede und jeder folgen kann
 |---|---|
 | [`GOVERNANCE.md`](GOVERNANCE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md) | Die Dateien auf `main` liegen |
 | Der Prozess der AWA Enhancement Proposals | Jede normative Änderung nach 1.1 als Vorschlag in [`docs/proposals`](docs/proposals) beginnt |
-| Maintainer aus mehreren Organisationen | [`MAINTAINERS.md`](MAINTAINERS.md) Maintainer aus mindestens drei Organisationen aufführt |
+| Ein verantwortlicher Inhaber | [`GOVERNANCE.md`](GOVERNANCE.md) festhält, dass der Projektinhaber das Projekt leitet und seine Änderungen genehmigt, und [`MAINTAINERS.md`](MAINTAINERS.md) den Inhaber nennt |
 
 ## 3. Nachweise für regulierte Einsätze
 
@@ -68,13 +68,12 @@ Implementierer und Hersteller weisen Konformität mit einem anerkannten Zeichen 
 | Ergebnis | Abgeschlossen, wenn |
 |---|---|
 | Ein Format für Konformitätsberichte | Eine Implementierung ihren Anspruch als maschinenlesbaren Bericht veröffentlicht, den jede und jeder nachvollziehen kann |
-| Ein Zertifizierungsprogramm | Die Maintainer das Zeichen „AWA conformant“ nach den Regeln von [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) vergeben |
+| Ein Zertifizierungsprogramm | Der Projektinhaber das Zeichen „AWA conformant“ nach den Regeln von [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) vergeben |
 
-## 7. Ein neutrales Zuhause
+## 7. Eine Stiftung, nur wenn die Einführung es verlangt
 
-Das Projekt wechselt zu einer Stiftung, die offene Standards beherbergt, und die Spezifikation folgt dem Standardisierungsverfahren dieser Stiftung.
+Das Projekt bleibt von seinem Inhaber geleitet. Es würde nur dann zu einer Stiftung wechseln, die offene Standards beherbergt, wenn ein großer Anwender dies zur Bedingung seiner Einführung machte, und zu Bedingungen, die die Richtung der Spezifikation bei ihrem Inhaber lassen.
 
 | Ergebnis | Abgeschlossen, wenn |
 |---|---|
-| Eine Stiftung | Eine Stiftung das Projekt aufnimmt und die Governance in ihre Satzung übergeht |
-| Ein Standardisierungsverfahren | Die Spezifikation in das Verfahren der Stiftung hin zu einem anerkannten Standard eintritt |
+| Eine Entscheidung | Der Projektinhaber auf Anfrage eines Anwenders entscheidet, ob das Projekt wechselt und zu welcher Stiftung |

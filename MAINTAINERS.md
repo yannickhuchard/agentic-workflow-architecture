@@ -4,4 +4,4 @@
 |---|---|---|---|
 | Yannick HUCHARD | [yannickhuchard](https://github.com/yannickhuchard) | Project owner, maintainer, specification editor | Everything |
 
-The process for becoming a maintainer is in [`GOVERNANCE.md`](GOVERNANCE.md#roles). The project welcomes maintainers for each SDK, for the conformance suite, and for the views.
+The project is led by its owner, who approves its changes ([`GOVERNANCE.md`](GOVERNANCE.md#roles)). It does not recruit maintainers. Contributions are welcome through issues, pull requests and AWA Enhancement Proposals ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
