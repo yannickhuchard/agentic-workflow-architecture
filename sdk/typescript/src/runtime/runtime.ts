@@ -13,8 +13,9 @@ import { UUID, Workflow } from '../types';
 import { BusinessEvent } from './business_event';
 import { resolve_path } from './expression';
 import { JournalEvent, public_payload } from './journal';
+import { z } from 'zod';
 import {
-    JourneyDefinition, JourneyInstance, advance_journey, check_stalled, enter_stage, stall_journey,
+    JourneyDefinition, JourneyDefinitionSchema, JourneyInstance, advance_journey, check_stalled, enter_stage, stall_journey,
     apply_sentiment, journey_analytics, journey_transitions, new_journey_instance, record_journey_event, record_touchpoint, touchpoints_for, validate_journey,
 } from './journey';
 import { WorkflowState } from './persistence';
@@ -226,7 +227,12 @@ export class AwaRuntime {
         return workflow;
     }
 
-    register_journey(definition: JourneyDefinition): this {
+    /**
+     * Register a journey. The workflows it names must be registered first. A document read from JSON is parsed here, so
+     * that what the schema leaves optional (artefacts, touchpoints, exits) takes its default, as in the Python SDK
+     */
+    register_journey(document: JourneyDefinition | z.input<typeof JourneyDefinitionSchema>): this {
+        const definition: JourneyDefinition = JourneyDefinitionSchema.parse(document);
         const errors = validate_journey(definition, new Set(this.workflows.keys()), true);
         if (errors.length) throw new Error(`Invalid journey "${definition.name}": ${errors.map(e => e.message).join('; ')}`);
         this.journeys.set(definition.id, definition);

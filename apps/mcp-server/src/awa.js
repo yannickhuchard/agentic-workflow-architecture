@@ -111,6 +111,8 @@ export async function validate_document(document, related_workflows = []) {
             parsed = schema.data;
             const ids = new Set(related_workflows.map(w => w.id));
             for (const e of sdk.validate_journey(parsed, ids, false)) add(problems, e.path, with_names(e.message, new Map(related_workflows.map(w => [w.id, w.name]))), e.code);
+            // What makes a valid journey miss its customers' events: published events without the subject, waits without correlation
+            if (!problems.length && related_workflows.length && sdk.journey_advice) for (const e of sdk.journey_advice(parsed, related_workflows)) add(warnings, e.path, e.message, e.code);
             if (!related_workflows.length) {
                 const referred = new Set([...parsed.stages.flatMap(s => [...s.workflows, s.on_enter?.start_workflow]), ...parsed.triggers.map(t => t.start_workflow)].filter(Boolean));
                 if (referred.size) add(warnings, 'The journey', `refers to ${referred.size} workflow(s) that were not given, so those references were not checked.`, 'workflows_not_given');

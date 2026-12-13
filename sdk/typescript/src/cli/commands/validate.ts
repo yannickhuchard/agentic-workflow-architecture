@@ -2,8 +2,9 @@ import { Command } from 'commander';
 import fs from 'fs/promises';
 import path from 'path';
 import { validate_workflow, validate_workflow_integrity, parse_document, ValidationError } from '../../validator';
+import { Workflow } from '../../types';
 import { is_journey_document } from '../../runtime/runtime';
-import { JourneyDefinitionSchema, validate_journey } from '../../runtime/journey';
+import { JourneyDefinitionSchema, journey_advice, validate_journey } from '../../runtime/journey';
 
 /** A document as written: a workflow, a journey, or a workflow wrapped in { "workflow": ... } */
 const unwrap = (document: any) => (document && document.workflow && !document.activities ? document.workflow : document);
@@ -14,7 +15,7 @@ const unwrap = (document: any) => (document && document.workflow && !document.ac
  * against the workflows given beside it: its references must name one of them.
  * Exit status 1 when any document is not valid.
  */
-export interface DocumentCheck { file: string; kind: 'workflow' | 'journey' | 'unknown'; name?: string; valid: boolean; errors: ValidationError[] }
+export interface DocumentCheck { file: string; kind: 'workflow' | 'journey' | 'unknown'; name?: string; valid: boolean; errors: ValidationError[]; notes?: ValidationError[] }
 
 /**
  * Check workflow and journey documents against the schema and the rules the engine
@@ -32,11 +33,13 @@ export async function check_documents(files: string[]): Promise<{ results: Docum
         }
     }
     const workflow_ids = new Set<string>();
+    const workflows: Workflow[] = [];
     for (const { file, document } of documents.filter(d => !is_journey_document(d.document))) {
         const schema = validate_workflow(document);
         if (!schema.valid) { results.push({ file, kind: 'workflow', name: document?.name, valid: false, errors: schema.errors }); continue; }
         const workflow = parse_document(document);
         workflow_ids.add(workflow.id);
+        workflows.push(workflow);
         const integrity = validate_workflow_integrity(workflow);
         results.push({ file, kind: 'workflow', name: workflow.name, valid: integrity.valid, errors: integrity.errors });
     }
@@ -48,7 +51,9 @@ export async function check_documents(files: string[]): Promise<{ results: Docum
         }
         // With its workflows given, every reference is checked; without, only what the journey says of itself
         const errors = validate_journey(parsed.data, workflow_ids, workflow_ids.size > 0);
-        results.push({ file, kind: 'journey', name: parsed.data.name, valid: errors.length === 0, errors });
+        // Advice needs the workflows: what they publish and wait for
+        const notes = errors.length === 0 && workflows.length ? journey_advice(parsed.data, workflows) : [];
+        results.push({ file, kind: 'journey', name: parsed.data.name, valid: errors.length === 0, errors, ...(notes.length ? { notes } : {}) });
     }
     return { results, journey_references_checked: workflow_ids.size > 0 };
 }
@@ -65,6 +70,7 @@ export const validateCommand = new Command('validate')
             for (const r of results) {
                 console.log(`${r.valid ? '✓' : '✗'} ${r.file}: ${r.kind}${r.name ? ` "${r.name}"` : ''} ${r.valid ? 'is valid' : `has ${r.errors.length} problem${r.errors.length === 1 ? '' : 's'}`}`);
                 for (const e of r.errors) console.log(`    ${e.path ? `${e.path}: ` : ''}${e.message}`);
+                for (const n of r.notes || []) console.log(`  note: ${n.path ? `${n.path}: ` : ''}${n.message}`);
             }
             if (results.some(r => r.kind === 'journey') && !journey_references_checked) console.log('  (journey references to workflows were not checked: give the workflows beside the journey to check them)');
         }
