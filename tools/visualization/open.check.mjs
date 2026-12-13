@@ -137,7 +137,44 @@ for (const lang of LANGS) {
     await page.close();
 }
 
-// 4. Workflows alone, nothing at all, and data that cannot be read
+// 4. The journey lived step by step, in someone's shoes
+{
+    const page = await open(page_of('play.html', { lang: 'en', journeys: [journey], workflows: [workflow] }, 'en'));
+    const play = async (persona, mine) => {
+        await page.click('.ao-cta'); await page.waitForTimeout(150);
+        if (mine) await page.check('.ap-mine input'); else await page.uncheck('.ap-mine input');
+        await page.click(`.ap-person[data-p="${persona}"]`);
+        const seen = [];
+        for (let i = 0; i < 200; i++) {
+            const f = await page.evaluate(() => ({ k: document.querySelector('.ap-frame .ap-k').textContent, h: document.querySelector('.ap-frame .ap-h').textContent, choices: document.querySelectorAll('.ap-choice').length, end: !!document.querySelector('[data-act="again"]'), next: document.querySelector('.ap-next').disabled }));
+            seen.push(f);
+            if (f.end) break;
+            if (f.choices) await page.keyboard.press('1'); else await page.keyboard.press('ArrowRight');
+        }
+        const path = await page.evaluate(() => [...document.querySelectorAll('.ap-path li span')].map(e => e.textContent));
+        return { seen, path };
+    };
+    await page.click('.ao-cta'); await page.waitForTimeout(150);
+    const who = await page.evaluate(() => ({ open: document.querySelector('.ao-player').open, people: [...document.querySelectorAll('.ap-person b')].map(b => b.textContent) }));
+    check(who.open && who.people[0] === journey.subject.name && who.people.length >= 2, `the player asks in whose shoes: the subject, then the people at work (${who.people.join(', ')})`);
+    await page.keyboard.press('Escape');
+    const all = await play(0, false), last = all.seen.at(-1);
+    check(last.end && all.seen[0].k.startsWith('Stage 1 of'), `as the subject, the journey plays from its first stage to its end (${all.seen.length} steps)`);
+    check(all.seen.some(f => f.choices >= 2 && f.next) && all.path.length >= 1, `at a decision the reader chooses the branch, and the path keeps it (${all.path.join(' / ')})`);
+    check(all.seen.some(f => f.k === 'You live this'), 'the steps the subject lives are marked as theirs');
+    await page.click('[data-act="again"]');
+    const one = await page.evaluate(() => document.querySelector('.ap-frame .ap-h').textContent);
+    await page.keyboard.press('ArrowRight'); await page.click('.ap-back');
+    check(await page.evaluate(() => document.querySelector('.ap-frame .ap-h').textContent) === one, 'Back returns to the step before');
+    await page.keyboard.press('Escape');
+    const full = await play(1, false); await page.keyboard.press('Escape');
+    const mine = await play(1, true); await page.keyboard.press('Escape');
+    check(mine.seen.at(-1).end && mine.seen.length < full.seen.length && mine.seen.some(f => f.k === 'Your turn'), `"Only my moments" lets the others' steps go by (${mine.seen.length} steps instead of ${full.seen.length})`);
+    check(!page.errors.length, `no error while playing (${page.errors.join(' | ') || 'none'})`);
+    await page.close();
+}
+
+// 5. Workflows alone, nothing at all, and data that cannot be read
 {
     const alone = await open(page_of('workflows.html', { lang: 'en', workflows: [workflow] }, 'en'));
     check(await alone.evaluate(() => !document.querySelector('.ao-journey') && document.querySelectorAll('.ao-card').length === 1 && !document.querySelector('.ao-show-files')), 'workflows without a journey are shown as cards, with no files button');

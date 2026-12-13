@@ -61,6 +61,9 @@ const ICON = {
     doc: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 1.5h5l3 3v10H4z M9 1.5v3h3"/></svg>',
     flag: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 1h1.6v14H3z M4.6 2h8.4l-2 3.2 2 3.3H4.6z"/></svg>',
     next: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></svg>',
+    back: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M13 8H3M7 4L3 8l4 4"/></svg>',
+    play: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6L13.6 8z"/></svg>',
+    pause: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg>',
 };
 
 const STYLE = `:root{color-scheme:light dark;--o-ground:var(--bg,light-dark(#f5f6f8,#0b0f19));--o-ink:var(--text,light-dark(#0f172a,#f8fafc));--o-soft:var(--soft,light-dark(#475569,#cbd5e1));
@@ -219,8 +222,108 @@ html:has(#awa-open.ao-motion){scroll-behavior:smooth}
 .ao-motion .ao-tp.ao-mot{animation:ao-glow 2.4s 1.2s ease-in-out 2}
 .ao-motion .ao-fill{transition:transform .18s linear}
 .ao-motion .ao-sec:not(.ao-play),.ao-motion .ao-sec:not(.ao-play) *,.ao-motion .ao-sec:not(.ao-play) ::before,.ao-motion .ao-sec:not(.ao-play) ::after{animation-play-state:paused!important}}
+.ao-cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:28px}
+.ao-cta-row p{margin:0;max-width:560px;font-size:15px;line-height:1.5;color:var(--o-soft);text-wrap:pretty}
+.ao-cta{display:inline-flex;align-items:center;gap:12px;padding:12px 24px 12px 12px;border:0;border-radius:999px;background:var(--o-mass);color:var(--on-accent,#fff);font:600 16px/1 var(--o-body);cursor:pointer;box-shadow:0 16px 32px -16px var(--o-mass);transition:transform .25s var(--o-ease),box-shadow .25s}
+.ao-cta svg{box-sizing:content-box;width:16px;height:16px;padding:10px;border-radius:50%;background:rgb(255 255 255/.18)}
+.ao-cta:hover{transform:translateY(-2px);box-shadow:0 22px 40px -18px var(--o-mass)}.ao-cta:active{transform:scale(.98)}
+.ao-cta:focus-visible,.ao-player button:focus-visible,.ao-player input:focus-visible{outline:2px solid var(--o-accent);outline-offset:3px}
+.ao-act .ao-play-open{display:inline-flex;align-items:center;gap:7px}
+.ao-player{position:fixed;inset:0;margin:auto;width:min(1220px,96vw);height:min(880px,94vh);max-width:none;max-height:none;padding:0;border:0;border-radius:26px;background:var(--o-ground);color:var(--o-ink);font-family:var(--o-body);box-shadow:0 40px 120px -30px rgb(0 0 0/.55);overflow:hidden}
+.ao-player::backdrop{background:rgb(11 15 25/.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ap-shell{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100%}
+.ap-head{display:flex;align-items:center;gap:18px;padding:16px 22px 14px 28px;border-bottom:1px solid var(--o-line)}
+.ap-title{flex:1;min-width:0;display:grid;gap:6px}.ap-jn{font:600 18px/1.2 var(--o-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-k{display:block;font:600 12.5px/1.2 var(--o-body);letter-spacing:.09em;text-transform:uppercase;color:var(--o-accent)}
+.ap-mine{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--o-soft);cursor:pointer;white-space:nowrap}.ap-mine input{width:18px;height:18px;accent-color:var(--o-mass)}
+.ap-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--o-line);background:var(--o-card);color:var(--o-ink);font:400 24px/1 var(--o-body);cursor:pointer}
+.ap-track{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin:0;padding:14px 28px 0;list-style:none}
+.ap-track li{position:relative;display:flex;align-items:baseline;gap:8px;padding-top:14px;font-size:13px;color:var(--o-soft);min-width:0;transition:color .3s}
+.ap-track li b{font:600 15px/1 var(--o-display)}.ap-track li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-track li::before,.ap-track li::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:color-mix(in srgb,var(--o-ink) 10%,transparent)}
+.ap-track li::after{background:var(--o-mass);transform:scaleX(0);transform-origin:left}
+.ap-track li.done::after{transform:scaleX(1)}.ap-track li.on::after{transform:scaleX(1);background:var(--o-accent);box-shadow:0 0 14px var(--o-accent)}
+.ap-track li.on,.ap-track li.done{color:var(--o-ink)}.ap-track li.on b{color:var(--o-accent)}
+.ap-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;padding:26px 28px;min-height:0;overflow:auto}
+.ap-stagebox{display:grid;align-items:safe center;justify-items:center;min-height:0}
+.ap-body.ap-wide{grid-template-columns:1fr}.ap-wide .ap-side{display:none}.ap-wide .ap-frame{max-width:1040px}
+.ap-frame{width:100%;max-width:800px;border-radius:26px;padding:38px 42px 40px;background:var(--o-card);border:1px solid var(--o-line);box-shadow:0 30px 70px -36px rgb(15 23 42/.4)}
+.ap-h{margin:14px 0 10px;font:600 clamp(26px,3.3vw,40px)/1.1 var(--o-display);letter-spacing:-.02em;text-wrap:balance}
+.ap-h small{font:500 .48em/1.3 var(--o-body);letter-spacing:0;opacity:.75}
+.ap-p{margin:10px 0 0;font-size:16.5px;line-height:1.55;color:var(--o-soft);text-wrap:pretty}
+.ap-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0 0;font-size:15px;color:var(--o-soft)}
+.ap-who::before{content:'';width:11px;height:11px;border-radius:50%;background:var(--c)}
+.ap-who b,.ap-dl b{padding:4px 9px;border-radius:999px;background:var(--o-mass);color:var(--on-accent,#fff);font:700 11.5px/1 var(--o-body);letter-spacing:.06em;text-transform:uppercase}
+.ap-tps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.ap-tps .ao-tp{font-size:14px;padding:8px 14px 8px 11px}
+.ap-frame.ap-you{background:var(--o-mass);border-color:var(--o-mass);color:var(--on-accent,#fff);box-shadow:0 34px 80px -34px var(--o-mass)}
+.ap-you .ap-k,.ap-you .ap-p,.ap-you .ap-who{color:inherit;opacity:.88}.ap-you .ap-who b{background:rgb(255 255 255/.2)}
+.ap-you .ao-tp{background:rgb(255 255 255/.13);border-color:rgb(255 255 255/.32);color:inherit}.ap-you .ao-tp svg,.ap-you .ao-tp small{color:inherit}.ap-you .ao-tp .ao-mood{color:inherit;background:rgb(255 255 255/.2)}
+.ap-you code.ao-x,.ap-stage code.ao-x,.ap-end code.ao-x{background:rgb(255 255 255/.16)}
+.ap-frame.ap-other{background:color-mix(in srgb,var(--o-card) 70%,var(--o-ground))}
+.ap-frame.ap-wait{border:2px dashed color-mix(in srgb,var(--o-ink) 30%,transparent)}
+.ap-frame.ap-dec{border-top:6px solid var(--o-accent)}
+.ap-frame.ap-stage,.ap-frame.ap-end{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--o-mass),color-mix(in srgb,var(--o-mass) 70%,#0b0f19));border:0;color:var(--on-accent,#fff)}
+.ap-stage .ap-k,.ap-stage .ap-p,.ap-end .ap-k,.ap-end .ap-p{color:inherit;opacity:.88}
+.ap-big{position:absolute;right:28px;top:-6px;font:500 220px/1 var(--o-display);letter-spacing:-.06em;opacity:.14;pointer-events:none}
+.ap-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:22px 0 0;font-size:15px}.ap-dl dt{opacity:.8}.ap-dl dd{margin:0;font-weight:600}.ap-dl b{background:rgb(255 255 255/.2)}
+.ap-frame.ap-close{border-left:6px solid var(--o-mass)}
+.ap-ms{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.ap-ms li{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;background:var(--o-mass);color:var(--on-accent,#fff);font-weight:600}
+.ap-then{display:flex;align-items:center;gap:10px;margin:22px 0 0;font:600 17px/1.4 var(--o-body)}
+.ap-choices{display:grid;gap:10px;margin-top:26px}
+.ap-ask{margin:0 0 4px;font:600 15px/1.4 var(--o-body)}.ap-ask small{display:block;font-weight:400;color:var(--o-soft);font-size:13.5px}
+.ap-you .ap-ask small{color:inherit;opacity:.85}
+.ap-choice{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;padding:14px 18px 14px 14px;border-radius:16px;border:1px solid var(--o-line);border-left:5px solid var(--o-accent);background:color-mix(in srgb,var(--o-ground) 45%,var(--o-card));color:var(--o-ink);font:inherit;font-size:15px;line-height:1.45;cursor:pointer;transition:transform .25s var(--o-ease),box-shadow .25s,border-color .25s}
+.ap-choice:hover{transform:translateX(6px);box-shadow:0 14px 30px -18px rgb(15 23 42/.4);border-color:color-mix(in srgb,var(--o-accent) 50%,transparent)}
+.ap-choice kbd{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--o-accent) 14%,transparent);color:var(--o-accent);font:700 13px/1 var(--o-body)}
+.ap-choice .ao-if>strong{font-size:16.5px}
+.ap-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:24px}
+.ap-person{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--o-line);background:var(--o-card);color:var(--o-ink);font:inherit;cursor:pointer;transition:transform .25s var(--o-ease),box-shadow .25s,border-color .25s}
+.ap-person:hover{transform:translateY(-3px);box-shadow:0 18px 34px -20px rgb(15 23 42/.45);border-color:var(--c)}
+.ap-person b{display:block;font:600 15.5px/1.3 var(--o-body)}.ap-person small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--o-soft)}
+.ap-person.ap-subject{grid-column:1/-1;padding:20px 22px;background:var(--o-mass);border-color:var(--o-mass);color:var(--on-accent,#fff)}
+.ap-person.ap-subject b{font:600 21px/1.2 var(--o-display)}.ap-person.ap-subject small{color:inherit;opacity:.85}.ap-person.ap-subject .ap-av{background:rgb(255 255 255/.22);width:54px;height:54px;font-size:18px}
+.ap-av{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;font:700 15px/1 var(--o-display);letter-spacing:.02em}
+.ap-side{display:grid;align-content:start;gap:14px;min-width:0}
+.ap-side section{background:var(--o-card);border:1px solid var(--o-line);border-radius:18px;padding:16px 18px}
+.ap-side h4{margin:0;font:600 12px/1.2 var(--o-body);letter-spacing:.09em;text-transform:uppercase;color:var(--o-soft)}
+.ap-me p{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-weight:600;line-height:1.3}.ap-me small{display:block;font-weight:400;font-size:12.5px;color:var(--o-soft)}.ap-me .ap-av{width:38px;height:38px;font-size:13px}
+.ap-me .ap-skip{display:block;margin-top:10px;font-weight:400;font-size:13px;color:var(--o-soft)}
+.ap-meter{position:relative;height:12px;margin:18px 4px 10px;border-radius:6px;background:linear-gradient(90deg,var(--o-down),color-mix(in srgb,var(--o-ink) 14%,transparent) 50%,var(--o-up))}
+.ap-meter i{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--o-card);border:4px solid var(--o-ink);box-shadow:0 4px 12px rgb(0 0 0/.25)}
+.ap-scale{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--o-soft)}.ap-scale b{font:600 22px/1 var(--o-display);color:var(--o-ink)}
+.ap-delta{margin:10px 0 0;font:700 15px/1.3 var(--o-body)}.ap-delta.up{color:var(--o-up)}.ap-delta.down{color:var(--o-down)}.ap-delta small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:var(--o-soft)}
+.ap-path ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:ap}.ap-path li{counter-increment:ap;position:relative;padding:8px 0 8px 30px;border-top:1px solid var(--o-line);font-size:14px;line-height:1.35}
+.ap-path li::before{content:counter(ap);position:absolute;left:0;top:9px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--o-accent) 14%,transparent);color:var(--o-accent);font:700 11px/1 var(--o-body)}
+.ap-path li small{display:block;color:var(--o-soft);font-size:12.5px}.ap-path li span{font-weight:600}.ap-path p{margin:10px 0 0;font-size:13.5px;color:var(--o-soft)}
+.ap-again{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.ap-foot{display:flex;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid var(--o-line);background:color-mix(in srgb,var(--o-card) 60%,var(--o-ground))}
+.ap-count{flex:1;text-align:center;font-size:13.5px;color:var(--o-soft)}
+.ap-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--o-ink) 22%,transparent);background:var(--o-card);color:var(--o-ink);font:600 14.5px/1 var(--o-body);cursor:pointer;transition:filter .2s,transform .2s,opacity .2s}
+.ap-btn.ap-primary{background:var(--o-mass);border-color:var(--o-mass);color:var(--on-accent,#fff)}
+.ap-end .ap-btn{border-color:rgb(255 255 255/.4);background:rgb(255 255 255/.12);color:inherit}.ap-end .ap-btn.ap-primary{background:#fff;color:var(--o-mass)}
+.ap-btn:hover{filter:brightness(1.07)}.ap-btn:active{transform:scale(.97)}.ap-btn:disabled{opacity:.38;cursor:default;filter:none;transform:none}
+.ap-auto[aria-pressed="true"]{border-color:var(--o-accent);color:var(--o-accent)}
+@media (max-width:860px){.ap-body{grid-template-columns:1fr;align-content:start;padding:16px}.ap-stagebox{min-height:auto}.ap-frame{padding:26px 22px 28px}.ap-track{padding:12px 16px 0}.ap-track li span{display:none}.ap-head{padding:12px 12px 12px 18px;gap:10px}.ap-mine span{font-size:12.5px;white-space:normal}.ap-foot{padding:10px 12px;gap:8px}.ap-btn{padding:0 12px}.ap-auto span,.ap-back span{display:none}.ap-big{font-size:150px}}
+@media (max-width:760px){.ao-player{width:100vw;height:100dvh;border-radius:0}.ao-cta-row p{font-size:14px}}
+@keyframes ap-in-next{from{opacity:0;transform:translateX(56px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ap-in-back{from{opacity:0;transform:translateX(-56px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ap-nudge{0%,100%{transform:none}50%{transform:translateX(6px)}}
+@keyframes ao-ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--o-mass) 50%,transparent)}100%{box-shadow:0 0 0 18px color-mix(in srgb,var(--o-mass) 0%,transparent)}}
+@media (prefers-reduced-motion:no-preference){
+.ao-player[open]{animation:ao-rise .45s var(--o-ease)}
+.ap-frame.ap-in-next{animation:ap-in-next .55s var(--o-ease) both}.ap-frame.ap-in-back{animation:ap-in-back .55s var(--o-ease) both}
+.ap-in-next .ap-h,.ap-in-back .ap-h{animation:ao-rise .6s .08s var(--o-ease) both}
+.ap-in-next .ap-choice,.ap-in-next .ap-person,.ap-in-back .ap-choice,.ap-in-back .ap-person{animation:ao-rise .5s calc(.22s + var(--k,0) * .08s) var(--o-ease) both}
+.ap-in-next .ap-tps .ao-tp,.ap-in-next .ap-ms li{animation:ao-pop .5s calc(.3s + var(--k,0) * .1s) var(--o-ease) both}
+.ap-in-next .ap-big{animation:ao-pop .8s .1s var(--o-ease) both}
+.ap-delta{animation:ao-pop .5s .35s var(--o-ease) both}
+.ap-meter i{transition:left .9s var(--o-ease)}
+.ap-track li::after{transition:transform .7s var(--o-ease),background-color .3s}
+.ap-choices.ap-waiting .ap-choice{animation:ap-nudge 1.8s ease-in-out infinite}
+.ao-motion .ao-cta{animation:ao-ring 2.4s 1.6s 3}}
 @page{size:A4 landscape;margin:10mm}
-@media print{:root{color-scheme:light}body{background:#fff}.ao-top{position:static;backdrop-filter:none;background:none}.ao-act,.ao-nav,.am-bar,.ao-rail,.ao-token{display:none!important}
+@media print{:root{color-scheme:light}body{background:#fff}.ao-top{position:static;backdrop-filter:none;background:none}.ao-act,.ao-nav,.am-bar,.ao-rail,.ao-token,.ao-cta-row,.ao-player{display:none!important}
 #awa-open *,#awa-open ::before,#awa-open ::after{animation:none!important;transition:none!important}
 .ao-journey{break-after:page;border:0}.am-lanes>*,.am-more{break-inside:avoid}.ao-stages,.ao-wf{padding:0 0 24px;break-before:page}.ao-stage{grid-template-columns:220px 1fr;gap:28px;padding:24px 0}.ao-sid{position:static}
 .ao-s:not(.ao-dec),.ao-br:not(:has(.ao-dec)),.ao-done,.ao-blk,.ao-after li{break-inside:avoid}.ao-dec>.ao-b>.ao-q{break-after:avoid}.ao-wfl,.ao-after>section{box-shadow:none}.ao-foot{padding:16px 0}}`;
@@ -262,6 +365,30 @@ function rule_condition(table, rule, W) {
         return `<b>${name}</b> ${esc(e.replace(/^(<=|>=|!=)/, m => ({ '<=': '≤', '>=': '≥', '!=': '≠' })[m]))}`;
     }).filter(Boolean).join(` ${esc(W('open.and'))} `);
 }
+
+/** The branches out of a node with several ways on, each with what it takes: { id, head (HTML), text }; .parallel when all are taken */
+function branch_heads(entry, edges, W) {
+    const d = entry.kind === 'decision' ? entry.node : null, table = d && d.decision_table;
+    const rules = list(table && table.rules), first = !table || !table.hit_policy || table.hit_policy === 'first' || table.hit_policy === 'priority';
+    const def = (entry.kind === 'event' && entry.node.event_definition) || {};
+    const parallel = !d && edges.every(e => !e.condition && !e.is_default && e.id !== def.timeout_edge_id);
+    const ways = edges.map((e, k) => {
+        const rule = rules.find(r => r.output_edge_id === e.id);
+        let cond;
+        if (parallel) cond = `<span class="ao-k">${esc(W('open.parallel'))}</span>`;
+        else if (e.id === def.timeout_edge_id) cond = `<span class="ao-k">${W.H('open.after_timeout', { time: esc(duration(def.timeout, W)) })}</span>`;
+        else if (rule) { const c = rule_condition(table, rule, W); cond = c ? `<span class="ao-k">${esc(W(k && first ? 'open.else_if' : 'open.if'))}</span> ${c}` : `<span class="ao-k">${esc(W(k ? 'open.otherwise' : 'open.always'))}</span>`; }
+        else if (e.condition) cond = `<span class="ao-k">${esc(W(k && first ? 'open.else_if' : 'open.if'))}</span> ${expression(e.condition, W)}`;
+        else if (e.is_default || (d && d.default_output_edge_id === e.id)) cond = `<span class="ao-k">${esc(W('open.otherwise'))}</span>`;
+        else cond = `<span class="ao-k">${esc(W(entry.kind === 'event' ? 'open.when_arrives' : 'open.otherwise'))}</span>`;
+        const title = str(e.label || (rule && rule.description));
+        return { id: e.target_id, head: `${cond}${title ? `<strong>${esc(title)}</strong>` : ''}`, text: title || text_of(cond) };
+    });
+    ways.parallel = parallel;
+    return ways;
+}
+/** The text of a piece of HTML */
+function text_of(html) { const t = document.createElement('template'); t.innerHTML = html; return t.content.textContent.replace(/\s+/g, ' ').trim(); }
 
 // ---------------------------------------------------------------- a workflow, told step by step
 
@@ -323,25 +450,7 @@ function told(w, ctx) {
         }
         return li('ao-wait', `<div class="ao-n">${esc(e.name || e.id)}</div>${desc}${tps}`);
     };
-    // The branches out of a node with several ways on, each with what it takes
-    const branches = (entry, edges) => {
-        const d = entry.kind === 'decision' ? entry.node : null, table = d && d.decision_table;
-        const rules = list(table && table.rules), first = !table || !table.hit_policy || table.hit_policy === 'first' || table.hit_policy === 'priority';
-        const def = (entry.kind === 'event' && entry.node.event_definition) || {};
-        const parallel = !d && edges.every(e => !e.condition && !e.is_default && e.id !== def.timeout_edge_id);
-        return edges.map((e, k) => {
-            const rule = rules.find(r => r.output_edge_id === e.id);
-            let cond;
-            if (parallel) cond = `<span class="ao-k">${esc(W('open.parallel'))}</span>`;
-            else if (e.id === def.timeout_edge_id) cond = `<span class="ao-k">${W.H('open.after_timeout', { time: esc(duration(def.timeout, W)) })}</span>`;
-            else if (rule) { const c = rule_condition(table, rule, W); cond = c ? `<span class="ao-k">${esc(W(k && first ? 'open.else_if' : 'open.if'))}</span> ${c}` : `<span class="ao-k">${esc(W(k ? 'open.otherwise' : 'open.always'))}</span>`; }
-            else if (e.condition) cond = `<span class="ao-k">${esc(W(k && first ? 'open.else_if' : 'open.if'))}</span> ${expression(e.condition, W)}`;
-            else if (e.is_default || (d && d.default_output_edge_id === e.id)) cond = `<span class="ao-k">${esc(W('open.otherwise'))}</span>`;
-            else cond = `<span class="ao-k">${esc(W(entry.kind === 'event' ? 'open.when_arrives' : 'open.otherwise'))}</span>`;
-            const title = str(e.label || (rule && rule.description));
-            return { id: e.target_id, head: `${cond}${title ? `<strong>${esc(title)}</strong>` : ''}` };
-        });
-    };
+    const branches = (entry, edges) => branch_heads(entry, edges, W);
     const sequence = (from, stop, first) => {
         let html = '', id = from;
         while (id && id !== stop) {
@@ -465,7 +574,7 @@ ${next.map(n => `<p class="ao-next">${ICON.next}<span>${n}</span></p>`).join('')
     ].filter(Boolean).join('');
     const legend = `<ul class="ao-legend"><li><span class="ao-m ao-do" style="--c:${ctx.colour('human')}"></span>${esc(W('open.legend_activity'))}</li><li><span class="ao-m ao-dec"></span>${esc(W('open.legend_decision'))}</li><li><span class="ao-m ao-wait"></span>${esc(W('open.legend_wait'))}</li><li><span class="ao-tp">${ICON.out}<span>${esc(W('open.legend_touchpoint'))}</span></span></li><li><span class="ao-tp ao-mot">${ICON.star}<span>${esc(W('open.legend_moment'))}</span></span></li></ul>`;
     return `<section class="ao-stages" id="${id}" aria-label="${esc(W('open.stages'))}">
-<header class="ao-sec-h ao-sec"><span class="ao-kick" style="--i:0">${esc(W('open.stages'))}</span><h2 style="--i:1">${esc(journey.name || journey.id)}</h2><p style="--i:2">${W.H('open.stages_say', { n: String(stages.length) })}</p><div style="--i:3">${legend}</div></header>
+<header class="ao-sec-h ao-sec"><span class="ao-kick" style="--i:0">${esc(W('open.stages'))}</span><h2 style="--i:1">${esc(journey.name || journey.id)}</h2><p style="--i:2">${W.H('open.stages_say', { n: String(stages.length) })}</p><div class="ao-cta-row" style="--i:3"><button type="button" class="ao-cta" data-play="${at - 1}">${ICON.play}<span>${esc(W('open.play.cta'))}</span></button><p>${esc(W('open.play.cta_say'))}</p></div><div style="--i:4">${legend}</div></header>
 <nav class="ao-rail" aria-label="${esc(W('open.stages'))}" style="--n:${stages.length}"><ol>${stages.map((s, i) => `<li><a href="#${id}-${i + 1}"><b>${i + 1}</b><span>${esc(s.name || s.id)}</span></a></li>`).join('')}</ol><span class="ao-fill"></span></nav>
 <div class="ao-list">${body}</div>${after ? `<div class="ao-after">${after}</div>` : ''}</section>`;
 }
@@ -517,6 +626,301 @@ function decorate(el, stages_id, motion) {
     for (const part of page.querySelectorAll('.am-hero, .am-heads, .am-lanes > section, .am-more')) part.classList.add('ao-sec');
 }
 
+// ---------------------------------------------------------------- the journey, lived step by step
+
+/** A workflow as the player walks it: its nodes, the edges out of each, its roles, where it starts */
+function compile(w) {
+    const nodes = new Map(), out = new Map();
+    for (const a of list(w.activities)) nodes.set(a.id, { kind: 'activity', node: a });
+    for (const e of list(w.events)) nodes.set(e.id, { kind: 'event', node: e });
+    for (const d of list(w.decision_nodes || w.decisions)) nodes.set(d.id, { kind: 'decision', node: d });
+    for (const e of list(w.edges)) (out.get(e.source_id) || out.set(e.source_id, []).get(e.source_id)).push(e);
+    const starts = list(w.events).filter(e => e.event_type === 'start').map(e => e.id);
+    return { w, nodes, out, roles: new Map(list(w.roles).map(r => [r.id, r])), starts: starts.length ? starts : [list(w.activities)[0] && w.activities[0].id].filter(Boolean) };
+}
+/** A party of a touchpoint names a person: "Head of EA" is "Head of EA, Technology & IT Strategy" */
+const party_is = (party, name) => { const p = str(party).trim().toLowerCase(), n = str(name).trim().toLowerCase(); return !!p && !!n && (p === n || n.startsWith(p) || p.startsWith(n)); };
+const initials = name => str(name).split(/[\s/,'’-]+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '•';
+
+/**
+ * A journey as one person lives it, one step at a time. A position says where the reader is: a stage that opens, a step of
+ * a workflow, the end of a stage, the end of the journey. From a position, step() goes to the next one; at a decision, or a
+ * stage with several ways on, the reader chooses the branch. The mood of the subject moves as its rules say.
+ */
+function player(j, doc, ctx) {
+    const { W, colour } = ctx, journey = j.definition, stages = list(journey.stages);
+    const flows = new Map(doc.workflows.map(w => [w.id, compile(w)]));
+    const tps = list(journey.touchpoints), sentiment = journey.sentiment || {}, rules = list(sentiment.rules), goals = list(journey.goals);
+    const MAP = window.AWA_MAP, goal_at = g => (MAP && MAP.goal_stage ? MAP.goal_stage(journey, g) : undefined);
+    const lo = Number(sentiment.min ?? -2), hi = Number(sentiment.max ?? 2), start_mood = Number(sentiment.initial ?? 0);
+    const c = { ...ctx, journey, touchpoints: tps, placed: new Set() };
+
+    // Whose shoes: the subject of the journey, then each person or agent who works in it, the busiest first
+    const subject = { kind: 'subject', name: str(journey.subject && (journey.subject.name || journey.subject.id)) || W('open.play.subject'), type: 'subject' };
+    const people = new Map();
+    for (const id of new Set(stages.flatMap(s => list(s.workflows)))) {
+        const f = flows.get(id);
+        if (!f) continue;
+        for (const a of list(f.w.activities)) {
+            const r = f.roles.get(a.role_id), given = a.actor_type || (r && r.actor_type);
+            if (!r || !r.name || given === 'application' || given === 'robot') continue;
+            const p = people.get(r.name) || people.set(r.name, { kind: 'role', name: r.name, type: KNOWN.includes(given) ? given : 'human', count: 0 }).get(r.name);
+            p.count++;
+        }
+    }
+    const personas = [subject, ...[...people.values()].sort((a, b) => b.count - a.count)];
+
+    // What a step holds
+    const at_node = (f, id) => {
+        const e = f.nodes.get(id), n = e.node;
+        const where = e.kind === 'activity' ? ['activity', n.name] : e.kind === 'event' && n.event_definition && n.event_definition.name ? ['event', n.event_definition.name] : null;
+        return where ? tps.filter(t => t.on && t.on[where[0]] === where[1]) : [];
+    };
+    const ways_at = (f, id) => { const edges = list(f.out.get(id)); return edges.length > 1 ? branch_heads(f.nodes.get(id), edges, W) : null; };
+    const shows = (f, id) => {
+        const e = f.nodes.get(id);
+        if (e.kind !== 'event' || at_node(f, id).length || list(f.out.get(id)).length > 1) return true;
+        return e.node.event_type !== 'start' && e.node.event_type !== 'end';
+    };
+    const lives = (t, p) => (p.kind === 'subject' ? !t.party || t.party === 'subject' || party_is(t.party, p.name) : party_is(t.party, p.name));
+    const involves = (st, p) => {
+        if (st.phase !== 'node') return true;
+        const f = flows.get(st.w), e = f.nodes.get(st.node), r = e.kind === 'activity' && f.roles.get(e.node.role_id);
+        return (p.kind === 'role' && r && r.name === p.name) || at_node(f, st.node).some(t => lives(t, p));
+    };
+    const choices = st => {
+        if (st.phase === 'node') { const ways = ways_at(flows.get(st.w), st.node); return ways && !ways.parallel ? ways.length : 0; }
+        if (st.phase === 'stage_end') { const tr = stages[st.s].transitions; return Array.isArray(tr) && tr.length > 1 ? tr.length : 0; }
+        return 0;
+    };
+
+    // The walk
+    const stage_at = (st, s) => ({ ...st, phase: 'stage', s, w: null, node: null, queue: [], pending: [], played: s <= st.s && st.phase !== 'who' ? [] : st.played });
+    const next_flow = st => {
+        let queue = st.queue;
+        while (queue.length) {
+            const id = queue[0], f = flows.get(id);
+            queue = queue.slice(1);
+            if (f && !st.played.includes(id) && f.starts.length) return walk({ ...st, queue, w: id, played: [...st.played, id], pending: f.starts.slice(1), visits: {} }, f.starts[0]);
+        }
+        return { ...st, queue, phase: 'stage_end', w: null, node: null, pending: [] };
+    };
+    const walk = (st, id) => {
+        const f = flows.get(st.w);
+        for (let guard = 0; guard < 400; guard++) {
+            // A branch that has done its part, or that reaches what another branch walked already, hands over to the next one
+            if (!id || !f.nodes.has(id) || (st.visits[id] && st.pending.length)) {
+                if (!st.pending.length) return next_flow(st);
+                id = st.pending[0]; st = { ...st, pending: st.pending.slice(1) };
+                continue;
+            }
+            st = { ...st, phase: 'node', node: id, visits: { ...st.visits, [id]: (st.visits[id] || 0) + 1 } };
+            if (shows(f, id)) return st;
+            const edges = list(f.out.get(id));
+            id = edges[0] && edges[0].target_id;
+        }
+        return next_flow(st);
+    };
+    const go = (st, pick) => {
+        if (st.phase === 'who') return stage_at(st, 0);
+        if (st.phase === 'stage') return next_flow({ ...st, queue: list(stages[st.s].workflows) });
+        if (st.phase === 'node') {
+            const f = flows.get(st.w), edges = list(f.out.get(st.node)), ways = ways_at(f, st.node);
+            if (ways && ways.parallel) return walk({ ...st, pending: [...edges.slice(1).map(e => e.target_id), ...st.pending] }, edges[0].target_id);
+            if (ways) {
+                if (!(pick >= 0 && pick < ways.length)) return null;
+                const e = f.nodes.get(st.node);
+                return walk({ ...st, path: [...st.path, { s: st.s, at: e.node.name || e.node.id, took: ways[pick].text }] }, edges[pick].target_id);
+            }
+            return walk(st, edges[0] && edges[0].target_id);
+        }
+        if (st.phase === 'stage_end') {
+            const s = stages[st.s], tr = s.transitions;
+            if (tr === undefined) return st.s < stages.length - 1 ? stage_at(st, st.s + 1) : { ...st, phase: 'end' };
+            const ways = list(tr);
+            if (!ways.length) return { ...st, phase: 'end' };
+            const k = ways.length === 1 ? 0 : pick;
+            if (!(k >= 0 && k < ways.length)) return null;
+            const to = stages.findIndex(x => x.id === ways[k].to);
+            const chose = ways.length > 1 ? { ...st, path: [...st.path, { s: st.s, at: s.name || s.id, took: to >= 0 ? stages[to].name || stages[to].id : str(ways[k].to) }] } : st;
+            return to >= 0 ? stage_at(chose, to) : { ...chose, phase: 'end' };
+        }
+        return null;
+    };
+    // The rules of the mood that a position sets off
+    const moved = st => {
+        const fire = [];
+        if (st.phase === 'node') {
+            const f = flows.get(st.w), e = f.nodes.get(st.node), name = e.kind === 'event' && e.node.event_definition && e.node.event_definition.name;
+            const here = at_node(f, st.node).map(t => t.id);
+            for (const r of rules) if ((r.on === 'touchpoint' && here.includes(r.touchpoint)) || (r.on === 'event' && name && r.event === name)) fire.push(r);
+        } else if (st.phase === 'stage_end') {
+            const s = stages[st.s], reached = goals.filter(g => goal_at(g) === st.s).map(g => g.id);
+            for (const r of rules) if ((r.on === 'goal_reached' && reached.includes(r.goal)) || (r.on === 'stage_completed' && r.stage === s.id)) fire.push(r);
+        }
+        return fire;
+    };
+    const settle = (from, to) => {
+        if (!to) return null;
+        const fire = moved(to), delta = fire.reduce((t, r) => t + (Number(r.change) || 0), 0);
+        return { ...to, mood: Math.min(hi, Math.max(lo, from.mood + delta)), delta, why: fire.map(r => r.reason).filter(Boolean), count: from.count + 1, skipped: 0 };
+    };
+    /** The next position; with `mine`, the steps where the person has no part go by, their effect on the mood kept */
+    const step = (st, pick, mine, p) => {
+        let ns = settle(st, go(st, pick));
+        while (ns && mine && ns.phase === 'node' && !choices(ns) && !involves(ns, p)) {
+            const nx = settle(ns, go(ns));
+            if (!nx) break;
+            ns = { ...nx, delta: nx.delta + ns.delta, why: [...ns.why, ...nx.why], count: ns.count, skipped: ns.skipped + 1 };
+        }
+        return ns;
+    };
+    const begin = () => ({ phase: 'who', s: 0, w: null, node: null, queue: [], pending: [], played: [], visits: {}, path: [], mood: start_mood, delta: 0, why: [], count: 0, skipped: 0 });
+
+    // ---- what the reader sees at a position
+    const choose = heads => `<div class="ap-choices" role="group" aria-label="${esc(W('open.play.choose'))}"><p class="ap-ask">${esc(W('open.play.choose'))}<small>${esc(W('open.play.choose_say'))}</small></p>${heads.map((h, k) => `<button type="button" class="ap-choice" data-k="${k}" style="--k:${k}"><kbd>${k + 1}</kbd><span class="ao-if">${h}</span></button>`).join('')}</div>`;
+    const chips = list_ => (list_.length ? `<div class="ap-tps">${list_.map(t => touchpoint(t, c)).join('')}</div>` : '');
+    const node_frame = (st, p) => {
+        const f = flows.get(st.w), e = f.nodes.get(st.node), n = e.node, here = at_node(f, st.node), ways = ways_at(f, st.node);
+        const mine_tps = here.filter(t => lives(t, p));
+        let kick, head, cls, more = '';
+        if (e.kind === 'activity') {
+            const r = f.roles.get(n.role_id), given = n.actor_type || (r && r.actor_type), type = KNOWN.includes(given) ? given : 'human';
+            const mine = p.kind === 'role' && r && r.name === p.name;
+            kick = W(mine ? 'open.play.you_do' : mine_tps.length ? 'open.play.you_live' : 'open.play.meanwhile');
+            cls = mine || mine_tps.length ? 'ap-you' : 'ap-other';
+            head = esc(n.name || n.id);
+            more = `<p class="ap-who" style="--c:${colour(type)}">${r && r.name ? `${esc(r.name)} ` : ''}<span>· ${esc(W(`open.actor.${type}`))}</span>${mine ? `<b>${esc(W('open.play.you'))}</b>` : ''}</p>`;
+        } else if (e.kind === 'decision') {
+            kick = W('open.decision_title'); head = esc(n.name || n.id); cls = 'ap-dec';
+        } else {
+            const def = n.event_definition || {}, name = str(def.name), t = n.event_type, wait = !['start', 'end'].includes(t) && def.mode !== 'publish';
+            kick = W(mine_tps.length ? 'open.play.you_live' : t === 'start' ? 'open.start' : t === 'end' ? 'open.play.ends' : def.mode === 'publish' ? 'open.play.tells' : 'open.play.waiting');
+            cls = mine_tps.length ? 'ap-you' : wait ? 'ap-wait' : 'ap-other';
+            head = t === 'start' ? (name ? W.H('open.start_on', { event: event_code(name) }) : esc(W('open.start')))
+                : t === 'end' ? W.H('open.end', { name: quoted(n.name || '') })
+                    : t === 'timer' ? W.H('open.wait_time', { time: esc(duration(def.duration || def.date || '', W)) })
+                        : def.mode === 'publish' ? W.H('open.publishes', { event: event_code(name) })
+                            : name ? W.H('open.waits', { event: event_code(name) }) : esc(n.name || n.id);
+            if (n.name && t !== 'end') head += ` <small>· ${esc(n.name)}</small>`;
+            if ((t === 'message' || t === 'signal') && def.mode !== 'publish' && name) more = `<p class="ap-p">${def.correlation_key ? W.H('open.same', { key: event_code(def.correlation_key) }) : esc(W('open.anyone'))}${def.timeout ? ` ${W.H('open.timeout', { time: esc(duration(def.timeout, W)) })}` : ''}</p>`;
+        }
+        const choice = ways && !ways.parallel;
+        return { cls, html: `<span class="ap-k">${esc(kick)}</span><h3 class="ap-h">${head}</h3>${more}${n.description ? `<p class="ap-p">${esc(n.description)}</p>` : ''}${chips(here)}${choice ? choose(ways.map(w => w.head)) : ''}` };
+    };
+    const stage_link = k => quoted(stages[k].name || stages[k].id);
+    const frame = (st, p) => {
+        if (st.phase === 'who') {
+            return { cls: 'ap-pick', html: `<span class="ap-k">${esc(W('open.play.open'))}</span><h3 class="ap-h">${esc(W('open.play.who'))}</h3><p class="ap-p">${esc(W('open.play.who_say'))}</p>
+<div class="ap-people">${personas.map((q, k) => `<button type="button" class="ap-person${q.kind === 'subject' ? ' ap-subject' : ''}" data-p="${k}" style="--c:${q.kind === 'subject' ? 'var(--o-mass)' : colour(q.type)};--k:${k}"><span class="ap-av" aria-hidden="true">${esc(initials(q.name))}</span><span><b>${esc(q.name)}</b><small>${q.kind === 'subject' ? esc(W('open.play.subject_say')) : `${esc(W(`open.actor.${q.type}`))} · ${q.count} ${esc(W(q.count === 1 ? 'open.activity' : 'open.activities'))}`}</small></span></button>`).join('')}</div>` };
+        }
+        if (st.phase === 'stage') {
+            const s = stages[st.s], owner = p.kind === 'role' && party_is(s.owner, p.name);
+            return { cls: 'ap-stage', html: `<span class="ap-k">${W.H('open.play.stage', { n: String(st.s + 1), of: String(stages.length) })}</span><div class="ap-big" aria-hidden="true">${st.s + 1}</div><h3 class="ap-h">${esc(s.name || s.id)}</h3>${s.description ? `<p class="ap-p">${esc(s.description)}</p>` : ''}
+${s.owner || s.max_duration ? `<dl class="ap-dl">${s.owner ? `<dt>${esc(W('open.owner'))}</dt><dd>${esc(s.owner)}${owner ? ` <b>${esc(W('open.play.you'))}</b>` : ''}</dd>` : ''}${s.max_duration ? `<dt>${esc(W('open.max_duration'))}</dt><dd>${esc(duration(s.max_duration, W))}</dd>` : ''}</dl>` : ''}` };
+        }
+        if (st.phase === 'node') return node_frame(st, p);
+        if (st.phase === 'stage_end') {
+            const s = stages[st.s], reached = goals.filter(g => goal_at(g) === st.s), tr = s.transitions, ways = list(tr);
+            let next;
+            if (tr === undefined) next = st.s < stages.length - 1 ? W.H('open.play.next_stage', { n: String(st.s + 2), name: stage_link(st.s + 1) }) : esc(W('open.ends_here'));
+            else if (!ways.length) next = esc(W('open.ends_here'));
+            else if (ways.length === 1) { const to = stages.findIndex(x => x.id === ways[0].to); next = to >= 0 ? W.H('open.play.next_stage', { n: String(to + 1), name: stage_link(to) }) : esc(W('open.ends_here')); }
+            const heads = !next ? ways.map((x, k) => {
+                const to = stages.findIndex(t => t.id === x.to);
+                const cond = x.condition ? `<span class="ao-k">${esc(W(k ? 'open.else_if' : 'open.if'))}</span> ${expression(x.condition, W)}` : x.is_default ? `<span class="ao-k">${esc(W('open.otherwise'))}</span>` : '';
+                return `${cond}<strong>${to >= 0 ? W.H('open.play.next_stage', { n: String(to + 1), name: stage_link(to) }) : quoted(x.to)}</strong>`;
+            }) : [];
+            return { cls: 'ap-close', html: `<span class="ap-k">${esc(W('open.stage_end'))}</span><h3 class="ap-h">${esc(s.name || s.id)}</h3>
+${s.complete_when ? `<p class="ap-p">${W.H('open.done_when', { cond: expression(s.complete_when, W) })}</p>` : `<p class="ap-p">${esc(W('open.done_when_work'))}</p>`}
+${reached.length ? `<ul class="ap-ms">${reached.map((g, k) => `<li style="--k:${k}">${ICON.flag}<span>${W.H('open.milestone', { name: esc(g.name || g.id) })}</span></li>`).join('')}</ul>` : ''}
+${next ? `<p class="ap-then">${ICON.next}<span>${next}</span></p>` : choose(heads)}` };
+        }
+        return { cls: 'ap-end', html: `<span class="ap-k">${esc(W('open.play.end'))}</span><h3 class="ap-h">${esc(journey.name || journey.id)}</h3><p class="ap-p">${W.H('open.play.end_say', { n: String(st.count) })}</p>
+<div class="ap-again"><button type="button" class="ap-btn ap-primary" data-act="again">${esc(W('open.play.again'))}</button><button type="button" class="ap-btn" data-act="who">${esc(W('open.play.other'))}</button></div>` };
+    };
+    const side = (st, p) => {
+        const pct = v => (hi > lo ? ((v - lo) / (hi - lo)) * 100 : 50).toFixed(1);
+        const me = st.phase === 'who' ? '' : `<section class="ap-me"><h4>${esc(W('open.play.you_are'))}</h4><p style="--c:${p.kind === 'subject' ? 'var(--o-mass)' : colour(p.type)}"><span class="ap-av" aria-hidden="true">${esc(initials(p.name))}</span><span>${esc(p.name)}<small>${esc(p.kind === 'subject' ? W('open.play.subject_say') : W(`open.actor.${p.type}`))}</small></span></p>${st.skipped ? `<p class="ap-skip">${W.H('open.play.skipped', { n: String(st.skipped) })}</p>` : ''}</section>`;
+        const mood = rules.length ? `<section class="ap-mood"><h4>${W.H('open.play.mood', { name: esc(subject.name) })}</h4><div class="ap-meter" role="img" aria-label="${esc(ctx.number(st.mood))}"><i data-to="${pct(st.mood)}"></i></div><div class="ap-scale"><span>${esc(ctx.number(lo))}</span><b>${esc(ctx.number(st.mood))}</b><span>${esc(ctx.number(hi))}</span></div>${st.delta ? `<p class="ap-delta ${st.delta > 0 ? 'up' : 'down'}">${esc(ctx.signed(st.delta).text)}${st.why.length ? `<small>${esc(st.why.join(' · '))}</small>` : ''}</p>` : ''}</section>` : '';
+        const path = st.phase === 'who' ? '' : `<section class="ap-path"><h4>${esc(W('open.play.path'))}</h4>${st.path.length ? `<ol>${st.path.map(x => `<li><small>${x.s + 1} · ${esc(x.at)}</small><span>${esc(x.took)}</span></li>`).join('')}</ol>` : `<p>${esc(W('open.play.no_path'))}</p>`}</section>`;
+        return { html: me + mood + path, mood: pct(st.mood) };
+    };
+    return { journey, stages, personas, begin, step, frame, side, choices };
+}
+
+/** The player's window: one for the page, given a journey's player when it opens */
+function player_window(root, W, motion) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'ao-player';
+    dialog.setAttribute('aria-label', W('open.play.open'));
+    dialog.innerHTML = `<div class="ap-shell"><header class="ap-head"><div class="ap-title"><span class="ap-k">${esc(W('open.play.open'))}</span><b class="ap-jn"></b></div>
+<label class="ap-mine"><input type="checkbox"><span>${esc(W('open.play.mine'))}</span></label><button type="button" class="ap-x" aria-label="${esc(W('open.close'))}">×</button></header>
+<ol class="ap-track"></ol><div class="ap-body"><div class="ap-stagebox"><section class="ap-frame" aria-live="polite"></section></div><aside class="ap-side"></aside></div>
+<footer class="ap-foot"><button type="button" class="ap-btn ap-back">${ICON.back}<span>${esc(W('open.play.back'))}</span></button><span class="ap-count"></span><button type="button" class="ap-btn ap-auto" aria-pressed="false">${ICON.play}<span>${esc(W('open.play.auto'))}</span></button><button type="button" class="ap-btn ap-primary ap-next"><span>${esc(W('open.play.next'))}</span>${ICON.next}</button></footer></div>`;
+    root.append(dialog);
+    const $ = s => dialog.querySelector(s), view = $('.ap-frame'), aside = $('.ap-side'), track = $('.ap-track'), mine_box = $('.ap-mine input');
+    const next_btn = $('.ap-next'), back_btn = $('.ap-back'), auto_btn = $('.ap-auto'), count = $('.ap-count');
+    let P = null, st = null, p = null, history = [], timer = null, auto = false, mood_at = 50;
+
+    const stop_timer = () => { clearTimeout(timer); timer = null; };
+    const set_auto = on => { auto = on; auto_btn.setAttribute('aria-pressed', String(on)); auto_btn.querySelector('span').textContent = W(on ? 'open.play.pause' : 'open.play.auto'); auto_btn.firstElementChild.outerHTML = on ? ICON.pause : ICON.play; stop_timer(); if (on) plan(); };
+    const plan = () => { stop_timer(); if (auto && st && st.phase !== 'who' && st.phase !== 'end' && !P.choices(st)) timer = setTimeout(() => forward(), motion ? 3400 : 2600); if (st && st.phase === 'end') set_auto(false); };
+    const draw = dir => {
+        const f = P.frame(st, p || P.personas[0]), s = P.side(st, p || P.personas[0]), n = P.choices(st);
+        view.className = `ap-frame ${f.cls}`;
+        $('.ap-body').classList.toggle('ap-wide', st.phase === 'who');
+        view.innerHTML = f.html;
+        if (motion) { void view.offsetWidth; view.classList.add(dir === 'back' ? 'ap-in-back' : 'ap-in-next'); }
+        aside.innerHTML = s.html;
+        const needle = aside.querySelector('.ap-meter i');
+        if (needle) { needle.style.left = mood_at + '%'; requestAnimationFrame(() => requestAnimationFrame(() => { needle.style.left = s.mood + '%'; })); mood_at = s.mood; }
+        [...track.children].forEach((li, i) => { li.classList.toggle('done', st.phase !== 'who' && (i < st.s || (i === st.s && st.phase === 'end'))); li.classList.toggle('on', st.phase !== 'who' && st.phase !== 'end' && i === st.s); });
+        count.textContent = st.count ? W('open.play.step').replace('{n}', st.count) : '';
+        next_btn.disabled = !!n || st.phase === 'who' || st.phase === 'end';
+        back_btn.disabled = !history.length;
+        view.querySelector('.ap-choices')?.classList.toggle('ap-waiting', auto);
+        for (const b of view.querySelectorAll('[data-k]')) b.onclick = () => forward(Number(b.dataset.k));
+        for (const b of view.querySelectorAll('[data-p]')) b.onclick = () => { p = P.personas[Number(b.dataset.p)]; forward(); };
+        const again = view.querySelector('[data-act="again"]'), other = view.querySelector('[data-act="who"]');
+        if (again) again.onclick = () => { history = []; st = P.begin(); forward(); };
+        if (other) other.onclick = () => { history = []; st = P.begin(); draw('back'); };
+        const first = view.querySelector('.ap-choice, .ap-person, [data-act]');
+        (first && !auto ? first : dialog.contains(document.activeElement) && !document.activeElement.disabled ? document.activeElement : next_btn).focus({ preventScroll: true });
+        plan();
+    };
+    const forward = pick => {
+        if (!P || st.phase === 'end') return;
+        const ns = P.step(st, pick, mine_box.checked, p || P.personas[0]);
+        if (!ns) return;
+        history.push(st); st = ns; draw('next');
+    };
+    const back = () => { if (!history.length) return; stop_timer(); st = history.pop(); draw('back'); };
+    next_btn.onclick = () => forward();
+    back_btn.onclick = back;
+    auto_btn.onclick = () => set_auto(!auto);
+    $('.ap-x').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => set_auto(false));
+    dialog.addEventListener('keydown', e => {
+        if (e.target.matches('input, select, textarea')) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); forward(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+        else if (/^[1-9]$/.test(e.key)) { const b = view.querySelector(`[data-k="${e.key - 1}"], [data-p="${e.key - 1}"]`); if (b) { e.preventDefault(); b.click(); } }
+        else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); set_auto(!auto); }
+    });
+    return {
+        open(given) {
+            P = given; p = null; history = []; st = P.begin(); mood_at = 50;
+            $('.ap-jn').textContent = P.journey.name || P.journey.id || '';
+            track.style.setProperty('--n', P.stages.length);
+            track.innerHTML = P.stages.map((s, i) => `<li><b>${i + 1}</b><span>${esc(s.name || s.id)}</span></li>`).join('');
+            if (!dialog.open) dialog.showModal();
+            draw('next');
+        },
+        dialog,
+    };
+}
+
 // ---------------------------------------------------------------- the page
 
 /** Draws the page in the body, from the documents it holds */
@@ -553,7 +957,7 @@ function open(data) {
     root.innerHTML = `<header class="ao-top"><a class="ao-mark" href="https://agentic-workflow-architecture.web.app/" target="_blank" rel="noopener">${LOGO}<span>AWA</span></a>
 <div class="ao-title">${esc(title)}</div>
 ${nav.length > 1 ? `<nav class="ao-nav" aria-label="${esc(W('open.contents'))}">${nav.map(([id, name]) => `<a href="#${id}">${esc(name)}</a>`).join('')}</nav>` : ''}
-<div class="ao-act">${doc.files.length ? `<button type="button" class="ao-show-files">${esc(W('open.files'))}</button>` : ''}<button type="button" class="ao-primary ao-print" aria-label="${esc(W('open.print'))}"><span class="ao-long">${esc(W('open.print'))}</span><span class="ao-short">PDF</span></button></div></header>
+<div class="ao-act">${doc.journeys.length ? `<button type="button" class="ao-play-open" aria-label="${esc(W('open.play.open'))}">${ICON.play}<span class="ao-long">${esc(W('open.play.open'))}</span></button>` : ''}${doc.files.length ? `<button type="button" class="ao-show-files">${esc(W('open.files'))}</button>` : ''}<button type="button" class="ao-primary ao-print" aria-label="${esc(W('open.print'))}"><span class="ao-long">${esc(W('open.print'))}</span><span class="ao-short">PDF</span></button></div></header>
 <main>${doc.journeys.map((j, i) => `<section class="ao-journey" id="awa-journey-${i + 1}" aria-label="${esc(j.definition.name || '')}"><div class="ao-map"></div></section>${stage_by_stage(j, i + 1, doc, ctx)}`).join('')}
 ${cards.length ? `<section class="ao-wf" id="awa-workflows"><header class="ao-sec-h ao-sec"><h2 style="--i:0">${esc(W('open.workflows'))}</h2><p style="--i:1">${esc(W(doc.journeys.length ? 'open.workflows_other' : 'open.workflows_say'))}</p></header><div class="ao-grid">${cards.map(w => workflow_block(w, ctx, true)).join('')}</div></section>` : ''}
 ${!doc.journeys.length && !doc.workflows.length ? `<p class="ao-none">${esc(W('open.nothing'))}</p>` : ''}</main>
@@ -581,6 +985,11 @@ ${doc.files.length ? `<dialog class="ao-files"><h2>${esc(W('open.files'))}</h2><
     addEventListener('beforeprint', () => { for (const m of maps) m.el.style.width = '1050px'; mount(true); });
     addEventListener('afterprint', () => { for (const m of maps) m.el.style.width = ''; mount(true); });
     root.querySelector('.ao-print').onclick = () => print();
+    // Each journey lived step by step, in the shoes of who lives it or works in it
+    const players = doc.journeys.map(j => player(j, doc, ctx)), stage_player = players.length ? player_window(root, W, motion) : null;
+    for (const b of root.querySelectorAll('[data-play]')) b.onclick = () => stage_player.open(players[Number(b.dataset.play)]);
+    const play_open = root.querySelector('.ao-play-open');
+    if (play_open) play_open.onclick = () => stage_player.open(players[0]);
     const files = root.querySelector('.ao-files'), show = root.querySelector('.ao-show-files');
     if (files && show) show.onclick = () => files.showModal();
 
