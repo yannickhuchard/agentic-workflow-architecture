@@ -54,6 +54,9 @@ export function config_from_env(env = process.env) {
 }
 
 const plain = (res, status, text, headers = {}) => { res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', ...headers }).end(text); };
+/** /health, or /healthz for hosts other than Cloud Run, which reserves it */
+const is_health = address => { try { return ['/health', '/healthz'].includes(new URL(address, 'http://localhost').pathname); } catch { return false; } };
+const health = (res, config) => { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ status: 'ok', server: 'awa-mcp-server', version: RELEASE, mode: config.mode })); };
 
 /** 429 with Retry-After, and a JSON-RPC error an MCP client can show as it is */
 function too_many(res, refusal, id = null) {
@@ -69,6 +72,9 @@ export function createHttpServer(config = config_from_env()) {
     const handle = async (req, res) => {
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('X-Content-Type-Options', 'nosniff');
+        // A public server's health is public, and the platform's own probe may name the container by any Host
+        // (Cloud Run does not say which): it is answered whatever the Host. A local server keeps the rule below.
+        if (config.mode === 'public' && req.method === 'GET' && is_health(req.url)) return health(res, config);
         if (!config.hosts.has(host_name(req.headers.host))) return plain(res, 403, 'Invalid host');
         const origin = req.headers.origin;
         if (origin && !config.origins.includes(origin)) return plain(res, 403, 'Origin not allowed');
@@ -82,10 +88,7 @@ export function createHttpServer(config = config_from_env()) {
         let url;
         try { url = new URL(req.url, 'http://localhost'); } catch { return plain(res, 400, 'Invalid request'); }
         if (req.method === 'OPTIONS') { res.writeHead(204).end(); return; }
-        if (req.method === 'GET' && (url.pathname === '/health' || url.pathname === '/healthz')) {
-            res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ status: 'ok', server: 'awa-mcp-server', version: RELEASE, mode: config.mode }));
-            return;
-        }
+        if (req.method === 'GET' && is_health(req.url)) return health(res, config);
         if (req.method === 'GET' && url.pathname === '/.well-known/openai-apps-challenge') return config.challenge ? plain(res, 200, config.challenge) : plain(res, 404, 'Not found');
         if (url.pathname !== '/mcp') return plain(res, 404, 'Not found');
         // Stateless: each POST is one JSON-RPC exchange answered as JSON. There is no stream to open and no session to delete.

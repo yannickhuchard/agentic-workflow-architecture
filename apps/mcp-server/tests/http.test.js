@@ -125,8 +125,15 @@ test('public mode is explicit: an https address is required and only that host i
     assert.equal((await request(server, { path: '/healthz', headers: { host: 'awa.example' } })).status, 200);
     assert.equal((await request(server, { path: '/healthz', headers: { host: 'awa-abc.a.run.app' } })).status, 200);
     assert.equal((await request(server, { method: 'POST', headers: { ...json, host: 'awa.example' }, body: initialize })).status, 200);
-    for (const host of ['localhost', `127.0.0.1:${server.address().port}`, 'evil.example', 'awa.example.evil.example'])
-        assert.equal((await request(server, { path: '/healthz', headers: { host } })).status, 403, host);
+    for (const host of ['localhost', `127.0.0.1:${server.address().port}`, 'evil.example', 'awa.example.evil.example', '10.0.0.5:8080']) {
+        assert.equal((await request(server, { method: 'POST', headers: { ...json, host }, body: initialize })).status, 403, host);
+        assert.equal((await request(server, { path: '/mcp', headers: { host } })).status, 403, host);
+        // Health is public in public mode, and the platform's probe may give any Host: it is answered, and says nothing more
+        const health = await request(server, { path: '/health', headers: { host } });
+        assert.equal(health.status, 200, host);
+        assert.deepEqual(Object.keys(JSON.parse(health.text)).sort(), ['mode', 'server', 'status', 'version']);
+    }
+    assert.equal((await request(server, { path: '/mcp/../health/../etc/passwd', headers: { host: 'evil.example' } })).status, 403, 'only health itself is answered whatever the Host');
     assert.equal((await request(server, { method: 'POST', headers: { ...json, host: 'awa.example', origin: 'https://evil.example' }, body: initialize })).status, 403);
 });
 

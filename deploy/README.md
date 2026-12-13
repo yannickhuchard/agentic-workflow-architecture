@@ -59,6 +59,7 @@ NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 gcloud run deploy "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --image "$IMAGE" \
   --allow-unauthenticated --port 8080 --cpu 1 --memory 1Gi --timeout 60 \
   --concurrency 8 --min-instances 0 --max-instances 10 \
+  --liveness-probe=httpGet.path=/health,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=3 \
   --update-env-vars "^@^AWA_MCP_PUBLIC_URL=https://agentic-workflow-architecture.web.app/mcp@AWA_MCP_ALLOWED_HOSTS=$SERVICE-$NUMBER.$REGION.run.app@AWA_MCP_MAX_CONCURRENT=8@AWA_MCP_RATE_TRUSTED_PROXIES=2" \
   --quiet
 ```

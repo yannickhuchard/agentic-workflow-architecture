@@ -12,7 +12,7 @@ import { LIMITS } from './limits.js';
 import * as S from './schemas.js';
 import { WIDGETS, widget_html } from './widgets.js';
 import { DocumentError, validate_document, require_workflow, require_journey, require_portfolio, workflow_data_view, run_summary, build_story, story_summary, sentences, recommend, in_languages } from './awa.js';
-import { simulate_workflow_run, simulate_journeys } from './simulation.js';
+import { simulator } from './isolation.js';
 import { EXAMPLE_DOCUMENTS, example_document, example_story, example_portfolio, example_translations } from './example.js';
 import { measured_record, measure } from './measures.js';
 
@@ -72,8 +72,8 @@ function example_view() {
     return { story, recommendations: base.recommendations, translations, localized: lang => (lang && lang !== 'en' && over[lang] ? I18N.apply(story, over[lang].story) : story) };
 }
 
-/** Journeys built from documents and events, or an explanation of why there is nothing to show */
-async function play(args) {
+/** Journeys built from documents and events, or an explanation of why there is nothing to show. sim: the server's simulator (src/isolation.js) */
+async function play(args, sim) {
     const workflows = [];
     for (const [i, document] of args.workflows.entries()) workflows.push(await require_workflow(document, `Workflow ${i + 1}`));
     if (new Set(workflows.map(w => w.id)).size !== workflows.length) throw new DocumentError('Two of the workflows have the same id.');
@@ -83,7 +83,7 @@ async function play(args) {
     const start = args.start_time ? Date.parse(args.start_time) : Date.now();
     const events = (args.events || []).map(e => ({ type: e.type, data: e.data, id: e.id, at: e.at ? Date.parse(e.at) : undefined, after_ms: S.duration_ms(e.after) }));
     const outputs = scripted(args.simulated_outputs);
-    const result = await simulate_journeys(workflows, journeys, events, {
+    const result = await sim.simulate_journeys(workflows, journeys, events, {
         outputs, tool_results: args.simulated_tool_results, pricing: args.pricing, start_time: start, end_after_ms: S.duration_ms(args.then_wait),
     });
     const has_instances = result.portfolio.journeys.some(j => j.instances.length);
@@ -113,8 +113,11 @@ function journeys_result(story, played, extra = {}, branded, portfolio, lang) {
 /**
  * @param options.widget_domain  an https origin declared as the widgets' own domain (_meta.ui.domain). Unset by default;
  *                               set AWA_MCP_WIDGET_DOMAIN if the directory asks for one at submission.
+ * @param options.isolate        false runs simulations in this thread instead of a worker thread each (src/isolation.js):
+ *                               only for a test that watches, from inside the process, what a simulation does.
  */
-export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDGET_DOMAIN } = {}) {
+export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDGET_DOMAIN, isolate = true } = {}) {
+    const sim = simulator({ isolate });
     if (widget_domain !== undefined && widget_domain !== '') {
         let origin; try { origin = new URL(widget_domain); } catch { /* refused below */ }
         if (!origin || origin.protocol !== 'https:' || origin.origin !== widget_domain) throw new Error('AWA_MCP_WIDGET_DOMAIN must be an https origin, such as https://widgets.example.org');
@@ -215,7 +218,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
         async args => {
             const branded = brand_of(args.brand);
             const workflow = await require_workflow(args.workflow);
-            const run = await simulate_workflow_run(workflow, {
+            const run = await sim.simulate_workflow_run(workflow, {
                 input: args.input, outputs: scripted(args.simulated_outputs), tool_results: args.simulated_tool_results,
                 events: (args.events || []).map(e => ({ type: e.type, data: e.data, after_ms: S.duration_ms(e.after) })),
                 let_waits_time_out: args.let_waits_time_out, pricing: args.pricing, start_time: args.start_time ? Date.parse(args.start_time) : undefined,
@@ -259,7 +262,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                     ...with_brand(branded, { simulated: false, source: 'portfolio given by the caller', ...summary }, { awa: { view: 'journeys', story, source: 'portfolio', ...(summary.journeys.length ? { recommendations: view.recommendations, translations: view.translations } : { empty }), ...lang_of(args) } }));
             }
             if (!args.journeys || !args.workflows) throw new DocumentError('Give a portfolio, or both journeys and workflows (with the events to play).');
-            const { story, result } = await play(args);
+            const { story, result } = await play(args, sim);
             return journeys_result(story, result.played, result.stopped ? { stopped: result.stopped } : {}, branded, result.portfolio, args.lang);
         }, { widget: 'journeys', invoking: 'Opening the journey view…', invoked: 'Journeys shown' });
 
@@ -276,7 +279,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
         },
         async args => {
             const branded = brand_of(args.brand);
-            const { story, result } = await play(args);
+            const { story, result } = await play(args, sim);
             return journeys_result(story, result.played, {
                 ...(args.return_record ? { portfolio: result.portfolio } : {}),
                 ...(result.stopped ? { stopped: result.stopped } : {}),
@@ -321,7 +324,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             else if (args.use_claims_example) { portfolio = require_portfolio(example_portfolio()); source = 'example: six customers, three journeys (fictional)'; simulated = true; }
             else {
                 if (!args.journeys || !args.workflows) throw new DocumentError('Give both journeys and workflows, with the events to simulate.');
-                portfolio = (await play(args)).result.portfolio; source = 'simulated in this conversation'; simulated = true;
+                portfolio = (await play(args, sim)).result.portfolio; source = 'simulated in this conversation'; simulated = true;
             }
             const record = measured_record(portfolio);
             const { summary } = await measure(record, { from: args.from, to: args.to });
@@ -358,7 +361,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             else if (args.use_claims_example) { portfolio = example_portfolio(); example = example_view(); story = example.story; source = 'example: six customers, three journeys (fictional)'; }
             else {
                 if (!args.journeys || !args.workflows) throw new DocumentError('Give both journeys and workflows, with the events to simulate.');
-                const played = await play(args); portfolio = played.result.portfolio; story = played.story; source = 'simulated';
+                const played = await play(args, sim); portfolio = played.result.portfolio; story = played.story; source = 'simulated';
             }
             const simulated = !args.portfolio;
             // the film in every language: its scenes are the same, their words and how long they take to read are not
@@ -402,7 +405,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 if (uneven) throw new DocumentError(`${uneven[0]}: ${uneven[1].length} given for ${plural(map.stages.length, 'stage')}. Give one per stage, null for none.`);
             } else {
                 if (!args.portfolio && !args.use_claims_example && !(args.journeys && args.workflows)) throw new DocumentError('Give both journeys and workflows.');
-                const portfolio = args.journeys ? (await play(args)).result.portfolio : require_portfolio(args.portfolio || example_portfolio());
+                const portfolio = args.journeys ? (await play(args, sim)).result.portfolio : require_portfolio(args.portfolio || example_portfolio());
                 const j = args.journey ? portfolio.journeys.find(x => x.definition.name.toLowerCase() === args.journey.toLowerCase()) : portfolio.journeys[0];
                 if (!j) throw new DocumentError(args.journey ? `No journey is named "${args.journey}". There are: ${portfolio.journeys.map(x => x.definition.name).join(', ')}.` : 'There is no journey to draw.');
                 map = map_module().from_journey(j.definition, portfolio.workflows, j.instances, words);

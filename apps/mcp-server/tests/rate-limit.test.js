@@ -130,13 +130,14 @@ test('over HTTP: calls that run the simulator draw on a stricter budget', async 
     const server = await start(t, { ...PUBLIC, AWA_MCP_RATE_HEAVY_BURST: '1', AWA_MCP_RATE_HEAVY_PER_MINUTE: '2', AWA_MCP_RATE_TRUSTED_PROXIES: '2' });
     const simulate = id => rpc('tools/call', { name: 'simulate_workflow', arguments: { workflow: read('examples/order-processing/order-processing.awa.json'), simulated_outputs: read('examples/order-processing/simulation.json') } }, id);
     const me = from('203.0.113.7, 66.249.1.2');
-    // A first simulation by another client loads the SDK, so that the time between the two calls below is the time
-    // of one warm simulation: on a slow machine the cold one takes over a second, and Retry-After would then say 29
+    // A first simulation by another client starts the simulator, so that the time between the two calls below is
+    // mostly that of one simulation. Retry-After counts down from 30 seconds while it runs: a busy machine, or a
+    // worker still loading the SDK (src/isolation.js), can take a second of it
     assert.equal((await post(server, simulate(0), from('198.51.100.9, 66.249.1.3'))).status, 200);
     const first = await post(server, simulate(1), me);
     assert.equal(first.status, 200); assert.equal(JSON.parse(first.text).result.structuredContent.status, 'completed');
     const second = await post(server, simulate('call-2'), me);
-    assert.equal(second.status, 429); assert.equal(second.headers['retry-after'], '30');
+    assert.equal(second.status, 429); assert.ok(['29', '30'].includes(second.headers['retry-after']), `Retry-After: ${second.headers['retry-after']}`);
     const body = JSON.parse(second.text);
     assert.equal(body.id, 'call-2', 'the error answers the call it refuses');
     assert.match(body.error.message, /^Too many simulations from this client/); assert.equal(body.error.data.limit, 'heavy');

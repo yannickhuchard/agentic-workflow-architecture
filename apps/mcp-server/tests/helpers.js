@@ -8,9 +8,9 @@ import { REPOSITORY_ROOT } from '../src/sdk.js';
 
 export const read = file => JSON.parse(fs.readFileSync(path.join(REPOSITORY_ROOT, file), 'utf8'));
 
-/** An MCP client connected in memory to a new server */
-export async function connect(t) {
-    const server = await createMcpServer();
+/** An MCP client connected in memory to a new server; options go to createMcpServer */
+export async function connect(t, options) {
+    const server = await createMcpServer(options);
     const [a, b] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 'awa-test', version: '1.0.0' });
     await server.connect(a); await client.connect(b);

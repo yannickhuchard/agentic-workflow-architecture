@@ -19,9 +19,21 @@ export const LIMITS = Object.freeze({
     /** Wall-clock time of one simulation, in milliseconds: checked between engine steps and between events */
     wall_ms: 8000,
     /**
+     * Time one simulation may take in its worker thread, in milliseconds, before the worker is terminated
+     * (src/isolation.js). This is what stops a loop that wall_ms cannot see: one business event can make a
+     * journey start run after run without ever returning, and code that never yields can only be stopped
+     * from outside its thread.
+     */
+    simulation_ms: 10_000,
+    /** Heap of one simulation's worker thread, in megabytes: past it the worker is stopped, not the server */
+    simulation_heap_mb: 256,
+    /** Simulations that run at once in one process; the others wait their turn, for at most tool_ms - simulation_ms */
+    simulations_at_once: 2,
+    /**
      * Time one tool call may take, in milliseconds: past it the call is answered with an error.
-     * JavaScript cannot stop code that never yields, so work that does not wait is bounded by the
-     * input limits instead; measured, no tool takes more than a few hundred milliseconds of CPU at them.
+     * JavaScript cannot stop code that never yields: simulations, whose length depends on what the documents
+     * say, run in a worker thread bounded by simulation_ms; the other tools are bounded by the input limits,
+     * and measured, none takes more than a few hundred milliseconds of CPU at them.
      */
     tool_ms: 20_000,
     /** HTTP request body */
