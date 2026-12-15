@@ -79,7 +79,7 @@ test('the Claude Code plugin and marketplace name files that exist', () => {
 
 test('every skill of the plugin has a name and a description; the AWA skill is the repository\'s, word for word', () => {
     const skills = fs.readdirSync(path.join(PLUGIN, 'skills'));
-    assert.deepEqual(skills.sort(), ['agentic-workflow-architecture', 'example', 'film', 'show', 'simulate', 'validate']);
+    assert.deepEqual(skills.sort(), ['agentic-workflow-architecture', 'example', 'film', 'handover', 'present', 'show', 'simulate', 'start', 'validate']);
     // The film command carries the recorder of the repository, word for word
     assert.equal(text('plugins/awa-code/skills/film/scripts/film.mjs'), text('tools/video/film.mjs'), 'copy tools/video/film.mjs to plugins/awa-code/skills/film/scripts/film.mjs');
     assert.equal(text('plugins/awa-code/skills/film/scripts/illustrate.mjs'), text('tools/video/illustrate.mjs'), 'copy tools/video/illustrate.mjs to plugins/awa-code/skills/film/scripts/illustrate.mjs');
@@ -131,9 +131,9 @@ test('the AWA skill: its front matter, the files it names, and examples that val
 
 test('the command skills call tools the server has', async () => {
     const tools = await server_tools();
-    for (const skill of ['validate', 'show', 'simulate', 'example']) {
+    for (const skill of ['start', 'validate', 'show', 'simulate', 'example', 'present', 'handover']) {
         const body = lf(path.join(PLUGIN, 'skills', skill, 'SKILL.md'));
-        const named = [...body.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map(m => m[1]).filter(n => /^(validate|show|simulate|load)_/.test(n));
+        const named = [...body.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map(m => m[1]).filter(n => /^(get|validate|show|simulate|load|make|plan)_/.test(n));
         assert.ok(named.length, `${skill} names no tool`);
         for (const name of named) assert.ok(tools.includes(name), `${skill} names ${name}, which the server does not have`);
     }
@@ -181,7 +181,7 @@ test('every plugin package points at the hosted address', () => {
 
 test('each stdio configuration starts the server and lists every tool', async () => {
     const tools = await server_tools();
-    assert.equal(tools.length, 11);
+    assert.equal(tools.length, 12);
     // The plugin packages reach the hosted server; these configurations still start it from a clone
     const entries = [
         ['Cursor project (.cursor/mcp.json)', json('.cursor/mcp.json').mcpServers.awa, { workspaceFolder: ROOT }],
