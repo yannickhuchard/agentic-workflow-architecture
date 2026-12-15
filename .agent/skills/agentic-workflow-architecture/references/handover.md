@@ -38,7 +38,7 @@ Write it exactly like this, in the user's language (`lang`: `en`, `fr`, `de` or 
 - `journeys`: each journey definition, as in its file. A journey record from `simulate_journey` with `return_record` (`portfolio.journeys[i]`, which holds `definition` and `instances`) also works: the records place each activity in the stage where it happened.
 - `workflows`: each workflow, as in its file. Give an envelope's `workflow` property, not the envelope.
 - `files`: the names of the files beside the page, which it links to. Names only, no paths.
-- Write the JSON with a serializer, never by hand, and replace every `<` in it with `<`. A `</script>` inside a description would otherwise end the block.
+- Write the JSON with a serializer, never by hand, and replace every `<` in it with `\u003c`. A `</script>` inside a description would otherwise end the block.
 - Add no other script and no other address. The page loads one script from the AWA website, and that script loads its typefaces from the same place. The documents never leave the user's computer.
 
 The `awa-offline` block shows when the script cannot load, for example with no connection: then the user still has the JSON files. The script removes the block when it draws the page.

@@ -18,7 +18,7 @@ async function refuses(promise, pattern, message) {
     assert.match(text, /Invalid arguments|Input validation/, message);
     assert.match(text, pattern, message);
 }
-const TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier', 'plan_illustrations'];
+const TOOLS = ['get_started', 'validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier', 'plan_illustrations'];
 
 test('discovery: tools, annotations, security schemes, widget metadata and resources', async t => {
     const client = await connect(t);
@@ -36,7 +36,7 @@ test('discovery: tools, annotations, security schemes, widget metadata and resou
     const raw = await client.request({ method: 'tools/list' }, z.object({ tools: z.array(z.looseObject({})) }));
     for (const tool of raw.tools) assert.deepEqual(tool.securitySchemes, [{ type: 'noauth' }], `${tool.name} declares no top-level security scheme`);
     const uris = Object.values(WIDGETS).map(w => w.uri);
-    for (const name of TOOLS.filter(n => !['validate_document', 'make_dossier', 'plan_illustrations'].includes(n))) {
+    for (const name of TOOLS.filter(n => !['get_started', 'validate_document', 'make_dossier', 'plan_illustrations'].includes(n))) {
         const meta = tools.find(x => x.name === name)._meta;
         assert.ok(uris.includes(meta.ui.resourceUri));
         assert.equal(meta['openai/outputTemplate'], meta.ui.resourceUri);
@@ -118,7 +118,9 @@ test('validate_document: a valid workflow, a broken one in plain words, a journe
     assert.equal(alone.structuredContent.kind, 'journey'); assert.equal(alone.structuredContent.valid, true);
     assert.ok(alone.structuredContent.warnings.some(w => w.code === 'workflows_not_given'));
     const together = await call(client, 'validate_document', { document: purchase_journey(), workflows: [purchase()] });
-    assert.equal(together.structuredContent.valid, true); assert.equal(together.structuredContent.warnings.length, 0);
+    assert.equal(together.structuredContent.valid, true);
+    // What the stages wait for comes in the business events: one remark says so, and nothing else is remarked
+    assert.deepEqual(together.structuredContent.warnings.map(w => w.code), ['data_from_events']);
     const wrong = await call(client, 'validate_document', { document: purchase_journey(), workflows: [settlement()] });
     assert.equal(wrong.structuredContent.valid, false, 'a journey that refers to a workflow that was not given is reported');
 
@@ -360,7 +362,7 @@ test('a brand: a DESIGN.md text or a brand.json goes to the view as given, check
     assert.equal(broken.isError, true); assert.match(text_of(broken), /could not be read/);
     await refuses(call(client, 'show_dashboard', { use_claims_example: true, brand: { __proto__: null, constructor: 1 } }), /constructor/);
     const { tools } = await client.listTools();
-    for (const name of TOOLS.filter(n => !['validate_document', 'make_dossier', 'plan_illustrations'].includes(n))) {
+    for (const name of TOOLS.filter(n => !['get_started', 'validate_document', 'make_dossier', 'plan_illustrations'].includes(n))) {
         const tool = tools.find(x => x.name === name);
         assert.ok(tool.inputSchema.properties.brand && /DESIGN\.md/.test(tool.description), `${name} takes a brand and says so`);
         assert.deepEqual(tool.annotations, { title: tool.title, readOnlyHint: true, destructiveHint: false, openWorldHint: false });
@@ -419,7 +421,7 @@ test('make_dossier: the HTML dossier of the example, a client edition that names
     assert.equal(mine.structuredContent.personas.length, 1);
     const none = await call(client, 'make_dossier', {});
     assert.equal(none.isError, true);
-    assert.match(text_of(none), /portfolio, or use_claims_example/);
+    assert.match(text_of(none), /journeys with workflows and events; a portfolio; use_claims_example/);
 });
 
 test('languages: every view tool and make_dossier take lang (en, fr, de, lb); a widget gets its result in English with what changes in each other language', async t => {

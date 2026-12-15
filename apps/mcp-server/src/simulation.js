@@ -68,10 +68,11 @@ export function sample_arguments(schema, depth = 0) {
  * activity (by name), or nothing. Tools the activity declares are called through
  * the engine's runner, which in simulation records the call and executes nothing.
  */
-export function simulated_actor(outputs, clock, notes) {
+export function simulated_actor(outputs, clock, notes, current) {
     return {
         async execute(activity, inputs, context) {
-            const scripted = outputs?.[activity.name];
+            // What the subject whose event is being played has of its own, else what every subject gets
+            const scripted = current?.outputs?.[activity.name] ?? outputs?.[activity.name];
             const attempt = Number(inputs._attempt) || 1;
             const step = scripted?.attempts?.length ? scripted.attempts[Math.min(attempt, scripted.attempts.length) - 1] : scripted;
             if (step?.duration_ms) clock.advance(step.duration_ms);
@@ -90,8 +91,8 @@ export function simulated_actor(outputs, clock, notes) {
 }
 
 /** The options every simulated engine is created with. Nothing here can reach outside the process. */
-export function engine_options({ outputs = {}, tool_results = {}, pricing, clock, notes }) {
-    const actor = simulated_actor(outputs, clock, notes);
+export function engine_options({ outputs = {}, tool_results = {}, pricing, clock, notes, current }) {
+    const actor = simulated_actor(outputs, clock, notes, current);
     return {
         simulate: true,
         // Read by the engine for decision nodes decided by a model: { "<decision name>": { output: { option } } }
@@ -191,10 +192,20 @@ function bounds_reached(runtime, journeys) {
  * Play business events through an in-memory runtime in simulation.
  * @returns {{ portfolio, played, stopped?, bounds_reached, commands_not_called }}
  */
-export async function simulate_journeys(workflows, journeys, events, { outputs, tool_results, pricing, start_time, end_after_ms } = {}) {
+/** The value at a dotted path of an event's data, as the runtime reads a journey's subject key */
+const at_path = (data, path) => String(path || '').split('.').reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), data);
+
+/**
+ * @param options.outputs_by_subject  { "<subject key>": { "<activity name>": step } }: what activities return while that
+ *                                    subject's events are played; other subjects, and waits that run out, get outputs
+ */
+export async function simulate_journeys(workflows, journeys, events, { outputs, outputs_by_subject, tool_results, pricing, start_time, end_after_ms } = {}) {
     const { AwaRuntime, business_event } = await load_sdk();
     const clock = virtual_clock(start_time);
     const notes = { commands_not_called: new Set() };
+    const current = { outputs: undefined };
+    const clock_notes = [];
+    const subject_of = data => { for (const j of journeys) { const v = at_path(data, j.subject?.key); if (v !== undefined && v !== null) return String(v); } return undefined; };
     return quietly(async () => {
         // No store is given: everything the runtime knows lives in this object and is dropped when the call returns.
         // The runtime's own bounds stop a journey that would loop without end and record why (specification 19.11);
@@ -202,7 +213,7 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
         const runtime = new AwaRuntime({
             now: clock.now,
             limits: { runs_per_operation: LIMITS.runs_per_operation, steps_per_run: LIMITS.steps },
-            engine: { ...engine_options({ outputs, tool_results, pricing, clock, notes }), limits: { tokens: LIMITS.tokens } },
+            engine: { ...engine_options({ outputs, tool_results, pricing, clock, notes, current }), limits: { tokens: LIMITS.tokens } },
         });
         for (const workflow of workflows) runtime.register_workflow(workflow);
         for (const journey of journeys) runtime.register_journey(journey);
@@ -211,13 +222,23 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
         let stopped;
         for (const [index, event] of events.entries()) {
             if (Date.now() - started > LIMITS.wall_ms) { stopped = `The simulation took longer than ${LIMITS.wall_ms / 1000} seconds and was stopped after ${index} of ${events.length} events.`; break; }
-            if (event.at !== undefined) clock.set(event.at); else if (event.after_ms) clock.advance(event.after_ms);
+            if (event.at !== undefined) {
+                // Time never goes backwards: an event given before the clock is played at the clock's time, and said so
+                if (event.at < clock.now()) clock_notes.push(`The event "${event.type}" was given for ${new Date(event.at).toISOString()}, but the simulated clock was already at ${new Date(clock.now()).toISOString()} (moved by start_time, earlier events and the durations of scripted activities); it was played at ${new Date(clock.now()).toISOString()}. Give start_time before the first event, or use "after".`);
+                clock.set(event.at);
+            } else if (event.after_ms) clock.advance(event.after_ms);
             const passed = await runtime.tick(clock.now());
-            const result = await runtime.publish(business_event(event.type, event.data || {}, {
-                source: '/awa-mcp/simulation', time: new Date(clock.now()).toISOString(), ...(event.id ? { id: event.id } : {}),
-            }));
+            const subject = subject_of(event.data || {});
+            const given_at = new Date(clock.now()).toISOString();
+            current.outputs = subject !== undefined ? outputs_by_subject?.[subject] : undefined;
+            let result;
+            try {
+                result = await runtime.publish(business_event(event.type, event.data || {}, {
+                    source: '/awa-mcp/simulation', time: new Date(clock.now()).toISOString(), ...(event.id ? { id: event.id } : {}),
+                }));
+            } finally { current.outputs = undefined; }
             played.push({
-                type: event.type, time: new Date(clock.now()).toISOString(), accepted: result.accepted,
+                type: event.type, ...(subject !== undefined ? { subject } : {}), ...(subject !== undefined && outputs_by_subject?.[subject] ? { scripted_apart: true } : {}), time: given_at, accepted: result.accepted,
                 resumed_runs: result.resumed_runs.length, started_runs: result.started_runs.length, journeys: result.journeys.length,
                 waits_timed_out_before: passed.timed_out_runs.length,
                 ...(result.runs_not_started?.length ? { runs_not_started: result.runs_not_started.length } : {}),
@@ -227,7 +248,7 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
         const portfolio = await runtime.export_portfolio();
         return {
             portfolio: JSON.parse(JSON.stringify(portfolio)), played, stopped, bounds_reached: bounds_reached(runtime, journeys).slice(0, 20),
-            commands_not_called: [...notes.commands_not_called],
+            commands_not_called: [...notes.commands_not_called], clock_notes: clock_notes.slice(0, 10),
         };
     });
 }

@@ -13,6 +13,7 @@ const BASE = {
     show_journeys: {},
     simulate_journey: { journeys: [{}], workflows: [{}], events: [{ type: 'quote.requested' }] },
     load_claims_example: {},
+    get_started: {},
     show_dashboard: {},
     show_film: {},
     show_map: {},
