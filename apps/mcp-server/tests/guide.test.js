@@ -215,3 +215,51 @@ test('show_map says the map stage by stage, for a host without the view', async 
     assert.match(text, /1\. Demande: Adhérent: Remplit le formulaire; Agent IA: Vérifie les pièces \| 2\. Signature: Adhérent: Signe/);
     assert.match(text, /if they are presenting/);
 });
+
+test('a subject\'s own outputs go to the runs of that subject\'s journey, whatever keys the event carries and in whatever order the journeys are given', async t => {
+    const client = await connect(t, { isolate: false });
+    // Two journeys told apart by their subject: the customer, and the claim. Both start on the same event, which carries both keys
+    const a = templates(), b = templates();
+    b.workflow.name = 'Handle the claim'; b.journey.name = 'Claim'; b.journey.subject = { ...b.journey.subject, name: 'claim', key: 'claim_id' };
+    const events = [{ type: 'request.submitted', data: { customer_id: 'C-001', claim_id: 'K-9', name: 'Ana Reyes' } }];
+    const simulated_outputs = a.simulation.simulated_outputs;
+    const own = a.simulation.simulated_outputs_by_subject['C-002'];
+    const reviewed = r => Object.fromEntries(r.structuredContent.ways.map(w => [w.journey, w.runs.some(x => x.activities.includes('Review the request'))]));
+    for (const order of [[a, b], [b, a]]) {
+        const args = { journeys: order.map(x => x.journey), workflows: order.map(x => x.workflow), events, simulated_outputs };
+        const claim = await call(client, 'simulate_journey', { ...args, simulated_outputs_by_subject: { 'K-9': own } });
+        assert.ok(!claim.isError, text_of(claim));
+        assert.deepEqual(reviewed(claim), { 'Customer request': false, Claim: true });
+        assert.deepEqual(claim.structuredContent.scripted_apart, ['K-9']);
+        assert.deepEqual([...claim.structuredContent.events_played[0].subjects].sort(), ['C-001', 'K-9']);
+        const customer = await call(client, 'simulate_journey', { ...args, simulated_outputs_by_subject: { 'C-001': own } });
+        assert.deepEqual(reviewed(customer), { 'Customer request': true, Claim: false });
+    }
+});
+
+test('a subject\'s own outputs hold in the runs its workflow calls, and in a run another event or a wait moves on', async t => {
+    const client = await connect(t, { isolate: false });
+    const { workflow, journey, simulation } = templates();
+    const id = () => crypto.randomUUID();
+    // The template's workflow, called through two levels of call activities, after a wait that runs out
+    const caller = (name, called, wait) => {
+        const role = id(), start = id(), hold = id(), step = id();
+        return {
+            id: id(), name, version: '1.0.0', awa_version: '1.1', roles: [{ id: role, name: 'Operator', actor_type: 'application' }],
+            activities: [{ id: step, name: `Call ${called.name}`, role_id: role, actor_type: 'application', is_expandable: true, expansion_workflow_id: called.id }],
+            events: wait ? [
+                { id: start, name: 'Asked', event_type: 'start', event_definition: { kind: 'message', name: 'request.submitted' } },
+                { id: hold, name: 'Papers', event_type: 'intermediate', event_definition: { kind: 'message', name: 'papers.received', correlation_key: 'customer_id', timeout: 'P1D' } },
+            ] : [],
+            edges: wait ? [{ id: id(), source_id: start, target_id: hold }, { id: id(), source_id: hold, target_id: step }] : [],
+        };
+    };
+    const middle = caller('Middle', workflow, false), outer = caller('Outer', middle, true);
+    const moved = JSON.parse(JSON.stringify(journey).replaceAll(workflow.id, outer.id));
+    const result = await call(client, 'simulate_journey', {
+        journeys: [moved], workflows: [outer, middle, workflow], events: simulation.events.slice(0, 2),
+        simulated_outputs: simulation.simulated_outputs, simulated_outputs_by_subject: simulation.simulated_outputs_by_subject, then_wait: 'P3D',
+    });
+    assert.ok(!result.isError, text_of(result));
+    assert.deepEqual(result.structuredContent.scripted_apart, ['C-002'], text_of(result));
+});

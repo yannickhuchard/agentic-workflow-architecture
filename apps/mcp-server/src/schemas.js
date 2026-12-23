@@ -63,7 +63,7 @@ export const simulated_outputs = z.record(name, simulated_step.extend({
     .describe('What each activity returns in the simulation, by activity name: { "<activity name>": { "output": { ... } } }. For a decision node decided by a model, use { "<decision name>": { "output": { "option": "<option id>" } } }. Activities not listed return no business data.');
 
 export const simulated_outputs_by_subject = z.record(z.string().min(1).max(200), simulated_outputs).refine(value => Object.keys(value).length <= 100, 'At most 100 subjects.')
-    .describe('What activities return for one subject only, by subject key (the value of the journey\'s subject key in the events, such as "C-002"): { "<subject key>": { "<activity name>": { "output": { ... } } } }. Used while that subject\'s events are played; every other subject gets simulated_outputs. Use it to give one customer a different case: a doubtful file, a refusal, a delay.');
+    .describe('What activities return for one subject only, by subject key (the value of the journey\'s subject key in the events, such as "C-002"): { "<subject key>": { "<activity name>": { "output": { ... } } } }. Used in the runs of that subject\'s journeys, whichever event or wait moves them; every other subject gets simulated_outputs. Use it to give one customer a different case: a doubtful file, a refusal, a delay.');
 
 export const simulated_tool_results = bounded(z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/), z.unknown()), 100_000, 'simulated_tool_results')
     .describe('What each declared tool returns in the simulation, by tool name. Tools are never executed.');

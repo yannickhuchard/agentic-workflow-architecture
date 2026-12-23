@@ -529,7 +529,8 @@ export class SubworkflowCalls {
     }
 
     has_run(run_id: UUID): boolean {
-        return this.runs.some(r => r.run_id === run_id) || this.live.has(run_id);
+        // A run a child has just started is on the child's list before it is on this one: ask the children too
+        return this.runs.some(r => r.run_id === run_id) || this.live.has(run_id) || [...this.live.values()].some(child => child.hasSubworkflowRun(run_id));
     }
 
     // ------------------------------------------------------------------ cancellation

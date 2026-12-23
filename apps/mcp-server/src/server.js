@@ -123,7 +123,7 @@ function journeys_result(story, played, extra = {}, branded, portfolio, lang) {
         + ((extra.clock_notes || []).length ? ` ${extra.clock_notes.slice(0, 2).join(' ')}` : '');
     // The way each subject went, for a reader without the view; the subjects scripted apart are named
     const ways = portfolio ? subject_paths(portfolio) : [];
-    const apart = [...new Set((played || []).filter(p => p.scripted_apart).map(p => p.subject))];
+    const apart = extra.scripted_apart || [];
     const way_text = ways.length ? ` Each one's way: ${ways.slice(0, 6).map(w => `${w.name || w.subject}${apart.includes(w.subject) ? ' (scripted apart)' : ''}: ${w.runs.map(r => `${r.workflow} ${r.status}${r.activities.length ? ` (${r.activities.join(' → ')})` : ''}`).join(', ') || 'no run'}`).join('; ')}.` : '';
     const recs = view && lang && lang !== 'en' ? recommend(portfolio, lang) : view?.recommendations;
     const top = (recs?.journeys || []).flatMap(j => (j.recommendations || []).slice(0, 2).map(r => r.title || r.text).filter(Boolean)).slice(0, 3);
@@ -134,7 +134,7 @@ function journeys_result(story, played, extra = {}, branded, portfolio, lang) {
     const text = summary.journeys.length
         ? `Simulated: ${plural(summary.journeys.length, 'journey')}, ${plural(customers, 'journey record')}. ${summary.journeys.map(j => `${j.name}: ${j.customers.map(c => `${c.name} (${c.outcome || 'under way'})`).join(', ')}`).join('. ')}. Tools and models were simulated; nothing was executed.${way_text}${told}${top.length ? ` First recommendations: ${top.join('; ')}.` : ''}${then.text}`
         : empty + told + next('check that the first event is a trigger of the journey with starts_journey and that its data carries the subject key.').text;
-    return text_result(text, ...with_brand(branded, { simulated: true, ...summary, ...(played ? { events_played: played } : {}), ...(failures.length ? { failures } : {}), ...(ways.length ? { ways } : {}), ...(apart.length ? { scripted_apart: apart } : {}), ...(top.length ? { recommendations: top } : {}), ...extra, next_steps: then.steps },
+    return text_result(text, ...with_brand(branded, { simulated: true, ...summary, ...(played ? { events_played: played } : {}), ...(failures.length ? { failures } : {}), ...(ways.length ? { ways } : {}), ...(top.length ? { recommendations: top } : {}), ...extra, next_steps: then.steps },
         { awa: { view: 'journeys', story, source: 'simulated', ...(view ? { recommendations: view.recommendations, translations: view.translations } : {}), ...(summary.journeys.length ? {} : { empty }), ...(lang ? { lang } : {}) } }));
 }
 
@@ -319,7 +319,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             }
             if (!args.journeys || !args.workflows) throw new DocumentError('Give a portfolio, or both journeys and workflows (with the events to play).');
             const { story, result } = await play(args, sim);
-            return journeys_result(story, result.played, { ...(result.stopped ? { stopped: result.stopped } : {}), ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}) }, branded, result.portfolio, args.lang);
+            return journeys_result(story, result.played, { ...(result.stopped ? { stopped: result.stopped } : {}), ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}), ...(result.scripted_apart.length ? { scripted_apart: result.scripted_apart } : {}) }, branded, result.portfolio, args.lang);
         }, { widget: 'journeys', invoking: 'Opening the journey view…', invoked: 'Journeys shown' });
 
     tool('simulate_journey', 'Simulate customer journeys',
@@ -343,6 +343,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}),
                 ...(result.commands_not_called.length ? { commands_not_called: result.commands_not_called } : {}),
                 ...(result.clock_notes?.length ? { clock_notes: result.clock_notes } : {}),
+                ...(result.scripted_apart.length ? { scripted_apart: result.scripted_apart } : {}),
                 runs: result.portfolio.journeys.flatMap(j => j.instances.flatMap(i => i.instance.runs.map(r => ({ journey: String(j.definition.name).slice(0, 120), subject: String(i.instance.subject_key).slice(0, 80), workflow: String(r.workflow_name).slice(0, 120), status: String(r.status).slice(0, 40) })))).slice(0, 200),
             }, branded, result.portfolio, args.lang);
         }, { widget: 'journeys', invoking: 'Simulating the journeys…', invoked: 'Simulated journeys ready' });

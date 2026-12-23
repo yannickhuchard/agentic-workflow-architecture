@@ -68,11 +68,11 @@ export function sample_arguments(schema, depth = 0) {
  * activity (by name), or nothing. Tools the activity declares are called through
  * the engine's runner, which in simulation records the call and executes nothing.
  */
-export function simulated_actor(outputs, clock, notes, current) {
+export function simulated_actor(outputs, clock, notes, outputs_of) {
     return {
         async execute(activity, inputs, context) {
-            // What the subject whose event is being played has of its own, else what every subject gets
-            const scripted = current?.outputs?.[activity.name] ?? outputs?.[activity.name];
+            // What the subject of this run's journey has of its own, else what every subject gets
+            const scripted = outputs_of?.(context?.run_id)?.[activity.name] ?? outputs?.[activity.name];
             const attempt = Number(inputs._attempt) || 1;
             const step = scripted?.attempts?.length ? scripted.attempts[Math.min(attempt, scripted.attempts.length) - 1] : scripted;
             if (step?.duration_ms) clock.advance(step.duration_ms);
@@ -91,8 +91,8 @@ export function simulated_actor(outputs, clock, notes, current) {
 }
 
 /** The options every simulated engine is created with. Nothing here can reach outside the process. */
-export function engine_options({ outputs = {}, tool_results = {}, pricing, clock, notes, current }) {
-    const actor = simulated_actor(outputs, clock, notes, current);
+export function engine_options({ outputs = {}, tool_results = {}, pricing, clock, notes, outputs_of }) {
+    const actor = simulated_actor(outputs, clock, notes, outputs_of);
     return {
         simulate: true,
         // Read by the engine for decision nodes decided by a model: { "<decision name>": { output: { option } } }
@@ -196,24 +196,37 @@ function bounds_reached(runtime, journeys) {
 const at_path = (data, path) => String(path || '').split('.').reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), data);
 
 /**
- * @param options.outputs_by_subject  { "<subject key>": { "<activity name>": step } }: what activities return while that
- *                                    subject's events are played; other subjects, and waits that run out, get outputs
+ * @param options.outputs_by_subject  { "<subject key>": { "<activity name>": step } }: what activities return in the runs of
+ *                                    that subject's journeys, whichever event or wait moves them; other runs get outputs
  */
 export async function simulate_journeys(workflows, journeys, events, { outputs, outputs_by_subject, tool_results, pricing, start_time, end_after_ms } = {}) {
     const { AwaRuntime, business_event } = await load_sdk();
     const clock = virtual_clock(start_time);
     const notes = { commands_not_called: new Set() };
-    const current = { outputs: undefined };
     const clock_notes = [];
     const subject_of = data => { for (const j of journeys) { const v = at_path(data, j.subject?.key); if (v !== undefined && v !== null) return String(v); } return undefined; };
     return quietly(async () => {
         // No store is given: everything the runtime knows lives in this object and is dropped when the call returns.
         // The runtime's own bounds stop a journey that would loop without end and record why (specification 19.11);
         // the worker thread (src/isolation.js) remains the guarantee for anything they do not cover.
+        // Whose run it is comes from the journey the run belongs to, never from the event: an event may carry the keys of several journeys
+        const run_subject = new Map(), scripted_apart = new Set();
+        const outputs_of = run_id => {
+            if (!outputs_by_subject || !run_id) return undefined;
+            if (!run_subject.has(run_id)) {
+                const instance = runtime.list_journey_instances().find(i => i.runs.some(r => r.run_id === run_id || runtime.get_run(r.run_id)?.hasSubworkflowRun(run_id)));
+                if (!instance) return undefined;
+                run_subject.set(run_id, instance.subject_key);
+            }
+            const subject = run_subject.get(run_id);
+            const own = subject !== undefined && Object.hasOwn(outputs_by_subject, subject) ? outputs_by_subject[subject] : undefined;
+            if (own) scripted_apart.add(subject);
+            return own;
+        };
         const runtime = new AwaRuntime({
             now: clock.now,
             limits: { runs_per_operation: LIMITS.runs_per_operation, steps_per_run: LIMITS.steps },
-            engine: { ...engine_options({ outputs, tool_results, pricing, clock, notes, current }), limits: { tokens: LIMITS.tokens } },
+            engine: { ...engine_options({ outputs, tool_results, pricing, clock, notes, outputs_of }), limits: { tokens: LIMITS.tokens } },
         });
         for (const workflow of workflows) runtime.register_workflow(workflow);
         for (const journey of journeys) runtime.register_journey(journey);
@@ -228,17 +241,15 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
                 clock.set(event.at);
             } else if (event.after_ms) clock.advance(event.after_ms);
             const passed = await runtime.tick(clock.now());
-            const subject = subject_of(event.data || {});
             const given_at = new Date(clock.now()).toISOString();
-            current.outputs = subject !== undefined ? outputs_by_subject?.[subject] : undefined;
-            let result;
-            try {
-                result = await runtime.publish(business_event(event.type, event.data || {}, {
-                    source: '/awa-mcp/simulation', time: new Date(clock.now()).toISOString(), ...(event.id ? { id: event.id } : {}),
-                }));
-            } finally { current.outputs = undefined; }
+            const result = await runtime.publish(business_event(event.type, event.data || {}, {
+                source: '/awa-mcp/simulation', time: given_at, ...(event.id ? { id: event.id } : {}),
+            }));
+            // The subjects of the journeys the event concerned; one that concerned none is named by the key it carries
+            const subjects = [...new Set(result.journeys.map(id => runtime.list_journey_instances().find(i => i.id === id)?.subject_key).filter(k => k !== undefined))];
+            const subject = subjects[0] ?? subject_of(event.data || {});
             played.push({
-                type: event.type, ...(subject !== undefined ? { subject } : {}), ...(subject !== undefined && outputs_by_subject?.[subject] ? { scripted_apart: true } : {}), time: given_at, accepted: result.accepted,
+                type: event.type, ...(subject !== undefined ? { subject } : {}), ...(subjects.length > 1 ? { subjects } : {}), time: given_at, accepted: result.accepted,
                 resumed_runs: result.resumed_runs.length, started_runs: result.started_runs.length, journeys: result.journeys.length,
                 waits_timed_out_before: passed.timed_out_runs.length,
                 ...(result.runs_not_started?.length ? { runs_not_started: result.runs_not_started.length } : {}),
@@ -248,7 +259,7 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
         const portfolio = await runtime.export_portfolio();
         return {
             portfolio: JSON.parse(JSON.stringify(portfolio)), played, stopped, bounds_reached: bounds_reached(runtime, journeys).slice(0, 20),
-            commands_not_called: [...notes.commands_not_called], clock_notes: clock_notes.slice(0, 10),
+            commands_not_called: [...notes.commands_not_called], clock_notes: clock_notes.slice(0, 10), scripted_apart: [...scripted_apart],
         };
     });
 }

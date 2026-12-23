@@ -1443,6 +1443,7 @@ export class WorkflowEngine {
                     record: event => this.record({ ...event, ...ref, attempt }),
                     payload: value => this.journal.payload(value),
                     attempt_seq: started.seq,
+                    run_id: this.runId,
                 };
                 if ((activity.tools || []).length > 0) {
                     const performer = this.performers.get(token.id);
