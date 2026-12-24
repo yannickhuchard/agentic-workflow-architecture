@@ -69,6 +69,31 @@ function names_of(document) {
     return names;
 }
 
+/** The names of the data a condition reads (the first part of each path), from its text: literals and keywords left out */
+export function read_names(expression) {
+    if (typeof expression !== 'string') return [];
+    const tokens = expression.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, ' "" ').match(/&&|\|\||==|!=|>=|<=|[<>!()]|""|-?\d+(?:\.\d+)?|[A-Za-z_$][\w$.-]*/g) || [];
+    const names = new Set();
+    for (const [i, t] of tokens.entries()) {
+        if (!/^[A-Za-z_$]/.test(t) || ['typeof', 'exists', 'true', 'false', 'null'].includes(t)) continue;
+        if (['==', '!=', '>=', '<=', '>', '<'].includes(tokens[i - 1])) continue;
+        names.add(t.split('.')[0]);
+    }
+    return [...names];
+}
+
+/** The data a workflow's activities and decisions say they give out: declared outputs, what their contracts require, decision outputs */
+function produced_by(workflow) {
+    const out = new Set();
+    for (const a of workflow.activities || []) {
+        for (const o of a.outputs || []) if (o?.name) out.add(String(o.name).split('.')[0]);
+        for (const r of a.outcome_contract?.output_schema?.required || []) out.add(String(r));
+        for (const p of a.outcome_contract?.postconditions || []) for (const n of read_names(p.expression)) out.add(n);
+    }
+    for (const d of workflow.decision_nodes || []) for (const o of d.decision_table?.outputs || []) if (o?.name) out.add(String(o.name));
+    return out;
+}
+
 /**
  * Validate one document: its schema, then its integrity (references, expressions, durations).
  * @param related_workflows  parsed workflows a journey may refer to
@@ -103,6 +128,15 @@ export async function validate_document(document, related_workflows = []) {
             }
             if (!has_start && parsed.activities.filter(a => !targets.has(a.id) && !handlers.has(a.id)).length > 1) add(warnings, 'The workflow', 'has no start event and more than one activity without an incoming edge; a run starts at the first of them.', 'ambiguous_start');
             if (!parsed.awa_version) add(warnings, 'The workflow', 'does not state "awa_version".', 'no_awa_version');
+            // Data a route reads that no activity says it gives: the run's input or an event must bring it, or a simulation scripts it
+            const made = produced_by(parsed), node_name = new Map([...parsed.activities, ...parsed.events, ...parsed.decision_nodes].map(n => [n.id, n.name]));
+            const reads = [
+                ...parsed.edges.filter(e => e.condition).map(e => [`edge from "${text(node_name.get(e.source_id) ?? '?', 60)}"`, read_names(e.condition)]),
+                ...parsed.decision_nodes.map(d => [`decision "${text(d.name, 60)}"`, (d.decision_table?.inputs || []).flatMap(i => read_names(i.expression ?? i.name))]),
+            ];
+            const unmade = new Map();
+            for (const [at, names] of reads) for (const n of names) if (!made.has(n)) unmade.set(n, [...(unmade.get(n) || []), at]);
+            for (const [n, at] of [...unmade].slice(0, 10)) add(warnings, at[0], `reads "${n}", which no activity declares among its outputs. Unless the run's input or an event's data brings it, a simulation must script it: simulated_outputs: { "<activity name>": { "output": { "${n}": ... } } }.`, 'data_not_produced');
         }
     } else {
         const schema = sdk.JourneyDefinitionSchema.safeParse(document);
@@ -116,6 +150,32 @@ export async function validate_document(document, related_workflows = []) {
             if (!related_workflows.length) {
                 const referred = new Set([...parsed.stages.flatMap(s => [...s.workflows, s.on_enter?.start_workflow]), ...parsed.triggers.map(t => t.start_workflow)].filter(Boolean));
                 if (referred.size) add(warnings, 'The journey', `refers to ${referred.size} workflow(s) that were not given, so those references were not checked.`, 'workflows_not_given');
+            } else {
+                // What a stage waits for must come from an event's data or from the outputs of a workflow it runs
+                const made = new Set(related_workflows.flatMap(w => [...produced_by(w)]));
+                const reads = [
+                    ...parsed.stages.filter(st => st.complete_when).map(st => [`stage "${text(st.name, 60)}", complete_when`, read_names(st.complete_when)]),
+                    ...parsed.goals.map(g => [`goal "${text(g.name, 60)}"`, read_names(g.expression)]),
+                ];
+                // A stage that waits for what only a workflow of an earlier stage gives moves on when that run ends, not when the work is done
+                const wf_name = new Map(related_workflows.map(w => [w.id, w.name]));
+                const by = new Map(related_workflows.map(w => [w.id, produced_by(w)]));
+                for (const [k, st] of parsed.stages.entries()) {
+                    if (!k || !st.complete_when) continue;
+                    const own = new Set([...st.workflows, st.on_enter?.start_workflow].filter(Boolean));
+                    const names = read_names(st.complete_when);
+                    const from = related_workflows.filter(w => !own.has(w.id) && names.some(n => by.get(w.id).has(n)));
+                    if (from.length && !related_workflows.some(w => own.has(w.id) && names.some(n => by.get(w.id).has(n)))) {
+                        add(warnings, `stage "${text(st.name, 60)}", complete_when`, `waits for data that only "${text(wf_name.get(from[0].id), 60)}" gives, a workflow of an earlier stage. A journey learns a run's data when the run ends, so the stages it spans all move on at once at its end, and the measures put the whole time on the first. Give each stage its own workflow, or let the workflow publish a business event at the milestone (an event with mode publish) that the stage waits for.`, 'stage_moves_at_run_end');
+                    }
+                }
+                // One remark for them all: often they come in the business events' data, which is right, and a simulation must carry them
+                const from_events = new Map();
+                for (const [at, names] of reads) for (const n of names) if (!made.has(n) && !from_events.has(n)) from_events.set(n, at);
+                if (from_events.size) {
+                    const listed = [...from_events].slice(0, 10).map(([n, at]) => `"${n}" (${at})`).join(', ');
+                    add(warnings, 'The journey', `reads ${listed}, which no workflow of the journey declares among its outputs. They must come in the business events' data (such as { "type": "...", "data": { "${parsed.subject.key}": "...", "${from_events.keys().next().value}": ... } }), or be declared as outputs of the activities that give them; in a simulation, put them in the events or in simulated_outputs.`, 'data_from_events');
+                }
             }
         }
     }
@@ -222,10 +282,17 @@ export function run_summary(workflow, run) {
         : [];
     const cost = run.priced && end?.data && (end.data.cost !== undefined || end.data.execution_cost !== undefined) ? { amount: end.data.cost ?? end.data.execution_cost, currency: end.data.currency } : undefined;
     const needs_outputs = failures.some(f => f.code === 'NO_ROUTE' || f.code === 'CONTRACT_VIOLATION');
+    // Why the run went where it went: every move that was not the only way on
+    const names = new Map([...workflow.activities, ...workflow.events, ...workflow.decision_nodes].map(n => [n.id, n.name]));
+    const conditions = new Map(workflow.edges.map(e => [e.id, e.condition]));
+    const routes = of('token.moved').filter(e => e.data?.reason && e.data.reason !== 'unconditional').slice(0, 30).map(e => ({
+        from: text(names.get(e.data.from_node_id) ?? '?', 120), to: text(names.get(e.data.to_node_id) ?? '?', 120), reason: text(e.data.reason, 30),
+        ...(conditions.get(e.data.edge_id) ? { condition: text(conditions.get(e.data.edge_id), 160) } : {}),
+    }));
     return {
         simulated: true, workflow: text(workflow.name, 120), status: run.status, steps: run.steps,
         journal_events: events.length, ...(run.truncated ? { journal_truncated: true } : {}),
-        path,
+        path, routes, outputs: run_outputs(events),
         decisions: of('decision.evaluated').map(e => ({
             decision: text(e.node_name, 120), method: e.data?.method ? text(e.data.method, 20) : undefined,
             rule: Array.isArray(e.data?.matched_rules) && e.data.matched_rules.length ? text(e.data.matched_rules.map(r => r.description || `rule ${r.index}`).join('; '), 200) : undefined,
@@ -245,6 +312,53 @@ export function run_summary(workflow, run) {
         ...(failures.some(f => f.code === 'CONTEXT_MISSING') ? { context_hint: 'An activity is bound to read a context that nothing has written. Give the context an initial_value, or script the activity that writes it: simulated_outputs: { "<activity name>": { "contexts": { "<context name>": { ... } } } }.' } : {}),
         ...(needs_outputs ? { hint: 'Simulated activities return no business data unless you supply it. Pass simulated_outputs: { "<activity name>": { "output": { ... } } } with the fields the conditions, decision tables or outcome contracts read, then simulate again.' } : {}),
     };
+}
+
+/** Why runs of a simulated portfolio failed, from their journals: the place, the code and the message */
+export function run_failures(portfolio, max = 20) {
+    const found = [];
+    for (const j of portfolio.journeys || []) for (const entry of j.instances || []) {
+        const journals = new Map((entry.runs || []).map(r => [r.run_id, r.events || []]));
+        for (const ref of entry.instance?.runs || []) {
+            if (ref.status !== 'failed' || found.length >= max) continue;
+            const failed = (journals.get(ref.run_id) || []).filter(e => e.type === 'token.failed' || e.type === 'run.failed').find(e => e.data?.error) || {};
+            const code = text(failed.data?.error?.code ?? '', 40);
+            found.push({
+                journey: text(j.definition?.name, 120), subject: text(entry.instance.subject_key, 80), workflow: text(ref.workflow_name, 120),
+                at: text(failed.node_name ?? '', 120), code, message: text(failed.data?.error?.message ?? 'no reason was recorded', 300),
+                ...(code === 'NO_ROUTE' || code === 'CONTRACT_VIOLATION' ? { hint: 'Script what the activity returns in simulated_outputs (or simulated_outputs_by_subject for this subject only), with the fields the contract or the conditions read.' } : {}),
+            });
+        }
+    }
+    return found;
+}
+
+/** The way each subject went, from the journals: the workflows run for it and the activities done in each, for a reader without the view */
+export function subject_paths(portfolio, max = 12) {
+    const out = [];
+    for (const j of portfolio.journeys || []) for (const entry of j.instances || []) {
+        if (out.length >= max) return out;
+        const journals = new Map((entry.runs || []).map(r => [r.run_id, r.events || []]));
+        const runs = (entry.instance?.runs || []).slice(0, 6).map(ref => {
+            const done = (journals.get(ref.run_id) || []).filter(e => e.type === 'activity.completed' && e.node_name).map(e => text(e.node_name, 60));
+            return { workflow: text(ref.workflow_name, 120), status: ref.status, activities: done.slice(0, 12) };
+        });
+        out.push({ journey: text(j.definition?.name, 120), subject: text(entry.instance?.subject_key, 80), ...(entry.instance?.data?.name ? { name: text(entry.instance.data.name, 80) } : {}), runs });
+    }
+    return out;
+}
+
+/** What each activity of a simulated run returned, from its journal, for a reader without the view */
+export function run_outputs(events, max = 12) {
+    const out = [];
+    for (const e of events) {
+        if (e.type !== 'activity.completed' || !e.node_name) continue;
+        const raw = e.data?.output && typeof e.data.output === 'object' ? e.data.output : {};
+        const fields = Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith('_')).slice(0, 8).map(([k, v]) => [k, typeof v === 'object' ? text(JSON.stringify(v), 80) : v]));
+        out.push({ activity: text(e.node_name, 120), ...(e.data?.actor_type ? { actor: e.data.actor_type } : {}), output: fields });
+        if (out.length >= max) break;
+    }
+    return out;
 }
 
 // ------------------------------------------------------------------ the story of journeys

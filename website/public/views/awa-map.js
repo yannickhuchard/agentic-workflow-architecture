@@ -90,10 +90,7 @@ function from_journey(journey, workflows, instances, words) {
     }
     for (const name of [W.ai_agents, W.people, W.systems]) for (const [lane, i, text] of placed) if (lane === name) put(lane, i, text);
     const order = [subject, W.ai_agents, W.people, W.systems, W.partners].filter(name => lanes.has(name));
-    for (const g of list(journey.goals)) {
-        const same = stages.findIndex(s => s.complete_when && s.complete_when === g.expression);
-        put(W.milestones, same >= 0 ? same : seen('g:' + g.id) ?? stages.length - 1, g.name || g.id);
-    }
+    for (const g of list(journey.goals)) put(W.milestones, goal_stage(journey, g) ?? seen('g:' + g.id) ?? stages.length - 1, g.name || g.id);
     const exits = list(journey.exits).map(x => `- ${x.reason || x.event}`);
     return {
         title: str(journey.name), description: str(journey.description), stages: stages.map(s => str(s.name || s.id)),
@@ -101,6 +98,18 @@ function from_journey(journey, workflows, instances, words) {
             ...(lanes.has(W.milestones) ? [{ name: W.milestones, kind: 'milestone', cells: lanes.get(W.milestones).map(c => c.join('\n') || null) }] : [])],
         sections: exits.length ? [{ title: W.ways_out, text: exits.join('\n') }] : [],
     };
+}
+/**
+ * The stage a goal is reached in, from the definition alone: the first stage whose completion condition establishes the
+ * whole goal, every condition the goal joins with && among those the stage's condition joins ("delivered == true" is not
+ * enough for "delivered == true && veto != true"). Undefined when no stage says; an expression with || is never inferred.
+ */
+function goal_stage(journey, goal) {
+    const parts = text => (/\|\|/.test(text) ? null : text.split('&&').map(p => p.trim().replace(/^\((.*)\)$/, '$1').replace(/\s+/g, ' ').trim()).filter(Boolean));
+    const want = parts(str(goal && goal.expression));
+    if (!want || !want.length) return undefined;
+    const at = list(journey.stages).findIndex(s => { const has = s.complete_when ? parts(str(s.complete_when)) : null; return !!has && want.every(p => has.includes(p)); });
+    return at >= 0 ? at : undefined;
 }
 /** A workflow's activities in the order they are reached from its start */
 function in_order(w) {
@@ -212,6 +221,6 @@ function mount(root, map, words) {
     new ResizeObserver(fit).observe(sheet); fit();
 }
 
-const api = { from_journey, html, mount, in_order, WORDS, LANES };
+const api = { from_journey, html, mount, in_order, goal_stage, WORDS, LANES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.AWA_MAP = api;
 })();
