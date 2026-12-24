@@ -142,6 +142,8 @@ class ActorContext:
     payload: Callable[[Any], Any] | None = None
     # The `seq` of the attempt's `activity.started` in the run's journal
     attempt_seq: int | None = None
+    # The run the activity belongs to: a child run's own, for an activity of a sub-workflow
+    run_id: str | None = None
 
 
 # ----------------------------------------------------------------------

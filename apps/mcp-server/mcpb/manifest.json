@@ -28,6 +28,7 @@
     }
   },
   "tools": [
+    { "name": "get_started", "description": "The steps toward what the user wants, starter documents that pass validation, and fresh ids" },
     { "name": "validate_document", "description": "Check a workflow or journey document and return each problem in plain words" },
     { "name": "show_workflow", "description": "Show a workflow as a graph with its actors, decisions, events and the data that moves" },
     { "name": "simulate_workflow", "description": "Run a workflow once in simulation and replay its path, decisions, waits and failures" },

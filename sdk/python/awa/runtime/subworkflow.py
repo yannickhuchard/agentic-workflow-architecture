@@ -437,7 +437,9 @@ class SubworkflowCalls:
         return any(child.owns_token(token_id) for child in self.live.values())
 
     def has_run(self, run_id: str) -> bool:
-        return run_id in self.live or any(r["run_id"] == run_id for r in self.runs)
+        # A run a child has just started is on the child's list before it is on this one: ask the children too
+        return (run_id in self.live or any(r["run_id"] == run_id for r in self.runs)
+                or any(child.has_subworkflow_run(run_id) for child in self.live.values()))
 
     # ------------------------------------------------------------------ cancellation
 

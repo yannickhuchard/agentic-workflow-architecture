@@ -655,7 +655,7 @@
       "hostedLong": "hébergé · sans compte · sans clé",
       "health": "santé : `/health` répond `ok`",
       "tabs": "Assistants",
-      "toolsTitle": "Les onze outils",
+      "toolsTitle": "Les douze outils",
       "colTool": "Outil",
       "colDoes": "Ce qu’il fait",
       "colView": "Vue",
@@ -670,12 +670,12 @@
       },
       "claudecode": {
         "name": "Claude Code",
-        "steps": ["Ajoutez la marketplace et installez le plugin, depuis GitHub : aucun clone n’est nécessaire.", "Lancez `/reload-plugins`, ou ouvrez une nouvelle session.", "Lancez `/mcp` : `plugin:awa:awa` est connecté, avec onze outils.", "Essayez `/awa:example`, ou demandez : « Valide ce workflow. »"],
-        "note": "Le plugin apporte le serveur, la skill AWA et cinq commandes : `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, et `/awa:film`, qui écrit aussi le film d’un parcours en vidéo MP4 sur votre ordinateur."
+        "steps": ["Ajoutez la marketplace et installez le plugin, depuis GitHub : aucun clone n’est nécessaire.", "Lancez `/reload-plugins`, ou ouvrez une nouvelle session.", "Lancez `/mcp` : `plugin:awa:awa` est connecté, avec douze outils.", "Essayez `/awa:start`, `/awa:example`, ou demandez : « Valide ce workflow. »"],
+        "note": "Le plugin apporte le serveur, la skill AWA et huit commandes : `/awa:start`, qui modélise un parcours pas à pas, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:handover`, et `/awa:film`, qui écrit aussi le film d’un parcours en vidéo MP4 sur votre ordinateur."
       },
       "desktop": {
         "name": "Claude Desktop",
-        "steps": ["Claude Desktop affiche les connecteurs personnalisés de votre compte claude.ai : ajoutez-y AWA, comme dans l’onglet claude.ai.", "Dans une conversation, choisissez **+**, puis **Connecteurs** : AWA y figure avec ses onze outils.", "Demandez : « Charge l’exemple de sinistres AWA et montre son tableau de bord. »"],
+        "steps": ["Claude Desktop affiche les connecteurs personnalisés de votre compte claude.ai : ajoutez-y AWA, comme dans l’onglet claude.ai.", "Dans une conversation, choisissez **+**, puis **Connecteurs** : AWA y figure avec ses douze outils.", "Demandez : « Charge l’exemple de sinistres AWA et montre son tableau de bord. »"],
         "note": "Pour exécuter le serveur sur votre propre ordinateur, construisez le paquet MCP depuis un clone : `npm run bundle:mcpb` dans `apps/mcp-server`."
       },
       "chatgpt": {
@@ -690,8 +690,8 @@
       },
       "cursor": {
         "name": "Cursor",
-        "steps": ["Ouvrez `~/.cursor/mcp.json` (ou `.cursor/mcp.json` dans un projet).", "Ajoutez le serveur `awa` avec l’adresse hébergée, comme ci-dessous.", "Dans **Cursor Settings**, section MCP, activez `awa` : il affiche onze outils."],
-        "note": "Le plugin Cursor de `plugins/awa-code` ajoute la skill AWA, une règle pour les fichiers `.awa.json` et quatre commandes."
+        "steps": ["Ouvrez `~/.cursor/mcp.json` (ou `.cursor/mcp.json` dans un projet).", "Ajoutez le serveur `awa` avec l’adresse hébergée, comme ci-dessous.", "Dans **Cursor Settings**, section MCP, activez `awa` : il affiche douze outils."],
+        "note": "Le plugin Cursor de `plugins/awa-code` ajoute la skill AWA, une règle pour les fichiers `.awa.json` et huit commandes."
       },
       "codex": {
         "name": "Codex",
@@ -700,16 +700,17 @@
       },
       "gemini": {
         "name": "Gemini CLI",
-        "steps": ["Clonez le dépôt et liez l’extension de `plugins/awa-code`.", "Lancez `gemini` puis `/mcp` : le serveur `awa` figure avec onze outils.", "Demandez : « Valide examples/claims-settlement/claims-settlement.awa.json avec les outils AWA. »"],
+        "steps": ["Clonez le dépôt et liez l’extension de `plugins/awa-code`.", "Lancez `gemini` puis `/mcp` : le serveur `awa` figure avec douze outils.", "Demandez : « Valide examples/claims-settlement/claims-settlement.awa.json avec les outils AWA. »"],
         "note": "L’extension se connecte au serveur hébergé ; `git pull` la tient à jour."
       },
       "vibe": {
         "name": "Mistral Vibe",
-        "steps": ["Clonez le dépôt et liez le dossier du plugin dans `~/.vibe/plugins`.", "Lancez `vibe` et demandez : « Quels outils AWA as-tu ? » Il liste les onze outils.", "Les skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate` et `awa:example` viennent avec."],
+        "steps": ["Clonez le dépôt et liez le dossier du plugin dans `~/.vibe/plugins`.", "Lancez `vibe` et demandez : « Quels outils AWA as-tu ? » Il liste les douze outils.", "Les skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:start`, `awa:present`, `awa:handover` et `awa:film` viennent avec."],
         "note": "Vibe lit les plugins écrits au format de Claude Code ; le serveur qu’il utilise est celui qui est hébergé."
       }
     },
     "tools": {
+      "get_started": ["Par où commencer : les étapes vers ce que vous voulez, des documents de départ valides, des identifiants neufs", "aucune"],
       "validate_document": ["Vérifie un workflow ou un parcours, et décrit chaque problème en clair", "aucune"],
       "show_workflow": ["Dessine un workflow avec les données qui circulent", "graphe du workflow"],
       "simulate_workflow": ["Exécute un workflow une fois en simulation, et le rejoue", "rejeu"],
@@ -737,10 +738,10 @@
       "v2": "La version 2 paraît avec la prochaine publication. Aujourd’hui, compilez depuis un clone : deux commandes."
     },
     "plugins": {
-      "h2": "Le serveur, la skill et quatre commandes, empaquetés pour chaque assistant.",
+      "h2": "Le serveur, la skill et huit commandes, empaquetés pour chaque assistant.",
       "p": "Chaque paquet se connecte au serveur hébergé. Rien ne s’exécute sur votre ordinateur, sauf si vous le choisissez.",
-      "claudecode": { "name": "Claude Code", "what": "plugin : serveur, skill, 4 commandes", "note": "Depuis la marketplace de ce dépôt, `agentic-workflow-architecture`." },
-      "cursor": { "name": "Cursor", "what": "le serveur dans mcp.json, ou le plugin", "note": "Le plugin de `plugins/awa-code` ajoute la skill, une règle et quatre commandes." },
+      "claudecode": { "name": "Claude Code", "what": "plugin : serveur, skill, 8 commandes", "note": "Depuis la marketplace de ce dépôt, `agentic-workflow-architecture`." },
+      "cursor": { "name": "Cursor", "what": "le serveur dans mcp.json, ou le plugin", "note": "Le plugin de `plugins/awa-code` ajoute la skill, une règle et huit commandes." },
       "codex": { "name": "Codex et l’application de bureau ChatGPT", "what": "marketplace locale", "note": "La marketplace `awa-local` propose **AWA Workflows & Journeys**." },
       "gemini": { "name": "Gemini CLI et Mistral Vibe", "what": "le même dossier de plugin", "note": "`gemini extensions link`, ou un lien dans `~/.vibe/plugins`." }
     },

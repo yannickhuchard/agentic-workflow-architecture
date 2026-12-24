@@ -5,6 +5,8 @@
 //
 //   NODE_PATH=$(npm root -g) node scripts/verify-widgets.mjs [--output <dir>] [--serve-only]
 //
+// PW_CHANNEL=msedge (or chrome) uses that installed browser instead of Playwright's own Chromium.
+//
 // The widget is served with the strict Content-Security-Policy a host applies
 // (no network at all) in an iframe sandboxed without same-origin access.
 // This checks the bridge protocol against a test host. It is not a test inside
@@ -39,7 +41,7 @@ await server.connect(a); await client.connect(b);
 
 const tools = (await client.listTools()).tools;
 const resources = (await client.listResources()).resources;
-const EXPECTED_TOOLS = ['validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier', 'plan_illustrations'];
+const EXPECTED_TOOLS = ['get_started', 'validate_document', 'show_workflow', 'simulate_workflow', 'show_journeys', 'simulate_journey', 'load_claims_example', 'show_dashboard', 'show_film', 'show_map', 'make_dossier', 'plan_illustrations'];
 check(JSON.stringify(tools.map(t => t.name)) === JSON.stringify(EXPECTED_TOOLS), `the server lists ${EXPECTED_TOOLS.length} tools: ${tools.map(t => t.name).join(', ')}`);
 check(tools.every(t => t.annotations?.readOnlyHint === true && t.annotations.destructiveHint === false && t.annotations.openWorldHint === false), 'every tool is annotated read-only, not destructive, closed world');
 check(tools.every(t => t.inputSchema?.additionalProperties === false), 'every tool has a strict input schema');
@@ -77,9 +79,10 @@ const exported = (await simulate_journeys([await require_workflow(purchase)], [a
 // A company's brand, inline as the server takes it: the fictional Valoria Life, its logo as a data: URL
 const brands = path.join(REPOSITORY_ROOT, 'tools/visualization/brands');
 const valoria_logo = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(brands, 'valoria-life.svg')).toString('base64');
-const valoria_design = fs.readFileSync(path.join(brands, 'valoria-life.DESIGN.md'), 'utf8').replace(/^logo: .*$/m, `logo: "${valoria_logo}"`).replace(/^logo_dark: .*\n/m, '');
+const valoria_design = fs.readFileSync(path.join(brands, 'valoria-life.DESIGN.md'), 'utf8').replace(/^logo: .*$/m, `logo: "${valoria_logo}"`).replace(/^logo_dark: .*\r?\n/m, '');
 const valoria_json = { ...JSON.parse(fs.readFileSync(path.join(brands, 'valoria-life.brand.json'), 'utf8')), logo: valoria_logo, logo_dark: undefined };
 const CALLS = {
+    get_started: ['get_started', { goal: 'simulate' }],
     validate_ok: ['validate_document', { document: settlement }],
     validate_bad: ['validate_document', { document: { name: 'Broken', activities: [{ name: 'A' }], edges: [] } }],
     workflow: ['show_workflow', { workflow: orders }],
@@ -174,7 +177,7 @@ if (args.includes('--serve-only')) {
     console.log(`\nFake MCP Apps host: ${Object.keys(WIDGETS).map(w => `${origin}/host/${w}`).join('  ')}\nIn the page's console: deliver(<tool result>) hands a result to the widget.`);
 } else {
     const { chromium } = createRequire(import.meta.url)(option('--playwright-module', 'playwright'));
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
     const problems = [], requests = [];
     const open = async (widget, { theme = 'dark', max = 640, width = 1280, height = 900, locale, srcdoc = false } = {}) => {
         const page = await browser.newPage({ viewport: { width, height } });
