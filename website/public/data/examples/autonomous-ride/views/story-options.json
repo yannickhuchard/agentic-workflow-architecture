@@ -195,6 +195,11 @@
   },
   "dossier": {
     "subject": ["rider", "riders"],
+    "translations": {
+      "fr": { "subject": ["passager", "passagers"] },
+      "de": { "subject": ["Fahrgast", "Fahrgäste"] },
+      "lb": { "subject": ["Passagéier", "Passagéier"] }
+    },
     "promise": false,
     "lead": "This dossier follows {count} riders of Northlight's driverless cars in Port Calder, from the request in the app to the rating and the aftercare. It gives their own stories, the work that agents, people, systems and the driving system did for them, what the record shows, and what to change in the journey.",
     "say": {

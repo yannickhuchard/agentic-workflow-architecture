@@ -181,15 +181,16 @@ function render(m, opts = {}) {
     const head = (left, right) => `<div class="rh" aria-hidden="true"${headFit(left, right)}><span>${esc(left)}</span><span>${esc(right === undefined ? t('dossier.title', { journey: m.meta.journey }) : right)}</span></div>`;
     const M = measurer(opts), LIMIT = 1062;
     /** The running head on one line: tighter, then smaller, when the two texts would meet */
+    const SNUG = 0.98;   // a text made smaller does not shrink exactly in proportion: the hinting of the type differs from one system to another
     const headFit = (left, right) => {
         const two = [left, right === undefined ? t('dossier.title', { journey: m.meta.journey }) : right].map(esc), tight = 'white-space:nowrap;letter-spacing:.04em';
         const sum = style => two.reduce((a, x) => a + M.w(x, { cls: 'lab', style, size: 11.5 }), 0), nat = sum(''), close = sum(tight);
-        return nat <= 636 ? '' : ` style="${tight};font-size:${Math.max(8, Math.min(11.5, Math.floor(11.5 * 636 / close * 2) / 2))}px"`;
+        return nat <= 636 ? '' : ` style="${tight};font-size:${Math.max(8, Math.min(11.5, Math.floor(11.5 * 636 * SNUG / close * 2) / 2))}px"`;
     };
     /** A small label kept on one line above what follows it: tighter, then smaller, when its words are wider than its room */
-    const fitLab = (html, w) => { const tight = 'white-space:nowrap;letter-spacing:.04em', nat = M.w(html, { cls: 'lab', size: 11.5 }), w2 = M.w(html, { cls: 'lab', style: tight, size: 11.5 }); if (nat <= w) return ''; return w2 <= w ? tight : `${tight};font-size:${Math.max(8, Math.floor(11.5 * w / w2 * 2) / 2)}px`; };
+    const fitLab = (html, w) => { const tight = 'white-space:nowrap;letter-spacing:.04em', nat = M.w(html, { cls: 'lab', size: 11.5 }), w2 = M.w(html, { cls: 'lab', style: tight, size: 11.5 }); if (nat <= w) return ''; return w2 <= w ? tight : `${tight};font-size:${Math.max(8, Math.floor(11.5 * w * SNUG / w2 * 2) / 2)}px`; };
     /** A page title on one line, smaller when its words are wider than its room; a longer one on two lines of the same height */
-    const oneLine = (html, w) => { const nat = M.w(html, { cls: 'h1', size: 32 }); if (nat <= w) return ''; const f = Math.floor(32 * w / nat * 2) / 2; return f >= 22 ? `font-size:${f}px;line-height:${Math.round(f * 1.16)}px;white-space:nowrap` : 'font-size:20px;line-height:23px'; };
+    const oneLine = (html, w) => { const nat = M.w(html, { cls: 'h1', size: 32 }); if (nat <= w) return ''; const f = Math.floor(32 * w * SNUG / nat * 2) / 2; return f >= 22 ? `font-size:${f}px;line-height:${Math.round(f * 1.16)}px;white-space:nowrap` : 'font-size:20px;line-height:23px'; };
     /** A page title on as many lines as it needs, at the largest size whose lines stay within the height it is given */
     const fitHead = (html, w, room) => {
         const sizes = [32, 29, 26, 24, 22, 20, 18], css1 = f => (f === 32 ? '' : `font-size:${f}px;line-height:${Math.round(f * 1.16)}px`);
@@ -198,11 +199,11 @@ function render(m, opts = {}) {
         return { style: css1(sizes[i]), h: hs[i] };
     };
     /** A title of a list kept on one line, down to 15 px */
-    const fitTitle = (html, w) => { const nat = M.w(html, { cls: 'h2', size: 20 }); return nat <= w ? '' : `font-size:${Math.max(15, Math.floor(20 * w / nat * 2) / 2)}px`; };
+    const fitTitle = (html, w) => { const nat = M.w(html, { cls: 'h2', size: 20 }); return nat <= w ? '' : `font-size:${Math.max(15, Math.floor(20 * w * SNUG / nat * 2) / 2)}px`; };
     /** A text at the largest of the given sizes whose lines stay within a height */
     const fitText = (html, w, room, cls, sizes) => { const hs = sizes.map(([size, lh], i) => M.h(html, { cls, style: i ? `font-size:${size}px;line-height:${lh}px` : '', width: w, size, lh })), k = hs.findIndex(h => h <= room), i = k < 0 ? sizes.length - 1 : k; return { style: i ? `font-size:${sizes[i][0]}px;line-height:${sizes[i][1]}px` : '', h: hs[i] }; };
     /** The size and the spacing of a line of an SVG, for the width it has */
-    const svgFit = (text, w, size, gap = 0, weight = 400) => { const at = g => M.w(esc(text), { style: `font:${weight} ${size}px ${T.body};letter-spacing:${g}px`, size }), wide = at(gap), close = at(0); return wide <= w ? `font-size="${size}"${gap ? ` letter-spacing="${gap}"` : ''}` : `font-size="${close <= w ? size : Math.max(8.5, Math.floor(size * w / close * 2) / 2)}"`; };
+    const svgFit = (text, w, size, gap = 0, weight = 400) => { const at = g => M.w(esc(text), { style: `font:${weight} ${size}px ${T.body};letter-spacing:${g}px`, size }), wide = at(gap), close = at(0); return wide <= w ? `font-size="${size}"${gap ? ` letter-spacing="${gap}"` : ''}` : `font-size="${close <= w ? size : Math.max(8.5, Math.floor(size * w * SNUG / close * 2) / 2)}"`; };
     /**
      * A block of the page. A small label (lab, ov) that says who and what it is about is often wider than its room: it is set
      * tighter, then smaller, and below 9.5 px on two lines that grow upwards, so that what follows it keeps its place.
