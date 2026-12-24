@@ -146,6 +146,30 @@ describe('recommendations: the life insurance example', () => {
     });
 });
 
+describe('recommendations: several customers waited for the same event', () => {
+    const { record, options } = load('retail-omnichannel');
+    const waited = (d: { recommendations: { rules: string[]; customers: { key: string }[] }[] }) => d.recommendations.find(r => r.rules.includes('R11')) as any;
+    // the customer whose wait ran out, and the same journey again under another key
+    const key = waited(engine.compute(record, options).journeys[0]).customers[0].key;
+    const twice = JSON.parse(JSON.stringify(record));
+    const again = JSON.parse(JSON.stringify(twice.journeys[0].instances.find((i: any) => i.instance.subject_key === key)));
+    again.instance.subject_key = 'SECOND-CUSTOMER';
+    again.instance.id = `${again.instance.id}-2`;
+    again.instance.data.customer.first_name = 'Second';
+    twice.journeys[0].instances.push(again);
+    for (const lang of ['en', 'fr', 'de', 'lb']) it(`is one recommendation that keeps each of them, in ${lang}`, () => {
+        const recs = engine.compute(twice, { ...options, lang }).journeys[0].recommendations;
+        const found = recs.filter((r: { rules: string[]; type: string }) => r.type === waited(engine.compute(record, options).journeys[0]).type && r.rules.includes('R11'));
+        const both = found.filter((r: { customers: { key: string }[] }) => r.customers.some(c => c.key === key));
+        expect(both).toHaveLength(1);
+        expect(both[0].customers.map((c: { key: string }) => c.key).sort()).toEqual([key, 'SECOND-CUSTOMER'].sort());
+        expect(both[0].findings.filter((f: { rule: string }) => f.rule === 'R11')).toHaveLength(2);
+        expect(both[0].finding).toContain('Second');
+        expect(both[0].finding).not.toMatch(/[{}]/);
+        if (lang === 'fr') expect(both[0].finding).toMatch(/n'ont pas répondu|leurs exécutions|pour .+ et /);
+    });
+});
+
 describe('recommendations: conditions are data', () => {
     it('evaluates all, any, not and the six comparisons without running code', () => {
         const get = (t: { field?: string }) => ({ a: 3, b: 'x', c: null } as Record<string, unknown>)[t.field || ''];
