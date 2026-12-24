@@ -135,6 +135,22 @@ describe('Reading BPMN', () => {
         expect(new Set(skips.map(e => e.target_id)).size).toBe(1);
     });
 
+    it('advises on business events that say neither what they carry nor whose they are', async () => {
+        const xml = process('<bpmn:startEvent id="S"/><bpmn:sendTask id="Send" name="Send quote" messageRef="Mq"/><bpmn:receiveTask id="Wait" name="Payment received" messageRef="Mp"/><bpmn:endEvent id="E"/>'
+            + '<bpmn:sequenceFlow id="F1" sourceRef="S" targetRef="Send"/><bpmn:sequenceFlow id="F2" sourceRef="Send" targetRef="Wait"/><bpmn:sequenceFlow id="F3" sourceRef="Wait" targetRef="E"/>',
+            '<bpmn:message id="Mq" name="quote.sent"/><bpmn:message id="Mp" name="payment.received"/>');
+        const { documents, warnings } = await import_bpmn(xml);
+        const text = warnings.map(w => w.message).join('\n');
+        expect(text).toMatch(/event "Send quote": it publishes "quote.sent" with no data/);
+        expect(text).toMatch(/event "Payment received": it waits for "payment.received" without a correlation_key/);
+        // Once the workflow says both, there is nothing to advise
+        const events = documents[0].events as any[];
+        events.find(e => e.name === 'Send quote').event_definition.data = ['customer_id'];
+        events.find(e => e.name === 'Payment received').event_definition.correlation_key = 'customer_id';
+        const { business_event_advice } = await import('../src/interchange/bpmn_import');
+        expect(business_event_advice(documents)).toEqual([]);
+    });
+
     it('warns about what it leaves out without changing behaviour', async () => {
         const xml = `${BPMN_HEAD}<bpmn:collaboration id="C"><bpmn:participant id="Pa" processRef="P"/><bpmn:participant id="Pb"/><bpmn:messageFlow id="M" sourceRef="T" targetRef="Pb"/></bpmn:collaboration>`
             + '<bpmn:process id="P"><bpmn:startEvent id="S"><bpmn:timerEventDefinition id="x"><bpmn:timeCycle>R/P1D</bpmn:timeCycle></bpmn:timerEventDefinition></bpmn:startEvent><bpmn:serviceTask id="T"/><bpmn:businessRuleTask id="B" camunda:decisionRef="Missing" xmlns:camunda="http://camunda.org/schema/1.0/bpmn"/><bpmn:endEvent id="E"/>'

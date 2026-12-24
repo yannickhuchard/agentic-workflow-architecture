@@ -774,7 +774,32 @@ export async function import_bpmn(xml: string, options: ImportBpmnOptions = {}):
     }
     const documents = [...top_documents, ...ctx.documents];
     if (!options.native) for (const document of documents) check_imported(document);
+    if (!options.native) warnings.push(...business_event_advice(documents));
     return { documents, warnings };
+}
+
+/**
+ * What BPMN does not say about the business events an imported workflow publishes and waits for (section 18): what a
+ * published event carries, and whose event a wait is for. Without them a run cannot tell one customer's event from
+ * another's, and a journey (section 19) cannot follow it. The documents are valid without them, so this is advice
+ */
+export function business_event_advice(documents: JsonObject[]): InterchangeWarning[] {
+    const advice: InterchangeWarning[] = [];
+    for (const document of documents) {
+        const workflow = (is_object(document.workflow) ? document.workflow : document) as JsonObject;
+        for (const event of (Array.isArray(workflow.events) ? workflow.events : []) as JsonObject[]) {
+            const definition = (is_object(event.event_definition) ? event.event_definition : {}) as JsonObject;
+            const where = `Workflow "${workflow.name}", event "${event.name}"`;
+            const kind = event.event_type;
+            if ((kind === 'message' || kind === 'signal') && definition.mode === 'publish' && !(Array.isArray(definition.data) && definition.data.length)) {
+                advice.push({ element: event.id as string, message: `${where}: it publishes "${definition.name}" with no data, so whoever receives it cannot tell whose it is. List in event_definition.data what it carries, such as the key of the customer or the order (18.2)` });
+            }
+            if (kind === 'message' && definition.mode !== 'publish' && !definition.correlation_key) {
+                advice.push({ element: event.id as string, message: `${where}: it waits for "${definition.name}" without a correlation_key, so the first such event of anyone releases it. Name in event_definition.correlation_key the path that identifies whose event it is (18.3)` });
+            }
+        }
+    }
+    return advice;
 }
 
 /** What an import gives is a valid AWA document, or the import fails */

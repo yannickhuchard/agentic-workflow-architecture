@@ -31,7 +31,7 @@ const runCommand = new Command('run')
     .argument('<dataset>', 'The dataset (.jsonl), from "awa eval build"')
     .option('--candidate <file>', 'A changed version of the workflow to evaluate (keep activity ids)')
     .option('-p, --providers <list>', 'Model providers for the candidate, in order of preference: google, openai, ollama, embedded')
-    .option('-k, --key <key>', 'Gemini API key')
+    .option('-k, --key <key>', 'API key of the google provider (Gemini), instead of GEMINI_API_KEY. The other providers read their own variables: OPENAI_API_KEY, OLLAMA_BASE_URL')
     .option('-o, --output <file>', 'Write the report to this file instead of standard output')
     .option('--json', 'Write the report as JSON instead of Markdown')
     .action(async (workflowFile, datasetFile, options) => {

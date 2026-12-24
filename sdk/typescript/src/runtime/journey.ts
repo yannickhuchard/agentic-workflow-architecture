@@ -478,6 +478,47 @@ export function journey_analytics(definition: JourneyDefinition, instances: Jour
     };
 }
 
+/** What journey_advice needs of a workflow: its id, its name and its event nodes */
+export interface AdvisedWorkflow {
+    id: string;
+    name: string;
+    events?: { id?: string; name: string; event_type: string; event_definition?: Record<string, unknown> }[];
+}
+
+/**
+ * Advice on a valid journey and its workflows: what makes a journey miss its customers' events without making the
+ * documents invalid. A published event the journey reacts to that does not carry the subject's key cannot be told
+ * apart (18.2, 19.5); a wait without a correlation key is released by anyone's event (18.3)
+ */
+export function journey_advice(definition: JourneyDefinition, workflows: AdvisedWorkflow[]): { path: string; message: string; code: string }[] {
+    const advice: { path: string; message: string; code: string }[] = [];
+    const key = definition.subject.key;
+    const by_id = new Map(workflows.map(w => [w.id, w]));
+    const own = new Set([
+        ...definition.stages.flatMap(s => [...s.workflows, ...(s.on_enter ? [s.on_enter.start_workflow] : [])]),
+        ...definition.triggers.map(t => t.start_workflow).filter((id): id is string => !!id),
+    ]);
+    const reacts_to = new Set([...definition.triggers.map(t => t.event), ...definition.exits.map(e => e.event)]);
+    for (const id of own) {
+        const workflow = by_id.get(id);
+        if (!workflow) continue;
+        for (const event of workflow.events || []) {
+            const d = event.event_definition || {};
+            const at = `workflow "${workflow.name}", event "${event.name}"`;
+            const data = Array.isArray(d.data) ? d.data as string[] : [];
+            if ((event.event_type === 'message' || event.event_type === 'signal') && d.mode === 'publish' && reacts_to.has(String(d.name)) && !data.includes(key)) {
+                advice.push({ path: at, code: 'published_without_subject',
+                    message: `It publishes "${d.name}", which the journey reacts to, without "${key}": the journey cannot tell whose event it is, so it does not move. Add "${key}" to event_definition.data` });
+            }
+            if (event.event_type === 'message' && d.mode !== 'publish' && !d.correlation_key) {
+                advice.push({ path: at, code: 'wait_without_correlation',
+                    message: `It waits for "${d.name}" without a correlation_key: the first such event of any ${definition.subject.name} releases it. Set event_definition.correlation_key, for example to "${key}"` });
+            }
+        }
+    }
+    return advice;
+}
+
 /** Check a journey document beyond its schema: stages, expressions and references */
 export function validate_journey(definition: JourneyDefinition, workflow_ids: Set<string> = new Set(), strict = false): { path: string; message: string; code: string }[] {
     const errors: { path: string; message: string; code: string }[] = [];

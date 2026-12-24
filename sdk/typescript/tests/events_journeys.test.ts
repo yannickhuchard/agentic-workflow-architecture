@@ -6,7 +6,7 @@ import os from 'os';
 import fs from 'fs';
 import path from 'path';
 import { BusinessEvent, business_event } from '../src/runtime/business_event';
-import { JourneyDefinitionSchema, validate_journey } from '../src/runtime/journey';
+import { JourneyDefinitionSchema, journey_advice, validate_journey } from '../src/runtime/journey';
 import { InMemoryPersistenceAdapter } from '../src/runtime/persistence';
 import { InMemoryJournalStore } from '../src/runtime/journal';
 import { validate_workflow_integrity } from '../src/validator';
@@ -204,6 +204,42 @@ describe('Journeys', () => {
         return { runtime, journey, s, intake, assessment, payout, advance: (ms: number) => { now += ms; } };
     }
     const submitted = (customer = 'cust-7') => business_event('claim.submitted', { customer_id: customer, description: 'Rear-ended' }, { source: '/portal' });
+
+    it('advises when a workflow publishes an event the journey needs without its subject, or waits for anyone\'s event', () => {
+        const ship = activity('Ship order');
+        const shipped = ev('Order shipped', 'message', { name: 'order.shipped', mode: 'publish' });
+        const paid = ev('Payment received', 'message', { name: 'payment.received' });
+        const order = workflow([ship], [edge(ship, shipped)], { name: 'Order', events: [shipped] });
+        const pay = activity('Match payment');
+        const cash = workflow([pay], [edge(paid, pay)], { name: 'Cash', events: [paid] });
+        const journey = JourneyDefinitionSchema.parse({
+            id: uuidv4(), name: 'Order to cash', version: '1.0.0', subject: { name: 'customer', key: 'customer_id' },
+            stages: [{ id: 'order', name: 'Order', workflows: [order.id] }, { id: 'cash', name: 'Cash', workflows: [cash.id] }],
+            triggers: [{ event: 'order.placed', starts_journey: true, start_workflow: order.id }, { event: 'order.shipped', enter_stage: 'cash', start_workflow: cash.id }],
+        });
+        const advice = journey_advice(journey, [order, cash] as any);
+        expect(advice.map(a => a.code)).toEqual(['published_without_subject', 'wait_without_correlation']);
+        expect(advice[0].message).toMatch(/publishes "order.shipped", which the journey reacts to, without "customer_id"/);
+        (shipped.event_definition as any).data = ['customer_id'];
+        (paid.event_definition as any).correlation_key = 'customer_id';
+        expect(journey_advice(journey, [order, cash] as any)).toEqual([]);
+    });
+
+    it('registers a journey given as JSON, with what the schema leaves optional left out', async () => {
+        const register = activity('Register claim');
+        const intake = workflow([register], [], { name: 'Claim intake' });
+        // As read from a file: no artefacts, touchpoints, exits or goals, and not parsed by the caller
+        const document = {
+            id: uuidv4(), name: 'Minimal claim', version: '1.0.0', awa_version: '1.1',
+            subject: { name: 'customer', key: 'customer_id' },
+            stages: [{ id: 'reported', name: 'Reported', workflows: [intake.id], complete_when: 'claim_id exists' }],
+            triggers: [{ event: 'claim.submitted', starts_journey: true, start_workflow: intake.id }],
+        };
+        const s = scripted({ 'Register claim': { claim_id: 'CLM-1' } });
+        const runtime = new AwaRuntime({ engine: { actors: s.actors, ...quiet } }).register_workflow(intake).register_journey(document);
+        const started = await runtime.publish(submitted());
+        expect(runtime.get_journey_instance(started.journeys[0])!.status).toBe('completed');
+    });
 
     it('carries one subject through stages, starting the runs each stage needs and learning from each run', async () => {
         const { runtime, journey, s, advance } = setup();
