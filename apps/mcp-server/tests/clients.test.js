@@ -26,6 +26,8 @@ const HOSTED_URL = json('apps/mcp-server/clients/remote-connector.json').hosted_
 function frontmatter(file) {
     const match = /^---\n([\s\S]*?)\n---\n/.exec(lf(file));
     assert.ok(match, `${file} has no frontmatter`);
+    // In YAML, ": " inside a value without quotes makes the whole header unreadable
+    for (const line of match[1].split('\n')) assert.doesNotMatch(line, /^\s*[A-Za-z-]+: +[^"'\s].*:(\s|$)/, `${file}: quote this value or take its colon out`);
     return Object.fromEntries(match[1].split('\n').map(line => /^([A-Za-z-]+):\s*(.*)$/.exec(line)).filter(Boolean).map(m => [m[1], m[2]]));
 }
 

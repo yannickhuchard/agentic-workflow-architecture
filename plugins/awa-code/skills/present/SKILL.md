@@ -1,6 +1,6 @@
 ---
 name: present
-description: Summarise, present and promote an AWA journey with the AWA MCP server, for an audience the user names: a five-line summary with its figures, a one-page map, a film, a dossier, a plan of pictures and a one-page pitch. Use when the user wants to show, sell or explain a journey.
+description: Summarise, present and promote an AWA journey with the AWA MCP server, for an audience the user names, as a five-line summary with its figures, a one-page map, a film, a dossier, a plan of pictures and a one-page pitch. Use when the user wants to show, sell or explain a journey.
 disable-model-invocation: true
 metadata:
   internal: true
