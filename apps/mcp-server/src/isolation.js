@@ -111,7 +111,7 @@ export async function run_isolated(kind, args, script) {
         // The next call finds its worker loaded while this one runs
         prepare();
         slot.worker.ref();
-        await within(slot.ready, LIMITS.simulation_ms, () => new Error('The simulator did not start in time.'));
+        await within(slot.ready, LIMITS.simulation_ms, () => new Error('The simulator did not start in time: the computer it runs on is busy. Nothing is wrong with the documents; call the tool again.'));
         return await answer(slot.worker, kind, args);
     } finally {
         // Terminated before the turn is given back, so that no more than simulations_at_once ever hold memory

@@ -57,6 +57,7 @@ A change to the rules follows these steps.
 - Keep the two SDKs in step. A behaviour that the specification defines behaves the same in both.
 - Follow the rules in [`.agent/rules`](.agent/rules). In particular, the default AI model is a configuration value read from `sdk/typescript/src/config.json` and `sdk/python/awa/config.json`, and code and documentation refer to models through that configuration.
 - Write plain, precise English in documentation and messages.
+- Write every title, headline, label and sentence for a reader who has only that text. It names who or what it is about, what happened, and what a number counts, in every language. Write "6 of 8 members completed the journey “Workplace Pension Savings”", not "Six of eight reached the end"; "The nine stages of the journey, and how far each of the eight members got", not "Nine stages, eight members". This holds for the interface, the reports, the site, the documentation, the plugins and the answers of the server.
 
 ## Checks
 

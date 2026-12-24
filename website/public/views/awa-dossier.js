@@ -35,7 +35,9 @@ const EN = () => !T || T.lang === 'en';
 const word = n => (!EN() ? T.word(n) : Number.isInteger(n) && n >= 0 && n < WORDS.length ? WORDS[n] : String(n));
 const Word = n => { const w = word(n); return w[0].toUpperCase() + w.slice(1); };
 /** A message of the catalogue in the dossier's language */
-const tr = (key, params) => T(key, params);
+/** What every message may name without being given it: the journey, and the word for its customers */
+let NAMED = {};
+const tr = (key, params) => T(key, { ...NAMED, ...params });
 const iso = s => Date.parse(s);
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 const num = n => (EN() ? Number(n).toLocaleString('en-US') : T.number(Number(n)));
@@ -409,13 +411,13 @@ function toldToClient(X, unseen) {
 }
 
 /** The facts beside a persona's name: from the options, else from the journey */
-function personaFacts(X, c, options, edition) {
+function personaFacts(X, c, options, edition, priced = true) {
     const given = (options.dossier || {}).facts;
     const out = [];
     if (Array.isArray(given)) for (const f of given) { const v = fillData(f.value, c.data, (options.dossier || {}).values || {}); if (!/\{[a-z_.]+\}/i.test(v)) out.push([f.label, v]); }
     out.push([tr('dossier.fact.with_us'), tr('dossier.fact.with_us.value', { days: dec(c.days, 1), status: c.status })]);
     out.push([tr('dossier.fact.touchpoints'), tr('dossier.fact.touchpoints.value', { all: c.tps.length, own: c.subj.length, first: c.first })]);
-    if (edition === 'professional') out.push([tr('dossier.fact.models'), EN() ? `${X.M.currency ? X.M.currency + ' ' : ''}${dec(c.cost, 3)}` : T.money(c.cost, X.M.currency, 3)]);
+    if (edition === 'professional') out.push([tr(options.people_costed ? 'dossier.fact.models_people' : 'dossier.fact.models'), !priced ? tr('dossier.no_value') : EN() ? `${X.M.currency ? X.M.currency + ' ' : ''}${dec(c.cost, 3)}` : T.money(c.cost, X.M.currency, 3)]);
     return out;
 }
 
@@ -495,6 +497,7 @@ function build(record, options = {}, settings = {}) {
     const { D, M, mj, stages, customers } = X;
     const conf = options.dossier || {};
     const subj = Array.isArray(conf.subject) && conf.subject.length === 2 ? conf.subject : [tr('dossier.customer'), tr('dossier.customers')];
+    NAMED = { journey: D.name, subject: subj[0], subjects: subj[1] };
     const N = customers.length;
     const recEngine = lib('awa-recommendations.js', 'AWA_RECOMMENDATIONS');
     // the recommendations are those of the journey view, computed from the whole record, each for its journey
@@ -543,24 +546,32 @@ function build(record, options = {}, settings = {}) {
     const compensations = runsAll.flatMap(({ c, r }) => r.events.filter(e => e.type === 'activity.compensated').map(e => ({ c, r, e })));
     const runEvents = runsAll.reduce((a, { r }) => a + r.events.length, 0), journeyEvents = customers.reduce((a, c) => a + c.events.length, 0);
 
-    // the promise: the service level of the workflow that starts the journey
+    // the promise: what the journey's options say it promises, and nothing else. The service level of a workflow is about
+    // that workflow: an hour to confirm an order is not a promise about the whole journey
     const startWf = record.workflows.find(w => (D.triggers || []).some(t => t.start_workflow === w.id)) || wfs[0];
-    const promiseIso = conf.promise === false ? null : conf.promise || (startWf && startWf.sla && startWf.sla.target_time) || null, promiseMs = duration(promiseIso);
-    const promiseName = startWf && startWf.sla ? startWf.sla.name : null;
+    const promiseIso = conf.promise || null, promiseMs = duration(promiseIso);
+    const promiseName = promiseIso && startWf && startWf.sla && startWf.sla.target_time === promiseIso ? startWf.sla.name : null;
     const past = promiseMs ? customers.filter(c => c.days * DAY > promiseMs) : [];
     const completedN = customers.filter(c => c.status === 'completed').length, abandonedN = customers.filter(c => c.status === 'abandoned').length, activeN = N - completedN - abandonedN;
     const goal = (D.goals || [])[0];
+    const goalRows = record.journeys[jk].instances;
+    // The goal is named with the count of those who completed only when they are the same people; otherwise it has its own count
+    const reachedGoal = goal ? goalRows.filter(i => (i.instance.goals_reached || []).includes(goal.id)) : [];
+    const goalIsEnd = !!goal && goalRows.every(i => (i.instance.status === 'completed') === (i.instance.goals_reached || []).includes(goal.id));
+    const goalText = !goal ? '' : goalIsEnd ? tr('dossier.figure.goal', { goal: goal.name }) : tr('dossier.figure.goal_apart', { goal: goal.name, count: reachedGoal.length, of: N });
+    // A record that holds no cost was given no rates: that is no value, not a cost of zero in a currency nobody chose
+    const priced = settings.priced ?? ((TOT['workflow.cost'] || {}).value || 0) > 0;
     const asOf = X.asOf, start = Math.min(...customers.map(c => c.started));
 
     // figures, each with the measure it is
     const fig = (id, value, n, text, show, unit) => ({ measure: id, value, n, text, show, unit });
     const fpy = TOT['workflow.first_pass_yield'], cpr = TOT['workflow.contract_pass_rate'], dur = JM['journey.duration_median_ms'], moodEnd = JM['journey.mood_end'], measured = JM['journey.mood_measured_share'];
     const figures = [
-        fig('journey.completion_rate', JM['journey.completion_rate'].value, N, tr('dossier.figure.reached', { subjects: subj[1], goal: goal ? tr('dossier.figure.goal', { goal: goal.name }) : '' }), tr('dossier.of', { count: completedN, of: N }), pc(pct(completedN, N))),
+        fig('journey.completion_rate', JM['journey.completion_rate'].value, N, tr('dossier.figure.reached', { n: completedN, subjects: subj[1], goal: goalText }), tr('dossier.of', { count: completedN, of: N }), pc(pct(completedN, N))),
         fig('journey.duration_median_ms', dur.value, dur.n, tr('dossier.figure.median'), dur.value !== null ? tr('unit.d_short', { n: dec(dur.value / DAY, 1) }) : tr('dossier.no_value'), `n = ${dur.n}`),
-        promiseMs ? fig('workflow.sla_warnings', past.length, N, tr('dossier.figure.promise', { days: Math.round(promiseMs / DAY) }), tr('dossier.of', { count: past.length, of: N }), pc(pct(past.length, N))) : fig('journey.stall_rate', JM['journey.stall_rate'].value, N, tr('dossier.figure.stalled'), tr('dossier.of', { count: Math.round(JM['journey.stall_rate'].value * N), of: N }), ''),
+        promiseMs ? fig('workflow.sla_warnings', past.length, N, tr('dossier.figure.promise', { n: past.length, days: Math.round(promiseMs / DAY) }), tr('dossier.of', { count: past.length, of: N }), pc(pct(past.length, N))) : fig('journey.stall_rate', JM['journey.stall_rate'].value, N, tr('dossier.figure.stalled', { n: Math.round(JM['journey.stall_rate'].value * N) }), tr('dossier.of', { count: Math.round(JM['journey.stall_rate'].value * N), of: N }), ''),
         fig('workflow.first_pass_yield', fpy.value, fpy.n, tr('dossier.figure.right_first_time'), tr('dossier.of', { count: Math.round(fpy.value * fpy.n), of: fpy.n }), pc(pct(Math.round(fpy.value * fpy.n), fpy.n))),
-        fig('journey.cost_per_journey', JM['journey.cost_per_journey'].value, N, tr('dossier.figure.cost'), EN() ? `${cur.replace('EUR ', '€')}${(JM['journey.cost_per_journey'].value || 0).toFixed(3)}` : T.money(JM['journey.cost_per_journey'].value || 0, M.currency, 3), `n = ${N}`),
+        fig('journey.cost_per_journey', priced ? JM['journey.cost_per_journey'].value : null, N, tr(!priced ? 'dossier.figure.cost_none' : options.people_costed ? 'dossier.figure.cost_people' : 'dossier.figure.cost'), !priced ? tr('dossier.no_value') : EN() ? `${cur.replace('EUR ', '€')}${(JM['journey.cost_per_journey'].value || 0).toFixed(3)}` : T.money(JM['journey.cost_per_journey'].value || 0, M.currency, 3), `n = ${N}`),
         fig('journey.mood_end', moodEnd.value, moodEnd.n, tr('dossier.figure.mood', { said: measured.value ? tr('dossier.figure.mood.said', { pct: pc(pct(Math.round(measured.value * measured.n), measured.n)) }) : tr('dossier.figure.mood.none') }), moodEnd.value === null ? tr('dossier.no_value') : `${moodEnd.value > 0 ? '+' : ''}${dec(moodEnd.value, 2)}`, `n = ${moodEnd.n}`),
     ];
 
@@ -574,12 +585,12 @@ function build(record, options = {}, settings = {}) {
         return {
             key: c.key, name: c.name, first: c.first, initials: c.initials, index: c.index, status: c.status, stuck: c.status === 'active' || c.stalled || c.runs.some(r => r.status === 'failed'),
             role: i === 0 && !client ? tr('dossier.role.whole') : client ? tr('dossier.role.yours') : hasLeft ? tr('dossier.role.ended_early') : tr('dossier.role.stuck', { stage: (X.sById[c.stage] || {}).name || c.stage }),
-            stage: (X.sById[c.stage] || {}).name || c.stage, days: c.days, facts: personaFacts(X, c, options, edition), story, blueprint: plan,
+            stage: (X.sById[c.stage] || {}).name || c.stage, days: c.days, facts: personaFacts(X, c, options, edition, priced), story, blueprint: plan,
             silence: c.silence.ms ? { days: r1(c.silence.ms / DAY), from: c.silence.from, to: c.silence.to, stage: (X.sById[c.silence.stage] || {}).name || null, open: !!c.silence.open } : null,
             hist: c.hist.map(h => ({ stage: h.stage, name: (X.sById[h.stage] || {}).name, from: h.from, to: h.to, ms: h.ms })),
             tps: c.subj.map(t => ({ t: t.t, name: t.name, direction: t.direction, seq: t.seq })), moods: c.moods.map(m => ({ t: m.t, value: m.value, change: m.change, reason: m.reason, basis: m.basis, seq: m.seq })),
             started: c.started, ended: c.ended, runs: c.runs.map(r => ({ short: r.short, workflow: r.workflow, status: r.status })),
-            decisions: people.filter(p => p.customer === c.index).length, refused: client ? null : refusals.filter(x => x.c === c).length, cost: edition === 'professional' ? c.cost : null,
+            decisions: people.filter(p => p.customer === c.index).length, refused: client ? null : refusals.filter(x => x.c === c).length, cost: edition === 'professional' && priced ? c.cost : null,
             recommendations: recsFor.map(r => ({ rank: r.rank, id: r.id, title: r.title })),
             undo: c.runs.flatMap(r => r.events.filter(e => e.type === 'activity.compensated').map(e => X.node.get(e.node_id) || '')),
         };
@@ -598,8 +609,8 @@ function build(record, options = {}, settings = {}) {
         findings.push({ title: tr('dossier.finding.people.title', { n: people.length, w: word(people.length) }), text: tr('dossier.finding.people', { n: nWho, w: cap(word(nWho)), steps: nSteps, ws: word(nSteps), wait: waits.length ? tr('dossier.finding.people.wait', { span: span(median(waits)) }) : '' }) + (refusals.length ? tr('dossier.finding.people.refused', { n: refusals.length, w: cap(word(refusals.length)) }) : ''), viz: { kind: 'people', values: people.map(p => ({ who: p.who, hours: (p.waited_ms || 0) / H })) } });
     }
     const actions = () => listOf(Object.entries(guards.reduce((a, g) => { a[g.e.data.action] = (a[g.e.data.action] || 0) + 1; return a; }, {})).map(([k, v]) => tr('dossier.guard_action', { n: v, action: k })));
-    if (edition === 'professional') findings.push({ title: tr('dossier.finding.safeguards.title'), text: tr('dossier.finding.safeguards', { met: contracts.filter(e => e.data.passed).length, of: contracts.length, missed: contracts.length - contracts.filter(e => e.data.passed).length }) + (guards.length ? tr('dossier.finding.safeguards.guards', { n: guards.length, actions: actions() }) : ''), viz: { kind: 'contracts', met: contracts.filter(e => e.data.passed).length, of: contracts.length, escalated: escalations.length, guards: guards.length } });
-    const headline = tr('dossier.headline', { n: completedN, w: Word(completedN), of: word(N) }) + (silenceRec ? tr('dossier.headline.waiting') : '');
+    if (edition === 'professional' && contracts.length) findings.push({ title: tr('dossier.finding.safeguards.title', { met: contracts.filter(e => e.data.passed).length, of: contracts.length }), text: tr('dossier.finding.safeguards', { met: contracts.filter(e => e.data.passed).length, of: contracts.length, missed: contracts.length - contracts.filter(e => e.data.passed).length }) + (guards.length ? tr('dossier.finding.safeguards.guards', { n: guards.length, actions: actions() }) : ''), viz: { kind: 'contracts', met: contracts.filter(e => e.data.passed).length, of: contracts.length, escalated: escalations.length, guards: guards.length } });
+    const headline = tr('dossier.headline', { n: completedN, of: N }) + (silenceRec ? tr('dossier.headline.waiting', { longest: Math.round(Math.max(...customers.map(c => c.silence.ms || 0)) / DAY) }) : '');
 
     // the chapters
     const allStages = stageRows;
@@ -617,7 +628,7 @@ function build(record, options = {}, settings = {}) {
             subject: subj, customers: N, workflows: wfs.map(w => w.name), runs: runsAll.length, run_events: runEvents, journey_events: journeyEvents,
             as_of: asOf, as_of_text: tr('dossier.as_of', { date: fmtDate(asOf), time: hhmm(asOf) }), period: { from: start, to: asOf, text: tr('dossier.period', { from: fmtDate(start), to: fmtDate(asOf) }), days: Math.round((asOf - start) / DAY) },
             source: settings.source || null, fictional: conf.fictional || tr('dossier.fictional', { subjects: subj[1] }),
-            lead: conf.lead ? conf.lead.replace(/\{Count\}/g, Word(N)).replace(/\{count\}/g, word(N)) : tr('dossier.lead', { N: Word(N), subjects: subj[1], stages: stages.length, ws: word(stages.length) }),
+            lead: conf.lead ? conf.lead.replace(/\{Count\}/g, Word(N)).replace(/\{count\}/g, word(N)) : tr('dossier.lead', { customers: N, stages: stages.length }),
             promise: promiseMs ? { days: Math.round(promiseMs / DAY), name: promiseName } : null, currency: M.currency || null,
             client: client ? { key: client.key, name: client.name, first: client.first } : null,
         },
@@ -635,8 +646,8 @@ function build(record, options = {}, settings = {}) {
             defined: Object.entries(defined).map(([k, v]) => ({ actor: ACTOR(k), key: k, count: v })), completed: Object.entries(completed).map(([k, v]) => ({ actor: ACTOR(k), key: k, count: v })),
             controls: [
                 [tr('dossier.control.contracts'), tr('dossier.control.contracts.defined', { n: wfs.reduce((a, w) => a + (w.activities || []).filter(x => x.outcome_contract).length, 0) }), tr('dossier.control.contracts.did', { met: contracts.filter(e => e.data.passed).length, of: contracts.length, n: escalations.length })],
-                [tr('dossier.control.guardrails'), tr('dossier.control.guardrails.defined', { n: new Set(guards.map(g => g.e.data.name)).size }), tr('dossier.control.guardrails.did', { n: guards.length, actions: listOf(Object.entries(guards.reduce((a, g) => { a[g.e.data.action] = (a[g.e.data.action] || 0) + 1; return a; }, {})).map(([k, v]) => tr('dossier.control.guardrails.action', { n: v, action: k }))) || tr('dossier.none') })],
-                [tr('dossier.control.authorization'), tr('dossier.control.authorization.defined', { n: refusals.length }), refusals.length ? listOf(refusals.map(x => `${cap(x.e.data.principal.id)} (${String(x.e.data.reason).replace(/_/g, ' ')})`)) : tr('dossier.control.authorization.none')],
+                [tr('dossier.control.guardrails'), tr('dossier.control.guardrails.defined', { n: new Set(guards.map(g => g.e.data.name)).size }), tr('dossier.control.guardrails.did', { n: guards.length, actions: listOf(Object.entries(guards.reduce((a, g) => { a[g.e.data.action] = (a[g.e.data.action] || 0) + 1; return a; }, {})).map(([k, v]) => tr('dossier.guard_action', { n: v, action: k }))) || tr('dossier.none') })],
+                [tr('dossier.control.authorization'), tr('dossier.control.authorization.defined', { n: refusals.length }), refusals.length ? listOf(refusals.map(x => `${cap(x.e.data.principal.id)} (${REASON(x.e.data.reason) || String(x.e.data.reason).replace(/_/g, ' ')})`)) : tr('dossier.control.authorization.none')],
                 [tr('dossier.control.sla'), tr('dossier.control.sla.defined', { n: wfs.filter(w => w.sla).length + wfs.reduce((a, w) => a + (w.activities || []).filter(x => x.sla).length, 0) }), tr('dossier.control.sla.did', { warnings: slaEvents.filter(x => x.e.type === 'sla.warning').length, breaches: slaEvents.filter(x => x.e.type === 'sla.breached').length })],
                 [tr('dossier.control.compensation'), tr('dossier.control.compensation.defined', { n: compensations.length }), compensations.length ? listOf([...new Set(compensations.map(x => x.c.first))]) : tr('dossier.control.compensation.none')],
             ],
@@ -647,12 +658,12 @@ function build(record, options = {}, settings = {}) {
             mood: allStages.map(s => ({ name: s.name, mean: s.mood_mean, n: s.mood_n, min: s.mood_min, values: customers.flatMap(c => c.moodEnd.filter(h => h.stage === s.id).map(h => h.mood)) })),
             mood_said: measured.value ? Math.round(measured.value * measured.n) : 0, mood_changes: customers.reduce((a, c) => a + c.moods.length, 0),
             people: client ? people.filter(p => p.customer === client.index).map(p => ({ ...p, who: null, refused: null })) : people,
-            cost: edition === 'professional' ? { total: (TOT['workflow.cost'] || {}).value || 0, per_journey: JM['journey.cost_per_journey'].value, by_customer: customers.map(c => ({ first: c.first, initials: c.initials, cost: c.cost, completed: c.status === 'completed' })), tokens: tokensBy.slice(0, 4), tokens_total: tokensTotal } : null,
+            cost: edition === 'professional' && (priced || tokensTotal) ? { priced, people: !!options.people_costed, total: (TOT['workflow.cost'] || {}).value || 0, per_journey: JM['journey.cost_per_journey'].value, by_customer: customers.map(c => ({ first: c.first, initials: c.initials, cost: c.cost, completed: c.status === 'completed' })), tokens: tokensBy.slice(0, 4), tokens_total: tokensTotal } : null,
             right_first_time: wfs.map(w => { const rs = runsAll.filter(x => x.r.workflow_id === w.id && (!client || x.c === client)); return { workflow: w.name, runs: rs.map(({ c, r }) => ({ initials: c.initials, first: c.first, ok: r.status === 'completed' && !r.events.some(e => e.type === 'activity.failed' || e.type === 'activity.compensated') })) }; }),
             trust: edition === 'professional' ? [
                 ...guards.map(g => ({ by: tr('dossier.trust.guardrail'), what: tr('dossier.trust.acted', { action: g.e.data.action }), rule: g.e.data.name, for: g.c.first, refs: [`${g.r.short}·${g.e.seq}`] })),
                 ...escalations.map(x => ({ by: tr('dossier.trust.contract'), what: tr('dossier.trust.handed'), rule: X.node.get(x.e.node_id), for: x.c.first, refs: [`${x.r.short}·${x.e.seq}`] })),
-                ...refusals.map(x => ({ by: tr('dossier.trust.policy'), what: tr('dossier.trust.refused', { who: cap(x.e.data.principal.id) }), rule: String(x.e.data.reason).replace(/_/g, ' '), for: x.c.first, refs: [`${x.r.short}·${x.e.seq}`] })),
+                ...refusals.map(x => ({ by: tr('dossier.trust.policy'), what: tr('dossier.trust.refused', { who: cap(x.e.data.principal.id) }), rule: REASON(x.e.data.reason) || String(x.e.data.reason).replace(/_/g, ' '), for: x.c.first, refs: [`${x.r.short}·${x.e.seq}`] })),
             ] : null,
             contracts: { met: contracts.filter(e => e.data.passed).length, of: contracts.length },
             first_pass_yield: { value: fpy.value, n: fpy.n, ok: Math.round(fpy.value * fpy.n) },
@@ -812,12 +823,13 @@ function sentences(model) { return model.personas.flatMap(p => p.story.paragraph
 
 /**
  * The dossier's formatting in one language, for the writers (awa-dossier-html.js, -print.js, -docx.js): its messages
- * (t), and its spans, dates and numbers. Sets the module's language, as build() does.
+ * (t), and its spans, dates and numbers. `named` is what every message may name: the journey and its customers. Sets the module's language, as build() does.
  */
-function words(lang) {
+function words(lang, named = {}) {
     const I18N = i18n();
     T = I18N.translator(I18N.choose(lang));
-    return { lang: T.lang, t: T, span, short, fmtDate, fmtDay, fmtLongDay, hhmm, word, Word, num, dec, list: listOf, pc };
+    NAMED = named;
+    return { lang: T.lang, t: Object.assign((key, params) => T(key, { ...named, ...params }), T), span, short, fmtDate, fmtDay, fmtLongDay, hhmm, word, Word, num, dec, list: listOf, pc };
 }
 const api = { build, theme, contrast, AWA_THEME, words, narrate: (record, options, key, lang) => { T = i18n().translator(i18n().choose(lang)); const X = read(record, options || {}, 0); return narrate(X, X.customers.find(c => c.key === key) || X.customers[0], options || {}); }, sentences, firstPerson, past, span, short, fmtDate, fmtDay, hhmm, word };
 root.AWA_DOSSIER = api;

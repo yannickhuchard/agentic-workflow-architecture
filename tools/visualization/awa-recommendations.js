@@ -423,7 +423,7 @@ function actions(X, M, TH, found, options) {
         const names = esc.map(f => f.subject);
         add({ type: 'handover', id: 'handover-first-failure', kind: 'quality', stage, owner, effort: 1, severity: late ? SEVERITY.late : SEVERITY.friction, findings: [...esc, ...sup], customers: who, activities: acts,
             title: names.length === 1 ? T('rec.handover.title.one', { activity: names[0] }) : T('rec.handover.title'),
-            finding: T('rec.handover.finding', { at: esc.map(f => T('rec.handover.finding.at', { activity: f.subject, n: f.count, names: listNames(f.customers.map(i => customers[i].first)) })).join('; '), second: attempts / Math.max(1, failed.length) === 2 ? 'yes' : 'no' })
+            finding: T('rec.handover.finding', { at: esc.map(f => T('rec.handover.finding.at', { activity: f.subject, n: f.count, names: listNames(f.customers.map(i => customers[i].first)) })).join('. '), second: attempts / Math.max(1, failed.length) === 2 ? 'yes' : 'no' })
                 + (late ? T('rec.handover.finding.late') : ''),
             action: T('rec.handover.action', { activities: listNames(names) }),
             effect: { method: 'estimate', text: T('rec.handover.effect', { n: extra.length, minutes: Math.round(extraMs / 60000) }),
@@ -452,53 +452,63 @@ function actions(X, M, TH, found, options) {
         const { stage, owner } = stagesOf(ref);
         add({ type: 'routing', id: 'routing-allowed', kind: 'trust', stage, effort: 1, severity: SEVERITY.friction, findings: ref, customers: who, owner,
             title: T('rec.routing.title'),
-            finding: T('rec.routing.finding', { n: people.length, N: people.length <= 12 ? T.Word(people.length) : people.length, who: people.map(p => T('rec.routing.finding.who', { who: p.who, activity: (ref.find(f => f.people.includes(p)) || {}).subject, reason: String(p.reason || '').replace(/_/g, ' ') })).join('; ') }),
+            finding: T('rec.routing.finding', { n: people.length, N: people.length <= 12 ? T.Word(people.length) : people.length, who: people.map(p => T('rec.routing.finding.who', { who: p.who, activity: (ref.find(f => f.people.includes(p)) || {}).subject, reason: ['separation_of_duties', 'four_eyes', 'no_rule'].includes(p.reason) ? T(`dossier.reason.${p.reason}`) : String(p.reason || '').replace(/_/g, ' ') })).join('; ') }),
             action: T('rec.routing.action', { activities: ref.map(f => f.subject).join('; ') }),
             effect: { method: 'estimate', text: T('rec.routing.effect', { n: people.length }),
                 before: { [T('rec.measure.refusals')]: String(people.length) }, after: { [T('rec.measure.refusals')]: '0' } } });
     }
+    /** The effect of acting sooner in a wait that goes on: the customer hears sooner, the stage is not shorter */
+    const sooner = (c, target, f, ms, by) => ({ method: 'estimate', text: T('rec.wait.effect.again', { first: c.first, target: target ? target.name : f.subject, by, event: f.subject }) });
     // R11 → shorten the wait, or chase before it fails; a wait that leads to a reminder belongs to R5
     const reminderTargets = new Set();
     const remindF = fs.find(f => f.rule === 'R5');
+    const waits = new Map();   // the same wait, whoever waited: one recommendation that names each of them
     for (const f of fs.filter(f => f.rule === 'R11')) {
         const ev = node.get(f.event), w = ev && ev.w, edge = w && f.timeout_edge ? (w.edges || []).find(e => e.id === f.timeout_edge) : null;
         const target = edge ? node.get(edge.target_id) : null, c = customers[f.customers[0]], run = c.runs[f.refs[0].run];
-        // a wait of less than two days is said in minutes or hours: "day 0, not day 1" says nothing
-        const short = !!f.wait_ms && f.wait_ms < 2 * DAY, W = f.wait_ms ? Math.round(f.wait_ms / DAY) : null;
-        const half = short ? f.wait_ms / 2 : null;
         const isReminder = !!(target && target.kind === 'activity' && remindF && remindF.customers.includes(c.index) && (f.stage === remindF.stage || /remind/i.test(target.name)));
         if (isReminder) { reminderTargets.add(f); continue; }
         const failedRun = run.status === 'failed';
+        const same = `${f.stage}|${f.subject}|${target ? target.name : ''}|${f.wait_ms}|${failedRun}`;
+        if (waits.has(same)) waits.get(same).all.push(f); else waits.set(same, { f, edge, target, c, run, failedRun, all: [f] });
+    }
+    for (const { f, edge, target, c, run, failedRun, all } of waits.values()) {
+        const who = [...new Set(all.flatMap(x => x.customers))], names = listNames(who.map(i => customers[i].name)), several = who.length > 1 ? 'many' : 'yes';
+        // a wait of less than two days is said in minutes or hours: "day 0, not day 1" says nothing
+        const short = !!f.wait_ms && f.wait_ms < 2 * DAY, W = f.wait_ms ? Math.round(f.wait_ms / DAY) : null;
+        const half = short ? f.wait_ms / 2 : null;
+        // a run that waits again for the same event after the timeout is not made shorter by acting sooner
+        const again = run.events.some(e => e.type === 'event.waiting' && e.seq > f.refs[0].seq && (e.data || {}).name === f.subject);
         if (edge && !failedRun && short) {
             const stayed = c.hist.filter(h => h.stage === f.stage).reduce((a, h) => a + h.ms, 0);
-            const sup = support('wait', f, f.customers);
-            add({ type: 'wait', id: `wait-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [...sup.filter(x => x.rule === 'R1'), ...sup.filter(x => x.rule === 'R6'), f], customers: f.customers,
+            const sup = support('wait', f, who);
+            add({ type: 'wait', id: `wait-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [...sup.filter(x => x.rule === 'R1'), ...sup.filter(x => x.rule === 'R6'), ...all], customers: who,
                 title: target ? T('rec.wait.title.short', { target: target.name, n: span(half), w: span(f.wait_ms) }) : T('rec.wait.title.act.short', { n: span(half), event: f.subject }),
-                finding: T('rec.wait.finding.short', { name: c.name, event: f.subject, w: span(f.wait_ms), target: target ? T('rec.wait.finding.to', { target: target.name }) : '' })
+                finding: T('rec.wait.finding.short', { name: names, people: who.length, event: f.subject, w: span(f.wait_ms), target: target ? T('rec.wait.finding.to', { target: target.name }) : '' })
                     + (sup.some(x => x.rule === 'R1') ? T('rec.wait.finding.outlasted', { stage: sname(f.stage) }) : '') + (sup.some(x => x.rule === 'R6') ? T('rec.wait.finding.mood', { first: c.first }) : ''),
                 action: T('rec.wait.action.short', { n: span(half), event: f.subject, w: span(f.wait_ms), before: target ? T('rec.wait.action.before', { target: target.name }) : '' }),
-                effect: { method: 'estimate', text: T('rec.wait.effect.short', { first: c.first, stage: sname(f.stage), n: span(half), w: span(f.wait_ms) }),
+                effect: again ? sooner(c, target, f, half, span(half)) : { method: 'estimate', text: T('rec.wait.effect.short', { first: c.first, stage: sname(f.stage), n: span(half), w: span(f.wait_ms) }),
                     before: { [`${c.first}, ${sname(f.stage)}`]: span(stayed) }, after: { [`${c.first}, ${sname(f.stage)}`]: `≈ ${span(Math.max(0, stayed - half))}` } } });
         } else if (edge && !failedRun) {
             const Nw = W ? Math.floor(W / 2) : null, shift = W && Nw ? W - Nw : 0;
             const stayed = c.hist.filter(h => h.stage === f.stage).reduce((a, h) => a + h.ms, 0);
-            const sup = support('wait', f, f.customers);
-            add({ type: 'wait', id: `wait-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [...sup.filter(x => x.rule === 'R1'), ...sup.filter(x => x.rule === 'R6'), f], customers: f.customers,
+            const sup = support('wait', f, who);
+            add({ type: 'wait', id: `wait-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 1, severity: sup.length ? SEVERITY.late : SEVERITY.friction, findings: [...sup.filter(x => x.rule === 'R1'), ...sup.filter(x => x.rule === 'R6'), ...all], customers: who,
                 title: target ? T('rec.wait.title', { target: target.name, n: Nw, w: W }) : T('rec.wait.title.act', { n: Nw, event: f.subject }),
-                finding: T('rec.wait.finding', { name: c.name, event: f.subject, w: W, target: target ? T('rec.wait.finding.to', { target: target.name }) : '' })
+                finding: T('rec.wait.finding', { name: names, people: who.length, event: f.subject, w: W, target: target ? T('rec.wait.finding.to', { target: target.name }) : '' })
                     + (sup.some(x => x.rule === 'R1') ? T('rec.wait.finding.outlasted', { stage: sname(f.stage) }) : '') + (sup.some(x => x.rule === 'R6') ? T('rec.wait.finding.mood', { first: c.first }) : ''),
                 action: T('rec.wait.action', { n: Nw, event: f.subject, w: W, before: target ? T('rec.wait.action.before', { target: target.name }) : '' }),
-                effect: { method: 'estimate', text: T('rec.wait.effect', { first: c.first, stage: sname(f.stage), shift, stayed: days(stayed), shorter: r1(days(stayed) - shift), journey: r1(c.days - shift), days: c.days }),
+                effect: again ? sooner(c, target, f, shift * DAY, T('unit.day', { n: shift })) : { method: 'estimate', text: T('rec.wait.effect', { first: c.first, stage: sname(f.stage), shift, stayed: days(stayed), shorter: r1(days(stayed) - shift), journey: r1(c.days - shift), days: c.days }),
                     before: { [`${c.first}, ${sname(f.stage)}`]: T('unit.d_short', { n: days(stayed) }), [T('rec.measure.start_to_end', { first: c.first })]: T('unit.d_short', { n: c.days }) }, after: { [`${c.first}, ${sname(f.stage)}`]: `≈ ${T('unit.d_short', { n: r1(days(stayed) - shift) })}`, [T('rec.measure.start_to_end', { first: c.first })]: `≈ ${T('unit.d_short', { n: r1(c.days - shift) })}` } } });
         } else {
             const at2 = W ? Math.round(W * 2 / 3) : null;
-            const sup = support('chase', f, f.customers);
-            add({ type: 'chase', id: `chase-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 2, severity: failedRun ? SEVERITY.lost : SEVERITY.late, findings: [...sup.filter(x => x.rule === 'R1'), f, ...sup.filter(x => x.rule === 'R12')], customers: f.customers,
+            const sup = support('chase', f, who);
+            add({ type: 'chase', id: `chase-${slug(f.subject)}`, kind: 'speed', stage: f.stage, effort: 2, severity: failedRun ? SEVERITY.lost : SEVERITY.late, findings: [...sup.filter(x => x.rule === 'R1'), ...all, ...sup.filter(x => x.rule === 'R12')], customers: who,
                 title: T('rec.chase.title', { event: f.subject }),
-                finding: T(short ? 'rec.chase.finding.short' : 'rec.chase.finding', { event: f.subject, name: c.name, w: short ? span(f.wait_ms) : W, failed: failedRun ? 'yes' : 'no', undone: run.events.some(e => e.type === 'activity.compensated') ? 'yes' : 'no' }),
+                finding: T(short ? 'rec.chase.finding.short' : 'rec.chase.finding', { event: f.subject, name: names, w: short ? span(f.wait_ms) : W, failed: failedRun ? several : 'no', undone: all.every(x => customers[x.customers[0]].runs[x.refs[0].run].events.some(e => e.type === 'activity.compensated')) ? several : 'no' }),
                 action: short ? T('rec.chase.action.short', { event: f.subject, at: span(f.wait_ms * 2 / 3), w: span(f.wait_ms) }) : T('rec.chase.action', { event: f.subject, at: at2, w: W }),
-                effect: { method: 'estimate', text: T('rec.chase.effect', { failed: failedRun ? 'yes' : 'no', event: f.subject }),
-                    before: { [T('rec.measure.runs_failed')]: failedRun ? '1' : '0' }, after: { [T('rec.measure.runs_failed')]: failedRun ? T('rec.chase.if_works') : '0' } } });
+                effect: { method: 'estimate', text: T('rec.chase.effect', { failed: failedRun ? several : 'no', event: f.subject }),
+                    before: { [T('rec.measure.runs_failed')]: failedRun ? String(all.length) : '0' }, after: { [T('rec.measure.runs_failed')]: failedRun ? T('rec.chase.if_works') : '0' } } });
         }
     }
     // R5 → remind sooner
@@ -537,7 +547,7 @@ function actions(X, M, TH, found, options) {
         const same = recs.find(r => r.type === 'handover' && r.activities.includes(cost.activity));
         add({ type: 'cost', id: `cost-${slug(cost.subject)}`, kind: 'cost', stage: same ? stageOfActivity(cost.activity, (same.findings.find(f => f.activity === cost.activity) || {}).refs) : stageOfActivity(cost.activity), effort: 2, severity: perJourney < material ? SEVERITY.cost : SEVERITY.friction, findings: [cost], customers: customers.map(c => c.index),
             title: T('rec.cost.title', { activity: cost.subject }),
-            finding: T('rec.cost.finding', { activity: cost.subject, pct: fmtPct(cost.count, cost.of), count: num(cost.count), of: num(cost.of), total: amount(total, 2), per: amount(perJourney, 3), below: perJourney < material ? T('rec.cost.finding.below', { material: amount(material, 2) }) : '' }),
+            finding: T(options.people_costed ? 'rec.cost.finding_people' : 'rec.cost.finding', { activity: cost.subject, pct: fmtPct(cost.count, cost.of), count: num(cost.count), of: num(cost.of), total: amount(total, 2), per: amount(perJourney, 3), below: perJourney < material ? T('rec.cost.finding.below', { material: amount(material, 2) }) : '' }),
             action: T('rec.cost.action'),
             effect: { method: 'replay-live', text: T('rec.cost.effect') } });
     }

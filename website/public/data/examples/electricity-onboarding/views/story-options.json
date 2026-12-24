@@ -140,7 +140,8 @@
   },
   "dossier": {
     "subject": ["household", "households"],
-    "lead": "{Count} households, from the web form to an active electricity supply: their own stories, the work of agents, people and systems behind them, what the record shows, and what to change.",
+    "promise": "P21D",
+    "lead": "This dossier follows {count} households, from the web form to an active electricity supply. It gives their own stories, the work that agents, people and systems did for them, what the record shows, and what to change in the journey.",
     "say": {
       "plan-recommended": "I had a recommendation: the {plan} plan, about {estimated_annual_cost_eur} euros a year",
       "welcomed": "the welcome e-mail came: supplied, on the plan I had chosen"
@@ -153,7 +154,7 @@
     "translations": {
       "fr": {
         "subject": ["foyer", "foyers"],
-        "lead": "{Count} foyers, du formulaire web à une fourniture d'électricité active : leurs propres récits, le travail des agents, des personnes et des systèmes qui les sous-tend, ce que montre l'enregistrement et ce qu'il faut changer.",
+        "lead": "Ce dossier suit {count} foyers, du formulaire web à une fourniture d'électricité active. Il donne leurs propres récits, le travail que des agents, des personnes et des systèmes ont fait pour eux, ce que montre l'enregistrement et ce qu'il faut changer dans le parcours.",
         "say": {
           "applies": "j'ai fait ma demande sur le formulaire web",
           "documents-requested": "on m'a demandé des documents",
@@ -181,7 +182,7 @@
       },
       "de": {
         "subject": ["Haushalt", "Haushalte"],
-        "lead": "{Count} Haushalte, vom Webformular bis zur aktiven Stromlieferung: ihre eigenen Geschichten, die Arbeit von Agenten, Menschen und Systemen dahinter, was das Protokoll zeigt und was zu ändern ist.",
+        "lead": "Dieses Dossier begleitet {count} Haushalte vom Webformular bis zur aktiven Stromlieferung. Es enthält ihre eigenen Geschichten, die Arbeit, die Agenten, Menschen und Systeme für sie geleistet haben, was das Protokoll zeigt und was an der Customer Journey zu ändern ist.",
         "say": {
           "applies": "stellte ich meinen Antrag über das Webformular",
           "documents-requested": "wurde ich um Unterlagen gebeten",
@@ -209,7 +210,7 @@
       },
       "lb": {
         "subject": ["Stot", "Stéit"],
-        "lead": "{Count} Stéit, vum Webformulaire bis zu enger aktiver Stroumliwwerung: hir eege Geschichten, d'Aarbecht vun Agenten, Mënschen a Systemer dohannert, wat d'Protokoll weist a wat z'änneren ass.",
+        "lead": "Dësen Dossier begleet {count} Stéit vum Webformulaire bis zu enger aktiver Stroumliwwerung. En enthält hir eege Geschichten, d'Aarbecht, déi Agenten, Mënschen a Systemer fir si gemaach hunn, wat d'Protokoll weist a wat um Parcours z'änneren ass.",
         "say": {
           "applies": "hunn ech meng Ufro iwwer de Webformulaire gemaach",
           "documents-requested": "gouf ech no Dokumenter gefrot",

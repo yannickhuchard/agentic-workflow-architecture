@@ -31,11 +31,11 @@ describe('recommendations: the electricity example', () => {
             'remind-earlier', 'chase-switch-completed', 'payment-plan', 'cost-verify-documents',
         ]);
         expect(recs.map((r: { title: string }) => r.title)).toEqual([
-            'Tell customers where their switch stands',
+            'Keep customers informed during the stage “Switch”',
             'Hand an unreadable document to a person at the first failure',
             'Send each task to someone allowed to decide it',
             'Call before the plan offer lapses, on day 7',
-            'Remind on day 3, not day 7',
+            'Send customers the reminder on day 3 of the wait, instead of day 7',
             'Chase the registry before the switch times out',
             'Offer a payment plan before declining',
             'Try a lighter model for clear document checks',
@@ -61,22 +61,22 @@ describe('recommendations: the electricity example', () => {
     it('fires R7 on Verify documents: 49,070 of 91,459 tokens, 53.7%', () => {
         const f = by('cost-verify-documents').findings[0];
         expect([f.rule, f.count, f.of]).toEqual(['R7', 49070, 91459]);
-        expect(f.text).toBe('Verify documents: 49,070 of 91,459 tokens (53.7%)');
+        expect(f.text).toBe('Verify documents used 49,070 of the 91,459 model tokens (53.7%)');
     });
 
     it('states the other rules\' numbers with their denominators', () => {
         const all = result.journeys[0].findings.map((f: { rule: string; text: string }) => `${f.rule} ${f.text}`);
-        expect(all).toContain('R1 Energy choices: 1 of 7 outlasted the stage\'s time (14%)');
-        expect(all).toContain('R1 Switch: 1 of 7 outlasted the stage\'s time (14%)');
+        expect(all).toContain('R1 Energy choices: 1 of 7 customers stayed longer than the time given to the stage (14%)');
+        expect(all).toContain('R1 Switch: 1 of 7 customers stayed longer than the time given to the stage (14%)');
         expect(all).toContain('R2 Verify documents: 1 of 8 runs handed to a person by the outcome contract (13%)');
         expect(all).toContain('R2 Verify installation documents: 1 of 3 runs handed to a person by the outcome contract (33%)');
         expect(all).toContain('R5 1 of 8 journeys needed a reminder (12.5%)');
-        expect(all).toContain('R8 Application: 1 of 8 left here (12.5%)');
-        expect(all).toContain('R9 Electricity Customer Onboarding: right first time 6 of 8 runs (75%)');
-        expect(all).toContain('R9 Grid Export Registration: right first time 2 of 3 runs (67%)');
+        expect(all).toContain('R8 Application: 1 of 8 customers left the journey at this stage (12.5%)');
+        expect(all).toContain('R9 Electricity Customer Onboarding: 6 of 8 runs succeeded without a failed attempt (75%)');
+        expect(all).toContain('R9 Grid Export Registration: 2 of 3 runs succeeded without a failed attempt (67%)');
         expect(all.filter((t: string) => t.startsWith('R4')).length).toBe(3);
         expect(all.filter((t: string) => t.startsWith('R11')).length).toBe(3);
-        expect(all.find((t: string) => t.startsWith('R12'))).toContain('3 of 8 runs slipped (38%)');
+        expect(all.find((t: string) => t.startsWith('R12'))).toContain('3 of 8 runs did not keep a service level (38%)');
     });
 
     it('names the customers, with the run and the journal record behind each', () => {
@@ -143,6 +143,30 @@ describe('recommendations: the life insurance example', () => {
     });
     it('measures the handover by replay there too', () => {
         expect(recs.find((r: { id: string }) => r.id === 'handover-first-failure').effect.method).toBe('replay');
+    });
+});
+
+describe('recommendations: several customers waited for the same event', () => {
+    const { record, options } = load('retail-omnichannel');
+    const waited = (d: { recommendations: { rules: string[]; customers: { key: string }[] }[] }) => d.recommendations.find(r => r.rules.includes('R11')) as any;
+    // the customer whose wait ran out, and the same journey again under another key
+    const key = waited(engine.compute(record, options).journeys[0]).customers[0].key;
+    const twice = JSON.parse(JSON.stringify(record));
+    const again = JSON.parse(JSON.stringify(twice.journeys[0].instances.find((i: any) => i.instance.subject_key === key)));
+    again.instance.subject_key = 'SECOND-CUSTOMER';
+    again.instance.id = `${again.instance.id}-2`;
+    again.instance.data.customer.first_name = 'Second';
+    twice.journeys[0].instances.push(again);
+    for (const lang of ['en', 'fr', 'de', 'lb']) it(`is one recommendation that keeps each of them, in ${lang}`, () => {
+        const recs = engine.compute(twice, { ...options, lang }).journeys[0].recommendations;
+        const found = recs.filter((r: { rules: string[]; type: string }) => r.type === waited(engine.compute(record, options).journeys[0]).type && r.rules.includes('R11'));
+        const both = found.filter((r: { customers: { key: string }[] }) => r.customers.some(c => c.key === key));
+        expect(both).toHaveLength(1);
+        expect(both[0].customers.map((c: { key: string }) => c.key).sort()).toEqual([key, 'SECOND-CUSTOMER'].sort());
+        expect(both[0].findings.filter((f: { rule: string }) => f.rule === 'R11')).toHaveLength(2);
+        expect(both[0].finding).toContain('Second');
+        expect(both[0].finding).not.toMatch(/[{}]/);
+        if (lang === 'fr') expect(both[0].finding).toMatch(/n'ont pas répondu|leurs exécutions|pour .+ et /);
     });
 });
 

@@ -184,7 +184,7 @@
     },
     "demo": {
       "eyebrow": "Agentic",
-      "h2": "Ask in plain words. Your assistant works with AWA.",
+      "h2": "Ask your assistant in plain words: it works with AWA for you.",
       "sub": "AWA is an MCP server, a plugin and a skill: ChatGPT, Claude and the other assistants call its tools, and its views open in the conversation.",
       "label": "An illustration of a conversation with an assistant that uses AWA",
       "you": "You",
@@ -229,7 +229,7 @@
     },
     "principle": {
       "eyebrow": "What AWA fixes",
-      "h2": "Fixed outcome, free strategy.",
+      "h2": "AWA fixes the outcome; the AI agent chooses how to reach it.",
       "sub": "AI agents choose their own path to a result. A business needs that result to be correct, traceable and governed. AWA gives both sides what they need.",
       "b1t": "The workflow fixes the result",
       "b1d": "Each step states its output schema, its postconditions, its budget and its checks.",
@@ -260,7 +260,7 @@
     },
     "layers": {
       "eyebrow": "How it works",
-      "h2": "Three layers, one record.",
+      "h2": "AWA joins three layers, workflows, journeys and trust, in one record.",
       "sub": "Workflows do the work, journeys follow the customer, trust governs both. Every step of all three is written to one journal, and everything else is computed from it: replays, measures, telemetry, evidence.",
       "w": "Workflows",
       "wd": "The work, done by AI agents, people, robots and applications in one flow.",
@@ -295,7 +295,7 @@
     },
     "proofs": {
       "eyebrow": "Proof, from the record",
-      "h2": "Real runs. Every number with its count.",
+      "h2": "These figures come from real runs of the engine, each with its count.",
       "sub": "Five reference processes run end to end with scripted agents and the reference adapters. The engine records every step; these numbers are computed from those records by the same code as the measures page.",
       "tabs": "Reference processes",
       "goal": {
@@ -321,13 +321,13 @@
     },
     "examples": {
       "eyebrow": "Examples",
-      "h2": "Take a reference process off the shelf.",
+      "h2": "Start from a reference process that AWA provides.",
       "sub": "Each runs end to end with no model, no key and no external system: integration contracts, reference adapters, eight or nine scenarios, a film and a dossier.",
       "all": "All examples"
     },
     "use": {
       "eyebrow": "Use it",
-      "h2": "Install it in one minute.",
+      "h2": "Install AWA in one minute.",
       "sub": "In ChatGPT, Claude or Le Chat: one address, no account, no key. In Claude Code, Cursor, Codex or Gemini CLI: a plugin. Without an assistant: the command line and the SDKs.",
       "more": "Steps for every assistant"
     },
@@ -340,7 +340,7 @@
     },
     "community": {
       "eyebrow": "Community and governance",
-      "h2": "An open standard, steered by its author.",
+      "h2": "AWA is an open standard, steered by its author.",
       "sub": "Decisions in the open, approved by the project owner; every normative change starts as an AWA Enhancement Proposal; two implementations prove a rule before it is released.",
       "cta1": "Read the governance"
     }
@@ -430,18 +430,18 @@
       }
     },
     "next": {
-      "h": "Next: open the example",
+      "h": "Next: open the example “New Customer Onboarding”",
       "p": "The same journey as a film, the measures, the recommendations and the dossier."
     }
   },
   "examples": {
     "index": {
       "description": "Five reference processes that run end to end: motor claims, omnichannel retail, a ride in a driverless car, workplace pension savings with a Luxembourg life insurer, and electricity onboarding. Each with its film, its measures, its dossier and its live views.",
-      "h1": "Reference processes, ready to take off the shelf.",
+      "h1": "AWA provides reference processes that you can run and adapt.",
       "lead": "Each example runs end to end with no model, no key and no external system. Watch its film, open its record in the real views, download its dossier, then plug it into your own systems.",
       "shelf": {
         "eyebrow": "Take it off the shelf",
-        "h2": "Built to be adapted, not admired.",
+        "h2": "Each reference process is built for you to adapt to your organisation.",
         "p": "Every system the process touches is a tool with a documented contract. Replace the reference adapters with yours; the workflows do not change.",
         "items": [
           [
@@ -762,7 +762,7 @@
     },
     "retail-omnichannel": {
       "name": "Omnichannel retail",
-      "h1": "Nine orders from the basket to the doorstep, and back",
+      "h1": "The journey of nine retail orders, from the basket to the doorstep and to their return",
       "lead": "One journey, Order to Doorstep, over four workflows: the payment and its fraud checks, stock and the substitutes an AI agent proposes, click-and-collect or delivery, late, missing and damaged parcels, returns, refunds and customer service.",
       "card": "Nine orders from a fictional retailer: substitutes, late or missing parcels, returns and refunds.",
       "meta": "{workflows} workflows · {stages} stages · {subjects} customers · {runs} runs",
@@ -811,7 +811,7 @@
     },
     "autonomous-ride": {
       "name": "Driverless ride",
-      "h1": "Nine rides in a car with no driver, from the request to the lost property office",
+      "h1": "The journey of nine riders in cars with no driver, from the request to the lost property office",
       "lead": "One journey, Driverless Ride, over five workflows: the request and the pickup, the ride with the car’s driving system as a robot, remote assistance by a person when the car cannot go on alone, the help button that always reaches a person, the fare, refunds and items left behind.",
       "card": "Nine rides with a fictional operator of driverless cars: remote assistance, the help button, refunds and lost items.",
       "meta": "{workflows} workflows · {stages} stages · {subjects} riders · {runs} runs",
@@ -905,7 +905,7 @@
           "Run `/mcp`: `plugin:awa:awa` is connected, with twelve tools.",
           "Try `/awa:start`, `/awa:example`, or ask: “Validate this workflow.”"
         ],
-        "note": "The plugin brings the server, the AWA skill and eight commands: `/awa:start`, which models a journey step by step, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:handover`, and `/awa:film`, which also writes the film of a journey as an MP4 video on your computer."
+        "note": "The plugin brings the server, the AWA skill and nine commands: `/awa:start`, which models a journey step by step, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:handover`, `/awa:next`, which says what is left to do, and `/awa:film`, which also writes the film of a journey as an MP4 video on your computer."
       },
       "desktop": {
         "name": "Claude Desktop",
@@ -941,7 +941,7 @@
           "Add the `awa` server with the hosted address, as below.",
           "In **Cursor Settings**, MCP section, turn `awa` on: it shows twelve tools."
         ],
-        "note": "The Cursor plugin in `plugins/awa-code` adds the AWA skill, a rule for `.awa.json` files and eight commands."
+        "note": "The Cursor plugin in `plugins/awa-code` adds the AWA skill, a rule for `.awa.json` files and nine commands."
       },
       "codex": {
         "name": "Codex",
@@ -966,14 +966,14 @@
         "steps": [
           "Clone the repository and link the plugin folder into `~/.vibe/plugins`.",
           "Start `vibe` and ask: “Which AWA tools do you have?” It lists the twelve tools.",
-          "The skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:start`, `awa:present`, `awa:handover` and `awa:film` come with it."
+          "The skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:start`, `awa:present`, `awa:handover`, `awa:next` and `awa:film` come with it."
         ],
         "note": "Vibe reads plugins written in Claude Code's format; the server it starts is the hosted one."
       }
     },
     "tools": {
       "get_started": [
-        "Where to start: the steps toward what you want, starter documents that pass validation, fresh ids",
+        "Where to start: the steps toward what you want, starter documents that pass validation, fresh ids, then what is left and when it is finished",
         "none"
       ],
       "validate_document": [
@@ -1039,7 +1039,7 @@
       "v2": "Version 2 publishes with the next release. Today, build from a clone: two commands."
     },
     "plugins": {
-      "h2": "The server, the skill and eight commands, packaged per assistant.",
+      "h2": "The server, the skill and nine commands, packaged per assistant.",
       "p": "Each package connects to the hosted server. Nothing runs on your computer unless you choose to run it there.",
       "claudecode": {
         "name": "Claude Code",
@@ -1049,7 +1049,7 @@
       "cursor": {
         "name": "Cursor",
         "what": "the server in mcp.json, or the plugin",
-        "note": "The plugin in `plugins/awa-code` adds the skill, a rule and eight commands."
+        "note": "The plugin in `plugins/awa-code` adds the skill, a rule and nine commands."
       },
       "codex": {
         "name": "Codex and the ChatGPT desktop app",
@@ -1063,7 +1063,7 @@
       }
     },
     "sdks": {
-      "h2": "Run workflows from your code.",
+      "h2": "Run AWA workflows from your own code.",
       "p": "The reference implementation in TypeScript, a second implementation in Python held to the same conformance suite, and a Java data model.",
       "v2": "**Version 2, which this page describes, is published with the next release.** Until then, build from a clone:",
       "tabs": "Languages",
@@ -1072,12 +1072,12 @@
       "more": "More: [TypeScript]({ts}), [Python]({py}), [Java]({java})."
     },
     "cli": {
-      "h2": "Run, replay, measure, report.",
+      "h2": "Run, replay and measure your workflows from the command line.",
       "p": "The `awa` command runs a workflow in simulation, replays a recorded run under a change, computes the measures, writes the dossier and the evidence report, and imports and exports BPMN.",
       "more": "Every command and its options: [the command line guide]({guide})."
     },
     "views": {
-      "h2": "See the record: journeys, runs, measures.",
+      "h2": "See the journeys, the runs and the measures that AWA records.",
       "p": "The views are single files with no build and no network. Open them here with a sample, or with your own record.",
       "list": [
         [
@@ -1341,7 +1341,7 @@
     ]
   },
   "community": {
-    "h1": "An open standard, steered by its author.",
+    "h1": "AWA is an open standard, steered by its author.",
     "lead": "Decisions in the open, approved by the project owner. Every normative change starts as an AWA Enhancement Proposal, and two implementations prove a rule before it is released.",
     "stats": {
       "spec": "specification, {n} sections",
@@ -1476,7 +1476,7 @@
     }
   },
   "why": {
-    "h1": "Fixed outcome, free strategy.",
+    "h1": "AWA fixes the outcome; the AI agent chooses how to reach it.",
     "lead": "AI agents choose their own path to a result. A business needs that result to be correct, traceable and governed. AWA is the open standard that gives both sides what they need, in one document and one record.",
     "tension": {
       "eyebrow": "The tension",
@@ -1497,7 +1497,7 @@
     },
     "std": {
       "eyebrow": "What AWA standardises",
-      "h2": "Thirty-three sections, five concerns.",
+      "h2": "The specification covers five concerns in thirty-three sections.",
       "p": "A document format, the behaviour of an engine, the record it writes, and what is computed from that record. Each concern links to the sections that define it.",
       "define": "The document: activities, actors, decisions, contexts, journeys.",
       "run": "The engine's behaviour when things go wrong, take time or change.",
@@ -1507,7 +1507,7 @@
     },
     "cmp": {
       "eyebrow": "AWA and the formats you use",
-      "h2": "Keep your models. Add what agents need.",
+      "h2": "Keep your BPMN models, and add to them what AI agents need.",
       "p": "AWA imports and exports BPMN and DMN with nothing lost, and exports Serverless Workflow. It does not replace an agent framework: an agent built with any of them can perform an AWA activity.",
       "cols": {
         "what": "Format",
@@ -1573,7 +1573,7 @@
     ],
     "who": {
       "eyebrow": "Who it is for",
-      "h2": "Six doors into the same standard.",
+      "h2": "Six professions use the AWA standard, each for its own work.",
       "list": [
         [
           "Architects",
@@ -1614,7 +1614,7 @@
       ]
     },
     "band": {
-      "h": "Try it in your assistant.",
+      "h": "Try AWA in your assistant.",
       "p": "One address, no account, no key. Everything it runs is a simulation."
     },
     "fixesH2": "Three rules make it work."
@@ -1660,7 +1660,7 @@
   },
   "blog": {
     "title": "Blog",
-    "h1": "Notes from the project",
+    "h1": "Notes from the AWA project",
     "lead": "Articles about AWA and the work around it."
   },
   "notfound": {

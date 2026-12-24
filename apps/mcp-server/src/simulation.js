@@ -18,6 +18,7 @@
 // tests/simulation-safety.test.js checks these properties. The server runs these functions in a
 // worker thread of their own (src/isolation.js), which bounds what the limits below cannot see.
 import { LIMITS } from './limits.js';
+import { duration_ms } from './schemas.js';
 import { load_sdk } from './sdk.js';
 
 const ACTOR_TYPES = ['application', 'ai_agent', 'human', 'robot'];
@@ -76,6 +77,8 @@ export function simulated_actor(outputs, clock, notes, outputs_of) {
             const attempt = Number(inputs._attempt) || 1;
             const step = scripted?.attempts?.length ? scripted.attempts[Math.min(attempt, scripted.attempts.length) - 1] : scripted;
             if (step?.duration_ms) clock.advance(step.duration_ms);
+            // Work that a person, an agent or a robot does takes time: without a scripted duration it counts for none
+            else if (activity.actor_type !== 'application') notes.untimed?.add(activity.name);
             if (step?.error) throw Object.assign(new Error(String(step.error)), step.code ? { code: String(step.code) } : {});
             for (const tool of activity.tools || []) {
                 if (tool.binding?.kind === 'command') { notes.commands_not_called.add(tool.name); continue; }
@@ -196,13 +199,34 @@ function bounds_reached(runtime, journeys) {
 const at_path = (data, path) => String(path || '').split('.').reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), data);
 
 /**
+ * Let the simulated time pass until an instant, stopping at each moment something falls due on the way: a wait that runs out
+ * on day 7 is followed on day 7, not on the day of the next event, and one that starts there can run out in its turn.
+ */
+async function pass_time(runtime, clock, until, stage_limit) {
+    let timed_out = 0;
+    for (let i = 0; i < LIMITS.steps; i++) {
+        const due = [...runtime.list_runs().map(r => r.nextEventDeadline()), ...runtime.list_journey_instances().filter(i => i.status === 'active' && !i.stalled).map(stage_limit)].filter(d => d !== undefined && d + 1 > clock.now() && d + 1 < until);
+        if (!due.length) break;
+        clock.set(Math.min(...due) + 1);
+        timed_out += (await runtime.tick(clock.now())).timed_out_runs.length;
+    }
+    clock.set(until);
+    return { timed_out: timed_out + (await runtime.tick(clock.now())).timed_out_runs.length };
+}
+
+/** The waits that ran out, each with the event it waited for, whose it was and when */
+const waits_ran_out = portfolio => (portfolio.journeys || []).flatMap(j => (j.instances || []).flatMap(i => (i.runs || []).flatMap(r => (r.events || []).filter(e => e.type === 'event.timed_out').map(e => ({
+    event: e.data?.name || e.node_name, subject: i.instance?.data?.name || i.instance?.subject_key, workflow: (portfolio.workflows || []).find(w => w.id === r.workflow_id)?.name || 'a workflow', time: e.time,
+})))));
+
+/**
  * @param options.outputs_by_subject  { "<subject key>": { "<activity name>": step } }: what activities return in the runs of
  *                                    that subject's journeys, whichever event or wait moves them; other runs get outputs
  */
 export async function simulate_journeys(workflows, journeys, events, { outputs, outputs_by_subject, tool_results, pricing, start_time, end_after_ms } = {}) {
     const { AwaRuntime, business_event } = await load_sdk();
     const clock = virtual_clock(start_time);
-    const notes = { commands_not_called: new Set() };
+    const notes = { commands_not_called: new Set(), untimed: new Set() };
     const clock_notes = [];
     const subject_of = data => { for (const j of journeys) { const v = at_path(data, j.subject?.key); if (v !== undefined && v !== null) return String(v); } return undefined; };
     return quietly(async () => {
@@ -230,17 +254,24 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
         });
         for (const workflow of workflows) runtime.register_workflow(workflow);
         for (const journey of journeys) runtime.register_journey(journey);
+        /** When a journey will have stayed longer in its stage than the stage allows */
+        const stage_limit = instance => {
+            const max = journeys.find(j => j.id === instance.journey_id)?.stages?.find(s => s.id === instance.stage_id)?.max_duration;
+            const ms = max && duration_ms(max);
+            return ms ? new Date(instance.stage_entered_at).getTime() + ms : undefined;
+        };
         const started = Date.now();
         const played = [];
         let stopped;
         for (const [index, event] of events.entries()) {
             if (Date.now() - started > LIMITS.wall_ms) { stopped = `The simulation took longer than ${LIMITS.wall_ms / 1000} seconds and was stopped after ${index} of ${events.length} events.`; break; }
+            let until = clock.now();
             if (event.at !== undefined) {
                 // Time never goes backwards: an event given before the clock is played at the clock's time, and said so
                 if (event.at < clock.now()) clock_notes.push(`The event "${event.type}" was given for ${new Date(event.at).toISOString()}, but the simulated clock was already at ${new Date(clock.now()).toISOString()} (moved by start_time, earlier events and the durations of scripted activities); it was played at ${new Date(clock.now()).toISOString()}. Give start_time before the first event, or use "after".`);
-                clock.set(event.at);
-            } else if (event.after_ms) clock.advance(event.after_ms);
-            const passed = await runtime.tick(clock.now());
+                until = Math.max(until, event.at);
+            } else if (event.after_ms) until += event.after_ms;
+            const passed = await pass_time(runtime, clock, until, stage_limit);
             const given_at = new Date(clock.now()).toISOString();
             const result = await runtime.publish(business_event(event.type, event.data || {}, {
                 source: '/awa-mcp/simulation', time: given_at, ...(event.id ? { id: event.id } : {}),
@@ -251,15 +282,15 @@ export async function simulate_journeys(workflows, journeys, events, { outputs, 
             played.push({
                 type: event.type, ...(subject !== undefined ? { subject } : {}), ...(subjects.length > 1 ? { subjects } : {}), time: given_at, accepted: result.accepted,
                 resumed_runs: result.resumed_runs.length, started_runs: result.started_runs.length, journeys: result.journeys.length,
-                waits_timed_out_before: passed.timed_out_runs.length,
+                waits_timed_out_before: passed.timed_out,
                 ...(result.runs_not_started?.length ? { runs_not_started: result.runs_not_started.length } : {}),
             });
         }
-        if (end_after_ms && !stopped) { clock.advance(end_after_ms); await runtime.tick(clock.now()); }
+        if (end_after_ms && !stopped) await pass_time(runtime, clock, clock.now() + end_after_ms, stage_limit);
         const portfolio = await runtime.export_portfolio();
         return {
-            portfolio: JSON.parse(JSON.stringify(portfolio)), played, stopped, bounds_reached: bounds_reached(runtime, journeys).slice(0, 20),
-            commands_not_called: [...notes.commands_not_called], clock_notes: clock_notes.slice(0, 10), scripted_apart: [...scripted_apart],
+            portfolio: JSON.parse(JSON.stringify(portfolio)), played, stopped, waits_ran_out: waits_ran_out(portfolio).slice(0, 50), bounds_reached: bounds_reached(runtime, journeys).slice(0, 20),
+            commands_not_called: [...notes.commands_not_called], clock_notes: clock_notes.slice(0, 10), scripted_apart: [...scripted_apart], untimed: [...notes.untimed].slice(0, 50),
         };
     });
 }

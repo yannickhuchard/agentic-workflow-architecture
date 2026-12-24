@@ -11,8 +11,8 @@ import { RELEASE, brand_module, dossier_modules, film_module, i18n_module, illus
 import { LIMITS } from './limits.js';
 import * as S from './schemas.js';
 import { WIDGETS, widget_html } from './widgets.js';
-import { DocumentError, validate_document, require_workflow, require_journey, require_portfolio, workflow_data_view, run_summary, build_story, story_summary, sentences, recommend, in_languages, run_failures, subject_paths } from './awa.js';
-import { GOALS, PROMPTS, get_started, next, fresh_ids } from './guide.js';
+import { DocumentError, people_costed, validate_document, require_workflow, require_journey, require_portfolio, workflow_data_view, run_summary, build_story, story_summary, sentences, recommend, in_languages, run_failures, subject_paths } from './awa.js';
+import { FEATURES, GOALS, PROMPTS, get_started, next, fresh_ids } from './guide.js';
 import { simulator } from './isolation.js';
 import { EXAMPLE_DOCUMENTS, example_document, example_story, example_portfolio, example_translations } from './example.js';
 import { measured_record, measure } from './measures.js';
@@ -20,12 +20,13 @@ import { measured_record, measure } from './measures.js';
 export const SERVER_NAME = 'awa-workflows';
 export const INSTRUCTIONS = [
     'AWA (Agentic Workflow Architecture) documents describe workflows (activities done by people, AI agents, robots and applications, with decisions, events and the data that moves) and customer journeys (stages, business events, touchpoints, mood).',
-    'Start with get_started whenever the user wants to model their own journey or process, asks what AWA can do or what to do next: it gives the steps in order, starter documents that pass validation and fresh ids. The usual way: describe, show_map, write the documents, validate_document, show_workflow, simulate_journey, show_dashboard, then present (show_film, make_dossier, plan_illustrations) or hand the files over. Each tool\'s answer ends with the next steps.',
+    'Start with get_started whenever the user wants to model their own journey or process, asks what AWA can do or what to do next: it gives the steps in order, starter documents that pass validation and fresh ids. The usual way: describe, show_map, write the documents, validate_document, show_workflow, simulate_journey, show_dashboard, then present (show_film, make_dossier, plan_illustrations) or hand the files over. Each tool\'s answer ends with the next steps. When a journey is simulated, get_started with goal improve gives what makes it safer (outcome contracts, guardrails, deadlines), costed (pricing) and in the company\'s colours (brand). When the user asks what else there is, or says to continue, get_started with goal next and what is done says what is left; when it says finished, say so and stop.',
     'Pass documents inline as JSON. Nothing is stored between calls.',
     'Everything this server runs is a simulation: no tool, command, HTTP call, model or production system is ever called. Say "simulated" when you report a run or a journey, and never present a simulated result as something that happened.',
     'A simulated activity returns no business data unless you script it with simulated_outputs (and simulated_outputs_by_subject for one subject\'s own case). When a run stops with NO_ROUTE or CONTRACT_VIOLATION, supply outputs for the named activities and simulate again.',
     'Validate a document before showing or simulating it when the user wrote or edited it. Report problems in the plain words the tool returns.',
     'Answer in the user\'s language and pass lang (en, fr, de or lb) to the tools that take it.',
+    'Write every title, headline and sentence for a reader who has only that text: name who or what it is about, what happened, and what a number counts ("6 of 8 members completed the journey", not "6 of 8 finished").',
     'When you hand the user AWA documents as files (a folder or a zip), add an index.html beside them, so that a double click shows each journey as its map, told stage by stage: <!doctype html><html lang="LANG (en, fr, de or lb)"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TITLE</title></head><body><div id="awa-offline">TITLE, and a sentence saying that the page loads the AWA view from agentic-workflow-architecture.web.app and that the .json files are beside it</div><script type="application/json" id="awa-data">{"title":"TITLE","lang":"LANG","journeys":[the journey definitions],"workflows":[the workflow definitions],"files":["the names of the files beside it"]}</script><script src="https://agentic-workflow-architecture.web.app/open/v1/awa-open.js"></script></body></html>. Write that JSON with a serializer and replace every "<" in it with \\u003c.',
 ].join(' ');
 
@@ -92,6 +93,7 @@ async function play(args, sim) {
     const result = await sim.simulate_journeys(workflows, journeys, events, {
         outputs, outputs_by_subject, tool_results: args.simulated_tool_results, pricing: args.pricing, start_time: start, end_after_ms: S.duration_ms(args.then_wait),
     });
+    if (args.pricing?.human_cost_per_hour || args.pricing?.robot_cost_per_hour) people_costed.add(result.portfolio);
     const has_instances = result.portfolio.journeys.some(j => j.instances.length);
     const story = has_instances ? build_story(result.portfolio) : { journeys: [] };
     // What the assistant says is in the user's language when it was asked for: the outcomes are the story's words
@@ -106,6 +108,9 @@ function scripted(outputs) {
     return Object.fromEntries(Object.entries(outputs).map(([name, entry]) => [name, { ...step(entry), ...(entry.attempts ? { attempts: entry.attempts.map(step) } : {}) }]));
 }
 
+/** Which activities took no simulated time for want of a duration: the times of their stages are too short */
+const untimed_words = names => (names?.length ? ` No duration was scripted for ${names.slice(0, 6).map(n => `"${n}"`).join(', ')}${names.length > 6 ? ` and ${names.length - 6} more` : ''}: that work takes no simulated time, so its stages measure too short, down to 0. Give each a duration in simulated_outputs (and in simulated_outputs_by_subject, whose entry replaces the whole of the other) before quoting times.` : '');
+
 function journeys_result(story, played, extra = {}, branded, portfolio, lang) {
     const summary = story_summary(story.said || story);
     delete story.said;
@@ -115,12 +120,13 @@ function journeys_result(story, played, extra = {}, branded, portfolio, lang) {
     // What stopped or bent the simulation goes in the text: the assistant reads it, the view does not show it
     const bounds = extra.bounds_reached || [];
     const failures = portfolio ? run_failures(portfolio) : [];
-    const timed_out = (played || []).filter(p => p.waits_timed_out_before);
+    const timed_out = extra.waits_ran_out || [];
     const told = (extra.stopped ? ` ${extra.stopped}` : '')
         + (bounds.length ? ` Stopped by the runtime's bounds (specification 19.11): ${bounds.slice(0, 3).map(b => `${b.journey}, ${b.subject_key}: ${b.reason}`).join(' ')}${bounds.length > 3 ? ` And ${bounds.length - 3} more, in bounds_reached.` : ''}` : '')
         + (failures.length ? ` ${plural(failures.length, 'run')} failed: ${failures.slice(0, 4).map(f => `${f.workflow} for ${f.subject}${f.at ? ` at "${f.at}"` : ''}${f.code ? ` (${f.code})` : ''}: ${f.message}`).join('; ')}.${failures.some(f => f.hint) ? ` ${failures.find(f => f.hint).hint}` : ''}` : '')
-        + (timed_out.length ? ` Waits ran out on the simulated clock before ${timed_out.slice(0, 3).map(p => `"${p.type}"${p.subject ? ` (${p.subject})` : ''}: ${p.waits_timed_out_before}`).join(', ')}. The clock is shared by every subject and moves with "after", "at" and the durations of scripted activities; if a wait was not meant to run out, give its event earlier or shorten those durations.` : '')
-        + ((extra.clock_notes || []).length ? ` ${extra.clock_notes.slice(0, 2).join(' ')}` : '');
+        + (timed_out.length ? ` Waits ran out on the simulated clock: ${timed_out.slice(0, 4).map(w => `the wait for "${w.event}" of ${w.subject || 'a run'}, in "${w.workflow}", on ${w.time.slice(0, 16).replace('T', ' ')}`).join('; ')}${timed_out.length > 4 ? `; and ${timed_out.length - 4} more` : ''}. The clock is shared by every subject and moves with "after", "at" and the durations of scripted activities; if a wait was not meant to run out, give its event earlier or shorten those durations.` : '')
+        + ((extra.clock_notes || []).length ? ` ${extra.clock_notes.slice(0, 2).join(' ')}` : '')
+        + untimed_words(extra.untimed);
     // The way each subject went, for a reader without the view; the subjects scripted apart are named
     const ways = portfolio ? subject_paths(portfolio) : [];
     const apart = extra.scripted_apart || [];
@@ -130,7 +136,8 @@ function journeys_result(story, played, extra = {}, branded, portfolio, lang) {
     const then = next(
         failures.length || timed_out.length ? 'fix the documents or the scripted outputs and simulate again;' : null,
         'show_dashboard with the same journeys, workflows and events for the measures and who is stuck;',
-        'show_film or make_dossier (with journeys, workflows and events) to present it; show_map for one page.');
+        'show_film or make_dossier (with journeys, workflows and events) to present it; show_map for one page;',
+        'simulate_workflow to look closely at one run; get_started with goal improve for contracts, guardrails, costs and the company\'s colours.');
     const text = summary.journeys.length
         ? `Simulated: ${plural(summary.journeys.length, 'journey')}, ${plural(customers, 'journey record')}. ${summary.journeys.map(j => `${j.name}: ${j.customers.map(c => `${c.name} (${c.outcome || 'under way'})`).join(', ')}`).join('. ')}. Tools and models were simulated; nothing was executed.${way_text}${told}${top.length ? ` First recommendations: ${top.join('; ')}.` : ''}${then.text}`
         : empty + told + next('check that the first event is a trigger of the journey with starts_journey and that its data carries the subject key.').text;
@@ -202,12 +209,12 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
     }
 
     tool('get_started', 'Get started with AWA',
-        'Call this first when the user wants to model their own customer journey or process, has no AWA document yet, asks what AWA can do, or asks what to do next. Returns the steps toward their goal, in order, each with the tool to use and what to ask the user; starter documents (a workflow and a journey) that pass validation and simulate both ways, with the events and outputs that play them; fresh UUIDs for new ids; the rules of the format; and the index.html to put beside files handed over. Goals: model (describe, map, write, check, simulate), check, simulate, measure, present (summary, map, film, dossier, pictures, pitch), hand_over, explore (the bundled example). Reads nothing and stores nothing.',
-        { goal: z.enum(Object.keys(GOALS)).optional().describe('What the user wants: model, check, simulate, measure, present, hand_over or explore. Without it, every goal is listed.'), lang: S.lang.optional().describe('The user\'s language, when it is en, fr, de or lb: the answer says to pass it to every tool.') },
+        'Call this first when the user wants to model their own customer journey or process, has no AWA document yet, asks what AWA can do, or asks what to do next. Returns the steps toward their goal, in order, each with the tool to use and what to ask the user; starter documents (a workflow and a journey) that pass validation and simulate both ways, with the events and outputs that play them; fresh UUIDs for new ids; the rules of the format; and the index.html to put beside files handed over. Goals: model (describe, map, write, check, simulate), check, simulate, measure, present (summary, map, film, dossier, pictures, pitch), hand_over, explore (the bundled example), improve (outcome contracts, guardrails, deadlines, mood, costs, brand, with JSON to copy), next (what is left once done is given, and whether the journey is finished: call it when the user says to continue or asks what else there is). Reads nothing and stores nothing.',
+        { goal: z.enum(Object.keys(GOALS)).optional().describe('What the user wants: model, check, simulate, measure, present, hand_over, explore, improve or next. Without it, every goal is listed.'), done: z.array(z.enum(Object.keys(FEATURES))).max(40).optional().describe('With goal next: what this conversation has already made, so that the answer says what is left.'), lang: S.lang.optional().describe('The user\'s language, when it is en, fr, de or lb: the answer says to pass it to every tool.') },
         async args => {
-            const { text, structured } = get_started(args.goal);
+            const { text, structured } = get_started(args.goal, args.done);
             const said = args.lang && args.lang !== 'en' ? `\n\nThe user writes in ${{ fr: 'French', de: 'German', lb: 'Luxembourgish' }[args.lang]}: answer in it, name things in it in the documents, and pass lang: "${args.lang}" to every tool that takes it. The tools' own sentences stay in English; say them in the user's language.` : '';
-            return text_result(`${text}${said}\n\n${structured.templates ? 'The templates, fresh ids and the rules of the format are in the structured content (templates.workflow, templates.journey, templates.simulation, ids, rules).' : 'The rules of the format are in the structured content (rules); get_started with goal model gives templates and fresh ids.'}${structured.handover_page ? ' The page for files handed over is handover_page, filled as handover_data says field by field.' : ''}`, structured);
+            return text_result(`${text}${said}\n\n${structured.templates ? 'The templates, fresh ids and the rules of the format are in the structured content (templates.workflow, templates.journey, templates.simulation, ids, rules).' : 'The rules of the format are in the structured content (rules); get_started with goal model gives templates and fresh ids.'}${structured.additions ? ' The JSON to copy for each step of goal improve is in additions.' : ''}${structured.handover_page ? ' The page for files handed over is handover_page, filled as handover_data says field by field.' : ''}`, structured);
         }, { invoking: 'Preparing the way…', invoked: 'Ready to start' });
 
     tool('validate_document', 'Validate an AWA document',
@@ -314,12 +321,13 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 const summary = story_summary(story);
                 const customers = summary.journeys.reduce((n, j) => n + j.customers.length, 0);
                 const empty = 'This portfolio holds no journey record yet.';
-                return text_result(summary.journeys.length ? `From the portfolio given: ${plural(summary.journeys.length, 'journey')}, ${plural(customers, 'journey record')}. ${summary.journeys.map(j => `${j.name}: ${j.customers.map(c => `${c.name} (${c.outcome || 'under way'})`).join(', ')}`).join('. ')}.` : empty,
-                    ...with_brand(branded, { simulated: false, source: 'portfolio given by the caller', ...summary }, { awa: { view: 'journeys', story, source: 'portfolio', ...(summary.journeys.length ? { recommendations: view.recommendations, translations: view.translations } : { empty }), ...lang_of(args) } }));
+                const then = next(summary.journeys.length ? 'show_dashboard with this portfolio for its measures; show_film or make_dossier with it to present it.' : 'simulate_journey to make a record, or export one from real runs with awa journey export.');
+                return text_result(summary.journeys.length ? `From the portfolio given: ${plural(summary.journeys.length, 'journey')}, ${plural(customers, 'journey record')}. ${summary.journeys.map(j => `${j.name}: ${j.customers.map(c => `${c.name} (${c.outcome || 'under way'})`).join(', ')}`).join('. ')}.${then.text}` : empty + then.text,
+                    ...with_brand(branded, { simulated: false, source: 'portfolio given by the caller', ...summary, next_steps: then.steps }, { awa: { view: 'journeys', story, source: 'portfolio', ...(summary.journeys.length ? { recommendations: view.recommendations, translations: view.translations } : { empty }), ...lang_of(args) } }));
             }
             if (!args.journeys || !args.workflows) throw new DocumentError('Give a portfolio, or both journeys and workflows (with the events to play).');
             const { story, result } = await play(args, sim);
-            return journeys_result(story, result.played, { ...(result.stopped ? { stopped: result.stopped } : {}), ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}), ...(result.scripted_apart.length ? { scripted_apart: result.scripted_apart } : {}) }, branded, result.portfolio, args.lang);
+            return journeys_result(story, result.played, { ...(result.stopped ? { stopped: result.stopped } : {}), ...(result.waits_ran_out?.length ? { waits_ran_out: result.waits_ran_out } : {}), ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}), ...(result.untimed?.length ? { untimed: result.untimed } : {}), ...(result.scripted_apart.length ? { scripted_apart: result.scripted_apart } : {}) }, branded, result.portfolio, args.lang);
         }, { widget: 'journeys', invoking: 'Opening the journey view…', invoked: 'Journeys shown' });
 
     tool('simulate_journey', 'Simulate customer journeys',
@@ -340,9 +348,11 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             return journeys_result(story, result.played, {
                 ...(args.return_record ? { portfolio: result.portfolio } : {}),
                 ...(result.stopped ? { stopped: result.stopped } : {}),
+                ...(result.waits_ran_out?.length ? { waits_ran_out: result.waits_ran_out } : {}),
                 ...(result.bounds_reached.length ? { bounds_reached: result.bounds_reached } : {}),
                 ...(result.commands_not_called.length ? { commands_not_called: result.commands_not_called } : {}),
                 ...(result.clock_notes?.length ? { clock_notes: result.clock_notes } : {}),
+                ...(result.untimed?.length ? { untimed: result.untimed } : {}),
                 ...(result.scripted_apart.length ? { scripted_apart: result.scripted_apart } : {}),
                 runs: result.portfolio.journeys.flatMap(j => j.instances.flatMap(i => i.instance.runs.map(r => ({ journey: String(j.definition.name).slice(0, 120), subject: String(i.instance.subject_key).slice(0, 80), workflow: String(r.workflow_name).slice(0, 120), status: String(r.status).slice(0, 40) })))).slice(0, 200),
             }, branded, result.portfolio, args.lang);
@@ -386,12 +396,13 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             const branded = brand_of(args.brand);
             const given = [args.portfolio, args.journeys || args.workflows || args.events, args.use_claims_example].filter(Boolean).length;
             if (given !== 1) throw new DocumentError('Give exactly one of: a portfolio; journeys with workflows and events; use_claims_example.');
-            let portfolio, source, simulated;
+            let portfolio, source, simulated, untimed;
             if (args.portfolio) { portfolio = require_portfolio(args.portfolio); source = 'portfolio given in the conversation'; simulated = false; }
             else if (args.use_claims_example) { portfolio = require_portfolio(example_portfolio()); source = 'example: six customers, three journeys (fictional)'; simulated = true; }
             else {
                 if (!args.journeys || !args.workflows) throw new DocumentError('Give both journeys and workflows, with the events to simulate.');
-                portfolio = (await play(args, sim)).result.portfolio; source = 'simulated in this conversation'; simulated = true;
+                const { result } = await play(args, sim);
+                portfolio = result.portfolio; untimed = result.untimed; source = 'simulated in this conversation'; simulated = true;
             }
             const record = measured_record(portfolio);
             const { summary } = await measure(record, { from: args.from, to: args.to });
@@ -399,7 +410,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             // A simulation given no rates has no cost: say so rather than a cost of 0 in a currency nobody chose
             if (simulated && !args.use_claims_example && !args.pricing) {
                 delete summary.currency;
-                for (const k of Object.keys(t)) if (/cost/.test(k)) t[k] = { value: null, of: t[k]?.of ?? 0 };
+                for (const m of [t, ...(summary.journeys || []), ...(summary.workflows || [])]) for (const k of Object.keys(m)) if (/cost/.test(k)) m[k] = { value: null, of: m[k]?.of ?? 0 };
                 summary.note = [summary.note, 'No rates were given (pricing), so no cost was computed.'].filter(Boolean).join(' ');
             }
             // Where the time goes, even when nobody is stuck: the longest stage of each journey, with its count
@@ -408,11 +419,11 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 return s ? `${j.name}: ${s.name}, median ${duration_words(s['stage.duration_median_ms'].value)} over ${s['stage.duration_median_ms'].of}` : null;
             }).filter(Boolean);
             const sentence = n
-                ? `Measures of ${plural(n, 'journey')} and ${plural(t['workflow.runs']?.value || 0, 'run')}${simulated ? ' (simulated)' : ''}: ${done ? `${Math.round(done.value * done.of)} of ${done.of} reached the end` : 'none has ended'}; ${summary.needs_someone_now.length ? `${plural(summary.needs_someone_now.length, 'customer')} stuck (${summary.needs_someone_now.slice(0, 3).map(a => `${a.customer} in ${a.stage}${a.owner ? `, owner ${a.owner}` : ', no owner named'}`).join('; ')})` : 'nobody is stuck'}. Quote counts with rates: these are over few.`
+                ? `Measures of ${plural(n, 'journey')} and ${plural(t['workflow.runs']?.value || 0, 'run')}${simulated ? ' (simulated)' : ''}: ${done ? `${Math.round(done.value * done.of)} of ${done.of} customers completed their journey` : 'no journey has ended yet'}; ${summary.needs_someone_now.length ? `${plural(summary.needs_someone_now.length, 'customer')} cannot go on until someone acts (${summary.needs_someone_now.slice(0, 3).map(a => `${a.customer} in ${a.stage}${a.owner ? `, owner ${a.owner}` : ', no owner named'}`).join('; ')})` : 'no journey is stalled'}. Quote each rate with its count: these are over few journeys.`
                 : 'There is nothing to measure yet: no journey has started in what was given.';
-            const where = longest.length ? ` Longest stage: ${longest.slice(0, 3).join('; ')}. A median over few values is one of them (the lower of two).` : '';
-            const then = next(n ? 'say these figures with their counts and that they are simulated; show_film or make_dossier with the same arguments to present them; change the documents and simulate again to compare.' : 'simulate_journey to see why no journey started.');
-            return text_result(sentence + where + then.text, ...with_brand(branded, { simulated, source, ...summary, next_steps: then.steps }, { awa: { view: 'dashboard', record, source, ...(args.from || args.to ? { period: { ...(args.from ? { from: args.from } : {}), ...(args.to ? { to: args.to } : {}) } } : {}), ...lang_of(args) } }));
+            const where = longest.length ? ` The longest stage of each journey: ${longest.slice(0, 3).join('; ')}. A median over few values is one of them (the lower of two).` : '';
+            const then = next(n ? 'say these figures with their counts and that they are simulated; show_film or make_dossier with the same arguments to present them; change the documents and simulate again to compare; get_started with goal improve to add contracts, guardrails, costs (pricing) or the company\'s colours (brand).' : 'simulate_journey to see why no journey started.');
+            return text_result(sentence + where + untimed_words(untimed) + then.text, ...with_brand(branded, { simulated, source, ...summary, next_steps: then.steps }, { awa: { view: 'dashboard', record, source, ...(args.from || args.to ? { period: { ...(args.from ? { from: args.from } : {}), ...(args.to ? { to: args.to } : {}) } } : {}), ...lang_of(args) } }));
         }, { widget: 'dashboard', invoking: 'Computing the measures…', invoked: 'Measures shown' });
 
     tool('show_film', 'Tell a journey as a film',
@@ -495,7 +506,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 map = map_module().from_journey(j.definition, portfolio.workflows, j.instances, words);
             }
             const [structured, meta] = with_brand(branded, { title: map.title, stages: map.stages.length, lanes: map.lanes.map(l => l.name), ...(args.map ? {} : { map }) }, { awa: { view: 'map', map, words, ...lang_of(args) } });
-            const then = next(args.map ? 'let the user correct the map; if they are modelling, write the documents from get_started\'s templates and validate them, and if they are presenting, go on with the film, the dossier or the pitch.' : 'shorten or translate the draft in structuredContent.map and show it again with map; check that every stage keeps the people and agents who work in it.');
+            const then = next(args.map ? 'let the user correct the map; if they are modelling, write the documents from get_started\'s templates and validate them, and if they are presenting, go on with the film, the dossier or the pitch; the map, like every view, takes the company\'s colours and logo with brand.' : 'shorten or translate the draft in structuredContent.map and show it again with map; check that every stage keeps the people and agents who work in it.');
             // The map in words: a host without the view, or a reader who wants a table, has it all
             const cell = c => (c == null ? '' : typeof c === 'string' ? c : c.text ?? '').replace(/\n/g, ', ');
             const in_words = map.stages.slice(0, 16).map((st, i) => `${i + 1}. ${st}: ${map.lanes.map(l => cell(l.cells[i]) ? `${l.name}: ${cell(l.cells[i])}` : null).filter(Boolean).join('; ') || '(empty)'}`).join(' | ');
@@ -503,7 +514,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
         }, { widget: 'map', invoking: 'Drawing the map…', invoked: 'Map shown' });
 
     tool('make_dossier', 'Make the dossier of a journey',
-        'Make the dossier of a journey record as one self-contained HTML document: the customers\' stories in their own voice (every sentence citing the journal records it rests on), the journey at a glance, the work behind it, the analysis and the recommendations ranked by impact over effort, with the evidence report\'s mapping when one is given. A professional edition has every customer, the internal cost and the agents\' internals; a client edition is for the one customer given by customer, which it requires, and keeps that customer\'s own story without the internals or anyone else. Give journey and workflow documents with business events to simulate first (as for simulate_journey), or a portfolio export, or use_claims_example; name the journey when there are several. The document is returned as an HTML resource, and the answer gives its outline (sections, the customers\' stories, the recommendations) so that you can check it and say what it holds; offer it to the user as a file named in the answer. Nothing is stored or fetched. PDF and DOCX come from the command line: awa dossier --format pdf,docx.',
+        'Make the dossier of a journey record as one HTML document (its fonts come from Google Fonts when online; without a network it uses the fonts of the computer): the customers\' stories in their own voice (every sentence citing the journal records it rests on), the journey at a glance, the work behind it, the analysis and the recommendations ranked by impact over effort, with the evidence report\'s mapping when one is given. A professional edition has every customer, the internal cost and the agents\' internals; a client edition is for the one customer given by customer, which it requires, and keeps that customer\'s own story without the internals or anyone else. Give journey and workflow documents with business events to simulate first (as for simulate_journey), or a portfolio export, or use_claims_example; name the journey when there are several. The document is returned as an HTML resource, and the answer gives its outline (sections, the customers\' stories, the recommendations) so that you can check it and say what it holds; offer it to the user as a file named in the answer. Nothing is stored or fetched. PDF and DOCX come from the command line: awa dossier --format pdf,docx.',
         {
             journeys: journey_inputs.journeys.optional(), workflows: journey_inputs.workflows.optional(),
             events: z.array(S.journey_event).max(LIMITS.events).optional().describe('With journeys and workflows: the business events to simulate, in order.'),
@@ -530,6 +541,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 if (!args.journeys || !args.workflows || !args.events?.length) throw new DocumentError('Give journeys, workflows and the business events to simulate.');
                 portfolio = (await play(args, sim)).result.portfolio;
             }
+            const priced = args.portfolio || args.use_claims_example ? undefined : !!args.pricing;
             if (!portfolio.journeys.some(j => j.instances.length)) throw new DocumentError('This record holds no journey yet: there is nothing to tell. Check that the first event begins a journey and carries the subject key.');
             const told = portfolio.journeys.map((j, i) => ({ i, name: String(j.definition.name), n: j.instances.length }));
             const chosen = args.journey ? told.find(j => j.name.toLowerCase() === args.journey.toLowerCase()) : told.find(j => j.n);
@@ -538,9 +550,10 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             const options = { ...(args.options || {}) };
             if (options.recommendations && typeof options.recommendations === 'object' && typeof options.recommendations.replays === 'string') options.recommendations = { ...options.recommendations, replays: {} };
             delete options.brand;
+            if (people_costed.has(portfolio)) options.people_costed = true; else if (!args.portfolio) delete options.people_costed;
             const { model: D, html: HTML } = dossier_modules();
             let model;
-            try { model = D.build(portfolio, options, { journey: chosen.i, edition: args.edition || 'professional', customer: args.customer, evidence: args.evidence, lang: args.lang, source: args.portfolio ? 'a portfolio given in the conversation' : args.use_claims_example ? 'the bundled claims example (fictional)' : 'a simulation in the conversation (fictional)' }); }
+            try { model = D.build(portfolio, options, { journey: chosen.i, edition: args.edition || 'professional', customer: args.customer, evidence: args.evidence, lang: args.lang, ...(priced === undefined ? {} : { priced }), source: args.portfolio ? 'a portfolio given in the conversation' : args.use_claims_example ? 'the bundled claims example (fictional)' : 'a simulation in the conversation (fictional)' }); }
             catch (error) { throw new DocumentError(`The dossier could not be made: ${error.message}`); }
             const theme = D.theme(branded ? brand_module().read_brand(args.brand, { data_only: true }) : null);
             const html = HTML.render(model, { theme });
@@ -554,7 +567,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
                 stories: model.personas.map(p => ({ name: p.name, status: p.status, opening: first(p) })),
                 recommendations: model.recommendations.list.slice(0, 5).map(r => `${r.rank}. ${r.title}`),
             };
-            const then = next(`offer the attached document (an HTML resource) to the user as the file ${file}; a person approves it before it is issued. If this host does not give you the resource's content, say so plainly, tell the outline above, and hand the documents over instead (get_started with goal hand_over): their index.html shows the journey in a browser.`, model.edition === 'professional' ? 'For one customer, make_dossier with edition client and customer.' : null);
+            const then = next(`offer the attached document (an HTML resource) to the user as the file ${file}; a person approves it before it is issued. If this host does not give you the resource's content, say so plainly, tell the outline above, and hand the documents over instead (get_started with goal hand_over): their index.html shows the journey in a browser.`, model.edition === 'professional' ? 'For one customer, make_dossier with edition client and customer.' : null, 'plan_illustrations for pictures; get_started with goal next, and what is done, for what is left and whether it is finished.');
             const text = `${model.meta.title} (${model.edition} edition, journey "${model.meta.journey}"): ${model.personas.map(p => p.name).join(' and ')} told in their own voice (${model.stats.sentences} sentences, ${model.stats.references} journal references), ${model.recommendations.list.length} recommendation${model.recommendations.list.length === 1 ? '' : 's'}. ${outline.headline ? `Headline: ${outline.headline} ` : ''}Figures: ${outline.figures.join('; ')}. Sections: ${outline.sections.join('; ')}. ${outline.recommendations.length ? `First recommendations: ${outline.recommendations.join(' ')} ` : ''}The HTML document is attached.${then.text}`;
             return {
                 content: [{ type: 'text', text }, { type: 'resource', resource: { uri: `awa://dossier/${encodeURIComponent(model.meta.journey)}.${model.edition}.html`, mimeType: 'text/html', text: html } }],
@@ -590,7 +603,7 @@ export async function createMcpServer({ widget_domain = process.env.AWA_MCP_WIDG
             } else definition = example_document('motor-claim.journey');
             const plan = illustrate_module().plan(definition, { lang: args.lang || 'en', persona: args.persona, max: args.max });
             const inferred = plan.items.filter(i => i.inferred).length;
-            const then = next('if you can generate images, draw each item from its prompt, the same persona in each, and show them with their captions, saying they are generated by AI;', 'if you cannot, say so plainly and give the user the prompts and file names: these are prompts, not pictures.');
+            const then = next('if you can generate images, draw each item from its prompt, the same persona in each, and show them with their captions, saying they are generated by AI;', 'if you cannot, say so plainly and give the user the prompts and file names: these are prompts, not pictures.', 'Then get_started with goal next, and what is done, for what is left and whether it is finished.');
             const text = `${plural(plan.items.length, 'picture')} planned for ${plan.journey_name}: the persona, ${plural(plan.items.filter(i => i.kind === 'stage').length, 'stage')} and ${plural(plan.items.filter(i => i.kind === 'touchpoint').length, 'moment')} of truth${inferred ? ` (${inferred} suggested from the contacts that carry a decision: confirm them, or mark the touchpoints moment_of_truth in the journey)` : ''}. Nothing was drawn. Each picture made from these prompts is an illustration generated by AI and must be shown as one.${then.text}`;
             return text_result(text, { ...plan, next_steps: then.steps });
         }, { invoking: 'Planning the pictures…', invoked: 'Pictures planned' });

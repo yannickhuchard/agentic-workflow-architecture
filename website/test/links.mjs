@@ -32,7 +32,7 @@ export function checkLinks() {
       if (!target) { problems.push(`${here}: ${url} does not resolve`); continue; }
       // the views load the record and the options the link names
       if (query) for (const [k, v] of new URLSearchParams(query)) if ((k === 'data' || k === 'options') && !resolveFile(v)) problems.push(`${here}: ${url} names ${k}=${v}, which does not exist`);
-      if (hash && target.endsWith('.html') && !/\/(views|downloads)\//.test(target)) {
+      if (hash && target.endsWith('.html') && !/[\\/](views|downloads)[\\/]/.test(target)) {
         anchors++;
         if (!idsOf(target).has(decodeURIComponent(hash))) problems.push(`${here}: ${url}: no element with id "${hash}"`);
       }

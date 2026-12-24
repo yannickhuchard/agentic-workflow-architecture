@@ -22,7 +22,7 @@ This extension connects the AWA MCP server. AWA (Agentic Workflow Architecture) 
 ## How to use them
 
 - Documents are passed inline: read the file, then pass its JSON content. The server never reads a path or fetches an address.
-- Start with `get_started` and follow the steps it gives; each answer ends with the next ones. Answer in the user's language and pass it as `lang` (en, fr, de, lb).
+- Start with `get_started` and follow the steps it gives; each answer ends with the next ones. When the user says to continue or asks what else there is, call it with goal `next` and `done`; when it says the journey is finished, say so and stop. Goal `improve` gives the JSON for contracts, guardrails, deadlines, costs (`pricing`) and the company's colours (`brand`). Answer in the user's language and pass it as `lang` (en, fr, de, lb).
 - Give each fictional subject a case of its own with `simulated_outputs_by_subject` (subject key → outputs by activity name).
 - Everything is a simulation: no tool binding, command, HTTP call, model or production system is called. Say so when you report a simulated run.
 - A simulated activity returns only what `simulated_outputs` says. Examples keep these outputs in a `simulation.json` beside the workflow. A run that stops with `NO_ROUTE` or `CONTRACT_VIOLATION` usually lacks such data.

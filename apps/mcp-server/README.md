@@ -12,7 +12,7 @@ The plugin package for the ChatGPT plugin directory is in [`plugins/awa`](../../
 
 | Tool | What it does | View |
 |---|---|---|
-| `get_started` | The way to what the user wants (model, check, simulate, measure, present, hand over, explore): the steps in order with the tool of each, a starter workflow and journey that pass validation and simulate both ways, fresh UUIDs, the rules of the format, and the `index.html` for files handed over | none |
+| `get_started` | The way to what the user wants (model, check, simulate, measure, present, hand over, explore, improve, next): the steps in order with the tool of each, a starter workflow and journey that pass validation and simulate both ways, fresh UUIDs, the rules of the format, the `index.html` for files handed over, the JSON of what makes a journey safer and costed (goal `improve`), and what is left and when it is finished (goal `next` with `done`) | none |
 | `validate_document` | Checks one workflow or journey document against the AWA schema and its integrity rules, and returns each problem in plain words | none |
 | `show_workflow` | Shows a workflow as a graph: activities with actor type and role, decisions, events, and the data that moves (inputs, outputs, contexts read and written, access) | workflow graph |
 | `simulate_workflow` | Runs a workflow once in simulation and replays it: path, decisions, waits, simulated tool calls, failures, and a cost if you give rates | run replay |
@@ -29,12 +29,13 @@ The dashboard widget is built from `tools/visualization/dashboard.html`; [Adding
 
 Every tool is annotated `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`, and declares the `noauth` security scheme. Results have three parts: a sentence in `content`, a summary a model can read in `structuredContent`, and the data the view draws in `_meta.awa`.
 
-**Prompts.** The server also offers five prompts, for hosts that list them:
+**Prompts.** The server also offers six prompts, for hosts that list them:
 
 - `model_my_journey`: model a journey from a description;
 - `improve_document`: check a document and fix what is wrong;
 - `summarize_for`: a summary of a journey for a named audience;
 - `promote_journey`: the map, the film, the dossier and a one-page pitch of a journey;
+- `what_next`: what is done, what is left, and whether the journey is complete;
 - `hand_over_files`: the documents as files, with an `index.html` that shows them.
 
 Each one starts with `get_started`.
@@ -45,6 +46,8 @@ Each one starts with `get_started`.
 - a failed run says why, with a hint;
 - a wait that ran out is named;
 - `validate_document` remarks on data that a condition reads but nothing produces;
+- work without a scripted duration, which would measure 0, is named;
+- a cost is given only when rates are;
 - `simulated_outputs_by_subject` lets each fictional subject have a case of its own.
 
 ## Run it
@@ -73,7 +76,7 @@ The full steps for each assistant, with what you should see and what to do when 
 
 **MCP Inspector** (no account): `npx @modelcontextprotocol/inspector@latest`, choose Streamable HTTP, enter `http://127.0.0.1:8787/mcp`. If the Inspector's page sends an `Origin` header, allow it: `AWA_MCP_ALLOWED_ORIGINS=http://localhost:6274 npm start`.
 
-**Claude Code**: install the plugin from this repository's marketplace (`/plugin marketplace add <clone>`, then `/plugin install awa@agentic-workflow-architecture`). It brings the server, the AWA skill and eight commands: `/awa:start`, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:film`, `/awa:handover`.
+**Claude Code**: install the plugin from this repository's marketplace (`/plugin marketplace add <clone>`, then `/plugin install awa@agentic-workflow-architecture`). It brings the server, the AWA skill and nine commands: `/awa:start`, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:film`, `/awa:handover`, `/awa:next`.
 
 **Claude Desktop**: `npm run bundle:mcpb` builds `dist/awa-workflows-<version>.mcpb`, an MCP Bundle that Claude Desktop installs with a double-click (manifest in [`mcpb/manifest.json`](mcpb/manifest.json)).
 

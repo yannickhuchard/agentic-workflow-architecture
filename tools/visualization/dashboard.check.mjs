@@ -71,13 +71,13 @@ const text = async (page, selector) => (await page.innerText(selector)).replace(
     const row = page.locator('#journeys .item', { hasText: 'Motor Claim' });
     const goal = claim.measures['journey.goal_attainment'];
     check((await row.textContent()).includes(`${Math.round(goal.value * goal.n)} of ${goal.n}`), 'a rate over few leads with the count');
-    check(await row.locator('.seg button').count() === 3, 'the outcome bar of the claim journey has three parts: reached the end, left, stuck');
+    check(await row.locator('.seg button').count() === 3, 'the outcome bar of the claim journey has three parts: completed, left, stalled');
     check(await row.locator('.mood .d.said').count() === 1 && await row.locator('.mood .d:not(.said)').count() >= 2, 'mood said by the customer is drawn solid, inferred mood dashed');
     check((await text(page, '#journeys')).includes('all inferred by rule, none said'), 'a mood that was never measured says so');
 
     // A number opens what it counts
     await row.locator('.seg button.c-stuck').click();
-    check((await text(page, '#ev-title')).startsWith('Stuck now · Motor Claim (2)') && await page.locator('#ev-list li').count() === 2, 'the stuck part of the bar opens the two customers who are stuck');
+    check((await text(page, '#ev-title')).startsWith('Journeys stalled now · Motor Claim (2)') && await page.locator('#ev-list li').count() === 2, 'the stuck part of the bar opens the two customers who are stuck');
     check((await text(page, '#ev-rule')).length > 20, 'with the rule of the measure');
     const href = await page.locator('#ev-list li a').first().getAttribute('href');
     await page.keyboard.press('Escape');
@@ -86,18 +86,18 @@ const text = async (page, selector) => (await page.innerText(selector)).replace(
     // A journey opens into its stages, a workflow into its steps
     await row.locator('[data-open]').click();
     const stages = await text(page, '#journeys .detail');
-    check(claim.stages.every(s => stages.includes(s.name)) && stages.includes('Outlasted its time') && stages.includes('7.0 days allowed'), 'a journey opens into its stages, with the time each is allowed');
+    check(claim.stages.every(s => stages.includes(s.name)) && stages.includes('Stayed longer than allowed') && stages.includes('7.0 days allowed'), 'a journey opens into its stages, with the time each is allowed');
     await page.locator('#workflows .item', { hasText: 'Motor Claim Settlement' }).locator('[data-open]').click();
     const steps = await text(page, '#workflows .detail');
     check(steps.includes('Pay claimant') && steps.includes('CONTRACT_VIOLATION') && steps.includes('3 by rule, 1 by a model'), 'a workflow opens into its steps, errors and who decided');
     check(steps.indexOf('Pay claimant') < steps.indexOf('Register claim'), 'the steps that fail come first');
     await page.locator('#workflows .item', { hasText: 'Motor Claim Settlement' }).locator('[data-ev$="|rough"]').click();
-    check((await text(page, '#ev-title')).includes('Not right first time') && await page.locator('#ev-list li').count() === 2, '"right first time" opens the runs that were not');
+    check((await text(page, '#ev-title')).includes('at least one failed attempt') && await page.locator('#ev-list li').count() === 2, '"right first time" opens the runs that were not');
     await page.keyboard.press('Escape');
 
     // Narrowing the page narrows every number
     await page.selectOption('#journey', { label: 'Policy Renewal' });
-    check((await text(page, '#tiles')).includes('Journeys started 6') && await page.locator('#journeys .item').count() === 1 && await page.locator('#attention .row').count() === 0 && (await text(page, '#attention')).includes('Nobody is stuck'), 'choosing a journey narrows every number, and an empty list says nobody is stuck');
+    check((await text(page, '#tiles')).includes('Journeys started 6') && await page.locator('#journeys .item').count() === 1 && await page.locator('#attention .row').count() === 0 && (await text(page, '#attention')).includes('No customer’s journey is stalled'), 'choosing a journey narrows every number, and an empty list says nobody is stuck');
     await page.selectOption('#journey', ''); await page.selectOption('#period', '30');
     const late = K.compute_measures(sample, { from: new Date(Date.parse(sample.as_of) - 30 * 86400000).toISOString() });
     check((await text(page, '#tiles')).includes(`Journeys started ${late.totals['journey.started'].value}`), `the period narrows them too (${late.totals['journey.started'].value} started in the last 30 days)`);

@@ -10,7 +10,7 @@ Twelve tools, the same in every assistant:
 
 | Tool | What it does | View |
 |---|---|---|
-| `get_started` | Where to start: the steps toward what the user wants (model, check, simulate, measure, present, hand over, explore), each with its tool, starter documents that pass validation, fresh ids and the rules of the format | none |
+| `get_started` | Where to start: the steps toward what the user wants (model, check, simulate, measure, present, hand over, explore, improve), each with its tool, starter documents that pass validation, fresh ids and the rules of the format; then what is left, and when it is finished | none |
 | `validate_document` | Checks a workflow or journey against the AWA schema and its integrity rules, and returns each problem in plain words | none |
 | `show_workflow` | Shows a workflow as a graph: activities with actor type and role, decisions, events, and the data that moves | workflow graph |
 | `simulate_workflow` | Runs a workflow once in simulation and replays it: path, decisions, waits, simulated tool calls, failures, cost | run replay |
@@ -25,7 +25,9 @@ Twelve tools, the same in every assistant:
 
 Everything is a simulation: no tool binding, command, HTTP call, model or production system is ever called. Documents are passed inline in the conversation and nothing is stored between calls. The views appear in assistants that display MCP Apps (ChatGPT, Claude Desktop and claude.ai); everywhere else the tools answer in text with the same facts.
 
-To start, ask the assistant to help you model your own journey: it calls `get_started`, and each answer after that ends with the next steps. Assistants that list MCP prompts also offer five of them: `model_my_journey`, `improve_document`, `summarize_for`, `promote_journey` and `hand_over_files`.
+To start, ask the assistant to help you model your own journey: it calls `get_started`, and each answer after that ends with the next steps. Assistants that list MCP prompts also offer six of them: `model_my_journey`, `improve_document`, `summarize_for`, `promote_journey`, `what_next` and `hand_over_files`.
+
+When the journey is simulated, ask "what else can I do with it?": the assistant says what is done and what is left (outcome contracts, guardrails, deadlines, costs from your own rates, your company's colours and logo, a film, a dossier, pictures), and tells you when it is finished.
 
 The plugin for coding assistants, [`plugins/awa-code`](../../plugins/awa-code), adds:
 
@@ -96,7 +98,7 @@ The repository is a Claude Code plugin marketplace ([`.claude-plugin/marketplace
 
 4. Run `/reload-plugins`, or start a new session.
 5. Run `/mcp`. You should see `plugin:awa:awa` connected, with 12 tools.
-6. Try it: `/awa:start` models a journey of yours step by step; `/awa:example` opens the claims example and its dashboard; `/awa:validate path/to/workflow.awa.json` checks a file of yours; `/awa:show` and `/awa:simulate` show and simulate a workflow; `/awa:film` tells a journey as a film, in the conversation or as an MP4 video made on your computer. You can also simply ask, for example "Validate examples/claims-settlement/claims-settlement.awa.json".
+6. Try it: `/awa:start` models a journey of yours step by step; `/awa:example` opens the claims example and its dashboard; `/awa:validate path/to/workflow.awa.json` checks a file of yours; `/awa:show` and `/awa:simulate` show and simulate a workflow; `/awa:next` says what is left to do; `/awa:film` tells a journey as a film, in the conversation or as an MP4 video made on your computer. You can also simply ask, for example "Validate examples/claims-settlement/claims-settlement.awa.json".
 
 **From your clone.** `/plugin marketplace add ~/agentic-workflow-architecture` adds the same marketplace from a folder; the plugin still connects to the hosted server.
 
@@ -229,7 +231,7 @@ mkdir -p ~/.vibe/plugins
 ln -s ~/agentic-workflow-architecture/plugins/awa-code ~/.vibe/plugins/awa
 ```
 
-Vibe then has the `awa` server and the skills `awa:agentic-workflow-architecture`, `awa:start`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:present`, `awa:film` and `awa:handover`.
+Vibe then has the `awa` server and the skills `awa:agentic-workflow-architecture`, `awa:start`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:present`, `awa:film`, `awa:handover` and `awa:next`.
 
 ## Cursor
 
@@ -360,6 +362,7 @@ The local ways keep working for anyone who prefers to run the server on their ow
 | `the AWA repository was not found` | Give the plugin your clone's folder (Claude Code: **Configure**; Cursor: the **AWA repository folder** variable; Gemini CLI: `gemini extensions config awa`), or set `AWA_REPOSITORY` |
 | `the repository at <path> is not built yet` | Run the commands it prints, then reconnect the server |
 | `Node <version> is too old` | Install Node.js 20 or later |
+| The assistant does not know `get_started`, or lists fewer than twelve tools | It keeps the list it read when you connected. Refresh the connector, or remove it and add it again with the same address, then open a new conversation |
 | The tools are missing after an install | Restart the assistant, or reload its plugins or MCP servers |
 | 403 through a tunnel | Restart the server with `AWA_MCP_PUBLIC_URL` set to the tunnel's address |
 | The tool answers but no view opens | The assistant does not display MCP Apps; the text answer carries the same facts |
