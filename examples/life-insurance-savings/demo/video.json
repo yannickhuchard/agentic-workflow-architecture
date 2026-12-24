@@ -101,7 +101,7 @@
       "document": { "pdf": "examples/life-insurance-savings/dossier/workplace-pension-savings.professional.pdf", "title": "dossier/workplace-pension-savings.professional.pdf · the edition the example keeps, from its record" },
       "spread": [0, 1], "caption": "The dossier the example keeps, printed: seventeen A4 pages under the Valoria Life brand.",
       "steps": [
-        { "wait": 3.5, "spread": [2, 3], "caption": "Three ways in, one record underneath; the summary: six of eight reached the end, the waiting was long." },
+        { "wait": 3.5, "spread": [2, 3], "caption": "The dossier offers three ways to read the same record. Its summary says that six of the eight members completed the journey, and that they waited long without a message." },
         { "wait": 4, "spread": [5, 6], "caption": "Tom's year told in his own voice from the record alone, and beside it the record itself." },
         { "wait": 1.6, "zoom": { "side": "left", "x": 0.7, "y": 0.36, "scale": 1.9 }, "caption": "Every sentence cites the journal records it rests on; no feeling the record does not state." },
         { "wait": 5, "zoom": null },

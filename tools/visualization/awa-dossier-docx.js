@@ -97,7 +97,7 @@ function render(m, opts = {}) {
     if (!zlib) throw new Error('awa-dossier-docx.js runs in Node');
     pic = 0;
     const DOSS = require('./awa-dossier.js');
-    L = DOSS.words(m.lang);
+    L = DOSS.words(m.lang, { journey: m.meta.journey, subject: m.meta.subject[0], subjects: m.meta.subject[1] });
     const T = opts.theme || DOSS.AWA_THEME, images = opts.images || {}, client = m.edition === 'client', S = m.meta.subject;
     const rels = [], media = [];
     const img = key => { const im = images[key]; if (!im || !im.png) return ''; const rid = `rIdImg${media.length + 1}`; media.push([`word/media/figure${media.length + 1}.png`, im.png]); rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/figure${media.length}.png"/>`); return image(rid, im); };
@@ -174,7 +174,7 @@ function render(m, opts = {}) {
         b.push(table([t('html.col.stage'), t('html.col.mean'), t('html.col.customers'), t('html.col.lowest')], A.mood.map(s => [s.name, s.mean === null ? t('dossier.no_value') : n2(s.mean), String(s.n), s.min === null ? '' : n2(s.min)])));
         b.push(p(A.mood_said ? t('docx.an.mood.said', { n: A.mood_said, of: A.mood_changes }) : t('docx.an.mood.none', { of: A.mood_changes }), 'Caption'));
         if (A.people.length) { b.push(h(2, t('docx.an.people'))); b.push(img('people')); b.push(table([t('html.col.customer'), t('html.col.step'), t('html.col.who'), t('html.col.waited'), t('html.col.refused_first')], A.people.map(x2 => [x2.name, x2.step, x2.who, t('unit.h_short', { n: L.dec((x2.waited_ms || 0) / H, 1) }), x2.refused ? `${x2.refused.who}, ${String(x2.refused.reason).replace(/_/g, ' ')}` : '']))); }
-        if (A.cost) { b.push(h(2, t('html.an.tokens'))); b.push(img('tokens')); b.push(table([t('html.col.activity'), t('html.col.tokens'), t('html.col.share')], A.cost.tokens.map(y => [y.activity, grouped(y.tokens), L.pc(L.dec(y.tokens / A.cost.tokens_total * 100, 1))]))); b.push(p(t('docx.an.cost', { cost: L.dec(A.cost.total, 2), currency: m.meta.currency || '', per: L.dec(A.cost.per_journey, 3) }), 'Caption')); }
+        if (A.cost) { b.push(h(2, t('html.an.tokens'))); b.push(img('tokens')); b.push(table([t('html.col.activity'), t('html.col.tokens'), t('html.col.share')], A.cost.tokens.map(y => [y.activity, grouped(y.tokens), L.pc(L.dec(y.tokens / A.cost.tokens_total * 100, 1))]))); b.push(p(t(!A.cost.priced ? 'dossier.cost_unpriced' : A.cost.people ? 'docx.an.cost_people' : 'docx.an.cost', { cost: L.dec(A.cost.total, 2), currency: m.meta.currency || '', per: L.dec(A.cost.per_journey, 3) }), 'Caption')); }
         if (A.trust && A.trust.length) { b.push(h(2, t('docx.an.trust'))); b.push(table([t('print.col.by'), t('print.col.what'), t('story.det.rule'), t('print.col.for'), t('html.meta.record')], A.trust.map(y => [y.by, y.what, y.rule, y.for, y.refs.join(' ')]))); }
     }
     b.push(h(1, client ? `03 ${t('dossier.ch.client.recommendations')}` : `06 ${t('dossier.ch.recommendations')}`));

@@ -311,7 +311,7 @@ test('show_dashboard: measures of the example, of a simulation and of a portfoli
     assert.equal(s.needs_someone_now.length, 2);
     assert.equal(s.journeys.length, 3); assert.equal(s.workflows.length, 5);
     assert.match(text_of(example), /18 journeys and 25 runs \(simulated\)/);
-    assert.match(text_of(example), /Quote counts with rates/);
+    assert.match(text_of(example), /Quote each rate with its count/);
     const record = example._meta.awa.record;
     assert.equal(example._meta.awa.view, 'dashboard');
     // The widget is given what happened and when, never what was said: no input, output, reasoning or tool result

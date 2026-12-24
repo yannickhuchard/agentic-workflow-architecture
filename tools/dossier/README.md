@@ -113,7 +113,7 @@ The narrator picks the most different journeys: one that went the whole way, and
 | `personas` | `["APP-24002", "APP-24008"]`: whose stories are told |
 | `say` | `{ "plan-recommended": "I had a recommendation: the {plan} plan, about {estimated_annual_cost_eur} euros a year" }`: a customer's words for a touchpoint, with values from the journey instance's data |
 | `facts` | `[{ "label": "Plan", "value": "{plan}" }]`: the facts beside a persona's name |
-| `promise` | `"P21D"`, or `false`: the time the journey promises, drawn on the cover (by default the service level of the workflow that starts the journey) |
+| `promise` | `"P21D"`, or `false`: the time the whole journey promises its customers, drawn on the cover; without it the dossier speaks of no promise (the service level of a workflow is about that workflow, not about the journey) |
 
 ## In other languages
 

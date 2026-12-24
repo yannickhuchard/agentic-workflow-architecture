@@ -157,7 +157,7 @@
     },
     "demo": {
       "eyebrow": "Agentesch",
-      "h2": "Frot mat Ären eegene Wierder. Ären Assistent schafft mat AWA.",
+      "h2": "Frot Ären Assistent mat Ären eegene Wierder: hie schafft fir Iech mat AWA.",
       "sub": "AWA ass en MCP-Server, e Plugin an e Skill: ChatGPT, Claude an déi aner Assistente ruffen seng Tools op, a seng Usiichten maache sech am Gespréich op.",
       "label": "Illustratioun vun engem Gespréich mat engem Assistent, deen AWA benotzt",
       "you": "Dir",
@@ -198,7 +198,7 @@
     },
     "principle": {
       "eyebrow": "Wat AWA festleet",
-      "h2": "Fixt Resultat, fräi Strategie.",
+      "h2": "AWA leet d’Resultat fest; den KI-Agent wielt de Wee dohinner.",
       "sub": "KI-Agente wielen hiren eegene Wee bei e Resultat. Eng Entreprise brauch e Resultat, dat richteg, noverfollegbar a gestéiert ass. AWA gëtt béide Säiten, wat se brauchen.",
       "b1t": "De Workflow leet d'Resultat fest",
       "b1d": "All Schrëtt seet säin Ausgabeschema, seng Nobedéngungen, säi Budget a seng Kontrollen.",
@@ -229,7 +229,7 @@
     },
     "layers": {
       "eyebrow": "Wéi et funktionéiert",
-      "h2": "Dräi Schichten, eng Opzeechnung.",
+      "h2": "AWA vereent dräi Schichten, Workflows, Parcoursen a Vertrauen, an enger Opzeechnung.",
       "sub": "D'Workflows maachen d'Aarbecht, d'Parcoursen verfollegen de Client, d'Vertraue stéiert béid. All Schrëtt vun allen dräi steet an engem Journal, an alles anescht gëtt draus berechent: Widderginn, Moossen, Telemetrie, Beweiser.",
       "w": "Workflows",
       "wd": "D'Aarbecht, gemaach vu KI-Agenten, Mënschen, Roboteren an Applikatiounen an engem Oflaf.",
@@ -249,7 +249,7 @@
     },
     "proofs": {
       "eyebrow": "De Beweis, aus der Opzeechnung",
-      "h2": "Echt Duerchleef. All Zuel mat hirer Unzuel.",
+      "h2": "Dës Zuele kommen aus echten Duerchleef vun der Engine, all Zuel mat hirer Unzuel.",
       "sub": "Fënnef Referenzprozesser lafe vun Ufank bis Enn mat geskripten Agenten an de Referenzadapteren. De Motor zeechent all Schrëtt op; dës Zuele ginn aus dësen Opzeechnunge mam selwechte Code berechent wéi d'Moossensäit.",
       "tabs": "Referenzprozesser",
       "goal": {
@@ -275,13 +275,13 @@
     },
     "examples": {
       "eyebrow": "Beispiller",
-      "h2": "E Referenzprozess, direkt asatzbereet.",
+      "h2": "Fänkt mat engem Referenzprozess un, deen AWA matliwwert.",
       "sub": "All Beispill leeft vun Ufank bis Enn ouni Modell, ouni Schlëssel an ouni externe System: Integratiounskontrakter, Referenzadapteren, aacht oder néng Szenarien, e Film an en Dossier.",
       "all": "All d'Beispiller"
     },
     "use": {
       "eyebrow": "Benotzen",
-      "h2": "An enger Minutt installéiert.",
+      "h2": "Installéiert AWA an enger Minutt.",
       "sub": "An ChatGPT, Claude oder Le Chat: eng Adress, ouni Kont, ouni Schlëssel. An Claude Code, Cursor, Codex oder Gemini CLI: e Plugin. Ouni Assistent: d’Kommandozeil an d’SDKen.",
       "more": "D'Schrëtt fir all Assistent"
     },
@@ -294,7 +294,7 @@
     },
     "community": {
       "eyebrow": "Communautéit a Gouvernance",
-      "h2": "En oppene Standard, vu sengem Auteur gestéiert.",
+      "h2": "AWA ass en oppene Standard, gestéiert vu sengem Auteur.",
       "sub": "Entscheedungen am Ëffentlechen, vum Proprietär vum Projet approuvéiert; all normativ Ännerung fänkt als AWA Enhancement Proposal un; zwou Implementatioune bestätegen eng Regel, ier se publizéiert gëtt.",
       "cta1": "D'Gouvernance liesen"
     }
@@ -351,18 +351,18 @@
       }
     },
     "next": {
-      "h": "Als Nächst: d'Beispill opmaachen",
+      "h": "Als Nächst: d’Beispill „New Customer Onboarding“ opmaachen",
       "p": "Dee selwechte Parcours als Film, d'Moossen, d'Recommandatiounen an den Dossier."
     }
   },
   "examples": {
     "index": {
       "description": "Fënnef Referenzprozesser, déi vun Ufank bis Enn lafen: Autosschied, Omnichannel-Handel, eng Fuert an engem Auto ouni Chauffeur, betriblech Pensiounsspuer bei enger lëtzebuergescher Liewensversécherung an nei Stroumclienten. All mat sengem Film, senge Moossen, sengem Dossier a sengen Live-Usiichten.",
-      "h1": "Referenzprozesser, direkt asatzbereet.",
+      "h1": "AWA liwwert Referenzprozesser, déi Dir ausféieren an upasse kënnt.",
       "lead": "All Beispill leeft vun Ufank bis Enn ouni Modell, ouni Schlëssel an ouni externe System. Kuckt säi Film, maacht seng Opzeechnung an den echten Usiichten op, luet säin Dossier erof an da verbannt et mat Ären eegene Systemer.",
       "shelf": {
         "eyebrow": "Direkt asatzbereet",
-        "h2": "Gemaach, fir ugepasst ze ginn.",
+        "h2": "All Referenzprozess ass gemaach, fir datt Dir en un Är Organisatioun upasst.",
         "p": "All System, dat de Prozess beréiert, ass en Tool mat engem dokumentéierte Kontrakt. Ersetzt d'Referenzadapteren duerch Är eegen; d'Workflows bleiwen d'selwecht.",
         "items": [
           ["Integratiounskontrakter", "INTEGRATION.md nennt all Integratiounspunkt: Bindung, Ufro, Äntwert an de geheimen Header."],
@@ -539,7 +539,7 @@
     },
     "retail-omnichannel": {
       "name": "Omnichannel-Handel",
-      "h1": "Néng Bestellungen vum Wuerekuerf bis bei d’Dier, an zréck",
+      "h1": "De Wee vun néng Bestellungen am Handel, vum Wuerekuerf bis bei d’Dier a bis zum Retour",
       "lead": "Ee Parcours, Order to Doorstep, iwwer véier Workflows: d’Bezuelung an hir Bedruchskontrollen, de Stock an d’Ersatzartikelen, déi en KI-Agent proposéiert, ofhuelen am Geschäft oder liwweren, verspéit, verluer a beschiedegt Päck, Retouren, Rembourséierungen a Clientsservice.",
       "card": "Néng Bestellungen bei engem fiktive Händler: Ersatzartikelen, verspéit oder verluer Päck, Retouren a Rembourséierungen.",
       "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Clienten · {runs} Leef",
@@ -588,7 +588,7 @@
     },
     "autonomous-ride": {
       "name": "Fuert ouni Chauffeur",
-      "h1": "Néng Fuerten an engem Auto ouni Chauffeur, vun der Ufro bis bei d’Fundbüro",
+      "h1": "De Wee vun néng Passagéier an Autoen ouni Chauffeur, vun der Ufro bis bei d’Fundbüro",
       "lead": "Ee Parcours, Driverless Ride, iwwer fënnef Workflows: d’Ufro an d’Ofhuelen, d’Fuert mam Fuersystem vum Auto als Roboter, Fernhëllef vun engem Mënsch, wann den Auto net eleng weiderkënnt, de Hëllefsknäppchen, dee ëmmer e Mënsch erreecht, de Präis, Rembourséierungen a vergiess Saachen.",
       "card": "Néng Fuerten mat engem fiktive Bedreiwer vun Autoen ouni Chauffeur: Fernhëllef, Hëllefsknäppchen, Rembourséierungen a vergiess Saachen.",
       "meta": "{workflows} Workflows · {stages} Stadien · {subjects} Passagéier · {runs} Leef",
@@ -672,7 +672,7 @@
       "claudecode": {
         "name": "Claude Code",
         "steps": ["Setzt de Marketplace derbäi an installéiert de Plugin, direkt vu GitHub: kee Klon néideg.", "Féiert `/reload-plugins` aus, oder start eng nei Sessioun.", "Féiert `/mcp` aus: `plugin:awa:awa` ass verbonnen, mat zwielef Tools.", "Probéiert `/awa:start`, `/awa:example`, oder frot: „Préif dëse Workflow.“"],
-        "note": "De Plugin bréngt de Server, den AWA-Skill a aacht Befeeler mat: `/awa:start`, deen e Parcours Schrëtt fir Schrëtt modelléiert, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:handover`, an `/awa:film`, deen de Film vun enger Journey och als MP4-Video op Ärem Computer schreift."
+        "note": "De Plugin bréngt de Server, den AWA-Skill a néng Befeeler mat: `/awa:start`, deen e Parcours Schrëtt fir Schrëtt modelléiert, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:handover`, `/awa:next`, dee seet, wat nach ze maache bleift, an `/awa:film`, deen de Film vun enger Journey och als MP4-Video op Ärem Computer schreift."
       },
       "desktop": {
         "name": "Claude Desktop",
@@ -692,7 +692,7 @@
       "cursor": {
         "name": "Cursor",
         "steps": ["Maacht `~/.cursor/mcp.json` op (oder `.cursor/mcp.json` an engem Projet).", "Setzt de Server `awa` mat der gehoster Adress derbäi, wéi hei drënner.", "Schalt `awa` an de **Cursor Settings**, Rubrik MCP, an: e weist zwielef Tools."],
-        "note": "De Cursor-Plugin an `plugins/awa-code` setzt den AWA-Skill, eng Regel fir `.awa.json`-Fichieren a aacht Befeeler derbäi."
+        "note": "De Cursor-Plugin an `plugins/awa-code` setzt den AWA-Skill, eng Regel fir `.awa.json`-Fichieren a néng Befeeler derbäi."
       },
       "codex": {
         "name": "Codex",
@@ -706,12 +706,12 @@
       },
       "vibe": {
         "name": "Mistral Vibe",
-        "steps": ["Klont de Repository a verlinkt de Plugin-Dossier an `~/.vibe/plugins`.", "Start `vibe` a frot: „Wéi eng AWA-Tools hues du?“ Et lëscht déi zwielef Tools op.", "D'Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:start`, `awa:present`, `awa:handover` an `awa:film` kommen derbäi."],
+        "steps": ["Klont de Repository a verlinkt de Plugin-Dossier an `~/.vibe/plugins`.", "Start `vibe` a frot: „Wéi eng AWA-Tools hues du?“ Et lëscht déi zwielef Tools op.", "D'Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:start`, `awa:present`, `awa:handover`, `awa:next` an `awa:film` kommen derbäi."],
         "note": "Vibe liest Plugins am Format vu Claude Code; de Server, deen et benotzt, ass de gehosten."
       }
     },
     "tools": {
-      "get_started": ["Wou ufänken: d'Schrëtt bei Äert Zil, gülteg Startdokumenter, nei IDen", "keng"],
+      "get_started": ["Wou ufänken: d'Schrëtt bei Äert Zil, gülteg Startdokumenter, nei IDen, dann wat nach bleift a wéini et fäerdeg ass", "keng"],
       "validate_document": ["Préift e Workflow oder e Parcours a beschreift all Problem a kloere Wierder", "keng"],
       "show_workflow": ["Zeechent e Workflow mat den Donnéeën, déi fléissen", "Workflow-Graph"],
       "simulate_workflow": ["Féiert e Workflow eemol an der Simulatioun aus a gëtt en erëm", "Widderginn"],
@@ -739,15 +739,15 @@
       "v2": "Versioun 2 kënnt mam nächste Release eraus. Bis dohin: aus engem Klon bauen, zwee Befeeler."
     },
     "plugins": {
-      "h2": "De Server, de Skill a aacht Befeeler, pro Assistent agepaakt.",
+      "h2": "De Server, de Skill a néng Befeeler, pro Assistent agepaakt.",
       "p": "All Pak verbënnt sech mam gehoste Server. Op Ärem Computer leeft näischt, ausser Dir wëllt et esou.",
       "claudecode": { "name": "Claude Code", "what": "Plugin: Server, Skill, 8 Befeeler", "note": "Aus dem Marketplace vun dësem Repository, `agentic-workflow-architecture`." },
-      "cursor": { "name": "Cursor", "what": "de Server an mcp.json, oder de Plugin", "note": "De Plugin an `plugins/awa-code` setzt de Skill, eng Regel a aacht Befeeler derbäi." },
+      "cursor": { "name": "Cursor", "what": "de Server an mcp.json, oder de Plugin", "note": "De Plugin an `plugins/awa-code` setzt de Skill, eng Regel a néng Befeeler derbäi." },
       "codex": { "name": "Codex an d'ChatGPT-Desktop-App", "what": "lokale Marketplace", "note": "De Marketplace `awa-local` huet **AWA Workflows & Journeys**." },
       "gemini": { "name": "Gemini CLI a Mistral Vibe", "what": "dee selwechte Plugin-Dossier", "note": "`gemini extensions link`, oder e Link an `~/.vibe/plugins`." }
     },
     "sdks": {
-      "h2": "Workflows aus Ärem Code lafe loossen.",
+      "h2": "Loosst AWA-Workflows aus Ärem eegene Code lafen.",
       "p": "D'Referenzimplementatioun an TypeScript, eng zweet Implementatioun an Python, déi déi selwecht Konformitéitssuite besteet, an en Java-Datemodell.",
       "v2": "**Versioun 2, déi dës Säit beschreift, kënnt mam nächste Release eraus.** Bis dohi baut Dir aus engem Klon:",
       "tabs": "Sproochen",
@@ -756,12 +756,12 @@
       "more": "Méi: [TypeScript]({ts}), [Python]({py}), [Java]({java})."
     },
     "cli": {
-      "h2": "Ausféieren, erëmginn, moossen, berichten.",
+      "h2": "Féiert Är Workflows iwwer d’Kommandozeil aus, spillt se no a moosst se.",
       "p": "De Befeel `awa` féiert e Workflow an der Simulatioun aus, gëtt en opgezeechenten Duerchlaf ënnert enger Ännerung erëm, berechent d'Moossen, schreift den Dossier an den Nowäisbericht, an importéiert an exportéiert BPMN.",
       "more": "All Befeel a seng Optiounen: [de Guide vun der Kommandozeil]({guide})."
     },
     "views": {
-      "h2": "D'Opzeechnung gesinn: Parcoursen, Duerchleef, Moossen.",
+      "h2": "Kuckt d’Parcoursen, d’Duerchleef an d’Moossen, déi AWA opzeechent.",
       "p": "D'Usiichte sinn eenzel Fichieren ouni Build an ouni Netz. Maacht se hei mat engem Beispill op, oder mat Ärer eegener Opzeechnung.",
       "list": [
         ["Parcours-Usiicht", "All Parcours an all Client, bis bei den Duerchlaf hannert all Moment."],
@@ -922,7 +922,7 @@
     "checklist": ["Entscheet mat Äre Beroder, ob Äre System betraff ass an a wéi enger Risikoklass.", "Gitt all Agent, all Applikatioun an all Persoun am Deployment eng Identitéit.", "Schreift eng Politik, déi nëmme kompetent Rollen entscheede léisst, mat Trennung vun de Funktiounen a Véier-Aen-Prinzip, wou eng Entscheedung se brauch.", "Gitt all KI-Aktivitéit e Resultatskontrakt, an eng Eskalatioun un eng Persoun, wou vill um Spill steet.", "Setzt Leitplanke fir Inputen an Outputen géint Prompt Injection a fir perséinlech Donnéeën derbäi.", "Haalt d'Journaler an engem Lafzäitverzeechnes oder engem gedeelte Späicher esou laang, wéi Är Flichten et verlaangen.", "Maacht den Nowäisbericht fir all Iwwerwaachungsperiod mat engem fixen Datum, an archivéiert en mat de Journaler, op déi e referéiert.", "Kuckt bei all Period d'Deeler oversight, refusals, failures a guardrails no, a handelt no deem, wat se weisen."]
   },
   "community": {
-    "h1": "En oppene Standard, vu sengem Auteur gestéiert.",
+    "h1": "AWA ass en oppene Standard, gestéiert vu sengem Auteur.",
     "lead": "Entscheedungen am Ëffentlechen, vum Proprietär vum Projet approuvéiert. All normativ Ännerung fänkt als AWA Enhancement Proposal un, an zwou Implementatioune bestätegen eng Regel, ier se publizéiert gëtt.",
     "stats": {
       "spec": "Spezifikatioun, {n} Abschnitter",
@@ -983,7 +983,7 @@
     }
   },
   "why": {
-    "h1": "Fixt Resultat, fräi Strategie.",
+    "h1": "AWA leet d’Resultat fest; den KI-Agent wielt de Wee dohinner.",
     "lead": "KI-Agente wielen hiren eegene Wee bei e Resultat. Eng Entreprise brauch e Resultat, dat richteg, noverfollegbar a gestéiert ass. AWA ass den oppene Standard, deen allebéid Säite gëtt, wat se brauchen, an engem Dokument an enger Opzeechnung.",
     "fixesH2": "Dräi Reegele maachen et méiglech.",
     "tension": {
@@ -997,7 +997,7 @@
     },
     "std": {
       "eyebrow": "Wat AWA standardiséiert",
-      "h2": "Drëssegdräi Abschnitter, fënnef Uleies.",
+      "h2": "D’Spezifikatioun behandelt fënnef Theemen an drëssegdräi Abschnitter.",
       "p": "E Dokumentformat, d'Verhale vun engem Motor, d'Opzeechnung, déi e schreift, a wat aus där Opzeechnung berechent gëtt. All Uleies weist op d'Abschnitter, déi et festleeën.",
       "define": "D'Dokument: Aktivitéiten, Akteuren, Entscheedungen, Kontexter, Parcoursen.",
       "run": "D'Verhale vum Motor, wann eppes schief geet, Zäit brauch oder sech ännert.",
@@ -1007,7 +1007,7 @@
     },
     "cmp": {
       "eyebrow": "AWA an Är Formater",
-      "h2": "Behaalt Är Modeller. Setzt derbäi, wat Agente brauchen.",
+      "h2": "Behaalt Är BPMN-Modeller a setzt derbäi, wat KI-Agente brauchen.",
       "p": "AWA importéiert an exportéiert BPMN an DMN ouni Verloscht, an exportéiert op Serverless Workflow. Et ersetzt kee Framework fir Agenten: en Agent, dee mat engem vun hinne gebaut ass, kann eng AWA-Aktivitéit maachen.",
       "cols": { "what": "Format", "mapped": "Zouuerdnung duerch AWA", "best": "Wou et am beschte fir ass", "adds": "Wat AWA derbäisetzt" },
       "rows": [
@@ -1027,7 +1027,7 @@
     ],
     "who": {
       "eyebrow": "Fir wien",
-      "h2": "Sechs Dieren zum selwechte Standard.",
+      "h2": "Sechs Beruffsgruppe benotzen den AWA-Standard, all fir hir eegen Aarbecht.",
       "list": [
         ["Architekten", "Eng neutral Beschreiwung vun agenteschen Prozesser, déi Framework-Wiessele iwwerlieft, mat BPMN am Bestand.", "D'Spezifikatioun liesen", "/spec"],
         ["Prozessverantwortlech", "Gesitt, wou d'Clienten hänke bleiwen, wat d'Agenten an Ärem Numm maachen a wat Dir fir d'éischt ännere sollt.", "E Parcours kucken", "/examples/electricity-onboarding#film"],
@@ -1038,7 +1038,7 @@
       ]
     },
     "band": {
-      "h": "Probéiert et an Ärem Assistent.",
+      "h": "Probéiert AWA an Ärem Assistent.",
       "p": "Eng Adress, ouni Kont, ouni Schlëssel. Alles, wat e mécht, ass eng Simulatioun."
     }
   },
@@ -1059,7 +1059,7 @@
   },
   "blog": {
     "title": "Blog",
-    "h1": "Notizen aus dem Projet",
+    "h1": "Notizen aus dem AWA-Projet",
     "lead": "Artikelen iwwer AWA an d'Aarbecht ronderëm."
   },
   "notfound": {

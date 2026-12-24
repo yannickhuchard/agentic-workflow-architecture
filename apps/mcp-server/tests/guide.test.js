@@ -29,7 +29,7 @@ test('get_started gives the steps of a goal, starter documents that pass, and fr
 test('the server offers prompts that start the guided way', async t => {
     const client = await connect(t, { isolate: false });
     const { prompts } = await client.listPrompts();
-    assert.deepEqual(prompts.map(p => p.name).sort(), ['hand_over_files', 'improve_document', 'model_my_journey', 'promote_journey', 'summarize_for']);
+    assert.deepEqual(prompts.map(p => p.name).sort(), ['hand_over_files', 'improve_document', 'model_my_journey', 'promote_journey', 'summarize_for', 'what_next']);
     const prompt = await client.getPrompt({ name: 'model_my_journey', arguments: { description: 'member onboarding', lang: 'fr' } });
     assert.match(prompt.messages[0].content.text, /get_started/);
     assert.match(prompt.messages[0].content.text, /member onboarding/);
@@ -198,7 +198,7 @@ test('show_dashboard on a simulation without rates gives no cost, names the long
     const plain = await call(client, 'show_dashboard', { journeys: [journey], workflows: [workflow], ...simulation });
     assert.equal(plain.structuredContent.currency, undefined);
     assert.equal(plain.structuredContent.totals['workflow.cost'].value, null);
-    assert.match(text_of(plain), /Longest stage: Customer request: /);
+    assert.match(text_of(plain), /The longest stage of each journey: Customer request: /);
     const priced = await call(client, 'show_dashboard', { journeys: [journey], workflows: [workflow], ...simulation, pricing: { currency: 'EUR', software_cost_per_execution: 0.5 } });
     assert.ok(!priced.isError, text_of(priced));
     assert.equal(priced.structuredContent.currency, 'EUR');

@@ -244,7 +244,8 @@ for (const d of DOSSIERS) {
             check(c.n > 50 && !c.low.length, `${name}: every text reads at 4.5:1 or more (3:1 large), ${d.theme} theme (${c.n} checked) ${c.low.slice(0, 5).join('; ')}`);
             if (axe) {
                 await page.addScriptTag({ content: axe });
-                const res = await page.evaluate(async () => { const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] }); return r.violations.map(v => `${v.id} (${v.nodes.length}): ${v.help}`); });
+                // axe scrolls to what it measures, which starts the entrance of each beat: it reads the page with the motion off, as the Motion switch leaves it
+                const res = await page.evaluate(async () => { const page = document.documentElement, moved = !page.classList.contains('still'); page.classList.add('still'); const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] }); if (moved) page.classList.remove('still'); return r.violations.map(v => `${v.id} (${v.nodes.length}): ${v.help}`); });
                 check(!res.length, `${name}: axe-core finds no WCAG 2.2 A or AA violation ${res.join('; ')}`);
             }
             if (d.client) { const text = await page.evaluate(() => document.body.innerText); const named = d.others.filter(o => new RegExp(`\\b${o}\\b`).test(text)); check(!named.length, `${name}: names no other customer ${named.join(', ')}`); }

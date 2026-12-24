@@ -196,7 +196,7 @@
   "dossier": {
     "subject": ["rider", "riders"],
     "promise": false,
-    "lead": "{Count} riders of Northlight's driverless cars in Port Calder, from the request in the app to the rating and the aftercare: their own stories, the work of agents, people, systems and the driving system behind them, what the record shows, and what to change.",
+    "lead": "This dossier follows {count} riders of Northlight's driverless cars in Port Calder, from the request in the app to the rating and the aftercare. It gives their own stories, the work that agents, people, systems and the driving system did for them, what the record shows, and what to change in the journey.",
     "say": {
       "fare-quoted": "I saw the upfront fare: {fare_quote_eur} euros",
       "trip-card": "I was told my car, plate {vehicle_plate}, would be there in {eta_minutes} minutes",

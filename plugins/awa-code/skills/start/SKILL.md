@@ -16,5 +16,5 @@ The user's words after the command, if any, describe the journey or the process.
 4. Write the workflows and the journey from the templates: keep their shape, replace the names, add activities, decisions and stages, take every new id from `ids`. Declare as outputs the data that conditions and stages read.
 5. Call `validate_document` on each workflow, then on the journey with its workflows. Fix every problem; read the remarks, which say what a simulation will need.
 6. Call `show_workflow` on each workflow.
-7. Call `simulate_journey` with three fictional subjects, one of them with a case of its own in `simulated_outputs_by_subject`, and `then_wait`. Read the failures and the waits that ran out, fix, and simulate again.
-8. Say that the results are simulated. Offer the next steps each answer gives: `show_dashboard`, `/awa:present`, `/awa:handover`.
+7. Call `simulate_journey` with three fictional subjects, one of them with a case of its own in `simulated_outputs_by_subject`, and `then_wait`. Script a `duration` for all work that takes time. Read the failures and the waits that ran out, fix, and simulate again.
+8. Say that the results are simulated. Offer the next steps each answer gives: `show_dashboard`, `/awa:present`, `/awa:handover`, and `/awa:next` for what else there is (contracts, guardrails, costs, the company's colours) and to know when it is finished.

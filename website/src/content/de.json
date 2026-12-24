@@ -157,7 +157,7 @@
     },
     "demo": {
       "eyebrow": "Agentisch",
-      "h2": "Fragen Sie in Ihren Worten. Ihr Assistent arbeitet mit AWA.",
+      "h2": "Fragen Sie Ihren Assistenten in Ihren Worten: Er arbeitet für Sie mit AWA.",
       "sub": "AWA ist ein MCP-Server, ein Plugin und ein Skill: ChatGPT, Claude und die anderen Assistenten rufen seine Werkzeuge auf, und seine Ansichten öffnen sich im Gespräch.",
       "label": "Darstellung eines Gesprächs mit einem Assistenten, der AWA nutzt",
       "you": "Sie",
@@ -198,7 +198,7 @@
     },
     "principle": {
       "eyebrow": "Was AWA festlegt",
-      "h2": "Festes Ergebnis, freie Strategie.",
+      "h2": "AWA legt das Ergebnis fest; der KI-Agent wählt den Weg dorthin.",
       "sub": "KI-Agenten wählen ihren eigenen Weg zu einem Ergebnis. Ein Unternehmen braucht ein Ergebnis, das richtig, nachvollziehbar und gesteuert ist. AWA gibt beiden Seiten, was sie brauchen.",
       "b1t": "Der Workflow legt das Ergebnis fest",
       "b1d": "Jeder Schritt nennt sein Ausgabeschema, seine Nachbedingungen, sein Budget und seine Prüfungen.",
@@ -229,7 +229,7 @@
     },
     "layers": {
       "eyebrow": "Funktionsweise",
-      "h2": "Drei Ebenen, eine Aufzeichnung.",
+      "h2": "AWA vereint drei Ebenen, Workflows, Journeys und Vertrauen, in einer Aufzeichnung.",
       "sub": "Workflows erledigen die Arbeit, Journeys folgen dem Kunden, Vertrauen steuert beides. Jeder Schritt aller drei landet in einem Journal, und alles andere wird daraus berechnet: Wiedergaben, Kennzahlen, Telemetrie, Nachweise.",
       "w": "Workflows",
       "wd": "Die Arbeit, erledigt von KI-Agenten, Menschen, Robotern und Anwendungen in einem Ablauf.",
@@ -249,7 +249,7 @@
     },
     "proofs": {
       "eyebrow": "Belege aus der Aufzeichnung",
-      "h2": "Echte Läufe. Jede Zahl mit ihrer Anzahl.",
+      "h2": "Diese Zahlen stammen aus echten Läufen der Engine, jede mit ihrer Anzahl.",
       "sub": "Fünf Referenzprozesse laufen von Anfang bis Ende mit gescripteten Agenten und den Referenzadaptern. Die Engine zeichnet jeden Schritt auf; diese Zahlen werden aus diesen Aufzeichnungen mit demselben Code berechnet wie die Kennzahlenseite.",
       "tabs": "Referenzprozesse",
       "goal": {
@@ -275,13 +275,13 @@
     },
     "examples": {
       "eyebrow": "Beispiele",
-      "h2": "Ein Referenzprozess, sofort einsetzbar.",
+      "h2": "Beginnen Sie mit einem Referenzprozess, den AWA mitliefert.",
       "sub": "Jedes läuft von Anfang bis Ende ohne Modell, ohne Schlüssel und ohne externes System: Integrationsverträge, Referenzadapter, acht oder neun Szenarien, ein Film und ein Dossier.",
       "all": "Alle Beispiele"
     },
     "use": {
       "eyebrow": "Nutzung",
-      "h2": "In einer Minute installiert.",
+      "h2": "Installieren Sie AWA in einer Minute.",
       "sub": "In ChatGPT, Claude oder Le Chat: eine Adresse, ohne Konto, ohne Schlüssel. In Claude Code, Cursor, Codex oder Gemini CLI: ein Plugin. Ohne Assistenten: die Kommandozeile und die SDKs.",
       "more": "Schritte für jeden Assistenten"
     },
@@ -294,7 +294,7 @@
     },
     "community": {
       "eyebrow": "Community und Governance",
-      "h2": "Ein offener Standard, von seinem Autor gesteuert.",
+      "h2": "AWA ist ein offener Standard, gesteuert von seinem Autor.",
       "sub": "Entscheidungen offen, vom Projektinhaber genehmigt; jede normative Änderung beginnt als AWA Enhancement Proposal; zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
       "cta1": "Governance lesen"
     }
@@ -351,18 +351,18 @@
       }
     },
     "next": {
-      "h": "Als Nächstes: das Beispiel öffnen",
+      "h": "Als Nächstes: das Beispiel „New Customer Onboarding“ öffnen",
       "p": "Dieselbe Journey als Film, die Kennzahlen, die Empfehlungen und das Dossier."
     }
   },
   "examples": {
     "index": {
       "description": "Fünf Referenzprozesse, die von Anfang bis Ende laufen: Kfz-Schäden, Omnichannel-Handel, eine Fahrt im fahrerlosen Auto, betriebliche Altersvorsorge bei einem luxemburgischen Lebensversicherer und Neukunden beim Stromversorger. Jeder mit Film, Kennzahlen, Dossier und Live-Ansichten.",
-      "h1": "Referenzprozesse, sofort einsetzbar.",
+      "h1": "AWA liefert Referenzprozesse, die Sie ausführen und anpassen können.",
       "lead": "Jedes Beispiel läuft von Anfang bis Ende ohne Modell, ohne Schlüssel und ohne externes System. Sehen Sie den Film, öffnen Sie die Aufzeichnung in den echten Ansichten, laden Sie das Dossier herunter und schließen Sie es dann an Ihre eigenen Systeme an.",
       "shelf": {
         "eyebrow": "Sofort einsetzbar",
-        "h2": "Gebaut, um angepasst zu werden.",
+        "h2": "Jeder Referenzprozess ist dafür gebaut, dass Sie ihn an Ihre Organisation anpassen.",
         "p": "Jedes System, das der Prozess berührt, ist ein Tool mit dokumentiertem Vertrag. Ersetzen Sie die Referenzadapter durch Ihre eigenen; die Workflows bleiben gleich.",
         "items": [
           ["Integrationsverträge", "INTEGRATION.md nennt jeden Integrationspunkt: Anbindung, Anfrage, Antwort und den geheimen Header."],
@@ -539,7 +539,7 @@
     },
     "retail-omnichannel": {
       "name": "Omnichannel-Handel",
-      "h1": "Neun Bestellungen vom Warenkorb bis zur Haustür und zurück",
+      "h1": "Der Weg von neun Bestellungen im Handel, vom Warenkorb bis zur Haustür und zur Rücksendung",
       "lead": "Eine Journey, Order to Doorstep, über vier Workflows: die Zahlung und ihre Betrugsprüfungen, der Bestand und die Ersatzartikel, die ein KI-Agent vorschlägt, Abholung im Geschäft oder Lieferung, verspätete, verlorene und beschädigte Pakete, Rücksendungen, Erstattungen und Kundenservice.",
       "card": "Neun Bestellungen bei einem fiktiven Händler: Ersatzartikel, verspätete oder verlorene Pakete, Rücksendungen und Erstattungen.",
       "meta": "{workflows} Workflows · {stages} Phasen · {subjects} Kunden · {runs} Läufe",
@@ -588,7 +588,7 @@
     },
     "autonomous-ride": {
       "name": "Fahrt ohne Fahrer",
-      "h1": "Neun Fahrten in einem Auto ohne Fahrer, von der Anfrage bis zum Fundbüro",
+      "h1": "Die Fahrten von neun Fahrgästen in Autos ohne Fahrer, von der Anfrage bis zum Fundbüro",
       "lead": "Eine Journey, Driverless Ride, über fünf Workflows: die Anfrage und die Abholung, die Fahrt mit dem Fahrsystem des Autos als Roboter, Fernassistenz durch einen Menschen, wenn das Auto nicht allein weiterkommt, der Hilfeknopf, der immer einen Menschen erreicht, der Fahrpreis, Erstattungen und vergessene Gegenstände.",
       "card": "Neun Fahrten mit einem fiktiven Betreiber fahrerloser Autos: Fernassistenz, Hilfeknopf, Erstattungen und vergessene Gegenstände.",
       "meta": "{workflows} Workflows · {stages} Phasen · {subjects} Fahrgäste · {runs} Läufe",
@@ -672,7 +672,7 @@
       "claudecode": {
         "name": "Claude Code",
         "steps": ["Fügen Sie den Marketplace hinzu und installieren Sie das Plugin, direkt von GitHub: kein Klon nötig.", "Führen Sie `/reload-plugins` aus, oder starten Sie eine neue Sitzung.", "Führen Sie `/mcp` aus: `plugin:awa:awa` ist verbunden, mit zwölf Tools.", "Probieren Sie `/awa:start`, `/awa:example`, oder fragen Sie: „Prüfe diesen Workflow.“"],
-        "note": "Das Plugin bringt den Server, den AWA-Skill und acht Befehle mit: `/awa:start`, der eine Journey Schritt für Schritt modelliert, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:handover` und `/awa:film`, der den Film einer Journey auch als MP4-Video auf Ihrem Computer schreibt."
+        "note": "Das Plugin bringt den Server, den AWA-Skill und neun Befehle mit: `/awa:start`, der eine Journey Schritt für Schritt modelliert, `/awa:validate`, `/awa:show`, `/awa:simulate`, `/awa:example`, `/awa:present`, `/awa:handover`, `/awa:next`, der sagt, was noch zu tun bleibt, und `/awa:film`, der den Film einer Journey auch als MP4-Video auf Ihrem Computer schreibt."
       },
       "desktop": {
         "name": "Claude Desktop",
@@ -692,7 +692,7 @@
       "cursor": {
         "name": "Cursor",
         "steps": ["Öffnen Sie `~/.cursor/mcp.json` (oder `.cursor/mcp.json` in einem Projekt).", "Fügen Sie den Server `awa` mit der gehosteten Adresse hinzu, wie unten.", "Schalten Sie `awa` in den **Cursor Settings**, Abschnitt MCP, ein: Er zeigt zwölf Tools."],
-        "note": "Das Cursor-Plugin in `plugins/awa-code` fügt den AWA-Skill, eine Regel für `.awa.json`-Dateien und acht Befehle hinzu."
+        "note": "Das Cursor-Plugin in `plugins/awa-code` fügt den AWA-Skill, eine Regel für `.awa.json`-Dateien und neun Befehle hinzu."
       },
       "codex": {
         "name": "Codex",
@@ -706,12 +706,12 @@
       },
       "vibe": {
         "name": "Mistral Vibe",
-        "steps": ["Klonen Sie das Repository und verlinken Sie den Plugin-Ordner nach `~/.vibe/plugins`.", "Starten Sie `vibe` und fragen Sie: „Welche AWA-Tools hast du?“ Es listet die zwölf Tools.", "Die Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:start`, `awa:present`, `awa:handover` und `awa:film` kommen mit."],
+        "steps": ["Klonen Sie das Repository und verlinken Sie den Plugin-Ordner nach `~/.vibe/plugins`.", "Starten Sie `vibe` und fragen Sie: „Welche AWA-Tools hast du?“ Es listet die zwölf Tools.", "Die Skills `awa:agentic-workflow-architecture`, `awa:validate`, `awa:show`, `awa:simulate`, `awa:example`, `awa:start`, `awa:present`, `awa:handover`, `awa:next` und `awa:film` kommen mit."],
         "note": "Vibe liest Plugins im Format von Claude Code; der Server, den es nutzt, ist der gehostete."
       }
     },
     "tools": {
-      "get_started": ["Wo anfangen: die Schritte zu Ihrem Ziel, gültige Startdokumente, neue IDs", "keine"],
+      "get_started": ["Wo anfangen: die Schritte zu Ihrem Ziel, gültige Startdokumente, neue IDs, dann was noch bleibt und wann es fertig ist", "keine"],
       "validate_document": ["Prüft einen Workflow oder eine Journey und beschreibt jedes Problem in klaren Worten", "keine"],
       "show_workflow": ["Zeichnet einen Workflow mit den Daten, die fließen", "Workflow-Graph"],
       "simulate_workflow": ["Führt einen Workflow einmal in der Simulation aus und gibt ihn wieder", "Wiedergabe"],
@@ -739,15 +739,15 @@
       "v2": "Version 2 erscheint mit dem nächsten Release. Bis dahin: aus einem Klon bauen, zwei Befehle."
     },
     "plugins": {
-      "h2": "Der Server, der Skill und acht Befehle, pro Assistent verpackt.",
+      "h2": "Der Server, der Skill und neun Befehle, pro Assistent verpackt.",
       "p": "Jedes Paket verbindet sich mit dem gehosteten Server. Auf Ihrem Rechner läuft nichts, außer Sie entscheiden sich dafür.",
       "claudecode": { "name": "Claude Code", "what": "Plugin: Server, Skill, 8 Befehle", "note": "Aus dem Marketplace dieses Repositorys, `agentic-workflow-architecture`." },
-      "cursor": { "name": "Cursor", "what": "der Server in mcp.json, oder das Plugin", "note": "Das Plugin in `plugins/awa-code` fügt den Skill, eine Regel und acht Befehle hinzu." },
+      "cursor": { "name": "Cursor", "what": "der Server in mcp.json, oder das Plugin", "note": "Das Plugin in `plugins/awa-code` fügt den Skill, eine Regel und neun Befehle hinzu." },
       "codex": { "name": "Codex und die ChatGPT-Desktop-App", "what": "lokaler Marketplace", "note": "Der Marketplace `awa-local` enthält **AWA Workflows & Journeys**." },
       "gemini": { "name": "Gemini CLI und Mistral Vibe", "what": "derselbe Plugin-Ordner", "note": "`gemini extensions link`, oder ein Link in `~/.vibe/plugins`." }
     },
     "sdks": {
-      "h2": "Workflows aus Ihrem Code ausführen.",
+      "h2": "Führen Sie AWA-Workflows aus Ihrem eigenen Code aus.",
       "p": "Die Referenzimplementierung in TypeScript, eine zweite Implementierung in Python, die dieselbe Konformitätssuite besteht, und ein Java-Datenmodell.",
       "v2": "**Version 2, die diese Seite beschreibt, erscheint mit dem nächsten Release.** Bis dahin bauen Sie aus einem Klon:",
       "tabs": "Sprachen",
@@ -756,12 +756,12 @@
       "more": "Mehr: [TypeScript]({ts}), [Python]({py}), [Java]({java})."
     },
     "cli": {
-      "h2": "Ausführen, wiedergeben, messen, berichten.",
+      "h2": "Führen Sie Ihre Workflows über die Befehlszeile aus, spielen Sie sie nach und messen Sie sie.",
       "p": "Der Befehl `awa` führt einen Workflow in der Simulation aus, gibt einen aufgezeichneten Lauf unter einer Änderung wieder, berechnet die Kennzahlen, schreibt das Dossier und den Nachweisbericht und importiert und exportiert BPMN.",
       "more": "Jeder Befehl und seine Optionen: [der Leitfaden zur Kommandozeile]({guide})."
     },
     "views": {
-      "h2": "Die Aufzeichnung sehen: Journeys, Läufe, Kennzahlen.",
+      "h2": "Sehen Sie die Journeys, Läufe und Kennzahlen, die AWA aufzeichnet.",
       "p": "Die Ansichten sind einzelne Dateien ohne Build und ohne Netzwerk. Öffnen Sie sie hier mit einem Beispiel oder mit Ihrer eigenen Aufzeichnung.",
       "list": [
         ["Journey-Ansicht", "Jede Journey und jeder Kunde, bis zum Lauf hinter jedem Moment."],
@@ -922,7 +922,7 @@
     "checklist": ["Entscheiden Sie mit Ihren Beratern, ob Ihr System in den Anwendungsbereich fällt und in welche Risikoklasse.", "Geben Sie jedem Agenten, jeder Anwendung und jeder Person im Deployment eine Identität.", "Schreiben Sie eine Richtlinie, die nur kompetente Rollen entscheiden lässt, mit Funktionstrennung und Vier-Augen-Prinzip, wo eine Entscheidung sie braucht.", "Geben Sie jeder KI-Aktivität einen Ergebnisvertrag und eine Eskalation an eine Person, wo es um viel geht.", "Fügen Sie Leitplanken für Eingaben und Ausgaben gegen Prompt Injection und für personenbezogene Daten hinzu.", "Bewahren Sie die Journale in einem Laufzeitverzeichnis oder einem gemeinsamen Speicher so lange auf, wie Ihre Pflichten es verlangen.", "Erstellen Sie den Nachweisbericht für jeden Überwachungszeitraum mit festem Stichtag und archivieren Sie ihn mit den Journalen, auf die er verweist.", "Prüfen Sie in jedem Zeitraum die Teile oversight, refusals, failures und guardrails, und handeln Sie nach dem, was sie zeigen."]
   },
   "community": {
-    "h1": "Ein offener Standard, von seinem Autor gesteuert.",
+    "h1": "AWA ist ein offener Standard, gesteuert von seinem Autor.",
     "lead": "Entscheidungen offen, vom Projektinhaber genehmigt. Jede normative Änderung beginnt als AWA Enhancement Proposal, und zwei Implementierungen bestätigen eine Regel, bevor sie veröffentlicht wird.",
     "stats": {
       "spec": "Spezifikation, {n} Abschnitte",
@@ -983,7 +983,7 @@
     }
   },
   "why": {
-    "h1": "Festes Ergebnis, freie Strategie.",
+    "h1": "AWA legt das Ergebnis fest; der KI-Agent wählt den Weg dorthin.",
     "lead": "KI-Agenten wählen ihren eigenen Weg zu einem Ergebnis. Ein Unternehmen braucht ein Ergebnis, das richtig, nachvollziehbar und gesteuert ist. AWA ist der offene Standard, der beiden Seiten gibt, was sie brauchen, in einem Dokument und einer Aufzeichnung.",
     "fixesH2": "Drei Regeln machen es möglich.",
     "tension": {
@@ -997,7 +997,7 @@
     },
     "std": {
       "eyebrow": "Was AWA standardisiert",
-      "h2": "Dreiunddreißig Abschnitte, fünf Anliegen.",
+      "h2": "Die Spezifikation behandelt fünf Themen in dreiunddreißig Abschnitten.",
       "p": "Ein Dokumentformat, das Verhalten einer Engine, die Aufzeichnung, die sie schreibt, und was aus dieser Aufzeichnung berechnet wird. Jedes Anliegen verweist auf die Abschnitte, die es festlegen.",
       "define": "Das Dokument: Aktivitäten, Akteure, Entscheidungen, Kontexte, Journeys.",
       "run": "Das Verhalten der Engine, wenn etwas schiefgeht, Zeit braucht oder sich ändert.",
@@ -1007,7 +1007,7 @@
     },
     "cmp": {
       "eyebrow": "AWA und Ihre Formate",
-      "h2": "Behalten Sie Ihre Modelle. Ergänzen Sie, was Agenten brauchen.",
+      "h2": "Behalten Sie Ihre BPMN-Modelle und ergänzen Sie, was KI-Agenten brauchen.",
       "p": "AWA importiert und exportiert BPMN und DMN ohne Verlust und exportiert nach Serverless Workflow. Es ersetzt kein Agenten-Framework: Ein Agent, der mit einem davon gebaut ist, kann eine AWA-Aktivität ausführen.",
       "cols": { "what": "Format", "mapped": "Zuordnung durch AWA", "best": "Wofür es am besten ist", "adds": "Was AWA ergänzt" },
       "rows": [
@@ -1027,7 +1027,7 @@
     ],
     "who": {
       "eyebrow": "Für wen",
-      "h2": "Sechs Türen zum selben Standard.",
+      "h2": "Sechs Berufsgruppen nutzen den AWA-Standard, jede für ihre eigene Arbeit.",
       "list": [
         ["Architekten", "Eine herstellerneutrale Beschreibung agentischer Prozesse, die Framework-Wechsel übersteht, mit BPMN im Bestand.", "Spezifikation lesen", "/spec"],
         ["Prozessverantwortliche", "Sehen Sie, wo Kunden hängen bleiben, was Agenten in Ihrem Namen tun und was Sie zuerst ändern sollten.", "Journey ansehen", "/examples/electricity-onboarding#film"],
@@ -1038,7 +1038,7 @@
       ]
     },
     "band": {
-      "h": "Probieren Sie es in Ihrem Assistenten.",
+      "h": "Probieren Sie AWA in Ihrem Assistenten aus.",
       "p": "Eine Adresse, ohne Konto, ohne Schlüssel. Alles, was er ausführt, ist eine Simulation."
     }
   },
@@ -1059,7 +1059,7 @@
   },
   "blog": {
     "title": "Blog",
-    "h1": "Notizen aus dem Projekt",
+    "h1": "Notizen aus dem AWA-Projekt",
     "lead": "Artikel über AWA und die Arbeit rundherum."
   },
   "notfound": {

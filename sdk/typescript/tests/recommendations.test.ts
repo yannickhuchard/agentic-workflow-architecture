@@ -31,11 +31,11 @@ describe('recommendations: the electricity example', () => {
             'remind-earlier', 'chase-switch-completed', 'payment-plan', 'cost-verify-documents',
         ]);
         expect(recs.map((r: { title: string }) => r.title)).toEqual([
-            'Tell customers where their switch stands',
+            'Keep customers informed during the stage “Switch”',
             'Hand an unreadable document to a person at the first failure',
             'Send each task to someone allowed to decide it',
             'Call before the plan offer lapses, on day 7',
-            'Remind on day 3, not day 7',
+            'Send customers the reminder on day 3 of the wait, instead of day 7',
             'Chase the registry before the switch times out',
             'Offer a payment plan before declining',
             'Try a lighter model for clear document checks',
@@ -61,22 +61,22 @@ describe('recommendations: the electricity example', () => {
     it('fires R7 on Verify documents: 49,070 of 91,459 tokens, 53.7%', () => {
         const f = by('cost-verify-documents').findings[0];
         expect([f.rule, f.count, f.of]).toEqual(['R7', 49070, 91459]);
-        expect(f.text).toBe('Verify documents: 49,070 of 91,459 tokens (53.7%)');
+        expect(f.text).toBe('Verify documents used 49,070 of the 91,459 model tokens (53.7%)');
     });
 
     it('states the other rules\' numbers with their denominators', () => {
         const all = result.journeys[0].findings.map((f: { rule: string; text: string }) => `${f.rule} ${f.text}`);
-        expect(all).toContain('R1 Energy choices: 1 of 7 outlasted the stage\'s time (14%)');
-        expect(all).toContain('R1 Switch: 1 of 7 outlasted the stage\'s time (14%)');
+        expect(all).toContain('R1 Energy choices: 1 of 7 customers stayed longer than the time given to the stage (14%)');
+        expect(all).toContain('R1 Switch: 1 of 7 customers stayed longer than the time given to the stage (14%)');
         expect(all).toContain('R2 Verify documents: 1 of 8 runs handed to a person by the outcome contract (13%)');
         expect(all).toContain('R2 Verify installation documents: 1 of 3 runs handed to a person by the outcome contract (33%)');
         expect(all).toContain('R5 1 of 8 journeys needed a reminder (12.5%)');
-        expect(all).toContain('R8 Application: 1 of 8 left here (12.5%)');
-        expect(all).toContain('R9 Electricity Customer Onboarding: right first time 6 of 8 runs (75%)');
-        expect(all).toContain('R9 Grid Export Registration: right first time 2 of 3 runs (67%)');
+        expect(all).toContain('R8 Application: 1 of 8 customers left the journey at this stage (12.5%)');
+        expect(all).toContain('R9 Electricity Customer Onboarding: 6 of 8 runs succeeded without a failed attempt (75%)');
+        expect(all).toContain('R9 Grid Export Registration: 2 of 3 runs succeeded without a failed attempt (67%)');
         expect(all.filter((t: string) => t.startsWith('R4')).length).toBe(3);
         expect(all.filter((t: string) => t.startsWith('R11')).length).toBe(3);
-        expect(all.find((t: string) => t.startsWith('R12'))).toContain('3 of 8 runs slipped (38%)');
+        expect(all.find((t: string) => t.startsWith('R12'))).toContain('3 of 8 runs did not keep a service level (38%)');
     });
 
     it('names the customers, with the run and the journal record behind each', () => {

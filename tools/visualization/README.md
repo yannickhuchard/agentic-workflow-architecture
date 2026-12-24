@@ -332,7 +332,7 @@ A message is a text with named values, as in ICU MessageFormat:
 |---|---|
 | A value | `'{name}: {journey}'` |
 | A plural, by `Intl.PluralRules` | `'{n, plural, one {# journey} other {# journeys}}'`; `=0`, `=2` name a number exactly |
-| A choice | `'{status, select, completed {reached the end} other {left}}'` |
+| A choice | `'{status, select, completed {completed the journey} other {left the journey}}'` |
 | A number in the language's way | `'{n, number}'` |
 
 A key says where a message is used: `jv.` the journey view, `db.` the measures page, `rp.` the replay, `film.` and `player.` the film, `story.` the sentences of the journey story, `rec.` the recommendations, `dossier.`, `html.`, `print.` and `docx.` the dossier, `kpi.` the rule of each measure, `gloss.` the glossary, `w.` the words the MCP widgets add. A key missing from a language falls back to English, and `AWA_I18N.missing()` lists the keys that did.

@@ -287,7 +287,7 @@
   "dossier": {
     "subject": ["member", "members"],
     "promise": false,
-    "lead": "{Count} colleagues of Kestrel Engineering, from the invitation to their tax certificate: their own stories, the work of agents, people and systems behind them, what the record shows, and what to change.",
+    "lead": "This dossier follows {count} colleagues of Kestrel Engineering, from the invitation to their tax certificate. It gives their own stories, the work that agents, people and systems did for them, what the record shows, and what to change in the journey.",
     "say": {
       "funds-proposed": "I received an investment proposal for a {risk_profile} profile",
       "tax-certificate": "I received my tax certificate: {deductible_eur} euros deductible under Art. {deduction_article}",
@@ -301,7 +301,7 @@
     "translations": {
       "fr": {
         "subject": ["affilié", "affiliés"],
-        "lead": "{Count} collègues de Kestrel Engineering, de l'invitation à leur certificat fiscal : leurs propres récits, le travail des agents, des personnes et des systèmes qui les sous-tend, ce que montre l'enregistrement et ce qu'il faut changer.",
+        "lead": "Ce dossier suit {count} collègues de Kestrel Engineering, de l'invitation à leur certificat fiscal. Il donne leurs propres récits, le travail que des agents, des personnes et des systèmes ont fait pour eux, ce que montre l'enregistrement et ce qu'il faut changer dans le parcours.",
         "say": {
           "invited": "j'ai reçu l'invitation dans le portail RH",
           "opens": "j'ai ouvert l'invitation",
@@ -340,7 +340,7 @@
       },
       "de": {
         "subject": ["Mitglied", "Mitglieder"],
-        "lead": "{Count} Kolleginnen und Kollegen von Kestrel Engineering, von der Einladung bis zur Steuerbescheinigung: ihre eigenen Geschichten, die Arbeit von Agenten, Menschen und Systemen dahinter, was das Protokoll zeigt und was zu ändern ist.",
+        "lead": "Dieses Dossier begleitet {count} Kolleginnen und Kollegen von Kestrel Engineering von der Einladung bis zur Steuerbescheinigung. Es enthält ihre eigenen Geschichten, die Arbeit, die Agenten, Menschen und Systeme für sie geleistet haben, was das Protokoll zeigt und was an der Customer Journey zu ändern ist.",
         "say": {
           "invited": "erhielt ich die Einladung im HR-Portal",
           "opens": "öffnete ich die Einladung",
@@ -379,7 +379,7 @@
       },
       "lb": {
         "subject": ["Member", "Memberen"],
-        "lead": "{Count} Kolleege vu Kestrel Engineering, vun der Invitatioun bis zu hirer Steierbescheinegung: hir eege Geschichten, d'Aarbecht vun Agenten, Mënschen a Systemer dohannert, wat d'Protokoll weist a wat z'änneren ass.",
+        "lead": "Dësen Dossier begleet {count} Kolleege vu Kestrel Engineering vun der Invitatioun bis zu hirer Steierbescheinegung. En enthält hir eege Geschichten, d'Aarbecht, déi Agenten, Mënschen a Systemer fir si gemaach hunn, wat d'Protokoll weist a wat um Parcours z'änneren ass.",
         "say": {
           "invited": "hunn ech d'Invitatioun am HR-Portal kritt",
           "opens": "hunn ech d'Invitatioun opgemaach",

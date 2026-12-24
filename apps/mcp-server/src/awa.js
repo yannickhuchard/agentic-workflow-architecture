@@ -166,7 +166,7 @@ export async function validate_document(document, related_workflows = []) {
                     const names = read_names(st.complete_when);
                     const from = related_workflows.filter(w => !own.has(w.id) && names.some(n => by.get(w.id).has(n)));
                     if (from.length && !related_workflows.some(w => own.has(w.id) && names.some(n => by.get(w.id).has(n)))) {
-                        add(warnings, `stage "${text(st.name, 60)}", complete_when`, `waits for data that only "${text(wf_name.get(from[0].id), 60)}" gives, a workflow of an earlier stage. A journey learns a run's data when the run ends, so the stages it spans all move on at once at its end, and the measures put the whole time on the first. Give each stage its own workflow, or let the workflow publish a business event at the milestone (an event with mode publish) that the stage waits for.`, 'stage_moves_at_run_end');
+                        add(warnings, `stage "${text(st.name, 60)}", complete_when`, `waits for data that only "${text(wf_name.get(from[0].id), 60)}" gives, a workflow of an earlier stage. A journey learns a run's data when the run ends, so the stages it spans all move on at once at its end, and the measures put the whole time on the first. Give each stage its own workflow, started when the stage is entered (on_enter.start_workflow), which declares the data the stage waits for among its outputs. An event that the earlier workflow publishes on its way does not separate the times: a journey takes it in when that run ends, too.`, 'stage_moves_at_run_end');
                     }
                 }
                 // One remark for them all: often they come in the business events' data, which is right, and a simulation must carry them
@@ -390,8 +390,11 @@ export function build_story(portfolio, lang) {
 }
 
 /** The recommendations the journey view's tab shows, computed from the records; null when they cannot be computed */
+/** The records simulated here with a rate for people's or robots' time: what they cost is more than models and tools */
+export const people_costed = new WeakSet();
+
 export function recommend(portfolio, lang) {
-    try { return recommendations_module().compute(portfolio, lang ? { lang } : {}); }
+    try { return recommendations_module().compute(portfolio, { ...(lang ? { lang } : {}), ...(people_costed.has(portfolio) ? { people_costed: true } : {}) }); }
     catch (error) { return null; }
 }
 

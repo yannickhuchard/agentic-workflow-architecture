@@ -253,7 +253,7 @@ function storyboard(story, options = {}) {
     if (many) {
         chapter(T('film.every', { noun: noun[0], nouns: noun[1] }));
         push({ ms: wide, place: ['journey', j, 0, 0].join('/'), sweep: J.all.length, say: T('film.calendar', { noun: noun[0], nouns: noun[1] }), now: { ...everyone, chips: [] }, counts: all_counts });
-        const say = T('film.how_ended', { endings: endings.map(([n, w]) => T(w, { n })).join(', ') });
+        const say = T('film.how_ended', { of: J.instances.length, noun: noun[0], nouns: noun[1], endings: endings.map(([n, w]) => T(w, { n })).join(', ') });
         push({ ms: reading(say) + 800, place: ['journey', j, 0, 0, J.all.length - 1].join('/'), say, now: everyone, counts: all_counts,
             lines: J.instances.slice(0, 12).map(x => ({ actor: 'journey', when: '', text: T('film.line', { name: x.name, label: cut(x.ending?.label || T('film.under_way'), 90) }) })) });
     }

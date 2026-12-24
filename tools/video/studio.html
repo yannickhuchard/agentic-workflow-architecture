@@ -199,7 +199,7 @@ function render_now() {
         const where = stuck.length && j ? `one stuck in ${(j.definition.stages.find(s => s.id === stuck[0].stage_id) || {}).name || stuck[0].stage_id}` : '';
         $('what').textContent = [j?.definition.name, stuck.length > 1 ? `${stuck.length} stuck` : where].filter(Boolean).join(' · ');
         const done = count(i => i.status === 'completed'), left = count(i => i.status === 'abandoned'), under = count(i => i.status === 'active' && !i.stalled);
-        $('chips').innerHTML = [[done, 'reached the end', 'ok'], [stuck.length, 'stuck', 'wait'], [left, 'left', 'soft'], [under, 'in progress', 'acc']].filter(c => c[0]).map(([k, t, tone]) => `<span class="chip t-${tone}">${k} ${t}</span>`).join('');
+        $('chips').innerHTML = [[done, 'completed the journey', 'ok'], [stuck.length, 'waiting for someone to act', 'wait'], [left, 'left the journey', 'soft'], [under, 'still under way', 'acc']].filter(c => c[0]).map(([k, t, tone]) => `<span class="chip t-${tone}">${k} ${t}</span>`).join('');
     }
 }
 

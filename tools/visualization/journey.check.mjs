@@ -221,7 +221,8 @@ const record = path.join(dir, 'portfolio.json');
 awa('export', '-o', record);
 {
     const page = await open(page_url);
-    await page.setInputFiles('#file', record); await settle(page);
+    await page.setInputFiles('#file', record);
+    await page.waitForFunction(() => document.querySelector('.pname')?.textContent.includes('Ada'), null, { timeout: 15000 }).catch(() => {}); await settle(page);   // a busy computer takes longer than a pause
     check(await page.locator('.jcard').count() === 1 && await page.locator('.pcell').count() === 2, 'a record exported by the command line opens: 1 journey, 2 customers');
     check((await page.textContent('.pname')).includes('Ada'), 'customers are named from the record');
     await page.click('.pcell'); await settle(page);

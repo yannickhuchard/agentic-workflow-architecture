@@ -26,7 +26,7 @@
   },
   "dossier": {
     "subject": ["customer", "customers"],
-    "lead": "{Count} Tessaly customers, from the basket to the end of the 14 days to send an order back: their own stories, the work of agents, people and systems behind them, what the record shows, and what to change.",
+    "lead": "This dossier follows {count} Tessaly customers, from the basket to the end of the 14 days to send an order back. It gives their own stories, the work that agents, people and systems did for them, what the record shows, and what to change in the journey.",
     "say": {
       "places-order": "I placed my order",
       "confirms-payment": "I confirmed the payment in my bank's app",

@@ -19,7 +19,7 @@ test('a storyboard follows one customer, and every caption of their journey is a
     assert.ok(own.length >= 10, `${own.length} scenes`);
     for (const s of own) assert.ok(sentences.some(c => c.startsWith(s.say.replace(/[….]$/, ''))), `not in the record: ${s.say}`);
     assert.ok(own.some(s => /guardrail/.test(s.say)) && own.some(s => /separation of duties/.test(s.say)), 'it shows the guardrail and the refusal');
-    assert.ok(film.scenes.some(s => s.tiles?.some(([label, value]) => label === 'Reached the end' && value === '6 of 8')));
+    assert.ok(film.scenes.some(s => s.tiles?.some(([label, value]) => label === 'Journeys completed' && value === '6 of 8')));
 });
 
 test('scenes follow one another, chapters only move forward, and each place exists in the view', () => {
