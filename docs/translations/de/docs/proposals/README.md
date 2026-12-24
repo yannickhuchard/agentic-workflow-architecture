@@ -1,6 +1,6 @@
 ---
 translation_of: docs/proposals/README.md
-source_sha256: 284aaced032a5cb6c41e0a0e671ad585e64c95f702b3f02c125164aa6192d5f6
+source_sha256: 10fa0f7b3796bc1533ba116119d83f923573a1e8c2e3a438e96607da6eeb6dba
 ---
 # AWA Enhancement Proposals
 
@@ -22,7 +22,7 @@ Korrekturen am Wortlaut, die die Bedeutung einer Regel erhalten, SDK-Funktionen,
 |---|---|
 | `draft` | Die Autorin oder der Autor schreibt den Vorschlag und freut sich über frühe Kommentare. |
 | `review` | Der Vorschlag ist vollständig, und die Prüffrist nach [`GOVERNANCE.md`](../../GOVERNANCE.md#decision-making) läuft. |
-| `accepted` | Die Maintainer haben den Vorschlag genehmigt. Die Änderung kann implementiert werden. |
+| `accepted` | Der Projektinhaber hat den Vorschlag genehmigt. Die Änderung kann implementiert werden. |
 | `implemented` | Der normative Text, die Schemas, die Konformitätsfälle und die Referenzimplementierung sind gemerged. |
 | `final` | Eine zweite Implementierung besteht die Fälle, und die Änderung ist Teil einer veröffentlichten Version der Spezifikation. |
 | `withdrawn` | Die Autorin oder der Autor hat den Vorschlag zurückgezogen. Die Datei bleibt als Aufzeichnung bestehen. |

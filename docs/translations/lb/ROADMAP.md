@@ -1,12 +1,12 @@
 ---
 translation_of: ROADMAP.md
-source_sha256: f31fc407b10d20328740ee2929f7275f21d2421395d250ded37b5ed0a289b608
+source_sha256: 0a6a2fdb6cc134633de93e5e3dedddc02950eab751c5ca2d9371d873cf670ea7
 ---
 # Fuerplang
 
 Dëse Fuerplang beschreift d'Schrëtt, déi AWA vun enger Spezifikatioun mat zwou Implementatiounen zu engem internationale Standard fir agentesch Workflows bréngen. All Schrëtt nennt, wat e liwwert a wéi de Projet weess, datt e fäerdeg ass.
 
-**Stand de 26.11.2026.** De Schrëtt 1 waart op d'Zougangsdonnéeë fir d'Publikatioun an op den Tag `v2.0.0`. De Schrëtt 2 huet seng Gouvernance-Fichieren a säi Prozess fir Virschléi op `main` a begréisst Maintainer aus aneren Organisatiounen. De Schrëtt 3 huet den erweiderten Nowäisbericht, de Konformitéitsguide an dat duerchgeschafft Beispill. D'Schrëtt 4 bis 7 kommen duerno.
+**Stand den 13.12.2026.** De Schrëtt 1 waart op d'Zougangsdonnéeë fir d'Publikatioun an op den Tag `v2.0.0`. De Schrëtt 2 huet seng Gouvernance-Fichieren a säi Prozess fir Virschléi op `main`, an de Projet gëtt vu sengem Proprietär gefouert. De Schrëtt 3 huet den erweiderten Nowäisbericht, de Konformitéitsguide an dat duerchgeschafft Beispill. D'Schrëtt 4 bis 6 kommen duerno. De Schrëtt 7 ass eng Optioun, kee Plang.
 
 ## 1. D'Versioun 2.0.0 publizéieren
 
@@ -29,7 +29,7 @@ De Projet leeft no geschriwwene Reegelen, un déi jiddereen sech hale kann.
 |---|---|
 | [`GOVERNANCE.md`](GOVERNANCE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md) | D'Fichieren op `main` sinn |
 | De Prozess vun den AWA Enhancement Proposals | All normativ Ännerung no der 1.1 als Virschlag an [`docs/proposals`](docs/proposals) ufänkt |
-| Maintainer aus e puer Organisatiounen | [`MAINTAINERS.md`](MAINTAINERS.md) Maintainer aus mindestens dräi Organisatiounen opzielt |
+| E verantwortleche Proprietär | [`GOVERNANCE.md`](GOVERNANCE.md) seet, datt de Proprietär vum Projet de Projet féiert a seng Ännerungen approuvéiert, an [`MAINTAINERS.md`](MAINTAINERS.md) de Proprietär nennt |
 
 ## 3. Nowäiser fir reguléiert Asätz
 
@@ -68,13 +68,12 @@ Implementateuren a Fournisseure weisen hir Konformitéit mat engem unerkannte Si
 | Liwwerung | Fäerdeg, wann |
 |---|---|
 | E Format fir Konformitéitsberichter | Eng Implementatioun hir Reklamatioun als maschinneliesbare Bericht publizéiert, dee jiddereen nospille kann |
-| E Zertifizéierungsprogramm | D'Maintainer d'Siegel „AWA conformant“ no de Reegele vun [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) vergi |
+| E Zertifizéierungsprogramm | De Proprietär vum Projet d'Siegel „AWA conformant“ no de Reegele vun [`GOVERNANCE.md`](GOVERNANCE.md#conformance-claims) vergi |
 
-## 7. En neutralt Doheem
+## 7. Eng Fondatioun, nëmme wann d'Aféierung et verlaangt
 
-De Projet wiesselt bei eng Fondatioun, déi oppe Standarden hëlt, an d'Spezifikatioun geet de Standardiséierungswee vun där Fondatioun.
+De Projet bleift vu sengem Proprietär gefouert. En géif nëmmen bei eng Fondatioun wiesselen, déi oppe Standarden hëlt, wann e grousse Benotzer dat zur Bedingung vu senger Aféierung géif maachen, an zu Konditiounen, déi d'Richtung vun der Spezifikatioun bei hirem Proprietär loossen.
 
 | Liwwerung | Fäerdeg, wann |
 |---|---|
-| Eng Fondatioun | Eng Fondatioun de Projet ophëlt an d'Gouvernance an hir Statute wiesselt |
-| E Standardiséierungswee | D'Spezifikatioun an de Prozess vun der Fondatioun op en approuvéierte Standard hi kënnt |
+| Eng Decisioun | De Proprietär vum Projet op Ufro vun engem Benotzer entscheet, ob de Projet wiesselt a bei wéi eng Fondatioun |

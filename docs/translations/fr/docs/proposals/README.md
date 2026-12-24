@@ -1,6 +1,6 @@
 ---
 translation_of: docs/proposals/README.md
-source_sha256: 284aaced032a5cb6c41e0a0e671ad585e64c95f702b3f02c125164aa6192d5f6
+source_sha256: 10fa0f7b3796bc1533ba116119d83f923573a1e8c2e3a438e96607da6eeb6dba
 ---
 
 # Propositions d’amélioration d’AWA (AWA Enhancement Proposals)
@@ -23,7 +23,7 @@ Les corrections de formulation qui conservent le sens d’une règle, les foncti
 |---|---|
 | `draft` | L’auteur rédige la proposition et accueille volontiers les premiers commentaires. |
 | `review` | La proposition est complète, et la période d’examen de [`GOVERNANCE.md`](../../GOVERNANCE.md#decision-making) est en cours. |
-| `accepted` | Les mainteneurs ont approuvé la proposition. La modification peut être implémentée. |
+| `accepted` | Le responsable du projet a approuvé la proposition. La modification peut être implémentée. |
 | `implemented` | Le texte normatif, les schémas, les cas de conformité et l’implémentation de référence sont fusionnés. |
 | `final` | Une seconde implémentation réussit les cas, et la modification fait partie d’une version publiée de la spécification. |
 | `withdrawn` | L’auteur a retiré la proposition. Le fichier est conservé pour mémoire. |
