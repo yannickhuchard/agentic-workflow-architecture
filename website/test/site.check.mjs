@@ -200,11 +200,20 @@ await special('How it works: every beat is a button, and the arrow keys move bet
   const ctx = await browser.newContext(desktop); const page = await ctx.newPage();
   await page.goto(`${base}/how-it-works`, { waitUntil: 'load' });
   await page.focus('#beats button[data-b="0"]');
-  for (let i = 0; i < 5; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(250); }
-  await page.waitForTimeout(1500);
-  const r = await page.evaluate(() => ({ current: document.querySelector('#beats button[aria-current]')?.dataset.b, focus: document.activeElement?.dataset.b }));
-  assert(r.current === '5' && r.focus === '5', JSON.stringify(r));
-  await ctx.close(); return r;
+  // Pressed again while the page is still scrolling to the beat before: no press is lost, whatever the machine's speed
+  const settled = async (want) => {
+    const state = () => page.evaluate(() => ({ current: document.querySelector('#beats button[aria-current]')?.dataset.b, focus: document.activeElement?.dataset.b }));
+    let last = -1;
+    for (let i = 0; i < 40; i++) { const y = await page.evaluate(() => scrollY); if (y === last && (await state()).current === want) break; last = y; await page.waitForTimeout(250); }
+    const r = await state();
+    assert(r.current === want && r.focus === want, `beat ${want} expected: ${JSON.stringify(r)}`);
+    return r;
+  };
+  for (let i = 0; i < 5; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(120); }
+  const down = await settled('5');
+  for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowUp'); await page.waitForTimeout(120); }
+  const up = await settled('2');
+  await ctx.close(); return { down, up };
 });
 await special('the views open from the example pages with their records, in the page\'s language', async () => {
   const out = {};

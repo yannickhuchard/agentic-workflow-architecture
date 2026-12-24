@@ -356,7 +356,9 @@ export function how(ctx) {
   $('#beats').addEventListener('keydown', (e) => {
     const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) return; e.preventDefault();
-    const n = $(`#beats button[data-b="${clamp(beat + d, 0, 5)}"]`); n.focus(); n.click();
+    // From the button that has the focus: while the page is still scrolling to it, beat follows the scroll and lags behind
+    const from = +e.target.closest('button').dataset.b;
+    const n = $(`#beats button[data-b="${clamp(from + d, 0, 5)}"]`); n.focus(); n.click();
   });
   (function follow() { placeCards(); requestAnimationFrame(follow); })();
   P.show('b0'); setBeat(0, 'jump'); onScroll();
