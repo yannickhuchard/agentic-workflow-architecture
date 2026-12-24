@@ -35,12 +35,54 @@ Then call the command line as `node sdk/typescript/dist/cli/index.js <command>` 
 
 The Python SDK installs from the same clone with `pip install -e sdk/python` (extras: `web` for `awa serve`, `grpc`, `postgres`, `contracts`). The package you import and its command are both named `awa`, like the TypeScript command, so keep the two in separate environments.
 
-The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give assistants eleven tools that validate, show and simulate documents and plan the pictures of a journey: see "Views and the MCP server" below.
+The AWA MCP server (`apps/mcp-server`) and the plugin `plugins/awa-code` give assistants twelve tools that guide the way, validate, show and simulate documents, present a journey and plan its pictures: see "Working in a chat with the MCP server" and "Views and the MCP server" below.
+
+## Working in a chat with the MCP server
+
+With only the MCP server, in a chat and with no clone, start with its `get_started` tool. Pass the user's goal:
+
+- `model`;
+- `check`;
+- `simulate`;
+- `measure`;
+- `present`;
+- `hand_over`;
+- `explore`.
+
+It returns:
+
+- the steps toward that goal, in order, each naming its tool and what to ask the user;
+- starter documents, a workflow and a journey, that pass validation and simulate both ways, with the events and outputs that play them;
+- fresh UUIDs for new ids;
+- the rules of the format;
+- the `index.html` to put beside files that are handed over.
+
+The usual way:
+
+1. Describe the journey with the user.
+2. `show_map` with a map you write.
+3. Write the documents from the templates.
+4. `validate_document`, whose remarks name the data nothing produces.
+5. `show_workflow`.
+6. `simulate_journey` with a few fictional subjects, one with a case of its own in `simulated_outputs_by_subject`.
+7. `show_dashboard`.
+8. Present the journey (`show_film`, `make_dossier` with the journey and the same documents and events, `plan_illustrations`), or hand the files over.
+
+Every answer ends with the next steps. A failed run says why, and a wait that ran out is named. The server also offers five prompts:
+
+- `model_my_journey`;
+- `improve_document`;
+- `summarize_for`;
+- `promote_journey`;
+- `hand_over_files`.
+
+In the plugin, `/awa:start`, `/awa:present` and `/awa:handover` follow the same steps.
 
 ## Decide what to do
 
 | The user wants to | Do this | Read |
 |---|---|---|
+| Model a journey in a chat, with only the MCP server | `get_started` with goal `model`, then the steps it gives | "Working in a chat with the MCP server" below |
 | Write a new workflow | Copy `assets/refund-request.awa.json`, replace names, ids and logic, validate | "A minimal workflow" below, `references/document-model.md` |
 | Write a journey | Copy `assets/refund-request.journey.json`, point its stages at the workflows, validate it with them | "A minimal journey" below, `references/journeys-and-measures.md` |
 | Check a document | `awa validate <files...>`; give a journey's workflows beside it | "Rules that keep documents valid" below |
@@ -288,7 +330,7 @@ The TypeScript `awa` command; `references/cli.md` lists every option and the dif
 - `tools/visualization/index.html`: a workflow definition in 2D or 3D.
 - Each page opens from the file system with its sample. The journey view and the measures page take a record through "Open a record"; the replay takes a workflow and a journal dropped on it. A page that fetches files by address (`?data=`, `?options=`, `?brand=`) needs them served over HTTP from the same origin; `awa serve` serves the views under `/views`.
 
-The MCP server works entirely in simulation and takes documents inline: `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard`, `show_film` (a journey told as a short film, when someone wants a video, a demo or a story), `show_map` (a journey on one page, like a whiteboard), `make_dossier`, `plan_illustrations` (the pictures of a journey to draw, see below). The tools that show a view take `lang` (en, fr, de, lb). `simulate_journey` with `return_record: true` also returns the record of the simulation, a portfolio export, to save as a file: `node tools/video/film.mjs --file <it> --out film.mp4` makes the film an MP4 video on the user's computer (it needs ffmpeg and Playwright, and `--example claims` films a bundled example); in the plugin, `/awa:film` does the same. In Claude Code, the plugin installs from a built clone with `/plugin marketplace add ./` and `/plugin install awa@agentic-workflow-architecture`; `docs/guides/connect-ai-assistants.md` gives the steps for Claude Desktop, claude.ai, ChatGPT, Codex, Cursor, Mistral and Gemini CLI. When the server is connected, prefer its tools for validating and showing; when it is not, use the command line.
+The MCP server works entirely in simulation and takes documents inline: `get_started` (the way to a goal, starter documents and fresh ids), `validate_document`, `show_workflow`, `simulate_workflow`, `show_journeys`, `simulate_journey`, `load_claims_example`, `show_dashboard`, `show_film` (a journey told as a short film, when someone wants a video, a demo or a story), `show_map` (a journey on one page, like a whiteboard), `make_dossier`, `plan_illustrations` (the pictures of a journey to draw, see below). The tools that show a view take `lang` (en, fr, de, lb). `simulate_journey` with `return_record: true` also returns the record of the simulation, a portfolio export, to save as a file: `node tools/video/film.mjs --file <it> --out film.mp4` makes the film an MP4 video on the user's computer (it needs ffmpeg and Playwright, and `--example claims` films a bundled example); in the plugin, `/awa:film` does the same. In Claude Code, the plugin installs from a built clone with `/plugin marketplace add ./` and `/plugin install awa@agentic-workflow-architecture`; `docs/guides/connect-ai-assistants.md` gives the steps for Claude Desktop, claude.ai, ChatGPT, Codex, Cursor, Mistral and Gemini CLI. When the server is connected, prefer its tools for validating and showing; when it is not, use the command line.
 
 **Illustrating a journey.** A touchpoint may say `"moment_of_truth": true` (a contact that decides how the party judges the organisation) and a stage or a touchpoint may carry a `scene` (what a person would see there, in the organisation's words). Both are informative: a host ignores them (AEP 0005). Pictures cost money per image: make them only when the user asks.
 

@@ -1131,7 +1131,7 @@ class WorkflowEngine:
 
             # --- execute -------------------------------------------------
             try:
-                context = ActorContext(record=record, payload=self._journal.payload, attempt_seq=started_event["seq"])
+                context = ActorContext(record=record, payload=self._journal.payload, attempt_seq=started_event["seq"], run_id=self._run_id)
                 if activity.tools:
                     # One runner per attempt: every call is journalled with the attempt it belongs to (17.5)
                     tool_options = self._tool_options
