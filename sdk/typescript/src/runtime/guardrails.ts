@@ -135,7 +135,7 @@ export const PERSONAL_DATA_PATTERNS: Record<string, NamedPattern[]> = {
             pattern: '(?<![A-Za-z0-9])(?:(?:tele|t\\u00e9l\\u00e9)?phone|tel|t\\u00e9l|mobile|portable|gsm|sms|whatsapp|fax|telefon(?:s?nummer)?|mobilnummer|handy(?:nummer)?|joindre|joignable|appel(?:er|ez|le)|anrufen|erreichbar|(?:call|reach|text|ring)(?: (?:me|us|him|her|them|back))+|(?:ruf|rufen sie|rufft) (?:mich|uns|mech|eis)|(?:my|mon|meine|meng) (?:number|num\\u00e9ro|numero|nummer))'
                 + '(?:[ \\t\\u00a0]{0,3}(?:number|num\\u00e9ro|numero|nummer|no|nr|n\\u00b0|is|est|ass|ist|me|moi|nous|at|on|au|le|sur|un|op|unter|under|[:=#.-])){0,4}[ \\t\\u00a0]{0,3}'
                 + '(?!(?:19|20)[0-9]{2}[.-]?(?:0[1-9]|1[0-2])[.-]?(?:[0-2][0-9]|3[01])(?![0-9]))(?![0-3]?[0-9][.-][01]?[0-9][.-](?:[0-9]{2}){1,2}(?![ .-]?[0-9]))(?![0-3]?[0-9] [01]?[0-9] (?:19|20)[0-9]{2}(?![0-9]))'
-                + '(\\(?[0-9](?:\\)?[ .-]?[0-9]){5,11})(?![A-Za-z0-9])(?![ .-]?[0-9])(?!:[0-9])(?![ \\u00a0]?(?:[\\u20ac$\\u00a3%]|(?:EUR|USD|GBP|CHF|GNF|XOF|XAF|F?CFA|euros?|francs?)(?![A-Za-z])))',
+                + '(\\(?[0-9](?:\\)?[ .-]?[0-9]){5,11})(?![A-Za-z0-9])(?![ .-]?[0-9])(?!:[0-9])(?!,[0-9]{1,2}(?![0-9]))(?![ \\u00a0]?(?:[\\u20ac$\\u00a3%]|(?:EUR|USD|GBP|CHF|GNF|XOF|XAF|F?CFA|euros?|francs?)(?![A-Za-z])))',
         },
     ],
 };

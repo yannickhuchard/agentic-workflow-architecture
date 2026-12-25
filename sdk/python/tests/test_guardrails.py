@@ -35,6 +35,8 @@ PERSONAL_DATA_VECTORS = [
     ("Telefonnummer 26123456, WhatsApp 612345678.", [("phone", 14, 22), ("phone", 33, 42)]),
     ("by phone 24.12.2026, by phone 24.12.26 10:30, phone 2026-12-24, phone 20261224 are dates", []),
     ("Phone 250 000 GNF, téléphone portable 1 200 000 francs, 622 000 000 GNF are amounts", []),
+    ("Budget téléphone : 1 200 000,00 EUR and phone 250000,5 are amounts", []),
+    ("call me at 622123456,664123456", [("phone", 11, 20)]),
     ("order 622123456, claim 612 345 678, host 213.12.34.56 and call 12345678 are not phones", []),
     ("card 4111 1111 1111 1112 and 3 12 45 67 89 12 33 are not phones", []),
     ("\U0001F600 jane@example.com", [("email", 2, 18)]),
