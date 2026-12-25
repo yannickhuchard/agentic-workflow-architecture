@@ -45,6 +45,8 @@ class _Pattern:
     pattern: str
     ignore_case: bool = False
     accept: Callable[[str], bool] | None = None
+    # The match is what the capturing group holds, which ends the pattern; what comes before it only says that it is a match
+    group_only: bool = False
 
 
 def _digits(text: str) -> str:
@@ -92,6 +94,15 @@ PERSONAL_DATA_PATTERNS: dict[str, list[_Pattern]] = {
         _Pattern("phone", r"(?<![A-Za-z0-9])\(?[2-9][0-9]{2}\)?[ .-][0-9]{3}[ .-][0-9]{4}(?![A-Za-z0-9])"),
         _Pattern("phone", r"(?<![A-Za-z0-9])\(?0[1-9][0-9]{0,3}\)?(?:[ .-]?[0-9]{2,4}){2,4}(?![A-Za-z0-9])",
                  accept=lambda text: 9 <= len(_digits(text)) <= 11),
+        # A local number of a country without a leading 0, written in pairs: an amount is written in threes
+        _Pattern("phone", r"(?<![A-Za-z0-9+])(?<![0-9][ .-])\(?[2-9][0-9]{1,2}\)?([ -])[0-9]{2,3}(?:\1[0-9]{2}){2}(?![A-Za-z0-9])(?![ .-]?[0-9])"),
+        # A local number in any grouping, after a word that says it is one. Not a date, a time or an amount
+        _Pattern("phone",
+                 r"(?<![A-Za-z0-9])(?:(?:tele|t\u00e9l\u00e9)?phone|tel|t\u00e9l|mobile|portable|gsm|sms|whatsapp|fax|telefon(?:s?nummer)?|mobilnummer|handy(?:nummer)?|joindre|joignable|appel(?:er|ez|le)|anrufen|erreichbar|(?:call|reach|text|ring)(?: (?:me|us|him|her|them|back))+|(?:ruf|rufen sie|rufft) (?:mich|uns|mech|eis)|(?:my|mon|meine|meng) (?:number|num\u00e9ro|numero|nummer))"
+                 r"(?:[ \t\u00a0]{0,3}(?:number|num\u00e9ro|numero|nummer|no|nr|n\u00b0|is|est|ass|ist|me|moi|nous|at|on|au|le|sur|un|op|unter|under|[:=#.-])){0,4}[ \t\u00a0]{0,3}"
+                 r"(?!(?:19|20)[0-9]{2}[.-]?(?:0[1-9]|1[0-2])[.-]?(?:[0-2][0-9]|3[01])(?![0-9]))(?![0-3]?[0-9][.-][01]?[0-9][.-](?:[0-9]{2}){1,2}(?![ .-]?[0-9]))(?![0-3]?[0-9] [01]?[0-9] (?:19|20)[0-9]{2}(?![0-9]))"
+                 r"(\(?[0-9](?:\)?[ .-]?[0-9]){5,11})(?![A-Za-z0-9])(?![ .-]?[0-9])(?!:[0-9])(?!,[0-9]{1,2}(?![0-9]))(?![ \u00a0]?(?:[\u20ac$\u00a3%]|(?:EUR|USD|GBP|CHF|GNF|XOF|XAF|F?CFA|euros?|francs?)(?![A-Za-z])))",
+                 ignore_case=True, group_only=True),
     ],
 }
 
@@ -213,9 +224,10 @@ def find_matches(text: str, patterns: list[_Pattern]) -> list[dict[str, Any]]:
         for m in _regex(p.pattern, p.ignore_case).finditer(text):
             if not m.group(0):
                 continue
-            if p.accept and not p.accept(m.group(0)):
+            group = 1 if p.group_only else 0
+            if p.accept and not p.accept(m.group(group)):
                 continue
-            start, end = m.start(), m.end()
+            start, end = m.start(group), m.end(group)
             if any(start < k["end"] and k["start"] < end for k in kept):
                 continue
             kept.append({"category": p.category, "start": start, "end": end})
