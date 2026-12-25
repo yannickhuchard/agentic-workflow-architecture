@@ -4014,6 +4014,19 @@ def guardrail_cases() -> list[Case]:
                 "journal_excludes_text": ["jane.doe@example.com", "7946 0958"]}
     cases.append(c)
 
+    c = Case("local-phone-numbers-without-a-leading-zero", "guardrails", "31.4.1",
+             "A local phone number of a country without a leading 0 is personal data when it is written in pairs, or when a word before it says that it is a phone number; that word stays. An order number, a date after the word phone and an amount are left as they are.")
+    c.act("Draft", "ai_agent", guardrails=[guardrail(c, "No phone numbers", ["output"], {"kind": "personal_data", "categories": ["phone"]}, "redact")])
+    text = "Office 622 12 34 56. Call me at 664123456. Order 664123456, agreed by phone 24.12.2026 for 622 000 000 GNF."
+    c.actors = {"Draft": {"output": {"note": text}}}
+    office_at, mobile_at = text.index("622 12"), text.index("664123456")
+    c.expect = {"status": "completed",
+                "data": {"note": "Office [REDACTED:phone]. Call me at [REDACTED:phone]. Order 664123456, agreed by phone 24.12.2026 for 622 000 000 GNF."},
+                "journal_contains": [triggered(action="redact", categories=["phone"],
+                                               findings=[{"category": "phone", "path": "/note", "start": office_at, "end": office_at + 12},
+                                                         {"category": "phone", "path": "/note", "start": mobile_at, "end": mobile_at + 9}])]}
+    cases.append(c)
+
     c = Case("iban-and-card-numbers-need-their-checksum", "guardrails", "31.4.1",
              "An IBAN is personal data only if its ISO 13616 checksum holds, a card number only if it passes the Luhn check. warn records and changes nothing.")
     c.act("Draft", "ai_agent", guardrails=[guardrail(c, "Bank details", ["output"], {"kind": "personal_data", "categories": ["iban", "credit_card"]}, "warn")])

@@ -1,0 +1,75 @@
+{
+  "id": "local-phone-numbers-without-a-leading-zero",
+  "level": "guardrails",
+  "spec": "31.4.1",
+  "description": "A local phone number of a country without a leading 0 is personal data when it is written in pairs, or when a word before it says that it is a phone number; that word stays. An order number, a date after the word phone and an amount are left as they are.",
+  "workflow": {
+    "id": "8c9986db-3ad6-5c69-bf41-9aa7b8adb921",
+    "name": "local-phone-numbers-without-a-leading-zero",
+    "version": "1.0.0",
+    "awa_version": "1.1",
+    "activities": [
+      {
+        "id": "4edcaef4-b95f-5c34-9a50-939e125b5e5c",
+        "name": "Draft",
+        "role_id": "92714a95-0c90-5ff6-917a-615abb2c53af",
+        "actor_type": "ai_agent",
+        "guardrails": [
+          {
+            "id": "c1c54500-dff1-52a2-89f1-5f8933c296fd",
+            "name": "No phone numbers",
+            "stages": [
+              "output"
+            ],
+            "check": {
+              "kind": "personal_data",
+              "categories": [
+                "phone"
+              ]
+            },
+            "action": "redact"
+          }
+        ]
+      }
+    ],
+    "edges": []
+  },
+  "actors": {
+    "Draft": {
+      "output": {
+        "note": "Office 622 12 34 56. Call me at 664123456. Order 664123456, agreed by phone 24.12.2026 for 622 000 000 GNF."
+      }
+    }
+  },
+  "expect": {
+    "status": "completed",
+    "data": {
+      "note": "Office [REDACTED:phone]. Call me at [REDACTED:phone]. Order 664123456, agreed by phone 24.12.2026 for 622 000 000 GNF."
+    },
+    "journal_contains": [
+      {
+        "type": "guardrail.triggered",
+        "data": {
+          "action": "redact",
+          "categories": [
+            "phone"
+          ],
+          "findings": [
+            {
+              "category": "phone",
+              "path": "/note",
+              "start": 7,
+              "end": 19
+            },
+            {
+              "category": "phone",
+              "path": "/note",
+              "start": 32,
+              "end": 41
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -27,6 +27,16 @@ PERSONAL_DATA_VECTORS = [
     ("US (555) 123-4567 and 555.123.4567", [("phone", 3, 17), ("phone", 22, 34)]),
     ("UK 020 7946 0958, FR 06 12 34 56 78", [("phone", 3, 16), ("phone", 21, 35)]),
     ("dates 2026-11-24 and 01.02.2024 and order 12345678 are not phones", []),
+    ("Guinea 622 12 34 56, or 622-12-34-56", [("phone", 7, 19), ("phone", 24, 36)]),
+    ("Luxembourg 26 12 34 56, Spain 91 123 45 67, Russia 912 345 67 89", [("phone", 11, 22), ("phone", 30, 42), ("phone", 51, 64)]),
+    ("Appelez-moi au 622123456 avant 18h", [("phone", 15, 24)]),
+    ("Téléphone : 621 123 456, tél. 26.12.34.56, GSM: 691123456", [("phone", 12, 23), ("phone", 30, 41), ("phone", 48, 57)]),
+    ("My number is 622123456; reach me at 664 123 456", [("phone", 13, 22), ("phone", 36, 47)]),
+    ("Telefonnummer 26123456, WhatsApp 612345678.", [("phone", 14, 22), ("phone", 33, 42)]),
+    ("by phone 24.12.2026, by phone 24.12.26 10:30, phone 2026-12-24, phone 20261224 are dates", []),
+    ("Phone 250 000 GNF, téléphone portable 1 200 000 francs, 622 000 000 GNF are amounts", []),
+    ("order 622123456, claim 612 345 678, host 213.12.34.56 and call 12345678 are not phones", []),
+    ("card 4111 1111 1111 1112 and 3 12 45 67 89 12 33 are not phones", []),
     ("\U0001F600 jane@example.com", [("email", 2, 18)]),
 ]
 

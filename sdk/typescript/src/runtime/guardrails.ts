@@ -80,7 +80,8 @@ export interface GuardrailResult<T> {
 // ---------------------------------------------------------------------------
 // Built-in patterns (31.4.1, 31.4.2). ASCII only, so that ECMAScript and Python read them the same way.
 
-interface NamedPattern { category: string; pattern: string; flags?: string; accept?: (text: string) => boolean }
+/** `group_only`: the match is what the capturing group holds, which ends the pattern; what comes before it only says that it is a match */
+interface NamedPattern { category: string; pattern: string; flags?: string; accept?: (text: string) => boolean; group_only?: boolean }
 
 const digits = (text: string) => text.replace(/[^0-9]/g, '');
 
@@ -125,6 +126,16 @@ export const PERSONAL_DATA_PATTERNS: Record<string, NamedPattern[]> = {
         {
             category: 'phone', pattern: '(?<![A-Za-z0-9])\\(?0[1-9][0-9]{0,3}\\)?(?:[ .-]?[0-9]{2,4}){2,4}(?![A-Za-z0-9])',
             accept: text => { const n = digits(text).length; return n >= 9 && n <= 11; },
+        },
+        // A local number of a country without a leading 0, written in pairs: an amount is written in threes
+        { category: 'phone', pattern: '(?<![A-Za-z0-9+])(?<![0-9][ .-])\\(?[2-9][0-9]{1,2}\\)?([ -])[0-9]{2,3}(?:\\1[0-9]{2}){2}(?![A-Za-z0-9])(?![ .-]?[0-9])' },
+        // A local number in any grouping, after a word that says it is one. Not a date, a time or an amount
+        {
+            category: 'phone', flags: 'i', group_only: true,
+            pattern: '(?<![A-Za-z0-9])(?:(?:tele|t\\u00e9l\\u00e9)?phone|tel|t\\u00e9l|mobile|portable|gsm|sms|whatsapp|fax|telefon(?:s?nummer)?|mobilnummer|handy(?:nummer)?|joindre|joignable|appel(?:er|ez|le)|anrufen|erreichbar|(?:call|reach|text|ring)(?: (?:me|us|him|her|them|back))+|(?:ruf|rufen sie|rufft) (?:mich|uns|mech|eis)|(?:my|mon|meine|meng) (?:number|num\\u00e9ro|numero|nummer))'
+                + '(?:[ \\t\\u00a0]{0,3}(?:number|num\\u00e9ro|numero|nummer|no|nr|n\\u00b0|is|est|ass|ist|me|moi|nous|at|on|au|le|sur|un|op|unter|under|[:=#.-])){0,4}[ \\t\\u00a0]{0,3}'
+                + '(?!(?:19|20)[0-9]{2}[.-]?(?:0[1-9]|1[0-2])[.-]?(?:[0-2][0-9]|3[01])(?![0-9]))(?![0-3]?[0-9][.-][01]?[0-9][.-](?:[0-9]{2}){1,2}(?![ .-]?[0-9]))(?![0-3]?[0-9] [01]?[0-9] (?:19|20)[0-9]{2}(?![0-9]))'
+                + '(\\(?[0-9](?:\\)?[ .-]?[0-9]){5,11})(?![A-Za-z0-9])(?![ .-]?[0-9])(?!:[0-9])(?![ \\u00a0]?(?:[\\u20ac$\\u00a3%]|(?:EUR|USD|GBP|CHF|GNF|XOF|XAF|F?CFA|euros?|francs?)(?![A-Za-z])))',
         },
     ],
 };
@@ -233,9 +244,10 @@ export function find_matches(text: string, patterns: NamedPattern[]): { category
         const re = regex(p.pattern, p.flags);
         for (let m = re.exec(text); m; m = re.exec(text)) {
             if (m[0].length === 0) { re.lastIndex++; continue; }
-            if (p.accept && !p.accept(m[0])) continue;
-            const start = code_points(text, m.index);
-            const end = start + Array.from(m[0]).length;
+            const matched = p.group_only ? m[1] : m[0];
+            if (p.accept && !p.accept(matched)) continue;
+            const start = code_points(text, m.index + m[0].length - matched.length);
+            const end = start + Array.from(matched).length;
             if (kept.some(k => start < k.end && k.start < end)) continue;
             kept.push({ category: p.category, start, end });
         }
