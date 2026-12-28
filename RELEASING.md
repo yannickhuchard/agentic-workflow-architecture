@@ -4,19 +4,22 @@ A release is published by pushing a version tag. `.github/workflows/release.yml`
 
 ## Once
 
-Add two repository secrets (Settings, Secrets and variables, Actions):
+No token is stored in the repository. npm and PyPI each hold a *trusted publisher*: a record that names this repository and `release.yml`, and lets that workflow publish.
 
-| Secret | What |
-|---|---|
-| `NPM_TOKEN` | An npm token allowed to publish `agentic-workflow-architecture` |
-| `PYPI_API_TOKEN` | A PyPI token allowed to upload `agentic-workflow-architecture`. For the first upload it must be a token for the whole account, since the project does not exist yet; replace it with one scoped to the project afterwards |
+| Registry | Where | Values |
+|---|---|---|
+| npm | npmjs.com, the package `agentic-workflow-architecture`, Settings, Trusted publishing, GitHub Actions | Organization or user `yannickhuchard`; repository `agentic-workflow-architecture`; workflow filename `release.yml`; environment name empty; allowed actions: also allow `npm publish` |
+| PyPI | pypi.org, account sidebar, Publishing, a new pending publisher for GitHub | Project name `agentic-workflow-architecture`; owner `yannickhuchard`; repository `agentic-workflow-architecture`; workflow `release.yml`; environment empty |
+
+A new npm trusted publisher expires if nothing is published with it within two days, so fill in the form shortly before a release. A pending PyPI publisher does not reserve the project name: the first publication does.
 
 The Python distribution is named `agentic-workflow-architecture` and imported as `awa`. The PyPI name `awa` belongs to an unrelated project.
 
 ## Each release
 
 1. Set the same version in `sdk/typescript/package.json` and `sdk/python/pyproject.toml`, add a row to `release_notes.md`, and merge to `main`.
-2. Tag that commit and push the tag:
+2. Rehearse on `main`: Actions, Release, Run workflow. It tests, builds and installs both packages and publishes nothing.
+3. Tag that commit and push the tag:
 
 ```bash
 git tag -a v2.0.0 -m "AWA specification 1.1, SDK 2.0.0"

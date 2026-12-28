@@ -4,14 +4,17 @@
 # Both packages are tested, built, installed in an empty environment and run before anything
 # is published; nothing is published if either fails.
 #
-# Repository secrets needed (Settings, Secrets and variables, Actions):
-#   NPM_TOKEN        an npm token allowed to publish agentic-workflow-architecture
-#   PYPI_API_TOKEN   a PyPI token allowed to upload agentic-workflow-architecture
+# No token is stored. npm and PyPI each hold a trusted publisher that names this repository and
+# this file, release.yml, and accept the identity GitHub gives to the job. See RELEASING.md.
+#
+# Started by hand (Actions, Release, Run workflow), it rehearses: it tests, builds and installs both
+# packages and runs npm's dry run, and publishes nothing.
 name: Release
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,13 +34,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: The tag is the version of both packages
+      - name: Both packages have the same version, and it is the tag's
         run: |
-          version="${GITHUB_REF_NAME#v}"
           npm_version="$(node -p "require('./sdk/typescript/package.json').version")"
           py_version="$(python -c "import tomllib; print(tomllib.load(open('sdk/python/pyproject.toml','rb'))['project']['version'])")"
-          echo "tag $version, npm $npm_version, PyPI $py_version"
-          test "$version" = "$npm_version" && test "$version" = "$py_version"
+          echo "ref $GITHUB_REF, npm $npm_version, PyPI $py_version"
+          test "$npm_version" = "$py_version"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$npm_version"; fi
 
       - name: TypeScript SDK, tested and packed
         working-directory: sdk/typescript
@@ -85,40 +88,46 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write          # for the provenance statement npm attaches to the package
+      id-token: write          # the identity npm checks against its trusted publisher
     steps:
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24     # trusted publishing needs npm 11.5.1 or later
           registry-url: https://registry.npmjs.org
       - uses: actions/download-artifact@v8
         with:
           name: release
           path: release
-      - run: npm publish release/agentic-workflow-architecture-*.tgz --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # The path starts with ./ because npm reads release/<file>.tgz as a GitHub repository.
+      - name: Rehearse the publication
+        if: github.ref_type != 'tag'
+        run: npm publish ./release/agentic-workflow-architecture-*.tgz --access public --dry-run
+      - name: Publish
+        if: github.ref_type == 'tag'
+        run: npm publish ./release/agentic-workflow-architecture-*.tgz --access public
 
   pypi:
     name: Publish to PyPI
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write          # the identity PyPI checks against its trusted publisher
     steps:
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
       - uses: actions/download-artifact@v8
         with:
           name: release
           path: release
-      - run: pip install twine && twine upload release/*.whl release/*.tar.gz
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+      - name: Keep the Python files only
+        run: mkdir dist && mv release/*.whl release/*.tar.gz dist/ && ls -l dist
+      - name: Publish
+        if: github.ref_type == 'tag'
+        uses: pypa/gh-action-pypi-publish@release/v1
 
   github:
     name: GitHub release
     needs: [npm, pypi]
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
