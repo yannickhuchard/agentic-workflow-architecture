@@ -128,7 +128,7 @@ page("installation-guide.html", "Installation", "What you need, how to build, an
 <p>Node.js 20 or later.</p>
 {code("git clone " + REPO + ".git\ncd agentic-workflow-architecture/sdk/typescript\nnpm install\nnpm run build")}
 <p>The command line is then <code>node dist/cli/index.js</code>, or <code>awa</code> after <code>npm link</code>.</p>
-<p>The package name on npm is <code>agentic-workflow-architecture</code>. Check which version is published before relying on it: what this guide describes is SDK {SDK}.</p>
+<p>To use the SDK without a clone, install the package from npm: <code>npm install agentic-workflow-architecture</code>. This guide describes SDK {SDK}; <code>npx awa --version</code> says which version you have.</p>
 {table(["Command", "What it does"], [
     ["<code>awa run</code>", "Run a workflow file; keep its journal and checkpoints"],
     ["<code>awa journey</code>", "Journeys kept in a runtime directory, or with <code>--store</code> in a PostgreSQL store several hosts share: add definitions, take in events, let time pass, list, show, export"],

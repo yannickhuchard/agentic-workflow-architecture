@@ -1,6 +1,6 @@
 # AWA Specification
 
-**Version 1.1 (draft)**
+**Version 1.1**
 
 Agentic Workflow Architecture (AWA) is a specification for defining, executing, observing and learning from workflows in which humans, AI agents, robots and applications work together.
 

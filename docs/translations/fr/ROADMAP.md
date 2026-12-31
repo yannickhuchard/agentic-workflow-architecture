@@ -1,13 +1,13 @@
 ---
 translation_of: ROADMAP.md
-source_sha256: 0a6a2fdb6cc134633de93e5e3dedddc02950eab751c5ca2d9371d873cf670ea7
+source_sha256: 0fddaea7a10156b061d85271c41bc0a088c7ecc5e9d6c4c15543f819b3770e3e
 ---
 
 # Feuille de route
 
 Cette feuille de route décrit les étapes qui mènent AWA d’une spécification dotée de deux implémentations à une norme internationale pour les workflows agentiques. Chaque étape indique ce qu’elle livre et comment le projet sait qu’elle est achevée.
 
-**État au 13 décembre 2026.** L’étape 1 attend les identifiants de publication et l’étiquette `v2.0.0`. L’étape 2 a ses fichiers de gouvernance et son processus de propositions sur `main`, et le projet est dirigé par son responsable. L’étape 3 dispose du rapport de preuves étendu, du guide de conformité réglementaire et de l’exemple complet. Les étapes 4 à 6 suivent. L’étape 7 est une option, non un projet.
+**État au 31 décembre 2026.** L’étape 1 est achevée : le SDK TypeScript est sur npm et le SDK Python sur PyPI en version 2.0.0, et la spécification 1.1 est publiée. L’étape 2 a ses fichiers de gouvernance et son processus de propositions sur `main`, et le projet est dirigé par son responsable. L’étape 3 dispose du rapport de preuves étendu, du guide de conformité réglementaire et de l’exemple complet. Les étapes 4 à 6 suivent. L’étape 7 est une option, non un projet.
 
 ## 1. Publier la version 2.0.0
 

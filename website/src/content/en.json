@@ -1036,7 +1036,7 @@
     "sdk": {
       "title": "SDK and command line",
       "where": "TypeScript, Python, Java model",
-      "v2": "Version 2 publishes with the next release. Today, build from a clone: two commands."
+      "v2": "The first command installs the TypeScript SDK, the second the Python SDK. Both are at version 2."
     },
     "plugins": {
       "h2": "The server, the skill and nine commands, packaged per assistant.",
@@ -1065,7 +1065,7 @@
     "sdks": {
       "h2": "Run AWA workflows from your own code.",
       "p": "The reference implementation in TypeScript, a second implementation in Python held to the same conformance suite, and a Java data model.",
-      "v2": "**Version 2, which this page describes, is published with the next release.** Until then, build from a clone:",
+      "v2": "**Version 2, which this page describes, is on npm and PyPI.** To work from the source code instead, build from a clone:",
       "tabs": "Languages",
       "java": "Java data model",
       "http": "HTTP API",
@@ -1361,8 +1361,8 @@
       "steps": [
         [
           "Publish 2.0.0",
-          "wait",
-          "waiting for credentials"
+          "done",
+          "on npm and PyPI"
         ],
         [
           "Governance",

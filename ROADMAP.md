@@ -2,7 +2,7 @@
 
 This roadmap describes the steps that take AWA from a specification with two implementations to an international standard for agentic workflows. Each step names what it delivers and how the project knows it is complete.
 
-**Status on 2026-12-13.** Step 1 waits for the publication credentials and the `v2.0.0` tag. Step 2 has its governance files and its proposal process on `main`, and the project is led by its owner. Step 3 has the extended evidence report, the compliance guide and the worked example. Steps 4 to 6 come next. Step 7 is an option, not a plan.
+**Status on 2026-12-31.** Step 1 is complete: the TypeScript SDK is on npm and the Python SDK is on PyPI at version 2.0.0, and specification 1.1 is released. Step 2 has its governance files and its proposal process on `main`, and the project is led by its owner. Step 3 has the extended evidence report, the compliance guide and the worked example. Steps 4 to 6 come next. Step 7 is an option, not a plan.
 
 ## 1. Publish version 2.0.0
 

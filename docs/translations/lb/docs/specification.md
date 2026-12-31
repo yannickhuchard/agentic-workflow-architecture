@@ -1,10 +1,10 @@
 ---
 translation_of: docs/specification.md
-source_sha256: 9850698e9ae53ab0190b45a3ade58c35ac7ae0ad2eae04a7d8c3de9c9f69de97
+source_sha256: 017c8b39e5196fe5814d14fcfc858fa4d0a8c22657193362156206bb819700c1
 ---
 # AWA-Spezifikatioun
 
-**Versioun 1.1 (Entworf)**
+**Versioun 1.1**
 
 Agentic Workflow Architecture (AWA) ass eng Spezifikatioun, fir Workflows ze definéieren, auszeféieren, ze beobachten an doraus ze léieren, an deenen Mënschen, KI-Agenten, Roboteren an Applikatiounen zesummeschaffen.
 

@@ -735,7 +735,7 @@
     "sdk": {
       "title": "SDK et ligne de commande",
       "where": "TypeScript, Python, modèle Java",
-      "v2": "La version 2 paraît avec la prochaine publication. Aujourd’hui, compilez depuis un clone : deux commandes."
+      "v2": "La première commande installe le SDK TypeScript, la seconde le SDK Python. Les deux sont en version 2."
     },
     "plugins": {
       "h2": "Le serveur, la skill et neuf commandes, empaquetés pour chaque assistant.",
@@ -748,7 +748,7 @@
     "sdks": {
       "h2": "Exécutez des workflows AWA depuis votre propre code.",
       "p": "L’implémentation de référence en TypeScript, une seconde implémentation en Python tenue à la même suite de conformité, et un modèle de données Java.",
-      "v2": "**La version 2, que décrit cette page, paraît avec la prochaine publication.** D’ici là, compilez depuis un clone :",
+      "v2": "**La version 2, que décrit cette page, est disponible sur npm et PyPI.** Pour travailler depuis le code source, compilez plutôt depuis un clone :",
       "tabs": "Langages",
       "java": "Modèle de données Java",
       "http": "API HTTP",
@@ -939,7 +939,7 @@
       "title": "La feuille de route vers un standard international",
       "status": "état au {date}",
       "steps": [
-        ["Publier la 2.0.0", "wait", "en attente des accès"],
+        ["Publier la 2.0.0", "done", "sur npm et PyPI"],
         ["Gouvernance", "done", "dirigée par son responsable"],
         ["Preuves pour un usage réglementé", "done", "guide et exemple complet"],
         ["Une troisième implémentation", "next", "une implémentation indépendante"],
