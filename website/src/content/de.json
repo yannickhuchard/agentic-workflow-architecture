@@ -736,7 +736,7 @@
     "sdk": {
       "title": "SDK und Kommandozeile",
       "where": "TypeScript, Python, Java-Modell",
-      "v2": "Version 2 erscheint mit dem nächsten Release. Bis dahin: aus einem Klon bauen, zwei Befehle."
+      "v2": "Der erste Befehl installiert das TypeScript-SDK, der zweite das Python-SDK. Beide liegen in Version 2 vor."
     },
     "plugins": {
       "h2": "Der Server, der Skill und neun Befehle, pro Assistent verpackt.",
@@ -749,7 +749,7 @@
     "sdks": {
       "h2": "Führen Sie AWA-Workflows aus Ihrem eigenen Code aus.",
       "p": "Die Referenzimplementierung in TypeScript, eine zweite Implementierung in Python, die dieselbe Konformitätssuite besteht, und ein Java-Datenmodell.",
-      "v2": "**Version 2, die diese Seite beschreibt, erscheint mit dem nächsten Release.** Bis dahin bauen Sie aus einem Klon:",
+      "v2": "**Version 2, die diese Seite beschreibt, ist auf npm und PyPI verfügbar.** Um mit dem Quellcode zu arbeiten, bauen Sie stattdessen aus einem Klon:",
       "tabs": "Sprachen",
       "java": "Java-Datenmodell",
       "http": "HTTP-API",
@@ -940,7 +940,7 @@
       "title": "Die Roadmap zu einem internationalen Standard",
       "status": "Stand vom {date}",
       "steps": [
-        ["2.0.0 veröffentlichen", "wait", "wartet auf Zugangsdaten"],
+        ["2.0.0 veröffentlichen", "done", "auf npm und PyPI"],
         ["Governance", "done", "von ihrem Inhaber geleitet"],
         ["Nachweise für regulierte Einsätze", "done", "Leitfaden und durchgerechnetes Beispiel"],
         ["Eine dritte Implementierung", "next", "eine unabhängige"],

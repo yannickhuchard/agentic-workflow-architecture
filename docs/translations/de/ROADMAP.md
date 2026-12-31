@@ -1,12 +1,12 @@
 ---
 translation_of: ROADMAP.md
-source_sha256: 0a6a2fdb6cc134633de93e5e3dedddc02950eab751c5ca2d9371d873cf670ea7
+source_sha256: 0fddaea7a10156b061d85271c41bc0a088c7ecc5e9d6c4c15543f819b3770e3e
 ---
 # Roadmap
 
 Diese Roadmap beschreibt die Schritte, die AWA von einer Spezifikation mit zwei Implementierungen zu einem internationalen Standard für agentische Workflows führen. Jeder Schritt nennt, was er liefert und woran das Projekt erkennt, dass er abgeschlossen ist.
 
-**Stand am 2026-12-13.** Schritt 1 wartet auf die Zugangsdaten für die Veröffentlichung und auf den Tag `v2.0.0`. Für Schritt 2 liegen die Governance-Dateien und der Vorschlagsprozess auf `main`, und das Projekt wird von seinem Inhaber geleitet. Für Schritt 3 liegen der erweiterte Nachweisbericht, der Compliance-Leitfaden und das durchgearbeitete Beispiel vor. Die Schritte 4 bis 6 folgen. Schritt 7 ist eine Option, kein Plan.
+**Stand am 2026-12-31.** Schritt 1 ist abgeschlossen: Das TypeScript-SDK ist auf npm und das Python-SDK auf PyPI in Version 2.0.0 verfügbar, und Spezifikation 1.1 ist veröffentlicht. Für Schritt 2 liegen die Governance-Dateien und der Vorschlagsprozess auf `main`, und das Projekt wird von seinem Inhaber geleitet. Für Schritt 3 liegen der erweiterte Nachweisbericht, der Compliance-Leitfaden und das durchgearbeitete Beispiel vor. Die Schritte 4 bis 6 folgen. Schritt 7 ist eine Option, kein Plan.
 
 ## 1. Version 2.0.0 veröffentlichen
 

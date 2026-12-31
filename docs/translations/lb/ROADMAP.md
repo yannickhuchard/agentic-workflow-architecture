@@ -1,12 +1,12 @@
 ---
 translation_of: ROADMAP.md
-source_sha256: 0a6a2fdb6cc134633de93e5e3dedddc02950eab751c5ca2d9371d873cf670ea7
+source_sha256: 0fddaea7a10156b061d85271c41bc0a088c7ecc5e9d6c4c15543f819b3770e3e
 ---
 # Fuerplang
 
 Dëse Fuerplang beschreift d'Schrëtt, déi AWA vun enger Spezifikatioun mat zwou Implementatiounen zu engem internationale Standard fir agentesch Workflows bréngen. All Schrëtt nennt, wat e liwwert a wéi de Projet weess, datt e fäerdeg ass.
 
-**Stand den 13.12.2026.** De Schrëtt 1 waart op d'Zougangsdonnéeë fir d'Publikatioun an op den Tag `v2.0.0`. De Schrëtt 2 huet seng Gouvernance-Fichieren a säi Prozess fir Virschléi op `main`, an de Projet gëtt vu sengem Proprietär gefouert. De Schrëtt 3 huet den erweiderten Nowäisbericht, de Konformitéitsguide an dat duerchgeschafft Beispill. D'Schrëtt 4 bis 6 kommen duerno. De Schrëtt 7 ass eng Optioun, kee Plang.
+**Stand den 31.12.2026.** De Schrëtt 1 ass fäerdeg: Den TypeScript-SDK ass op npm an de Python-SDK op PyPI an der Versioun 2.0.0, an d'Spezifikatioun 1.1 ass publizéiert. De Schrëtt 2 huet seng Gouvernance-Fichieren a säi Prozess fir Virschléi op `main`, an de Projet gëtt vu sengem Proprietär gefouert. De Schrëtt 3 huet den erweiderten Nowäisbericht, de Konformitéitsguide an dat duerchgeschafft Beispill. D'Schrëtt 4 bis 6 kommen duerno. De Schrëtt 7 ass eng Optioun, kee Plang.
 
 ## 1. D'Versioun 2.0.0 publizéieren
 

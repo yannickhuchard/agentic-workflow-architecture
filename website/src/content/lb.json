@@ -736,7 +736,7 @@
     "sdk": {
       "title": "SDK a Kommandozeil",
       "where": "TypeScript, Python, Java-Modell",
-      "v2": "Versioun 2 kënnt mam nächste Release eraus. Bis dohin: aus engem Klon bauen, zwee Befeeler."
+      "v2": "Den éischte Befeel installéiert den TypeScript-SDK, den zweeten de Python-SDK. Déi zwee sinn an der Versioun 2."
     },
     "plugins": {
       "h2": "De Server, de Skill a néng Befeeler, pro Assistent agepaakt.",
@@ -749,7 +749,7 @@
     "sdks": {
       "h2": "Loosst AWA-Workflows aus Ärem eegene Code lafen.",
       "p": "D'Referenzimplementatioun an TypeScript, eng zweet Implementatioun an Python, déi déi selwecht Konformitéitssuite besteet, an en Java-Datemodell.",
-      "v2": "**Versioun 2, déi dës Säit beschreift, kënnt mam nächste Release eraus.** Bis dohi baut Dir aus engem Klon:",
+      "v2": "**Versioun 2, déi dës Säit beschreift, ass op npm a PyPI disponibel.** Fir mam Quellcode ze schaffen, baut Dir amplaz aus engem Klon:",
       "tabs": "Sproochen",
       "java": "Java-Datemodell",
       "http": "HTTP-API",
@@ -940,7 +940,7 @@
       "title": "De Fuerplang bei en internationale Standard",
       "status": "Stand vum {date}",
       "steps": [
-        ["2.0.0 publizéieren", "wait", "waart op d'Zougäng"],
+        ["2.0.0 publizéieren", "done", "op npm a PyPI"],
         ["Gouvernance", "done", "vun hirem Proprietär gefouert"],
         ["Beweiser fir reguléiert Asätz", "done", "Guide a komplett Beispill"],
         ["Eng drëtt Implementatioun", "next", "eng onofhängeg"],
